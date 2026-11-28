@@ -121,9 +121,10 @@ class VtApi
         $date       = $attrs['last_analysis_date'] ?? 0;
 
         // Domain-specific enrichment (not available from URL endpoint)
-        $creationDate = isset($attrs['creation_date']) ? (int)$attrs['creation_date'] : null;
-        $registrar    = $attrs['registrar'] ?? null;
-        $tags         = $attrs['tags'] ?? [];
+        $creationDate  = isset($attrs['creation_date'])  ? (int)$attrs['creation_date']  : null;
+        $firstSeenDate = isset($attrs['first_seen_date']) ? (int)$attrs['first_seen_date'] : null;
+        $registrar     = $attrs['registrar'] ?? null;
+        $tags          = $attrs['tags'] ?? [];
 
         // Extract first A record IP from last DNS records
         $ip = null;
@@ -149,8 +150,9 @@ class VtApi
             'suspicious'    => $suspicious,
             'undetected'    => (int)($stats['undetected'] ?? 0),
             'total'         => $total,
-            'last_scan'     => $date ? date('d-m-Y H:i', $date) : null,
-            'creation_date' => $creationDate,
+            'last_scan'       => $date ? date('d-m-Y H:i', $date) : null,
+            'creation_date'   => $creationDate,
+            'vt_first_seen'   => $firstSeenDate,
             'registrar'     => $registrar,
             'ip'            => $ip,
             'tags'          => $tags,

@@ -4813,7 +4813,14 @@ function vtWhyRowHTML(domain,st){
   }
   const detTs=detectedEnt?.ts||(infectedSince[domain]||infectedSince['www.'+domain]||0);
   const fmtDet=(ts)=>{const pad=n=>String(n).padStart(2,'0'),dt=new Date(ts*1000),days=Math.floor((Date.now()/1000-ts)/86400),ago=days===0?'today':days===1?'yesterday':days+'d ago';return pad(dt.getDate())+'-'+pad(dt.getMonth()+1)+'-'+dt.getFullYear()+' ('+ago+')';};
-  const detBadge=detTs?'<span class="vt-det-badge" title="StingyScan first recorded a flag on this site '+(detectedEnt?.partial?'(partial log data)':'')+' — this date may be earlier than reality if the site was already flagged before scanning started">⚑ First detected: '+fmtDet(detTs)+'</span>':'';
+  const vtFirstSeen=d.vt_first_seen||0;
+  let detBadge='';
+  if(detTs||vtFirstSeen){
+    const lines=[];
+    if(detTs) lines.push('First flagged (StingyScan): '+fmtDet(detTs)+(detectedEnt?.partial?' *':''));
+    if(vtFirstSeen) lines.push('Known to VirusTotal since: '+fmtDet(vtFirstSeen));
+    detBadge='<span class="vt-det-badge" title="'+(detectedEnt?.partial?'* Backfilled from scan logs — actual first-flag date may be earlier. ':'')+'VirusTotal\'s first_seen_date is when VT first observed the domain, not when it was first flagged.">⚑ '+lines.join(' · ')+'</span>';
+  }
   let h='<div class="vt-fs-head"><strong>VirusTotal</strong>'
     +(list.length?'<span class="bad">flagged by '+list.length+' vendor'+(list.length===1?'':'s')+'</span>':'<span>'+vtEsc(LABELS[st]||st)+'</span>')
     +(d.last_scan?'<span>last checked '+vtEsc(d.last_scan)+'</span>':'')

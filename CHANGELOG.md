@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.21.3 — 2026-11-28
+- **Why? panel:** the detection history dates are now displayed as a right-side column alongside the two yellow explanation paragraphs, matching their combined height. The column shows *First flagged* (StingyScan date) and *Known to VT since* (VirusTotal's `first_seen_date`) each with the date and age in days.
+
 ## 2.21.2 — 2026-11-28
 - **Why? panel:** the *First detected* badge now shows two dates side by side: *First flagged (StingyScan)* from the site's history log, and *Known to VirusTotal since* from VT's own `first_seen_date` field (the date VT first observed the domain — not when it was first flagged, but the oldest anchor VT provides). The tooltip clarifies both. The `vt_first_seen` field is stored in the scan cache and populated on the next scan for each site.
 

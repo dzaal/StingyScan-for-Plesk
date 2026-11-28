@@ -412,7 +412,6 @@ tr.vt-fs-row>td{background:var(--gray-bg);border-top:0;padding:10px 13px 12px}
 .vt-fs-head strong{color:var(--heading)}
 .vt-fs-head .sp{flex:1}
 .vt-fs-head a{cursor:pointer;color:var(--blue);font-weight:600}
-.vt-det-badge{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:6px;padding:2px 9px;font-size:11px;color:var(--red,#dc2626);font-weight:600;white-space:nowrap}
 .vt-vsince{font-size:10px;color:var(--muted);display:block;margin-top:1px}
 .vt-fs-bar{height:6px;border-radius:3px;margin-top:8px;background:repeating-linear-gradient(45deg,var(--blue) 0 10px,#93c5fd 10px 20px);background-size:28px 28px;animation:vtFsMove 1s linear infinite;opacity:.8}
 .vt-fs-prog{height:8px;border-radius:4px;margin-top:8px;background:#e2e8f0;overflow:hidden}
@@ -541,6 +540,16 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-why-howto{font-size:12.5px;line-height:1.55;color:#374151;background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;padding:8px 11px;margin:8px 0}
 .vt-why-howto code{font-size:12px}
 .vt-why-note{background:#fffbeb;border:1px solid #fcd34d;color:#92400e;border-radius:6px;padding:8px 11px;font-size:12.5px;line-height:1.5;margin:8px 0}
+.vt-why-notes-wrap{display:flex;gap:8px;align-items:stretch;margin:8px 0}
+.vt-why-notes-wrap .vt-why-note{margin:0;flex:1}
+.vt-why-notes-left{flex:1;display:flex;flex-direction:column;gap:8px}
+.vt-det-col{background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:10px 13px;min-width:155px;max-width:190px;display:flex;flex-direction:column;gap:7px}
+.vt-dc-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#92400e}
+.vt-dc-row{display:flex;flex-direction:column;gap:1px}
+.vt-dc-lbl{font-size:10px;color:#b45309;font-weight:600}
+.vt-dc-row strong{font-size:13px;color:#1e293b;font-weight:700}
+.vt-dc-ago{font-size:11px;color:#78716c}
+.vt-dc-note{font-size:10px;color:#b45309;font-style:italic;margin-top:2px}
 .vt-why-steps{margin:10px 0 4px 18px;padding:0;font-size:12.5px;line-height:1.55}
 .vt-why-steps li{margin-bottom:5px}
 .vt-why-tbl td:first-child{font-family:inherit;font-weight:600}
@@ -4812,31 +4821,38 @@ function vtWhyRowHTML(domain,st){
     else if(ent.type==='flag'&&ent.vendor&&!vendorSince[ent.vendor])vendorSince[ent.vendor]=ent.ts;
   }
   const detTs=detectedEnt?.ts||(infectedSince[domain]||infectedSince['www.'+domain]||0);
-  const fmtDet=(ts)=>{const pad=n=>String(n).padStart(2,'0'),dt=new Date(ts*1000),days=Math.floor((Date.now()/1000-ts)/86400),ago=days===0?'today':days===1?'yesterday':days+'d ago';return pad(dt.getDate())+'-'+pad(dt.getMonth()+1)+'-'+dt.getFullYear()+' ('+ago+')';};
+  const fmtDate=(ts)=>{const pad=n=>String(n).padStart(2,'0'),dt=new Date(ts*1000);return pad(dt.getDate())+'-'+pad(dt.getMonth()+1)+'-'+dt.getFullYear();};
+  const fmtAgo=(ts)=>{const d=Math.floor((Date.now()/1000-ts)/86400);return d===0?'today':d===1?'yesterday':d+'d ago';};
+  const fmtDet=(ts)=>fmtDate(ts)+' ('+fmtAgo(ts)+')';
   const vtFirstSeen=d.vt_first_seen||0;
-  let detBadge='';
+  let detCol='';
   if(detTs||vtFirstSeen){
-    const lines=[];
-    if(detTs) lines.push('First flagged (StingyScan): '+fmtDet(detTs)+(detectedEnt?.partial?' *':''));
-    if(vtFirstSeen) lines.push('Known to VirusTotal since: '+fmtDet(vtFirstSeen));
-    detBadge='<span class="vt-det-badge" title="'+(detectedEnt?.partial?'* Backfilled from scan logs — actual first-flag date may be earlier. ':'')+'VirusTotal\'s first_seen_date is when VT first observed the domain, not when it was first flagged.">⚑ '+lines.join(' · ')+'</span>';
+    let inner='<div class="vt-dc-title">⚑ Detection history</div>';
+    if(detTs) inner+='<div class="vt-dc-row"><span class="vt-dc-lbl">First flagged'+(detectedEnt?.partial?' *':'')+'</span><strong>'+fmtDate(detTs)+'</strong><span class="vt-dc-ago">'+fmtAgo(detTs)+' · StingyScan</span></div>';
+    if(vtFirstSeen) inner+='<div class="vt-dc-row"><span class="vt-dc-lbl">Known to VT since</span><strong>'+fmtDate(vtFirstSeen)+'</strong><span class="vt-dc-ago">'+fmtAgo(vtFirstSeen)+'</span></div>';
+    if(detectedEnt?.partial) inner+='<div class="vt-dc-note">* From scan logs; actual date may be earlier</div>';
+    detCol='<div class="vt-det-col">'+inner+'</div>';
   }
   let h='<div class="vt-fs-head"><strong>VirusTotal</strong>'
     +(list.length?'<span class="bad">flagged by '+list.length+' vendor'+(list.length===1?'':'s')+'</span>':'<span>'+vtEsc(LABELS[st]||st)+'</span>')
     +(d.last_scan?'<span>last checked '+vtEsc(d.last_scan)+'</span>':'')
     +(list.length?'<span>review requested at '+list.filter(([v])=>reviews[domain]?.[v]).length+' of '+list.length+'</span>':'')
-    +detBadge
     +'<span class="sp"></span><a href="https://www.virustotal.com/gui/domain/'+vtEsc(domain)+'/detection" target="_blank" rel="noopener">Full report ↗</a> · '+close+'</div>';
   h+=extNoteHTML(domain)+faHandledHTML(domain);
   // Only for a red or orange site: for a clean one the explanation is not needed
-  if(['infected','suspicious'].includes(st)||list.length) h+='<div class="vt-why-note"><strong>Already cleaned the site, and it is still red or orange?</strong> That is normal for a while. '
+  if(['infected','suspicious'].includes(st)||list.length) h+='<div class="vt-why-notes-wrap">'
+    +'<div class="vt-why-notes-left">'
+    +'<div class="vt-why-note"><strong>Already cleaned the site, and it is still red or orange?</strong> That is normal for a while. '
     +'This status comes from VirusTotal, not from the files on the server. Each vendor below keeps its own blocklist and updates it on its own schedule: '
     +'some within hours, others only after days or weeks, and some only when you ask.</div>'
     +'<div class="vt-why-note"><strong>Turned red, or worse, while nothing changed on the site?</strong> The overall verdict is VirusTotal&rsquo;s, not Stingy Scanner&rsquo;s: '
     +'one vendor that calls the site <em>malicious</em> makes it <strong>infected</strong> (red); vendors that only call it <em>suspicious</em> make it orange. '
     +'VirusTotal regularly <strong>adds new vendors</strong>, and a newly added vendor that already had the site on its blocklist can turn it from suspicious to infected overnight, '
     +'without a new infection. Compare the vendors below with the site&rsquo;s history: a vendor that appears there for the first time may simply be new on VirusTotal. '
-    +'Check the site anyway (file scan, admin accounts), and ask that vendor for a review if the site is clean.</div>';
+    +'Check the site anyway (file scan, admin accounts), and ask that vendor for a review if the site is clean.</div>'
+    +'</div>'
+    +detCol
+    +'</div>';
   if(list.length||avast.products?.length||gsb.enabled){
     // First the vendors of VirusTotal, below them the extra services switched on in Settings
     const extra=vtGsbRow(domain)+vtAvastRow(domain), tot=d.total?' of '+d.total:'';

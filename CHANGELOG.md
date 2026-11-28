@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.21.5 — 2026-11-28
+- **Fix:** Remove Google Fonts `@import` (Oswald) — the project has no external dependencies; calendar day/month now uses `'Arial Narrow','Impact',ui-sans-serif` system font stack.
+- **Fix:** `shieldx` and `thumbup` icons now use `svgI()` (14×14 px) like all other icons in the project, instead of hardcoded 28×28 px raw SVG strings.
+
 ## 2.21.4 — 2026-11-28
 - **Why? panel:** detection history shown as a torn-paper calendar widget with the day large, month/year below and "Xd ago · StingyScan" in a red footer; *Known to VT since* shown beneath it. Vendor rows now show a red shield pill for the verdict.
 - **Scan Monitor:** close button (×) dismisses the panel; a *Scan Monitor* button appears in the tab bar when the panel is dismissed and scans are active, so it can be reopened.

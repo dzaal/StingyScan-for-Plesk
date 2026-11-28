@@ -1,4 +1,5 @@
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap');
 /* VirusTotal Dashboard — inline styles (Plesk wraps this in its layout) */
 #vt-wrap *{box-sizing:border-box}
 #vt-wrap{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;color:#1a1d23}
@@ -126,11 +127,14 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 /* Progress */
 .vt-prog-wrap{height:2px;background:var(--border);margin-bottom:1px}
 .vt-prog-fill{height:100%;background:var(--blue);transition:width .4s;width:0}
-#vt-load-bar{padding:18px 0 12px;text-align:center}
+#vt-load-bar{padding:18px 0 14px;text-align:center}
 #vt-load-bar.vt-load-done{display:none}
-#vt-load-msg{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px}
+#vt-load-msg{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+#vt-load-sub{font-size:11px;color:var(--muted);margin-bottom:8px;min-height:1.4em}
 .vt-load-track{height:10px;background:var(--border);border-radius:6px;overflow:hidden;margin:0 auto 6px;max-width:480px}
-.vt-load-fill{height:100%;background:var(--blue);border-radius:6px;transition:width .5s ease;width:0}
+.vt-load-fill{height:100%;background:var(--blue);border-radius:6px;transition:width 1s ease;width:0}
+.vt-load-fill.ticking{background:repeating-linear-gradient(-45deg,#2563eb 0 8px,#60a5fa 8px 16px);background-size:22px 22px;animation:vtLdStripe .6s linear infinite}
+@keyframes vtLdStripe{to{background-position:22px 0}}
 #vt-load-pct{font-size:12px;color:var(--muted)}
 
 /* Table */
@@ -255,6 +259,9 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-vnd-site a{color:inherit;text-decoration:none;cursor:pointer}
 .vt-vnd-site a:hover{text-decoration:underline}
 .vt-vnd-verdict{opacity:.65;font-size:11px}
+.vt-vnd-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 6px;border-radius:10px;font-size:11px;font-weight:600;background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);max-width:260px;overflow-wrap:anywhere}
+.vt-vnd-pill.susp{background:#fffbeb;color:#d97706;border-color:#fde68a}
+.vt-vnd-pill svg{flex-shrink:0}
 .vt-vnd-tip{font-size:12px;color:var(--muted);padding:7px 14px;border-bottom:1px solid var(--border);background:var(--gray-bg);line-height:1.45}
 .vt-blue-link{color:var(--blue);cursor:pointer;text-decoration:none}
 .vt-blue-link:hover{text-decoration:underline}
@@ -314,6 +321,12 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-q-sum{font-size:12px;color:var(--muted)}
 .vt-q-toggle{margin-left:2px;background:var(--blue-bg);border:1px solid var(--blue-border);cursor:pointer;padding:3px 10px;font-size:11px;font-weight:600;color:var(--blue);border-radius:4px;line-height:1.5;flex-shrink:0;white-space:nowrap}
 .vt-q-toggle:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.vt-q-close{margin-left:2px;background:transparent;border:1px solid transparent;border-radius:4px;padding:2px 7px;font-size:15px;line-height:1.3;color:var(--muted);cursor:pointer;flex-shrink:0}
+.vt-q-close:hover{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.vt-qopen-btn{display:none;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--blue-border);border-radius:var(--radius);background:var(--blue-bg);color:var(--blue);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;margin:4px 0 6px;align-self:center}
+.vt-qopen-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.vt-qopen-btn:hover .vt-dot{box-shadow:none}
+.vt-qopen-btn.active{display:inline-flex}
 .vt-q-head .vt-row-btn{margin-left:4px}
 .vt-q-body{}
 .vt-q-list{}
@@ -550,7 +563,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-dc-row strong{font-size:13px;color:#1e293b;font-weight:700}
 .vt-dc-ago{font-size:11px;color:#78716c}
 .vt-dc-note{font-size:10px;color:#b45309;font-style:italic;margin-top:2px}
-.vt-why-steps{margin:10px 0 4px 18px;padding:0;font-size:12.5px;line-height:1.55}
+.vt-cal-outer{filter:drop-shadow(0 4px 14px rgba(0,0,0,.30));flex-shrink:0}.vt-cal-wrap{display:flex;flex-direction:column;width:150px;min-width:150px;overflow:hidden;clip-path:polygon(0% 4px,2% 1px,4.5% 0,6% 3px,8% 1px,10% 5px,13% 0,15.5% 2px,17% 0,19.5% 4px,22% 1px,25% 5px,27.5% 0,29% 3px,31.5% 1px,34% 4px,36% 0,38.5% 2px,40% 5px,42.5% 1px,45% 3px,47% 0,49.5% 4px,52% 1px,54% 0,56.5% 3px,59% 1px,61% 4px,63.5% 0,65% 3px,67.5% 1px,70% 5px,72% 0,74.5% 3px,76.5% 1px,79% 4px,81% 0,83.5% 2px,85.5% 1px,88% 4px,90% 0,92.5% 3px,95% 1px,97% 4px,100% 2px,100% 100%,0% 100%)}.vt-cal-head{background:#c8211a;color:#fff;font-size:11px;font-weight:800;padding:7px 10px 6px;text-align:center;line-height:1.3;letter-spacing:.01em;text-transform:uppercase}.vt-cal-body{background:#f0efeb;padding:10px 14px 14px;text-align:center;display:flex;flex-direction:column;align-items:center}.vt-cal-lbl{font-size:13px;font-weight:700;color:#111;margin-bottom:5px;letter-spacing:-.01em}.vt-cal-day{font-family:Oswald,'Arial Narrow',sans-serif;font-size:72px;font-weight:700;color:#080808;line-height:1;letter-spacing:-.02em;text-shadow:0 0 3px black}.vt-cal-mon{font-family:Oswald,'Arial Narrow',sans-serif;font-size:14px;font-weight:400;letter-spacing:.2em;color:#080808;margin-top:4px}.vt-cal-foot{background:#c8211a;color:#fff;font-size:11px;font-weight:700;padding:8px 12px;text-align:center;letter-spacing:-.01em;white-space:nowrap}.vt-cal-note{background:#f0efeb;font-size:10px;color:#555;font-style:italic;text-align:center;padding:5px 10px 8px;line-height:1.4;border-top:1px solid #ddd}.vt-why-steps{margin:10px 0 4px 18px;padding:0;font-size:12.5px;line-height:1.55}
 .vt-why-steps li{margin-bottom:5px}
 .vt-why-tbl td:first-child{font-family:inherit;font-weight:600}
 .vt-sh-row{display:flex;align-items:center;gap:12px;padding:6px 2px;border-bottom:1px solid var(--border);font-size:12.5px;flex-wrap:wrap}
@@ -561,7 +574,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-sh-what .vt-badge{min-width:80px;justify-content:center}
 .vt-sh-arr{color:var(--muted);font-weight:700}
 .vt-sh-text{flex:1;min-width:200px}
-.vt-sh-pill{display:inline-flex;justify-content:center;min-width:92px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;background:var(--gray-bg);color:var(--gray);border:1px solid var(--border)}
+.vt-sh-pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:92px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;background:var(--gray-bg);color:var(--gray);border:1px solid var(--border)}
 .vt-sh-pill.bad{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
 .vt-sh-pill.good{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
 .vt-sh-pill.warn{background:var(--yellow-bg);color:var(--yellow);border-color:var(--yellow-border)}
@@ -825,6 +838,35 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-wu-actions{display:flex;gap:5px;justify-content:flex-end}
 .vt-wu-actions button{font-size:11px;padding:2px 8px;line-height:1.6}
 .vt-wu-new-pass{font-family:monospace;font-size:11px;background:#f0fdf4;border:1px solid #86efac;color:#166534;padding:3px 8px;border-radius:5px;word-break:break-all}
+
+/* ── Responsive: phone / narrow viewport ─────────────────────── */
+@media(max-width:700px){
+  /* Table wrapper: allow horizontal scroll as fallback */
+  .vt-tbl-wrap{overflow-x:auto}
+  /* Narrow the Status column, hide Last scan (4th column) */
+  #vt-thead-main th:nth-child(1){width:150px!important}
+  #vt-thead-main th:nth-child(3){width:95px!important}
+  #vt-thead-main th:nth-child(4),
+  #vt-tbody td:nth-child(4){display:none}
+  /* Shrink the score bar min-width */
+  .vt-sbar{min-width:30px}
+  /* Compact the toolbar */
+  .vt-search{width:130px}
+  .vt-toolbar{gap:6px}
+  /* Tabs: horizontal scroll instead of wrap */
+  .vt-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .vt-tabs::-webkit-scrollbar{display:none}
+  /* Scan monitor panel: full width on mobile */
+  .vt-queue{width:100vw;border-right:none;border-radius:10px 10px 0 0;top:auto;bottom:0;max-height:60vh}
+}
+@media(max-width:480px){
+  /* Further narrow Status */
+  #vt-thead-main th:nth-child(1){width:120px!important}
+  /* Score: hide the number, just show the bar */
+  .vt-snum{display:none}
+  /* Domain links: hide rarely-used icons, keep site link + VT */
+  .vt-dlinks a:nth-child(n+3){display:none}
+}
 </style>
 
 <div id="vt-wrap" data-tab="dashboard">
@@ -889,6 +931,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <button class="vt-row-btn" id="vt-q-cancel" onclick="vtCancelWaiting();event.stopPropagation()" style="display:none">Cancel waiting</button>
       <button class="vt-row-btn" onclick="vtClearFinished();event.stopPropagation()" style="margin-left:4px">Clear done</button>
       <button class="vt-q-toggle" id="vt-q-toggle" onclick="event.stopPropagation();vtQueueToggle()">▲ Collapse</button>
+      <button class="vt-q-close" title="Close Scan Monitor" onclick="vtQueueClose();event.stopPropagation()">&#x2715;</button>
     </div>
     <div class="vt-q-body" id="vt-q-body">
       <div class="vt-q-list" id="vt-q-list"></div>
@@ -904,6 +947,11 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
     <div class="vt-tab" id="vtab-tools" onclick="vtShowTab('tools')">Tools<span class="vt-tab-badge" id="vt-tools-badge" style="display:none"></span></div>
     <div class="vt-tab" id="vtab-trend" onclick="vtShowTab('trend');vtLoadTrend()">Statistics</div>
     <div class="vt-tab" id="vtab-settings" onclick="vtShowTab('settings')">Settings</div>
+    <div style="flex:1"></div>
+    <button class="vt-qopen-btn" id="vt-qopen-btn" onclick="vtQueueOpen()" title="Open Scan Monitor">
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Scan Monitor
+    </button>
     <div class="vt-tab" id="vtab-about" onclick="vtShowTab('about')">About</div>
   </div>
 
@@ -973,7 +1021,8 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
     </div>
 
     <div id="vt-load-bar">
-      <div id="vt-load-msg">Loading domain list…</div>
+      <div id="vt-load-msg">Connecting to StingyScan…</div>
+      <div id="vt-load-sub"></div>
       <div class="vt-load-track"><div class="vt-load-fill" id="vt-load-fill"></div></div>
       <div id="vt-load-pct">0%</div>
     </div>
@@ -1694,18 +1743,45 @@ const DOT_CLS={infected:'dot-r',suspicious:'dot-y',clean:'dot-g',pending:'dot-b'
 const DANGER_TAGS=['malware','phishing','spam','ransomware','trojan','malicious','phishing-site','malware-site'];
 
 // ── Init ──────────────────────────────────────────────────────
-function vtLoadProgress(pct,msg){
+function vtLoadProgress(pct,msg,sub){
   const bar=document.getElementById('vt-load-bar');
   if(!bar) return;
   if(msg) document.getElementById('vt-load-msg').textContent=msg;
+  if(sub!==undefined){ const el=document.getElementById('vt-load-sub'); if(el) el.textContent=sub; }
   document.getElementById('vt-load-fill').style.width=Math.min(pct,100)+'%';
   document.getElementById('vt-load-pct').textContent=Math.min(pct,100)+'%';
-  if(pct>=100) setTimeout(()=>bar.classList.add('vt-load-done'),500);
+  if(pct>=100) setTimeout(()=>bar.classList.add('vt-load-done'),600);
+}
+
+const VT_LOAD_STEPS=[
+  {pct:38, msg:'Fetching scan results…',        sub:'Reading cached VirusTotal data'},
+  {pct:46, msg:'Fetching scan results…',        sub:'Loading domain reputation data'},
+  {pct:54, msg:'Loading vendor data…',          sub:'Mapping security vendor flags'},
+  {pct:62, msg:'Reading scan history…',         sub:'Loading detection timeline'},
+  {pct:69, msg:'Loading admin watch events…',   sub:'Checking admin account events'},
+  {pct:76, msg:'Checking file scan results…',   sub:'Reading ClamAV / maldet data'},
+  {pct:82, msg:'Loading site ownership…',       sub:'Mapping resellers and customers'},
+  {pct:87, msg:'Almost ready…',                 sub:'Finalising dashboard data'},
+];
+let _ltIdx=0, _ltTimer=null;
+function vtStartLoadTick(){
+  _ltIdx=0;
+  if(_ltTimer) clearInterval(_ltTimer);
+  document.getElementById('vt-load-fill')?.classList.add('ticking');
+  _ltTimer=setInterval(()=>{
+    if(_ltIdx>=VT_LOAD_STEPS.length){ clearInterval(_ltTimer); _ltTimer=null; return; }
+    const s=VT_LOAD_STEPS[_ltIdx++];
+    vtLoadProgress(s.pct, s.msg, s.sub);
+  }, 1200);
+}
+function vtStopLoadTick(){
+  if(_ltTimer){ clearInterval(_ltTimer); _ltTimer=null; }
+  document.getElementById('vt-load-fill')?.classList.remove('ticking');
 }
 
 async function init(){
   // Phase 1 — fast: get domain list only, render table skeleton immediately
-  vtLoadProgress(5,'Loading domain list…');
+  vtLoadProgress(5,'Connecting to StingyScan…','Requesting domain list from server');
   const quick=await vtFetch('?action=domains-quick').catch(()=>({}));
   domains=quick.domains||[];
   budget=quick.budget||{};
@@ -1714,7 +1790,8 @@ async function init(){
   for(const d of domains) if(!results[d]) results[d]={status:'loading',domain:d};
   vtSyncViewSeg();
   renderTable(); updateCounts();
-  vtLoadProgress(30,`Found ${domains.length} domain${domains.length===1?'':'s'} — loading scan results…`);
+  vtLoadProgress(30,`Found ${domains.length} domain${domains.length===1?'':'s'}…`,`Loading scan data for ${domains.length} site${domains.length===1?'':'s'}`);
+  vtStartLoadTick();
 
   // Phase 2 — full data and settings in parallel
   vtBuildToc(); // show static settings TOC immediately while data loads
@@ -1722,6 +1799,8 @@ async function init(){
     vtFetch('?action=all').catch(()=>({})),
     vtFetch('?action=get-settings').catch(()=>({}))
   ]);
+  vtStopLoadTick();
+  vtLoadProgress(90,'Building dashboard…','Rendering site list and vendor data');
   external=data.external||[]; extSet=new Set(external.map(x=>x.domain)); vtRenderExternal();
   panelUrl=data.panel||{}; domains=data.domains||domains; related=data.related||[]; relSet=new Set(related); orphans=data.orphans||{}; owners=data.owners||{}; results=data.results||{};
   for(const d of related) if(!results[d]) results[d]={status:'unchecked',domain:d}; budget=data.budget||budget; scanners=data.scanners||[]; dbScanOk=!!data.dbscan; fileact=data.fileact||fileact; scans=data.scans||{}; reviews=data.reviews||{}; if(data.vendors?.vendors){ VENDORS=data.vendors.vendors; vendorSrc=data.vendors.source; } alertIds=data.alert_ids||{}; myEmail=data.my_email||''; reviewFrom=data.review_from||reviewFrom; histSites=new Set(data.history||[]); avast=data.avast||{products:[]}; gsb=data.gsb||{enabled:false}; infectedSince=data.detected_since||{};
@@ -1730,7 +1809,7 @@ async function init(){
   vtSyncViewSeg();
   updateBudget(); renderTable(); updateCounts(); vtRenderExternal();
   vndLoaded=true; vtVendorsRender(); // the scan results are in: draw the vendor list (and its badges) now
-  vtLoadProgress(100,'Ready');
+  vtLoadProgress(100,'Ready','Dashboard loaded');
   vtLoadPwned(); // load in background so clean-site health bars can reflect pwned admin counts
 
   if(!cfg.has_key||cfg.api_key_invalid) document.getElementById('vt-api-warning').style.display='flex';
@@ -1937,7 +2016,7 @@ function vtVendorsRender(){
       h+='<tr'+rowCls+'>'
         +'<td><a class="vt-blue-link" onclick="vtVndOpenSite(\''+vtEsca(domain)+'\')">'+vtEsc(domain)+'</a>'
         +' <a href="#" class="vt-vnd-cp" data-copy="'+vtEsc(domain)+'" onclick="return vtCopyDomain(this)" title="Copy the domain name" aria-label="Copy the domain name">'+ICO.copy+'</a></td>'
-        +'<td>'+vtEsc(verdict||status)+'</td>'
+        +'<td><span class="vt-vnd-pill'+(status==='suspicious'?' susp':'')+'">'+ICO.shieldx+vtEsc(verdict||status)+'</span></td>'
         +'<td>'+vtFpLink(vendor,domain,false)+'</td>'
         +'</tr>';
     }
@@ -3397,12 +3476,39 @@ function liveHTML(d){
 // One line only: what is being checked right now, otherwise the latest result.
 // Below it, an animated bar while waiting for VirusTotal's 4 requests/minute limit.
 let queueCollapsed=localStorage.getItem('vt_q_collapsed')==='1';
+let queueDismissed=false;
 window.vtQueueToggle=function(e){
   if(e&&e.target&&e.target.tagName==='BUTTON') return; // let button handle its own click
   queueCollapsed=!queueCollapsed;
   localStorage.setItem('vt_q_collapsed',queueCollapsed?'1':'0');
   applyQueueCollapse();
 };
+window.vtQueueClose=function(){
+  queueDismissed=true;
+  const box=document.getElementById('vt-queue');
+  if(box) box.style.display='none';
+  vtSyncQueueBtn();
+};
+window.vtQueueOpen=function(){
+  queueDismissed=false;
+  renderQueue();
+};
+function vtSyncQueueBtn(){
+  const btn=document.getElementById('vt-qopen-btn');
+  if(!btn) return;
+  if(!queueDismissed){ btn.classList.remove('active'); return; }
+  const busy=pumpRunning&&(pumpCurrent||scanQueue.length);
+  const anyActive=jobs.length||fsJobs.length||pwJobs.length||busy||serverQueue.length;
+  btn.classList.toggle('active',true);
+  // Show pulsing dot when scans are running in the background
+  let dot=btn.querySelector('.vt-dot');
+  if(anyActive&&!dot){
+    dot=document.createElement('span'); dot.className='vt-dot dot-b';
+    btn.insertBefore(dot,btn.firstChild);
+  } else if(!anyActive&&dot){
+    dot.remove();
+  }
+}
 function applyQueueCollapse(){
   const box=document.getElementById('vt-queue');
   if(!box) return;
@@ -3605,9 +3711,11 @@ function renderQueue(){
   const box=document.getElementById('vt-queue');
   if(!box) return;
   const pumpBusy=pumpRunning&&(pumpCurrent||scanQueue.length);
-  if(!jobs.length&&!fsJobs.length&&!pwJobs.length&&!pumpBusy&&!serverQueue.length){box.style.display='none';return;}
+  if(!jobs.length&&!fsJobs.length&&!pwJobs.length&&!pumpBusy&&!serverQueue.length){box.style.display='none';vtSyncQueueBtn();return;}
+  if(queueDismissed){vtSyncQueueBtn();return;}
   box.style.display='block';
   applyQueueCollapse();
+  vtSyncQueueBtn();
   if(pumpBusy) startQTicker();
 
   const running=jobs.filter(j=>ACTIVE.has(j.state)&&j.state!=='queued');
@@ -4455,6 +4563,8 @@ const ICO={
   copy: svgI('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'),                       // two sheets
   ok:   svgI('<path d="M5 12.5l4.5 4.5L19 7"/>'),
   users:svgI('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'), // people
+  shieldx:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L3 6v5c0 5 3.6 9.6 9 11 5.4-1.4 9-6 9-11V6L12 2z"/><path d="M9 9l6 6M15 9l-6 6"/></svg>', // shield with cross
+  thumbup:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>', // thumbs up
 };
 // Copy within the click itself (works without window focus); the Clipboard API only as a fallback
 window.vtCopyDomain=function(el){
@@ -4827,11 +4937,27 @@ function vtWhyRowHTML(domain,st){
   const vtFirstSeen=d.vt_first_seen||0;
   let detCol='';
   if(detTs||vtFirstSeen){
-    let inner='<div class="vt-dc-title">⚑ Detection history</div>';
-    if(detTs) inner+='<div class="vt-dc-row"><span class="vt-dc-lbl">First flagged'+(detectedEnt?.partial?' *':'')+'</span><strong>'+fmtDate(detTs)+'</strong><span class="vt-dc-ago">'+fmtAgo(detTs)+' · StingyScan</span></div>';
-    if(vtFirstSeen) inner+='<div class="vt-dc-row"><span class="vt-dc-lbl">Known to VT since</span><strong>'+fmtDate(vtFirstSeen)+'</strong><span class="vt-dc-ago">'+fmtAgo(vtFirstSeen)+'</span></div>';
-    if(detectedEnt?.partial) inner+='<div class="vt-dc-note">* From scan logs; actual date may be earlier</div>';
-    detCol='<div class="vt-det-col">'+inner+'</div>';
+    if(detTs){
+      const _dt=new Date(detTs*1000),_dy=_dt.getDate();
+      const _mn=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][_dt.getMonth()];
+      const _yr=_dt.getFullYear();
+      const _lbl='First flagged'+(detectedEnt?.partial?' *':'');
+      const _note=detectedEnt?.partial?'<div class="vt-cal-note">* From scan logs; actual date may be earlier</div>':'';
+      const _extra=vtFirstSeen?'<div class="vt-dc-row" style="margin-top:8px;text-align:center"><span class="vt-dc-lbl">Known to VT since</span><br><strong>'+fmtDate(vtFirstSeen)+'</strong><br><span class="vt-dc-ago">'+fmtAgo(vtFirstSeen)+'</span></div>':'';
+      detCol='<div class="vt-cal-outer"><div class="vt-cal-wrap">'
+        +'<div class="vt-cal-head">Detection history</div>'
+        +'<div class="vt-cal-body">'
+        +'<div class="vt-cal-lbl">'+_lbl+'</div>'
+        +'<div class="vt-cal-day">'+_dy+'</div>'
+        +'<div class="vt-cal-mon">'+_mn+' '+_yr+'</div>'
+        +'</div>'
+        +'<div class="vt-cal-foot">'+fmtAgo(detTs)+' · StingyScan</div>'
+        +_note
+        +'</div>'+_extra+'</div>';
+    } else if(vtFirstSeen){
+      detCol='<div class="vt-det-col"><div class="vt-dc-title">⚑ Detection history</div>'
+        +'<div class="vt-dc-row"><span class="vt-dc-lbl">Known to VT since</span><strong>'+fmtDate(vtFirstSeen)+'</strong><span class="vt-dc-ago">'+fmtAgo(vtFirstSeen)+'</span></div></div>';
+    }
   }
   let h='<div class="vt-fs-head"><strong>VirusTotal</strong>'
     +(list.length?'<span class="bad">flagged by '+list.length+' vendor'+(list.length===1?'':'s')+'</span>':'<span>'+vtEsc(LABELS[st]||st)+'</span>')
@@ -4856,15 +4982,20 @@ function vtWhyRowHTML(domain,st){
   if(list.length||avast.products?.length||gsb.enabled){
     // First the vendors of VirusTotal, below them the extra services switched on in Settings
     const extra=vtGsbRow(domain)+vtAvastRow(domain), tot=d.total?' of '+d.total:'';
-    h+='<div class="vt-why-howto"><strong>How asking for a review works:</strong> click <em>request a review ↗</em>. The vendor\'s form opens in a new tab '
-      +'and the site address (<code>https://'+vtEsc(domain)+'/</code>) is <strong>copied to your clipboard</strong>: paste it into the form. '
-      +'Stingy Scanner <strong>remembers every request</strong>: the vendor gets <em>✓ Requested</em> with the date and who asked, the count at the top goes up, '
-      +'and it is added to the site\'s history, for everyone who manages this site. '
-      +'When the vendor confirms the delisting (by e-mail or in their portal), click <em>✓ delisting confirmed</em> to record it — it turns green and is added to the history. '
-      +'Turned down? Click <em>denied</em> (with the reason). Clicked by mistake? <em>undo</em>.</div>';
+    const anyFlagged=list.length>0
+      ||(avast.products||[]).some(pr=>avast.results?.[domain]?.[pr.id]?.findings?.length)
+      ||(gsb.enabled&&gsb.results?.[domain]?.threats?.length);
+    if(anyFlagged){
+      h+='<div class="vt-why-howto"><strong>How asking for a review works:</strong> click <em>request a review ↗</em>. The vendor\'s form opens in a new tab '
+        +'and the site address (<code>https://'+vtEsc(domain)+'/</code>) is <strong>copied to your clipboard</strong>: paste it into the form. '
+        +'Stingy Scanner <strong>remembers every request</strong>: the vendor gets <em>✓ Requested</em> with the date and who asked, the count at the top goes up, '
+        +'and it is added to the site\'s history, for everyone who manages this site. '
+        +'When the vendor confirms the delisting (by e-mail or in their portal), click <em>✓ delisting confirmed</em> to record it — it turns green and is added to the history. '
+        +'Turned down? Click <em>denied</em> (with the reason). Clicked by mistake? <em>undo</em>.</div>';
+    }
     h+='<table class="vt-fs-tbl vt-why-tbl"><thead><tr><th>Vendor</th><th>Verdict</th><th>Ask for a review</th></tr></thead><tbody>'
       +'<tr class="vt-why-grp"><td colspan="3">VirusTotal vendors <span>'+(list.length?list.length+tot+' flag this site':'none'+tot+' flags this site')+'</span></td></tr>'
-      +(list.length?list.map(([v,r])=>{const sinceTs=vendorSince[v];const sinceHtml=sinceTs?'<span class="vt-vsince">since '+fmtDet(sinceTs)+'</span>':'';return '<tr'+(reviews[domain]?.[v]?' class="asked'+(reviews[domain][v].confirmed_at?' confirmed':'')+'\"':'')+'><td>'+vtEsc(v)+'</td><td>'+vtEsc(r)+sinceHtml+'</td><td>'+vtFpLink(v,domain)+'</td></tr>';}).join('')
+      +(list.length?list.map(([v,r])=>{const sinceTs=vendorSince[v];const sinceHtml=sinceTs?'<span class="vt-vsince">since '+fmtDet(sinceTs)+'</span>':'';return '<tr'+(reviews[domain]?.[v]?' class="asked'+(reviews[domain][v].confirmed_at?' confirmed':'')+'\"':'')+'><td>'+vtEsc(v)+'</td><td><span class="vt-vnd-pill">'+ICO.shieldx+vtEsc(r)+'</span>'+sinceHtml+'</td><td>'+vtFpLink(v,domain)+'</td></tr>';}).join('')
         :'<tr><td colspan="3" class="hint">No VirusTotal vendor flags this site'+(d.last_scan?' (report of '+vtEsc(d.last_scan)+')':'')+'.</td></tr>')
       +(extra?'<tr class="vt-why-grp"><td colspan="3">Extra services <span>switched on in Settings</span></td></tr>'+extra:'')
       +'</tbody></table>';
@@ -4925,9 +5056,9 @@ function vtGsbRow(domain){
     const meta='<div class="vt-why-tip">'+(stale?'<strong>last known</strong> · ':'')+p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+' ('+p(d.getHours())+':'+p(d.getMinutes())+')'
       +' · <a onclick="vtGsbLive(\''+vtEsca(domain)+'\',1)">check again</a></div>';
     if(r.state!=='ok') verdict='<span class="vt-sh-pill warn">Check failed</span> '+vtEsc(r.error||'')+meta;
-    else if(!r.threats?.length) verdict='<span class="vt-sh-pill good">Not listed</span>'+meta;
+    else if(!r.threats?.length) verdict='<span class="vt-sh-pill good">'+ICO.thumbup+'Not listed</span>'+meta;
     else{
-      verdict=r.threats.map(t=>'<span class="vt-sh-pill bad">'+vtEsc(t)+'</span>').join(' ')+meta;
+      verdict=r.threats.map(t=>'<span class="vt-sh-pill bad">'+ICO.shieldx+vtEsc(t)+'</span>').join(' ')+meta;
       const url=gsb.review||'https://search.google.com/search-console/security-issues';
       action='<a onclick="vtReviewMark(\''+vtEsca(domain)+'\',\''+name+'\',0,\'form\',\''+vtEsca(url)+'\')" href="'+vtEsc(url)+'" target="_blank" rel="noopener">request a review in Search Console ↗</a>'
         +vtRevDone(domain,name)+'<div class="vt-why-tip">The site owner adds the site to Google Search Console, fixes what is listed under <strong>Security issues</strong>, ticks <em>I have fixed these issues</em> and clicks <strong>Request review</strong>. Phishing reviews usually take a day, malware reviews a few days.</div>';
@@ -4969,9 +5100,9 @@ function vtAvastRow1(domain,pr){
     const meta='<div class="vt-why-tip">'+vtEsc(r.url)+' · '+p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+' ('+p(d.getHours())+':'+p(d.getMinutes())+') · HTTP '+(r.http||'–')
       +' · <a onclick="vtAvastLive(\''+vtEsca(domain)+'\',1)">check again</a></div>';
     if(r.state!=='ok') verdict='<span class="vt-sh-pill warn">Check failed</span> '+vtEsc(r.error||'')+meta;
-    else if(!r.findings?.length) verdict='<span class="vt-sh-pill good">No classification received</span>'+meta;
+    else if(!r.findings?.length) verdict='<span class="vt-sh-pill good">'+ICO.thumbup+'No classification received</span>'+meta;
     else{
-      verdict=r.findings.map(f=>'<span class="vt-sh-pill bad">'+vtEsc(f.classification)+'</span> <code>'+vtEsc(f.detection||f.raw)+'</code>').join('<br>')+meta;
+      verdict=r.findings.map(f=>'<span class="vt-sh-pill bad">'+ICO.shieldx+vtEsc(f.classification)+'</span> <code>'+vtEsc(f.detection||f.raw)+'</code>').join('<br>')+meta;
       action=pr.id===147
         ?'<a onclick="vtReviewMark(\''+vtEsca(domain)+'\',\''+vtEsca(pr.name)+'\',0,\'form\',\''+vtEsca(pr.form)+'\')" href="'+vtEsc(vtAvgFormUrl(domain))+'" target="_blank" rel="noopener" title="Opens AVG\'s form filled in; tick the reCAPTCHA and click Send">report a false positive ↗</a>'
           +vtRevDone(domain,pr.name)+' '+vtAlertIdHTML(domain)

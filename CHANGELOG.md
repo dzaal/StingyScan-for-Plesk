@@ -3,6 +3,13 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.21.4 — 2026-11-28
+- **Why? panel:** detection history shown as a torn-paper calendar widget with the day large, month/year below and "Xd ago · StingyScan" in a red footer; *Known to VT since* shown beneath it. Vendor rows now show a red shield pill for the verdict.
+- **Scan Monitor:** close button (×) dismisses the panel; a *Scan Monitor* button appears in the tab bar when the panel is dismissed and scans are active, so it can be reopened.
+- **Loading screen:** animated striped progress bar while waiting for scan data; sub-message updates with phase descriptions.
+- **Responsive layout:** CSS breakpoints at 700 px and 480 px for narrow viewports and phones (hide Last scan column, compact toolbar, scrollable tabs, full-width Scan Monitor).
+- *How asking for a review works* explanation only shown when at least one vendor is actually flagging the site.
+
 ## 2.21.3 — 2026-11-28
 - **Why? panel:** the detection history dates are now displayed as a right-side column alongside the two yellow explanation paragraphs, matching their combined height. The column shows *First flagged* (StingyScan date) and *Known to VT since* (VirusTotal's `first_seen_date`) each with the date and age in days.
 

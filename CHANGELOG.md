@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.21.1 — 2026-11-28
+- **Why? panel:** a *⚑ First detected* badge in the header shows the oldest date StingyScan first recorded a flag on the site (from site history or detected entries). Each vendor in the Verdict column now shows *since DD-MM-YYYY (Xd ago)* for the date that specific vendor first appeared in the history. The dates are populated from the site's history log (loaded async on open) and fall back to the `detected_since` data already available on page load.
+
 ## 2.20.0 — 2026-11-28
 - **Settings → VirusTotal → Resellers and customers may use my API key** (administrator, on by default). Off: a reseller or customer without a key of their own cannot use the administrator's key; they see a note to add their own key in their Settings.
 - Rescans the server finishes (after you left the page) now use the key and the daily manual budget of the person who started them, not always the administrator's. Without a key (and no shared key) the rescan is taken off the queue, with a line in the log.

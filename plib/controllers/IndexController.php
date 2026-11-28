@@ -270,6 +270,7 @@ class IndexController extends pm_Controller_Action
             'my_email' => (string)($this->settings->get('review_email') ?: $this->settings->get('notify_email') ?: (VtNotifier::emailOfLogin($this->resolveUserId()) ?? '')),
             'review_from' => ['name' => (string)$this->settings->get('review_name', ''), 'company' => (string)$this->settings->get('review_company', '')],
             'history'  => array_values(array_intersect(VtSiteLog::domains(), array_merge($domains, $related))),
+            'detected_since' => VtSiteLog::detectedSince(array_merge($domains, $related)),
             'avast'    => self::avastInfo($domains),
             'gsb'      => VtSafeBrowsing::enabled() ? ['enabled' => true, 'fresh' => VtSafeBrowsing::FRESH, 'review' => VtSafeBrowsing::REVIEW_URL,
                                                        'results' => VtSafeBrowsing::results($domains)] : ['enabled' => false],

@@ -118,6 +118,19 @@ class VtSiteLog
         return $list;
     }
 
+    /** First-detected timestamp per domain (for showing "infected since" in the dashboard) */
+    public static function detectedSince(array $domains): array
+    {
+        $all = self::load();
+        $out = [];
+        foreach ($domains as $d) {
+            foreach ($all[$d] ?? [] as $e) {
+                if (($e['type'] ?? '') === 'detected') { $out[$d] = (int)$e['ts']; break; }
+            }
+        }
+        return $out;
+    }
+
     /** Sites that have a history (to offer it also when a site is clean now) */
     public static function domains(): array
     {

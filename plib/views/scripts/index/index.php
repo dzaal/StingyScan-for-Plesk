@@ -297,6 +297,9 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-spin{display:inline-block;width:10px;height:10px;border:2px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:vtspin .6s linear infinite}
 .vt-empty td{text-align:center;padding:40px;color:var(--muted)}
 .vt-stale{font-size:10px;color:var(--yellow);font-weight:600;margin-left:4px}
+.vt-status-age{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.3}
+.vt-status-age.warn{color:var(--yellow);font-weight:600}
+.vt-status-age.old{color:var(--red);font-weight:600}
 
 /* Scan Monitor panel — fixed right, starts at app header height, 50% wide */
 .vt-queue{position:fixed;right:0;top:var(--vt-header-h,56px);width:50vw;max-height:calc(100vh - var(--vt-header-h,56px));
@@ -409,6 +412,8 @@ tr.vt-fs-row>td{background:var(--gray-bg);border-top:0;padding:10px 13px 12px}
 .vt-fs-head strong{color:var(--heading)}
 .vt-fs-head .sp{flex:1}
 .vt-fs-head a{cursor:pointer;color:var(--blue);font-weight:600}
+.vt-det-badge{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);border-radius:6px;padding:2px 9px;font-size:11px;color:var(--red,#dc2626);font-weight:600;white-space:nowrap}
+.vt-vsince{font-size:10px;color:var(--muted);display:block;margin-top:1px}
 .vt-fs-bar{height:6px;border-radius:3px;margin-top:8px;background:repeating-linear-gradient(45deg,var(--blue) 0 10px,#93c5fd 10px 20px);background-size:28px 28px;animation:vtFsMove 1s linear infinite;opacity:.8}
 .vt-fs-prog{height:8px;border-radius:4px;margin-top:8px;background:#e2e8f0;overflow:hidden}
 .vt-fs-prog>div{height:100%;background:var(--blue);border-radius:4px;transition:width .8s ease}
@@ -1710,7 +1715,7 @@ async function init(){
   ]);
   external=data.external||[]; extSet=new Set(external.map(x=>x.domain)); vtRenderExternal();
   panelUrl=data.panel||{}; domains=data.domains||domains; related=data.related||[]; relSet=new Set(related); orphans=data.orphans||{}; owners=data.owners||{}; results=data.results||{};
-  for(const d of related) if(!results[d]) results[d]={status:'unchecked',domain:d}; budget=data.budget||budget; scanners=data.scanners||[]; dbScanOk=!!data.dbscan; fileact=data.fileact||fileact; scans=data.scans||{}; reviews=data.reviews||{}; if(data.vendors?.vendors){ VENDORS=data.vendors.vendors; vendorSrc=data.vendors.source; } alertIds=data.alert_ids||{}; myEmail=data.my_email||''; reviewFrom=data.review_from||reviewFrom; histSites=new Set(data.history||[]); avast=data.avast||{products:[]}; gsb=data.gsb||{enabled:false};
+  for(const d of related) if(!results[d]) results[d]={status:'unchecked',domain:d}; budget=data.budget||budget; scanners=data.scanners||[]; dbScanOk=!!data.dbscan; fileact=data.fileact||fileact; scans=data.scans||{}; reviews=data.reviews||{}; if(data.vendors?.vendors){ VENDORS=data.vendors.vendors; vendorSrc=data.vendors.source; } alertIds=data.alert_ids||{}; myEmail=data.my_email||''; reviewFrom=data.review_from||reviewFrom; histSites=new Set(data.history||[]); avast=data.avast||{products:[]}; gsb=data.gsb||{enabled:false}; infectedSince=data.detected_since||{};
   for(const d in scans) for(const id in scans[d]) if(fsBusy(d,id)) vtFsPoll(d,id);
   vtSet('vt-cnt-all',domains.length);
   vtSyncViewSeg();
@@ -2466,6 +2471,31 @@ function rowHTML(domain,data){
     const dot=dc?'<span class="vt-dot '+dc+'"></span>':'';
     // On the rows: this status is the site's reputation (VirusTotal and the other services), not its files
     badge='<span class="vt-badge '+st+'" title="Reputation of the site address (VirusTotal and the other online services), not a file scan">'+dot+(st==='infected'?'Infected Reputation':(LABELS[st]??st))+'</span>';
+    // For infected/suspicious: show when first detected + VT date if stale
+    if(st==='infected'||st==='suspicious'){
+      // StingyScan: when first detected (from events log — populated after events load)
+      const evTs=infectedSince[domain]||infectedSince['www.'+domain];
+      if(evTs){
+        const pad=n=>String(n).padStart(2,'0');
+        const sinceDate=new Date(evTs*1000);
+        const sinceStr=pad(sinceDate.getDate())+'-'+pad(sinceDate.getMonth()+1)+'-'+sinceDate.getFullYear();
+        const ageSince=Math.floor((Date.now()/1000-evTs)/86400);
+        const sinceAgo=ageSince===0?'today':ageSince===1?'yesterday':ageSince+'d ago';
+        badge+='<div class="vt-status-age warn" title="StingyScan first recorded this status on '+sinceStr+'">Since '+sinceStr+' ('+sinceAgo+')</div>';
+      }
+      // VT's own analysis date — only show if older than 1 day (it's usually today for active scans)
+      if(data?.last_scan){
+        const m=data.last_scan.match(/^(\d{2})-(\d{2})-(\d{4})/);
+        if(m){
+          const vtTs=Date.UTC(+m[3],+m[2]-1,+m[1])/1000;
+          const ageDays=Math.floor((Date.now()/1000-vtTs)/86400);
+          if(ageDays>1){
+            const cls=ageDays>30?'old':'warn';
+            badge+='<div class="vt-status-age '+cls+'" title="VirusTotal last analyzed this URL '+ageDays+' days ago — the verdict may be from an earlier infection">VT last analyzed: '+vtEsc(data.last_scan.slice(0,10))+' ('+ageDays+'d ago)</div>';
+          }
+        }
+      }
+    }
   }
 
   // Dangerous tags
@@ -2692,6 +2722,7 @@ window.vtLoadTrend=async function(){
   vtTrendRange(trRange);
 };
 let evAll=[], evShowAll=false;
+let infectedSince={}; // domain -> first-detected timestamp (from VtSiteLog via allAction)
 window.vtEvShowAll=function(){evShowAll=true; vtRenderEvents();};
 function vtRenderEvents(events){
   if(events) evAll=events;
@@ -4772,10 +4803,22 @@ function vtWhyRowHTML(domain,st){
   const d=results[domain]||{}, e=vtEsca(domain);
   const list=(d.flagged_by||[]).map(s=>{const i=String(s).indexOf(': ');return i>0?[s.slice(0,i),s.slice(i+2)]:[s,''];});
   const close='<a onclick="vtFsClose(\''+e+'\')">Close</a>';
+  // Build vendor-since map from site history (detected + flag entries, oldest first)
+  const hist=siteHist[domain]||[];
+  const vendorSince={};
+  let detectedEnt=null;
+  for(const ent of hist){
+    if(ent.type==='detected'){if(!detectedEnt)detectedEnt=ent; for(const v of(ent.vendors||[]))if(!vendorSince[v])vendorSince[v]=ent.ts;}
+    else if(ent.type==='flag'&&ent.vendor&&!vendorSince[ent.vendor])vendorSince[ent.vendor]=ent.ts;
+  }
+  const detTs=detectedEnt?.ts||(infectedSince[domain]||infectedSince['www.'+domain]||0);
+  const fmtDet=(ts)=>{const pad=n=>String(n).padStart(2,'0'),dt=new Date(ts*1000),days=Math.floor((Date.now()/1000-ts)/86400),ago=days===0?'today':days===1?'yesterday':days+'d ago';return pad(dt.getDate())+'-'+pad(dt.getMonth()+1)+'-'+dt.getFullYear()+' ('+ago+')';};
+  const detBadge=detTs?'<span class="vt-det-badge" title="StingyScan first recorded a flag on this site '+(detectedEnt?.partial?'(partial log data)':'')+' — this date may be earlier than reality if the site was already flagged before scanning started">⚑ First detected: '+fmtDet(detTs)+'</span>':'';
   let h='<div class="vt-fs-head"><strong>VirusTotal</strong>'
     +(list.length?'<span class="bad">flagged by '+list.length+' vendor'+(list.length===1?'':'s')+'</span>':'<span>'+vtEsc(LABELS[st]||st)+'</span>')
     +(d.last_scan?'<span>last checked '+vtEsc(d.last_scan)+'</span>':'')
     +(list.length?'<span>review requested at '+list.filter(([v])=>reviews[domain]?.[v]).length+' of '+list.length+'</span>':'')
+    +detBadge
     +'<span class="sp"></span><a href="https://www.virustotal.com/gui/domain/'+vtEsc(domain)+'/detection" target="_blank" rel="noopener">Full report ↗</a> · '+close+'</div>';
   h+=extNoteHTML(domain)+faHandledHTML(domain);
   // Only for a red or orange site: for a clean one the explanation is not needed
@@ -4798,7 +4841,7 @@ function vtWhyRowHTML(domain,st){
       +'Turned down? Click <em>denied</em> (with the reason). Clicked by mistake? <em>undo</em>.</div>';
     h+='<table class="vt-fs-tbl vt-why-tbl"><thead><tr><th>Vendor</th><th>Verdict</th><th>Ask for a review</th></tr></thead><tbody>'
       +'<tr class="vt-why-grp"><td colspan="3">VirusTotal vendors <span>'+(list.length?list.length+tot+' flag this site':'none'+tot+' flags this site')+'</span></td></tr>'
-      +(list.length?list.map(([v,r])=>'<tr'+(reviews[domain]?.[v]?' class="asked'+(reviews[domain][v].confirmed_at?' confirmed':'')+'\"':'')+'><td>'+vtEsc(v)+'</td><td>'+vtEsc(r)+'</td><td>'+vtFpLink(v,domain)+'</td></tr>').join('')
+      +(list.length?list.map(([v,r])=>{const sinceTs=vendorSince[v];const sinceHtml=sinceTs?'<span class="vt-vsince">since '+fmtDet(sinceTs)+'</span>':'';return '<tr'+(reviews[domain]?.[v]?' class="asked'+(reviews[domain][v].confirmed_at?' confirmed':'')+'\"':'')+'><td>'+vtEsc(v)+'</td><td>'+vtEsc(r)+sinceHtml+'</td><td>'+vtFpLink(v,domain)+'</td></tr>';}).join('')
         :'<tr><td colspan="3" class="hint">No VirusTotal vendor flags this site'+(d.last_scan?' (report of '+vtEsc(d.last_scan)+')':'')+'.</td></tr>')
       +(extra?'<tr class="vt-why-grp"><td colspan="3">Extra services <span>switched on in Settings</span></td></tr>'+extra:'')
       +'</tbody></table>';
@@ -4843,6 +4886,7 @@ window.vtLoadSiteHist=async function(domain){
   if(r&&Array.isArray(r.history)){siteHist[domain]=r.history; if(r.history.length) histSites.add(domain);}
   const el=document.getElementById('vtsh-'+rid(domain));
   if(el) el.innerHTML=vtSiteHistHTML(domain);
+  if(fsOpen[domain]==='vt') vtFsRefresh(domain); // re-render head with vendor-since data
 };
 let avChecking={};
 /** Google Safe Browsing as its own vendor row in the details: official API, checked live and every night */

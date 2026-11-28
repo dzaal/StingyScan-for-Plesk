@@ -284,11 +284,12 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-dlinks a img{display:block;border-radius:2px}
 .vt-dlinks a.done{background:var(--green,#16a34a);border-color:var(--green,#16a34a);color:#fff}
 .vt-score{display:flex;align-items:center;gap:7px}
-.vt-sbar{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;min-width:50px}
-.vt-sbar-fill{height:100%;border-radius:3px}
-.vt-sbar-fill.infected{background:var(--red)}.vt-sbar-fill.clean{background:var(--green)}
+.vt-sbar{flex:1;height:10px;background:var(--border);border-radius:5px;overflow:hidden;min-width:60px}
+.vt-sbar-fill{height:100%;border-radius:5px;transition:width .3s}
+.vt-sbar-fill.clean{background:var(--green)}
 .vt-snum{font-size:12px;font-weight:600;min-width:38px;text-align:right;color:var(--muted)}
-.vt-snum.infected{color:var(--red);font-size:13px}
+.vt-snum.infected{color:var(--red);font-size:16px;font-weight:800;letter-spacing:-.5px}
+.vt-snum.suspicious{color:#d97706;font-size:16px;font-weight:800;letter-spacing:-.5px}
 .vt-snum.clean{color:var(--green)}
 .vt-row-btn{padding:4px 9px;border-radius:5px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .vt-row-btn:hover:not(:disabled){color:var(--blue);border-color:var(--blue-border);background:var(--blue-bg)}
@@ -453,10 +454,18 @@ tr.vt-grp-c.closed .vt-grp-caret{transform:rotate(-90deg)}
 .vt-seg button.on{background:#2563eb;color:#fff}
 
 .vt-tr-tiles{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
-.vt-usage{margin-bottom:16px}
-.vt-us-row{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch}
+.vt-tr-grid{display:grid;grid-template-columns:10fr 2fr;gap:16px;align-items:start}
+.vt-tr-main{display:flex;flex-direction:column;gap:16px}
+.vt-usage{margin-bottom:0}
+.vt-us-row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.vt-us-col{display:flex;flex-direction:column;gap:14px;flex:1;min-width:200px}
 .vt-us-svc{border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:flex;flex-direction:column;gap:10px;min-width:170px}
-.vt-us-vt{background:linear-gradient(135deg,#eff6ff 0%,#fff 70%);border-color:#dbe5f5}
+.vt-us-vt{background:linear-gradient(135deg,#eff6ff 0%,#fff 70%);border-color:#dbe5f5;flex-shrink:0}
+.vt-tr-side .vt-us-row{flex-direction:column}
+.vt-tr-side .vt-us-col{min-width:0;flex:none;width:100%}
+.vt-tr-side .vt-us-vt{flex-shrink:1}
+.vt-tr-side .vt-us-vt .vt-us-rings{flex-direction:column;gap:14px;align-items:center;flex-wrap:nowrap}
+.vt-tr-legend i.bar{height:10px;border-top:none;border-radius:2px}
 .vt-us-head{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--heading)}
 .vt-us-head img{border-radius:5px;object-fit:contain}
 .vt-us-dot{width:22px;height:22px;border-radius:6px;background:#ede9fe;color:#5b21b6;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
@@ -472,10 +481,10 @@ tr.vt-grp-c.closed .vt-grp-caret{transform:rotate(-90deg)}
 .vt-us-sub strong{color:var(--heading)}
 .vt-us-meta strong{color:var(--heading)}
 .vt-bc-arc.svc{stroke:#7c3aed}
-.vt-tr-tile{border:1px solid var(--border);border-radius:8px;padding:10px 14px;min-width:150px}
-.vt-tr-tile .l{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.vt-tr-tile .v{font-size:22px;font-weight:800;margin-top:2px}
-.vt-tr-tile .d{font-size:12px;color:var(--muted)}
+.vt-tr-tile{border:1px solid var(--border);border-radius:10px;padding:10px 14px 12px;min-width:150px}
+.vt-tr-tile .l{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#fff;padding:2px 10px;border-radius:99px;margin-bottom:6px}
+.vt-tr-tile .v{font-size:24px;font-weight:800;line-height:1.1}
+.vt-tr-tile .d{font-size:12px;color:var(--muted);margin-top:1px}
 .vt-tr-tile .d.up{color:#b91c1c}.vt-tr-tile .d.down{color:#15803d}
 .vt-tr-legend{display:flex;gap:8px;font-size:12px;color:var(--text);margin-bottom:4px;flex-wrap:wrap;align-items:center}
 .vt-tr-legend button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--border);border-radius:12px;color:var(--text)}
@@ -488,6 +497,8 @@ tr.vt-grp-c.closed .vt-grp-caret{transform:rotate(-90deg)}
 .vt-tr-chart svg{display:block;width:100%;overflow:visible}
 .vt-tr-title{font-size:13px;font-weight:600;margin:16px 0 4px}
 .vt-tr-tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.15);padding:8px 10px;font-size:12px;line-height:1.5;display:none;z-index:50;min-width:150px}
+.vt-chg-bar{transition:transform .45s cubic-bezier(.34,1.56,.64,1);}
+#vt-chg-mavg{transition:opacity .3s;}
 .vt-tr-tip b{display:block;margin-bottom:2px}
 .vt-tr-tip .row{display:flex;justify-content:space-between;gap:14px}
 .vt-tr-tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
@@ -973,29 +984,35 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 
   <!-- Statistics -->
   <div class="vt-panel" id="vtpanel-trend">
-    <div class="vt-card vt-usage" style="max-width:100%">
-      <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">API usage today <span class="hint" style="font-weight:400" id="vt-us-sub"></span></h3>
-      <div class="vt-us-row" id="vt-us-row"><span class="hint">Loading…</span></div>
-    </div>
-    <div class="vt-card" style="max-width:100%">
-      <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="vt-tr-h">Infections on this server</span>
-        <span class="hint" style="font-weight:400" id="vt-tr-sub"></span>
-        <span style="flex:1"></span>
-        <span class="vt-seg" id="vt-tr-range">
-          <button data-d="30" onclick="vtTrendRange(30)">1 month</button><button data-d="61" onclick="vtTrendRange(61)">2 months</button><button data-d="92" onclick="vtTrendRange(92)">3 months</button>
-        </span>
-      </h3>
-      <div class="vt-tr-tiles" id="vt-tr-tiles"></div>
-      <div class="vt-tr-legend" id="vt-tr-legend" role="group" aria-label="Lines in the chart"></div>
-      <div class="vt-tr-chart" id="vt-tr-lines"></div>
-      <div class="vt-tr-title">Sites cleaned per day <span class="hint">(infected or suspicious, then clean again)</span></div>
-      <div class="vt-tr-chart" id="vt-tr-bars"></div>
-      <div class="vt-tr-tip" id="vt-tr-tip"></div>
-      <div class="vt-fs-note" id="vt-tr-note"></div>
-      <details class="vt-tr-table"><summary>Show as table</summary><div id="vt-tr-table"></div></details>
-      <div class="vt-ev-wrap">
-        <div class="vt-tr-title">Recent status changes <span class="hint">(per site, newest first)</span></div>
-        <div id="vt-ev-list"><span class="hint">Loading…</span></div>
+    <div class="vt-tr-grid">
+      <div class="vt-tr-main">
+        <div class="vt-card" style="max-width:100%">
+          <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="vt-tr-h">Infections on this server</span>
+            <span class="hint" style="font-weight:400" id="vt-tr-sub"></span>
+            <span style="flex:1"></span>
+            <span class="vt-seg" id="vt-tr-range">
+              <button data-d="30" onclick="vtTrendRange(30)">1 month</button><button data-d="61" onclick="vtTrendRange(61)">2 months</button><button data-d="92" onclick="vtTrendRange(92)">3 months</button>
+            </span>
+          </h3>
+          <div class="vt-tr-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Daily changes in site health <span class="hint" id="vt-chg-sub" style="font-weight:400;font-size:12px"></span><div class="vt-tr-legend" id="vt-tr-bars-legend" style="margin-bottom:0;margin-left:4px" role="group" aria-label="Bar chart series"></div></div>
+          <div class="vt-tr-chart" id="vt-tr-bars"></div>
+          <div class="vt-tr-tiles" id="vt-tr-tiles"></div>
+          <div class="vt-tr-legend" id="vt-tr-legend" role="group" aria-label="Lines in the chart"></div>
+          <div class="vt-tr-chart" id="vt-tr-lines"></div>
+          <div class="vt-tr-tip" id="vt-tr-tip"></div>
+          <div class="vt-fs-note" id="vt-tr-note"></div>
+          <details class="vt-tr-table"><summary>Show as table</summary><div id="vt-tr-table"></div></details>
+          <div class="vt-ev-wrap">
+            <div class="vt-tr-title">Recent status changes <span class="hint">(per site, newest first)</span></div>
+            <div id="vt-ev-list"><span class="hint">Loading…</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="vt-tr-side">
+        <div class="vt-card vt-usage" style="max-width:100%">
+          <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">API usage <span class="hint" style="font-weight:400" id="vt-us-sub"></span></h3>
+          <div class="vt-us-row" id="vt-us-row"><span class="hint">Loading…</span></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1700,6 +1717,7 @@ async function init(){
   updateBudget(); renderTable(); updateCounts(); vtRenderExternal();
   vndLoaded=true; vtVendorsRender(); // the scan results are in: draw the vendor list (and its badges) now
   vtLoadProgress(100,'Ready');
+  vtLoadPwned(); // load in background so clean-site health bars can reflect pwned admin counts
 
   if(!cfg.has_key||cfg.api_key_invalid) document.getElementById('vt-api-warning').style.display='flex';
   loadSettingsForm(cfg); // also rebuilds TOC with dynamic sections
@@ -2190,18 +2208,17 @@ window.vtOrphanSort=function(col){
   else orphSort={col,dir:(col==='size'||col==='tables')?'desc':'asc'};
   vtRenderOrphans();
 };
-// Its own keyword search; the search box of the site list applies here too
+// Its own keyword search; independent of the main dashboard search box
 window.vtOrphanFilter=function(){
   const q=(document.getElementById('vt-orph-q')?.value||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const g=(document.getElementById('vt-search')?.value||'').toLowerCase();
   let shown=0, all=0;
   document.querySelectorAll('#vt-tbody-rel tr[data-domain]').forEach(row=>{
     all++;
-    const ok=(!g||row.dataset.domain.includes(g))&&q.every(w=>row.dataset.q.includes(w));
+    const ok=q.every(w=>row.dataset.q.includes(w));
     row.style.display=ok?'':'none'; if(ok) shown++;
   });
   const el=document.getElementById('vt-orph-shown');
-  if(el) el.textContent=(q.length||g)?shown+' of '+all+' shown'+(g?' (also filtered by the site list search: '+g+')':''):'';
+  if(el) el.textContent=q.length?shown+' of '+all+' shown':'';
 };
 // ClamAV scan of an orphan database: runs in the background on the server; the Scan Monitor follows it every second
 const dbPolls={};
@@ -2333,7 +2350,14 @@ function sortedDomains(list){
   return [...(list||domains)].sort((a,b)=>{
     if(sortCol==='domain') return sortDir==='asc'?a.localeCompare(b,undefined,{sensitivity:'base'}):b.localeCompare(a,undefined,{sensitivity:'base'});
     if(sortCol==='score'){
-      const va=results[a]?.malicious??-1, vb=results[b]?.malicious??-1;
+      const scoreVal=dom=>{
+        const r=results[dom]; if(!r) return -1;
+        if(r.malicious>0) return 1000+r.malicious;
+        const pc=(pw?.sites?.[dom]||[]).filter(a=>pwBad(a.email)).length;
+        if((r.suspicious??0)>0) return 100+pc; // suspicious: sort by pwned admins
+        return -(100-pc*20); // clean: -100 (healthy) to 0 (5+ pwned)
+      };
+      const va=scoreVal(a),vb=scoreVal(b);
       return sortDir==='asc'?va-vb:vb-va;
     }
     if(sortCol==='lastscan'){
@@ -2483,16 +2507,37 @@ function rowHTML(domain,data){
     +'<a href="https://'+vtEsc(domain)+'" target="_blank" rel="noopener" title="Open the website" aria-label="Open the website">'+ICO.site+'</a>'
     +'<a href="https://www.virustotal.com/gui/domain/'+vtEsc(domain)+'/detection" target="_blank" rel="noopener" title="VirusTotal report" aria-label="VirusTotal report"><img src="'+BRAND_IMG+'virustotal.png" alt="" width="14" height="14"></a>'
     +(panelUrl[domain]?'<a href="'+vtEsc(panelUrl[domain])+'" target="_blank" rel="noopener" title="Open this site in Plesk (Websites &amp; Domains)" aria-label="Open in Plesk">'+ICO.panel+'</a>':'')
-    +'<a href="#" data-copy="'+vtEsc(domain)+'" onclick="return vtCopyDomain(this)" title="Copy the domain name" aria-label="Copy the domain name">'+ICO.copy+'</a></span>'+ipHtml;
+    +'<a href="#" data-copy="'+vtEsc(domain)+'" onclick="return vtCopyDomain(this)" title="Copy the domain name" aria-label="Copy the domain name">'+ICO.copy+'</a>'
+    +(scIsAdmin&&!extSet.has(domain)?'<a onclick="vtAdminClick(\''+vtEsca(domain)+'\')" title="Admin accounts — click to open" aria-label="Admin accounts">'+ICO.users+'</a>':'')
+    +'</span>'+ipHtml;
 
   if(relSet.has(domain)) domainCell+=orphanInfoHTML(domain);
 
   let score='<span style="color:var(--muted)">—</span>';
   if(data?.malicious!==undefined&&data?.total!==undefined){
-    const pct=data.total>0?Math.round(data.malicious/data.total*100):0;
-    const c=data.malicious>0?'infected':'clean';
-    const scoreNum=data.malicious>0?'<strong>'+data.malicious+'</strong>/'+data.total:data.malicious+'/'+data.total;
-    score='<div class="vt-score"><div class="vt-sbar"><div class="vt-sbar-fill '+c+'" style="width:'+pct+'%"></div></div><span class="vt-snum '+c+'">'+scoreNum+'</span></div>';
+    const isSusp=data.malicious===0&&(data.suspicious??0)>0;
+    const scoreCount=data.malicious>0?data.malicious:(data.suspicious??0);
+    const c=data.malicious>0?'infected':isSusp?'suspicious':'clean';
+    let pct,fillCol,scoreNum,scoreClass=c;
+    if(c==='clean'||c==='suspicious'){
+      // Health bar: 100% minus 20% per pwned admin account (same for clean and suspicious)
+      const pwnedCount=(pw?.sites?.[domain]||[]).filter(a=>pwBad(a.email)).length;
+      pct=Math.max(0,100-pwnedCount*20);
+      if(c==='clean'){
+        fillCol='#16a34a';
+      }else{
+        fillCol=pwnedCount>=4?'#92400e':pwnedCount>=2?'#b45309':'#d97706';
+      }
+      scoreNum='<strong>'+pct+'%</strong>';
+    }else{
+      // Infected: scale capped at 10 detections = 100% full — 1 hit already alarming
+      pct=scoreCount>0?Math.min(100,Math.round(scoreCount/10*100)):0;
+      fillCol=data.malicious>=6?'#7f1d1d':data.malicious>=3?'#b91c1c':'#ef4444';
+      scoreNum='<strong>'+scoreCount+'</strong><span style="font-size:11px;font-weight:600;opacity:.7">/'+data.total+'</span>';
+    }
+    const fillStyle=' style="width:'+pct+'%;background:'+fillCol+'"';
+    score='<div class="vt-score"><div class="vt-sbar"><div class="vt-sbar-fill '+c+'"'+fillStyle+'></div></div>'
+      +(scoreNum?'<span class="vt-snum '+scoreClass+'">'+scoreNum+'</span>':'')+'</div>';
     const avFlag=(avast.products||[]).some(pr=>avast.results?.[domain]?.[pr.id]?.findings?.length)||!!(gsb.enabled&&gsb.results?.[domain]?.threats?.length);
     const flagged=data.malicious>0||st==='suspicious'||(data.flagged_by||[]).length||avFlag;
     const fsOn=scanners.length&&!relSet.has(domain)&&!extSet.has(domain);
@@ -2546,14 +2591,56 @@ const TR_COL={infected:'#d03b3b',suspicious:'#d08a00',clean:'#2f8f5b',cleaned:'#
 let trDays=[], trRange=+localStorage.getItem('vt_tr_range')||61, trPin=null; // 2 months by default
 // Lines in the chart: click one in the legend to hide or show it; the scale follows the visible lines
 const TR_SERIES=[['infected','Infected'],['suspicious','Suspicious'],['clean','Clean sites']];
-let trShow=(()=>{try{return Object.assign({infected:true,suspicious:true,clean:true},JSON.parse(localStorage.getItem('vt_tr_show')||'{}'));}catch(e){return {infected:true,suspicious:true,clean:true};}})();
+let trShow={infected:true,suspicious:true,clean:true};
 let trLog=localStorage.getItem('vt_tr_log')!=='0'; // logarithmic scale by default: the small red line stays readable next to the clean sites
-window.vtTrendLog=function(on){trLog=!!on; localStorage.setItem('vt_tr_log',on?'1':'0'); vtTrendDraw();};
+window.vtTrendLog=function(on){
+  if(!!on===trLog) return;
+  const prev=_trendCtx;
+  trLog=!!on; localStorage.setItem('vt_tr_log',on?'1':'0');
+  if(prev) _animateLinesScale(prev); else vtTrendDraw(true);
+};
 window.vtTrendToggle=function(k){
   trShow[k]=!trShow[k];
-  if(!TR_SERIES.some(([x])=>trShow[x])) trShow[k]=true; // never all off
-  localStorage.setItem('vt_tr_show',JSON.stringify(trShow));
-  vtTrendDraw();
+  if(!TR_SERIES.some(([x])=>trShow[x])) trShow[k]=true;
+  vtTrendDraw(true);
+};
+let chgShow={worse:true,better:true,mavg:true};
+let _chgState=null, _chgAnimId=null;
+let _trendCtx=null, _linesAnimId=null;
+function _chgAnimateMa(fromMa,toMa){
+  if(_chgAnimId) cancelAnimationFrame(_chgAnimId);
+  const el=document.getElementById('vt-chg-mavg'); if(!el||!_chgState) return;
+  const {xFn,yscFn,mid2}=_chgState;
+  const dur=480, t0=performance.now();
+  const ease=t=>t<.5?2*t*t:-1+(4-2*t)*t;
+  (function frame(now){
+    const p=ease(Math.min(1,(now-t0)/dur));
+    const d=fromMa.map((f,i)=>(i?'L':'M')+xFn(i).toFixed(1)+' '+(mid2-yscFn(f+(toMa[i]-f)*p)).toFixed(1)).join(' ');
+    el.querySelectorAll('path').forEach(path=>path.setAttribute('d',d));
+    if(p<1) _chgAnimId=requestAnimationFrame(frame);
+  })(t0);
+}
+window.vtChgToggle=function(k){
+  chgShow[k]=!chgShow[k];
+  if(!['worse','better','mavg'].some(x=>chgShow[x])) chgShow[k]=true;
+  // Update legend buttons without full re-render
+  document.querySelectorAll('#vt-tr-bars-legend button[data-k]').forEach(btn=>{ btn.className=chgShow[btn.dataset.k]?'':'off'; });
+  if(!_chgState){ vtTrendDraw(); return; }
+  if(k==='better'||k==='worse'){
+    // Animate bars in/out via CSS scaleY
+    document.querySelectorAll('#vt-tr-bars .vt-chg-bar.'+k).forEach(el=>{ el.style.transform=chgShow[k]?'scaleY(1)':'scaleY(0)'; });
+    // Recompute MA excluding the deselected series and animate the line
+    const {chgDays,mavg7:curMa}=_chgState;
+    const newMa=chgDays.map((_,i)=>{
+      const sl=chgDays.slice(Math.max(0,i-6),i+1);
+      return sl.reduce((a,d)=>a+(chgShow.better?d.better:0)-(chgShow.worse?d.worse:0),0)/sl.length;
+    });
+    _chgAnimateMa(curMa,newMa);
+    _chgState.mavg7=[...newMa];
+  } else {
+    const el=document.getElementById('vt-chg-mavg');
+    if(el) el.style.opacity=chgShow.mavg?'1':'0';
+  }
 };
 // ── Statistics: API usage today (VirusTotal large, then every other online service that is switched on) ──
 function vtUsRing(pct,cls,num,name,sub){
@@ -2575,6 +2662,7 @@ window.vtLoadUsage=async function(){
     +vtUsRing((mm-mu)/mm*100,'manual',mm-mu,'Manual left','of '+mm+' (rescans)')
     +vtUsRing(q/500*100,'quota',q,'VT quota','of 500 (this API key)')
     +'</div><div class="vt-us-meta">Limit <strong>'+lim+'</strong> requests a day · '+vtEsc(b.date||'')+' · resets at midnight UTC</div></div>';
+  let col='';
   for(const s of (b.services||[])){
     const logo=US_LOGO[s.key]?'<img src="'+BRAND_IMG+US_LOGO[s.key]+'.png" alt="" width="22" height="22">':'<span class="vt-us-dot">'+vtEsc(s.name.charAt(0))+'</span>';
     // "Today" starts at 00:00 server time (AVG, Avast, Google) or 00:00 UTC (the breach check, like its limit)
@@ -2583,10 +2671,11 @@ window.vtLoadUsage=async function(){
     const big=s.limit
       ?vtUsRing(s.calls/s.limit*100,'svc',s.calls,'Today',since+' · of '+s.limit).replace(/<\/div><\/div>$/,'</div>'+yest+'</div>')
       :'<div class="vt-us-cell"><div class="vt-us-num">'+s.calls+'</div><div class="vt-us-name">Today</div><div class="vt-us-sub">'+since+'</div>'+yest+'</div>';
-    h+='<div class="vt-us-svc"><div class="vt-us-head">'+logo+'<strong>'+vtEsc(s.name)+'</strong></div>'
+    col+='<div class="vt-us-svc"><div class="vt-us-head">'+logo+'<strong>'+vtEsc(s.name)+'</strong></div>'
       +'<div class="vt-us-rings">'+big+'</div>'
       +'<div class="vt-us-meta">'+vtEsc(s.what)+(s.rpm?' · at most '+s.rpm+' a minute':'')+'</div></div>';
   }
+  if(col) h+='<div class="vt-us-col">'+col+'</div>';
   row.innerHTML=h;
   vtSet('vt-us-sub',((b.services||[]).length?'VirusTotal and the other online services that are switched on':'VirusTotal (no other online services are switched on)')
     +(b.server_time?' · server time '+b.server_time+' '+(b.server_tz||''):''));
@@ -2599,8 +2688,8 @@ window.vtLoadTrend=async function(){
   ]);
   trDays=r?.days||[];
   document.getElementById('vt-tr-h').textContent=r?.scope==='own'?'Infections on your sites':'Infections on this server';
-  vtTrendRange(trRange);
   vtRenderEvents(ev?.events||[]);
+  vtTrendRange(trRange);
 };
 let evAll=[], evShowAll=false;
 window.vtEvShowAll=function(){evShowAll=true; vtRenderEvents();};
@@ -2645,7 +2734,33 @@ window.vtTrendRange=function(n){
 };
 function trNice(max){for(const s of [1,2,5,10,20,25,50,100,200,250,500,1000]){if(max/s<=5)return s;}return Math.ceil(max/5);}
 function trDate(iso,long){const p=iso.split('-');return long?p[2]+'-'+p[1]+'-'+p[0]:p[2]+'-'+p[1];}
-function vtTrendDraw(){
+function _animateLinesScale(ctx){
+  if(_linesAnimId) cancelAnimationFrame(_linesAnimId);
+  const {days,x,y1:oldY1,n,B1,T}=ctx;
+  const vis=TR_SERIES.filter(([k])=>trShow[k]).map(([k])=>k);
+  const max1=Math.max(5,...days.map(d=>Math.max(0,...vis.map(k=>+d[k]||0))));
+  let newY1;
+  if(trLog){
+    const TK=[0,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000];
+    const top=TK.find(v=>v>=max1)||max1, lt=Math.log10(1+top);
+    newY1=v=>B1-(Math.log10(1+Math.max(0,v))/lt)*(B1-T);
+  } else {
+    const st=trNice(max1), top=Math.max(st,Math.ceil(max1/st)*st);
+    newY1=v=>B1-(Math.max(0,v)/top)*(B1-T);
+  }
+  const dur=400, t0=performance.now();
+  const ease=t=>t<.5?2*t*t:-1+(4-2*t)*t;
+  (function frame(now){
+    const p=ease(Math.min(1,(now-t0)/dur));
+    for(const k of vis){
+      const pts=days.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+(oldY1(+d[k]||0)+(newY1(+d[k]||0)-oldY1(+d[k]||0))*p).toFixed(1)).join(' ');
+      document.querySelectorAll('#vt-tr-lines path[data-k="'+k+'"]').forEach(el=>el.setAttribute('d',pts));
+    }
+    if(p<1) _linesAnimId=requestAnimationFrame(frame);
+    else { _linesAnimId=null; vtTrendDraw(true); }
+  })(t0);
+}
+function vtTrendDraw(onlyLines){
   // Clean sites in the chart = every site that is not flagged, counted at today's number of sites. Earlier days
   // may have counted fewer sites (WordPress sites only, or sites not checked yet); the recorded number is in the tooltip.
   const nowTotal=+(trDays[trDays.length-1]?.total)||0;
@@ -2660,14 +2775,23 @@ function vtTrendDraw(){
   const first=days[0], last=days[days.length-1];
   const sum=k=>days.reduce((a,d)=>a+(+d[k]||0),0);
   const delta=k=>{const v=(+last[k]||0)-(+first[k]||0);return '<div class="d '+(v>0?'up':v<0?'down':'')+'">'+(v>0?'+':'')+v+' since '+trDate(first.date)+'</div>';};
-  tiles.innerHTML=
-    '<div class="vt-tr-tile"><div class="l">Infected now</div><div class="v">'+last.infected+'</div>'+delta('infected')+'</div>'
-   +'<div class="vt-tr-tile"><div class="l">Suspicious now</div><div class="v">'+last.suspicious+'</div>'+delta('suspicious')+'</div>'
-   +'<div class="vt-tr-tile"><div class="l">Cleaned in this period</div><div class="v">'+sum('cleaned')+'</div><div class="d">sites</div></div>'
-   +'<div class="vt-tr-tile"><div class="l">Clean sites now</div><div class="v">'+last.clean_rec+'</div><div class="d">of '+last.total+'</div></div>';
-  document.getElementById('vt-tr-sub').textContent=trDate(first.date,1)+' to '+trDate(last.date,1);
+  const tile=(col,label,val,subHtml)=>'<div class="vt-tr-tile" style="border-top:3px solid '+col+'">'
+    +'<div class="l" style="background:'+col+'">'+label+'</div>'
+    +'<div class="v" style="color:'+col+'">'+val+'</div>'
+    +(subHtml||'')+'</div>';
+  if(!onlyLines){
+    tiles.innerHTML=
+      tile(TR_COL.infected,'Infected now',last.infected,delta('infected'))
+     +tile(TR_COL.suspicious,'Suspicious now',last.suspicious,delta('suspicious'))
+     +tile(TR_COL.clean,'Cleaned this period',sum('cleaned'),'<div class="d">in '+trDate(first.date,1)+' – '+trDate(last.date,1)+'</div>')
+     +tile(TR_COL.clean,'Clean sites now',last.clean_rec,'<div class="d">of '+last.total+' sites</div>');
+    const extCount=extSet.size;
+    document.getElementById('vt-tr-sub').innerHTML=
+      trDate(first.date,1)+' to '+trDate(last.date,1)
+      +(last.total?' · <span style="font-weight:500">'+last.total+' hosted</span>'+(extCount?' + <span style="font-weight:500">'+extCount+' external</span>':''):'');
+  }
   const demo=days.filter(d=>d.demo);
-  document.getElementById('vt-tr-note').innerHTML=demo.length
+  if(!onlyLines) document.getElementById('vt-tr-note').innerHTML=demo.length
     ?'<strong>Demo data:</strong> the days up to '+trDate(demo[demo.length-1].date,1)+' (shaded) are made-up example figures. Real totals replace them day by day.'
     :'Totals are saved once a day, by the nightly scan and when you open the dashboard.';
 
@@ -2712,7 +2836,9 @@ function vtTrendDraw(){
   const endY={}; ends.forEach(e=>endY[e.k]=e.y);
   const endLbl=(k,name)=>trShow[k]?'<circle cx="'+x(n-1)+'" cy="'+y1(+last[k]||0)+'" r="4" fill="'+TR_COL[k]+'" stroke="'+TR_COL.surface+'" stroke-width="2"/>'
      +'<text x="'+(x(n-1)-10)+'" y="'+(endY[k]+4)+'" font-size="11" fill="#333" text-anchor="end" paint-order="stroke" stroke="'+TR_COL.surface+'" stroke-width="3">'+name+' '+last[k]+'</text>':'';
-  const line=(k,dash)=>trShow[k]?'<path d="'+path(k)+'" fill="none" stroke="'+TR_COL[k]+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="6 4"':'')+'/>':'';
+  const line=(k,dash)=>trShow[k]?
+    '<path data-k="'+k+'" d="'+path(k)+'" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".85"'+(dash?' stroke-dasharray="6 4"':'')+'/>'+
+    '<path data-k="'+k+'" d="'+path(k)+'" fill="none" stroke="'+TR_COL[k]+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="6 4"':'')+'/>':'';
   document.getElementById('vt-tr-lines').innerHTML='<svg viewBox="0 0 '+W+' '+H1+'" height="'+H1+'" role="img" aria-label="Infected and suspicious sites per day">'
     +shade(B1)+ya.h+xticks(B1)
     +(trShow.infected?'<path d="'+area('infected')+'" fill="'+TR_COL.infected+'" opacity=".1"/>':'')
@@ -2721,21 +2847,138 @@ function vtTrendDraw(){
     +'<g id="vt-tr-dots"></g>'
     +'<line id="vt-tr-x1" y1="'+T+'" y2="'+B1+'" stroke="#9ca3af" stroke-width="1" style="display:none"/>'
     +'<rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B1-T)+'" fill="transparent"/></svg>';
+  _trendCtx={days,x,y1,n,W,L,R,T,H1,B1};
 
-  // Bars: sites cleaned per day
-  const H2=130, B2=H2-24, max2=Math.max(3,...days.map(d=>+d.cleaned||0));
-  const yb=yaxis(max2,B2), y2=v=>B2-(v/yb.top)*(B2-T);
-  const bar=(i,v)=>{if(!v)return '';const h=B2-y2(v),r=Math.min(4,h/2,bw/2),x0=x(i)-bw/2,y0=y2(v);
-    return '<path d="M'+x0+' '+B2+' V'+(y0+r)+' Q'+x0+' '+y0+' '+(x0+r)+' '+y0+' H'+(x0+bw-r)+' Q'+(x0+bw)+' '+y0+' '+(x0+bw)+' '+(y0+r)+' V'+B2+' Z" fill="'+TR_COL.cleaned+'"/>';};
-  document.getElementById('vt-tr-bars').innerHTML='<svg viewBox="0 0 '+W+' '+H2+'" height="'+H2+'" role="img" aria-label="Sites cleaned per day">'
-    +shade(B2)+yb.h+xticks(B2)+days.map((d,i)=>bar(i,+d.cleaned||0)).join('')
-    +'<line id="vt-tr-x2" y1="'+T+'" y2="'+B2+'" stroke="#9ca3af" stroke-width="1" style="display:none"/>'
-    +'<rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B2-T)+'" fill="transparent"/></svg>';
+  // ── Health-change bars: event-based, two-sided ──────────────
+  // Classify transitions by rank change: clean=0, suspicious=1, infected=2
+  const EVRANK={clean:0,suspicious:1,infected:2};
+  const evIsWorse=(f,t)=>t!=='gone'&&(EVRANK[t]??-1)>(EVRANK[f]??-1);
+  const evIsBetter=(f,t)=>t!=='gone'&&EVRANK[f]!==undefined&&EVRANK[t]!==undefined&&EVRANK[t]<EVRANK[f];
+  const evByDate={};
+  for(const e of evAll){
+    if(!e.ts||!e.from||!e.to) continue;
+    const eDate=new Date(e.ts*1000).toISOString().slice(0,10);
+    if(!evByDate[eDate]) evByDate[eDate]={worse:0,better:0,wEvs:[],bEvs:[]};
+    if(evIsWorse(e.from,e.to)){evByDate[eDate].worse++;evByDate[eDate].wEvs.push(e);}
+    else if(evIsBetter(e.from,e.to)){evByDate[eDate].better++;evByDate[eDate].bEvs.push(e);}
+  }
+  // For demo days: synthesise worse/better from day-to-day deltas in trDays snapshot
+  const chgDays=days.map((d,i)=>{
+    if(d.demo&&i>0){
+      const p=days[i-1];
+      const dInfUp=Math.max(0,(+d.infected||0)-(+p.infected||0));
+      const dSuspUp=Math.max(0,(+d.suspicious||0)-(+p.suspicious||0));
+      const dInfDn=Math.max(0,(+p.infected||0)-(+d.infected||0));
+      const dSuspDn=Math.max(0,(+p.suspicious||0)-(+d.suspicious||0));
+      const cleaned=+d.cleaned||0;
+      return {date:d.date,demo:true,
+        worse:dInfUp+dSuspUp,
+        better:Math.max(dInfDn,cleaned)+dSuspDn,
+        wEvs:[],bEvs:[]};
+    }
+    return {date:d.date,demo:!!d.demo,
+      worse:evByDate[d.date]?.worse||0,better:evByDate[d.date]?.better||0,
+      wEvs:evByDate[d.date]?.wEvs||[],bEvs:evByDate[d.date]?.bEvs||[]};
+  });
+  // 7-day moving average of (better − worse): positive = improving trend, negative = worsening
+  const mavg7=chgDays.map((_,i)=>{
+    const sl=chgDays.slice(Math.max(0,i-6),i+1);
+    return sl.reduce((a,d)=>a+d.better-d.worse,0)/sl.length;
+  });
+  const totalWorse=chgDays.reduce((a,d)=>a+d.worse,0);
+  const totalBetter=chgDays.reduce((a,d)=>a+d.better,0);
+  const subEl=document.getElementById('vt-chg-sub');
+  if(subEl) subEl.textContent='First appearances excluded · '+totalWorse+' worsened, '+totalBetter+' improved';
 
-  // Hover: one crosshair over both charts, with a tooltip
+  // Layout: improved bars go UP (above zero), worsened bars go DOWN (below zero)
+  const H2=220, B2=H2-20, mid2=(T+B2)/2, halfH2=mid2-T;
+  const maxV=Math.max(3,...chgDays.map(d=>Math.max(d.worse,d.better)));
+  const ysc=v=>halfH2*Math.min(1,v/maxV);
+  // Y-axis grid (symmetric)
+  const ystep=maxV<=4?1:maxV<=8?2:Math.ceil(maxV/4);
+  let yGridH='';
+  for(let v=ystep;v<=maxV;v+=ystep){
+    const ya=mid2-ysc(v), yb=mid2+ysc(v);
+    yGridH+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+ya.toFixed(1)+'" y2="'+ya.toFixed(1)+'" stroke="'+TR_COL.grid+'" stroke-width="1"/>'
+      +'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yb.toFixed(1)+'" y2="'+yb.toFixed(1)+'" stroke="'+TR_COL.grid+'" stroke-width="1"/>'
+      +'<text x="'+(L-6)+'" y="'+(ya+4).toFixed(1)+'" font-size="11" fill="'+TR_COL.muted+'" text-anchor="end">'+v+'</text>'
+      +'<text x="'+(L-6)+'" y="'+(yb+4).toFixed(1)+'" font-size="11" fill="'+TR_COL.muted+'" text-anchor="end">'+v+'</text>';
+  }
+  yGridH+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+mid2.toFixed(1)+'" y2="'+mid2.toFixed(1)+'" stroke="'+TR_COL.axis+'" stroke-width="1.5"/>'
+    +'<text x="'+(L-6)+'" y="'+(mid2+4).toFixed(1)+'" font-size="11" fill="'+TR_COL.muted+'" text-anchor="end">0</text>';
+
+  const bw2=Math.max(2,Math.min(20,(W-L-R)/Math.max(1,n)*0.75));
+  // Improved: UP from zero; Worsened: DOWN from zero — rendered as <rect> for CSS scaleY transition
+  const betterBarSVG=i=>{const v=chgDays[i].better; if(!v) return ''; const h=ysc(v),cx=x(i),x0=cx-bw2/2,r=Math.min(3,h/2,bw2/2).toFixed(1);
+    return '<rect class="vt-chg-bar better" x="'+x0.toFixed(1)+'" y="'+(mid2-h).toFixed(1)+'" width="'+bw2.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+r+'" fill="'+TR_COL.clean+'" style="transform-origin:'+cx.toFixed(1)+'px '+mid2.toFixed(1)+'px"/>';};
+  const worseBarSVG=i=>{const v=chgDays[i].worse; if(!v) return ''; const h=ysc(v),cx=x(i),x0=cx-bw2/2,r=Math.min(3,h/2,bw2/2).toFixed(1);
+    return '<rect class="vt-chg-bar worse" x="'+x0.toFixed(1)+'" y="'+mid2.toFixed(1)+'" width="'+bw2.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+r+'" fill="'+TR_COL.infected+'" style="transform-origin:'+cx.toFixed(1)+'px '+mid2.toFixed(1)+'px"/>';};
+  // 7-day MA: positive (more better) = UP, negative (more worse) = DOWN; wrapped in <g> for animate/opacity
+  const mavgPts=chgDays.map((_,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+(mid2-ysc(mavg7[i])).toFixed(1)).join(' ');
+  const mavgDotsId='vt-tr-mavg-dots';
+
+  const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const xticksAbbr=()=>{let h='',prev='';
+    const st=Math.max(1,Math.round(n/14));
+    for(let i=0;i<n;i+=st){const p=days[i].date.split('-'),m=p[1];
+      h+='<text x="'+x(i)+'" y="'+(B2+16)+'" font-size="11" fill="'+TR_COL.muted+'" text-anchor="middle">'+(m!==prev?p[2]+' '+MONTHS_S[+m-1]:p[2])+'</text>';
+      prev=m;}return h;};
+
+  if(!onlyLines){
+    const bLegend=document.getElementById('vt-tr-bars-legend');
+    if(bLegend) bLegend.innerHTML=
+      '<button type="button" data-k="worse" class="'+(chgShow.worse?'':'off')+'" onclick="vtChgToggle(\'worse\')"><i class="bar" style="background:'+TR_COL.infected+'"></i>Worsened ↓</button>'
+      +'<button type="button" data-k="better" class="'+(chgShow.better?'':'off')+'" onclick="vtChgToggle(\'better\')"><i class="bar" style="background:'+TR_COL.clean+'"></i>Improved ↑</button>'
+      +'<button type="button" data-k="mavg" class="'+(chgShow.mavg?'':'off')+'" onclick="vtChgToggle(\'mavg\')"><i style="display:inline-block;width:18px;height:3px;background:#1e3a5f;border-radius:2px;vertical-align:middle;margin-right:4px"></i>7-day avg</button>';
+
+    document.getElementById('vt-tr-bars').innerHTML='<svg viewBox="0 0 '+W+' '+H2+'" height="'+H2+'" role="img" aria-label="Daily changes in site health">'
+      +shade(B2)+yGridH+xticksAbbr()
+      +chgDays.map((_,i)=>betterBarSVG(i)+worseBarSVG(i)).join('')
+      +'<g id="vt-chg-mavg" style="opacity:'+(chgShow.mavg?1:0)+'">'
+        +'<path d="'+mavgPts+'" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>'
+        +'<path d="'+mavgPts+'" fill="none" stroke="#1e3a5f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'
+      +'</g>'
+      +'<g id="'+mavgDotsId+'"></g>'
+      +'<line id="vt-tr-x2" y1="'+T+'" y2="'+B2+'" stroke="#9ca3af" stroke-width="1" style="display:none"/>'
+      +'<rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B2-T)+'" fill="transparent"/></svg>'
+      +'<div class="hint" style="font-size:11px;margin-top:4px">Each status change counts once. Infected → suspicious counts as improved, even though the site is still flagged.'+(demo.length?' Demo bars derived from daily snapshot deltas.':'')+'</div>';
+
+    const _barEls=document.querySelectorAll('#vt-tr-bars .vt-chg-bar');
+    _barEls.forEach(el=>{ el.style.transition='none'; el.style.transform='scaleY(0)'; });
+    const _mavgEl=document.getElementById('vt-chg-mavg');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const stagger=Math.min(10,280/Math.max(1,_barEls.length));
+      _barEls.forEach((el,i)=>{
+        el.style.transition='transform .45s cubic-bezier(.34,1.56,.64,1) '+(i*stagger).toFixed(0)+'ms';
+        el.style.transform='scaleY(1)';
+      });
+      if(_mavgEl&&chgShow.mavg){
+        const lineEl=_mavgEl.querySelector('path:last-child');
+        if(lineEl){
+          try{
+            const len=lineEl.getTotalLength()||600;
+            [_mavgEl.querySelector('path:first-child'),lineEl].forEach(p=>{
+              if(!p) return;
+              p.style.strokeDasharray=len; p.style.strokeDashoffset=len;
+              p.style.transition='stroke-dashoffset .9s ease-out .15s';
+            });
+            requestAnimationFrame(()=>{ _mavgEl.querySelectorAll('path').forEach(p=>{ p.style.strokeDashoffset='0'; }); });
+          }catch(e){}
+        }
+      }
+    }));
+    _chgState={chgDays:[...chgDays],mavg7:[...mavg7],xFn:x,yscFn:ysc,mid2};
+  }
+
+  // Hover: shared crosshair, tooltip shows both charts' data
   const tip=document.getElementById('vt-tr-tip');
   const dots=i=>{const g=document.getElementById('vt-tr-dots'); if(!g) return;
     g.innerHTML=vis.map(k=>'<circle cx="'+x(i)+'" cy="'+y1(+days[i][k]||0)+'" r="4.5" fill="'+TR_COL[k]+'" stroke="'+TR_COL.surface+'" stroke-width="2"/>').join('');};
+  const mavgDots=i=>{const g=document.getElementById(mavgDotsId); if(!g) return;
+    g.innerHTML=chgShow.mavg?'<circle cx="'+x(i)+'" cy="'+(mid2-ysc(mavg7[i])).toFixed(1)+'" r="4" fill="#1e3a5f" stroke="'+TR_COL.surface+'" stroke-width="2"/>':'';};
+  const domEvLine=e=>{const f=e.from==='infected'?'Infected':e.from==='suspicious'?'Suspicious':'Clean';
+    const t=e.to==='infected'?'Infected':e.to==='suspicious'?'Suspicious':'Clean';
+    return '<div class="hint" style="font-size:11px;padding-left:10px">'+vtEsc(e.domain)+': '+f+' → '+t+'</div>';};
   document.querySelectorAll('#vt-tr-lines svg,#vt-tr-bars svg').forEach(svg=>{
     svg.style.cursor='crosshair';
     svg.onclick=ev=>{
@@ -2746,25 +2989,37 @@ function vtTrendDraw(){
     svg.onmousemove=ev=>{
       const rc=svg.getBoundingClientRect(), px=(ev.clientX-rc.left)*W/rc.width;
       const i=trPin??Math.max(0,Math.min(n-1,Math.round((px-L)/step)));
-      const d=days[i];
-      dots(i);
+      const d=days[i], cd=chgDays[i];
+      dots(i); mavgDots(i);
       ['vt-tr-x1','vt-tr-x2'].forEach(id=>{const l=document.getElementById(id);l.setAttribute('x1',x(i));l.setAttribute('x2',x(i));l.style.display='';});
+      const ma=mavg7[i];
       tip.innerHTML='<b>'+trDate(d.date,1)+(d.demo?' (demo)':'')+'</b>'
-        +'<div class="row"><span><i style="background:'+TR_COL.infected+'"></i>Infected</span><span>'+d.infected+'</span></div>'
-        +'<div class="row"><span><i style="background:'+TR_COL.suspicious+'"></i>Suspicious</span><span>'+d.suspicious+'</span></div>'
-        +'<div class="row"><span><i style="background:'+TR_COL.cleaned+'"></i>Cleaned</span><span>'+(d.cleaned||0)+'</span></div>'
-        +'<div class="row"><span><i style="background:'+TR_COL.clean+'"></i>Clean sites</span><span>'+d.clean+'</span></div>'
-        +(d.clean_rec!==d.clean?'<div class="row hint"><span>recorded that day</span><span>'+d.clean_rec+' of '+d.total+'</span></div>':'')
+        +(cd.better?'<div class="row"><span><i style="background:'+TR_COL.clean+'"></i>Improved ↑</span><span>'+cd.better+'</span></div>'
+          +cd.bEvs.slice(0,4).map(domEvLine).join('')+(cd.bEvs.length>4?'<div class="hint" style="font-size:11px;padding-left:10px">…+'+(cd.bEvs.length-4)+' more</div>':''):'')
+        +(cd.worse?'<div class="row"><span><i style="background:'+TR_COL.infected+'"></i>Worsened ↓</span><span>'+cd.worse+'</span></div>'
+          +cd.wEvs.slice(0,4).map(domEvLine).join('')+(cd.wEvs.length>4?'<div class="hint" style="font-size:11px;padding-left:10px">…+'+(cd.wEvs.length-4)+' more</div>':''):'')
+        +(!cd.worse&&!cd.better?'<div class="hint">No status changes</div>':'')
+        +(chgShow.mavg?'<div class="row"><span><i style="background:#1e3a5f"></i>7-day avg</span><span style="color:'+(ma>0?TR_COL.clean:ma<0?TR_COL.infected:'inherit')+'">'+(ma>0?'+':'')+ma.toFixed(1)+'</span></div>':'')
+        +'<div class="row" style="margin-top:4px"><span><i style="background:'+TR_COL.clean+'"></i>Clean sites</span><span>'+d.clean+' of '+d.total+'</span></div>'
         +(trPin!==null?'<div class="hint" style="margin-top:4px">Pinned · click again to release</div>':'');
       tip.style.display='block';
       const tx=ev.clientX+14+tip.offsetWidth>innerWidth?ev.clientX-tip.offsetWidth-14:ev.clientX+14;
       tip.style.left=tx+'px'; tip.style.top=(ev.clientY+12)+'px';
     };
-    svg.onmouseleave=()=>{if(trPin!==null) return; tip.style.display='none'; document.getElementById('vt-tr-dots')&&(document.getElementById('vt-tr-dots').innerHTML='');
+    svg.onmouseleave=()=>{if(trPin!==null) return; tip.style.display='none';
+      document.getElementById('vt-tr-dots')&&(document.getElementById('vt-tr-dots').innerHTML='');
+      document.getElementById(mavgDotsId)&&(document.getElementById(mavgDotsId).innerHTML='');
       ['vt-tr-x1','vt-tr-x2'].forEach(id=>document.getElementById(id).style.display='none');};
   });
+  // Also hide on leaving the chart container divs (belt-and-suspenders)
+  const hideHover=()=>{if(trPin!==null) return; tip.style.display='none';
+    document.getElementById('vt-tr-dots')&&(document.getElementById('vt-tr-dots').innerHTML='');
+    document.getElementById(mavgDotsId)&&(document.getElementById(mavgDotsId).innerHTML='');
+    ['vt-tr-x1','vt-tr-x2'].forEach(id=>document.getElementById(id).style.display='none');};
+  document.getElementById('vt-tr-bars').onmouseleave=
+  document.getElementById('vt-tr-lines').onmouseleave=hideHover;
 
-  document.getElementById('vt-tr-table').innerHTML='<table><thead><tr><th>Date</th><th>Infected</th><th>Suspicious</th><th>Clean (not flagged)</th><th>Clean recorded</th><th>Sites counted</th><th>Cleaned</th></tr></thead><tbody>'
+  if(!onlyLines) document.getElementById('vt-tr-table').innerHTML='<table><thead><tr><th>Date</th><th>Infected</th><th>Suspicious</th><th>Clean (not flagged)</th><th>Clean recorded</th><th>Sites counted</th><th>Cleaned</th></tr></thead><tbody>'
     +days.slice().reverse().map(d=>'<tr><td>'+trDate(d.date,1)+(d.demo?' (demo)':'')+'</td><td>'+d.infected+'</td><td>'+d.suspicious+'</td><td>'+d.clean+'</td><td>'+d.clean_rec+'</td><td>'+(d.total||0)+'</td><td>'+(d.cleaned||0)+'</td></tr>').join('')+'</tbody></table>';
 }
 window.addEventListener('resize',()=>{if(document.getElementById('vtpanel-trend')?.classList.contains('active'))vtTrendDraw();});
@@ -3812,6 +4067,7 @@ window.vtLoadPwned=async function(fresh){
   const r=await vtFetch('?action=pwned'+(fresh?'&fresh=1':'')).catch(()=>null);
   if(!r){document.getElementById('vt-pw-list').innerHTML='<span style="color:var(--red)">Could not load the accounts.</span>'; return;}
   pw=r; vtRenderPwned();
+  domains.filter(d=>results[d]?.status==='clean').forEach(d=>updateRow(d,results[d]));
 };
 function pwEmails(){
   const set=new Set();
@@ -4158,6 +4414,7 @@ const ICO={
   panel:svgI('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 13h4M7 16h7"/>'),                          // control panel window
   copy: svgI('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'),                       // two sheets
   ok:   svgI('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+  users:svgI('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'), // people
 };
 // Copy within the click itself (works without window focus); the Clipboard API only as a fallback
 window.vtCopyDomain=function(el){
@@ -5072,6 +5329,13 @@ function vtWpUsersRefresh(domain){
 }
 
 window.vtWpUsersLoad=(...a)=>vtWpUsersLoad(...a);
+window.vtAdminClick=function(domain){
+  if(fsOpen[domain]!=='vt'){ fsOpen[domain]='vt'; vtFsRefresh(domain); vtLoadSiteHist(domain); vtAvastLive(domain); vtGsbLive(domain); vtFaLoad(domain); }
+  wpUsersOpen[domain]=true;
+  vtWpUsersLoad(domain);
+  updateRow(domain,results[domain]||null);
+  setTimeout(()=>{ const el=document.getElementById('vtwu-'+rid(domain)); if(el) el.scrollIntoView({behavior:'smooth',block:'nearest'}); },200);
+};
 async function vtWpUsersLoad(domain,force){
   if(!scIsAdmin||extSet.has(domain)) return;
   if(!force&&wpUsersData[domain]&&wpUsersData[domain]!=='loading') return;
@@ -5192,7 +5456,7 @@ function vtWpUsersHTML(domain){
     const nSus=users.filter(wuSuspect).length;
     if(nSus) tail=' · <span style="color:var(--red);font-weight:700">'+nSus+' to review</span>';
     else if(users.length) tail=' <span class="hint">· '+users.length+' admin'+(users.length===1?'':'s')+', no flags</span>';
-    else tail=' <span class="hint">· no WP install</span>';
+    else tail=' <span class="hint">· no admins found</span>';
   }else if(data&&data.error) tail=' <span style="color:var(--red);font-size:11px">· error</span>';
 
   let inner='';
@@ -5204,12 +5468,13 @@ function vtWpUsersHTML(domain){
     inner='<div class="vt-fs-note"><span style="color:var(--red)">'+vtEsc(data.error)+'</span>'+(data.disabled?'':' · <a onclick="vtWpUsersLoad(\''+e+'\',true)">Retry</a>')+'</div>';
   }else{
     const users=data.users||[];
+    const isCmsOnly=!!(data.cms_only);
     if(!users.length){
-      inner+='<div class="vt-fs-note">No WordPress admin accounts found.</div>';
+      inner+='<div class="vt-fs-note">No admin accounts found.</div>';
     }else{
       const nSus=users.filter(wuSuspect).length;
-      if(nSus) inner+='<div class="vt-fs-note" style="color:var(--red);font-weight:600">'+nSus+' account'+(nSus===1?'':'s')+' to review — hover a badge for the reason. Red = a change or a breach; grey = only a hint.</div>';
-      inner+='<table class="vt-wu-tbl"><thead><tr><th>Username</th><th>Email</th><th>Since</th><th>Flags <span class="hint" style="text-transform:none;font-weight:400">(hover for detail)</span></th><th style="text-align:right">Actions</th></tr></thead><tbody>';
+      if(nSus) inner+='<div class="vt-fs-note" style="color:var(--red);font-weight:600">'+nSus+' account'+(nSus===1?'':'s')+' to review — hover a badge for the reason. Red = a breach; grey = only a hint.</div>';
+      inner+='<table class="vt-wu-tbl"><thead><tr><th>Username</th><th>Email</th>'+(isCmsOnly?'<th>CMS</th>':'<th>Since</th>')+'<th>Flags <span class="hint" style="text-transform:none;font-weight:400">(hover for detail)</span></th><th style="text-align:right">Actions</th></tr></thead><tbody>';
       const shieldSVG='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-6px;margin-right:4px"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>';
       const canDelete=!!(wpUsersData[domain]&&wpUsersData[domain].can_delete);
       for(const u of users){
@@ -5228,33 +5493,39 @@ function vtWpUsersHTML(domain){
         const otherAdmin=users.find(x=>x.id!==u.id);
         const delTitle=otherAdmin?'Posts and pages are reassigned to '+otherAdmin.login:'No other admin — posts will be unassigned. Consider resetting the password instead.';
         const actKey=domain+'|'+u.id, actIsOpen=!!wpUserActOpen[actKey];
+        const isWp=!isCmsOnly&&u.id!==0;
         const actHTML='<div class="vt-wu-actions">'
-          +'<button type="button" class="vt-btn ghost" style="font-size:11px;padding:2px 8px" title="Show login and content activity for this user" onclick="vtWpUserActToggle(\''+e+'\','+u.id+')">'+(actIsOpen?'▼':'▶')+' Log</button>'
-          +(canDelete?'<button type="button" class="vt-btn danger" style="font-size:11px;padding:2px 8px" title="'+vtEsc(delTitle)+' Click twice to confirm." data-wu-act="delete-'+u.id+'" onclick="vtWpUserAction(\''+e+'\','+u.id+',\'delete\')">Delete</button>':'')
+          +(isWp?'<button type="button" class="vt-btn ghost" style="font-size:11px;padding:2px 8px" title="Show login and content activity for this user" onclick="vtWpUserActToggle(\''+e+'\','+u.id+')">'+(actIsOpen?'▼':'▶')+' Log</button>':'')
+          +(isWp&&canDelete?'<button type="button" class="vt-btn danger" style="font-size:11px;padding:2px 8px" title="'+vtEsc(delTitle)+' Click twice to confirm." data-wu-act="delete-'+u.id+'" onclick="vtWpUserAction(\''+e+'\','+u.id+',\'delete\')">Delete</button>':'')
           +(hasBreach&&u.email
             ?'<button type="button" class="vt-btn danger" style="font-size:11px;padding:2px 8px" title="Pwned address: warn this administrator by e-mail, or reset the password in an emergency (opens the Fix panel)" onclick="vtWpFix(\''+vtEsca(u.email)+'\')">🛠 Fix</button>'
-            :'<button type="button" class="vt-btn ghost" style="font-size:11px;padding:2px 8px" title="Generates a strong random password — copy it immediately" data-wu-act="reset-'+u.id+'" onclick="vtWpUserAction(\''+e+'\','+u.id+',\'reset\')">Reset pwd</button>')
+            :(isWp?'<button type="button" class="vt-btn ghost" style="font-size:11px;padding:2px 8px" title="Generates a strong random password — copy it immediately" data-wu-act="reset-'+u.id+'" onclick="vtWpUserAction(\''+e+'\','+u.id+',\'reset\')">Reset pwd</button>':''))
           +'</div>';
         const login=vtEsc(u.login)+(u.display&&u.display!==u.login?' <span class="hint">'+vtEsc(u.display)+'</span>':'');
         const regDate=u.registered?u.registered.substring(0,10):'—';
         inner+='<tr'+(isSus?' style="background:rgba(239,68,68,.04)"':'')+'>'
           +'<td><strong>'+(hasBreach?'<span style="color:#dc2626;vertical-align:middle">'+shieldSVG+'</span> ':'')+login+'</strong></td>'
           +'<td style="color:'+(hasBreach?'#dc2626':'var(--muted)')+'">'+vtEsc(u.email)+'</td>'
-          +'<td>'+vtEsc(regDate)+'</td>'
+          +(isCmsOnly?'<td><span class="vt-pw-cms">'+vtEsc(u.cms||'Unknown')+'</span></td>':'<td>'+vtEsc(regDate)+'</td>')
           +'<td class="wrap">'+flagsHTML+'</td>'
           +'<td>'+actHTML+'</td>'
           +'</tr>';
-        if(actIsOpen) inner+='<tr><td colspan="5" style="padding:0;border-bottom:1px solid var(--border)">'+vtWpUserActHTML(domain,u.id)+'</td></tr>';
-        if(pwd) inner+='<tr><td colspan="5"><div class="vt-wu-new-pass">New password: <strong>'+vtEsc(pwd)+'</strong> — copy now, shown only once.</div></td></tr>';
+        if(isWp&&actIsOpen) inner+='<tr><td colspan="5" style="padding:0;border-bottom:1px solid var(--border)">'+vtWpUserActHTML(domain,u.id)+'</td></tr>';
+        if(isWp&&pwd) inner+='<tr><td colspan="5"><div class="vt-wu-new-pass">New password: <strong>'+vtEsc(pwd)+'</strong> — copy now, shown only once.</div></td></tr>';
       }
       inner+='</tbody></table>';
-      inner+='<div class="vt-fs-note" style="margin-top:6px">Hover a badge for the full reason. <strong>Red</strong> badges are strong signals: admin rights that appeared or changed since the scan before, or a breached address. '
-        +'<strong>Grey</strong> badges are only hints (a generic name, a free or unrelated e-mail domain): many real admins have them. '+(canDelete?'Hover <strong>Delete</strong> to see where posts are reassigned. ':'The <strong>Delete</strong> button can be switched on in Settings → WordPress admin accounts. ')
-        +'<strong>🛠 Fix</strong> (pwned address) warns the administrator or resets the password in an emergency; <strong>Reset pwd</strong> generates a strong random password — copy it immediately.</div>';
+      if(isCmsOnly){
+        inner+='<div class="vt-fs-note" style="margin-top:6px">Admin accounts from CMS databases (Joomla, Drupal, etc.). <strong>Red</strong> shield = email found in a known data breach — use 🛠 Fix to warn or assist the admin.</div>';
+      }else{
+        inner+='<div class="vt-fs-note" style="margin-top:6px">Hover a badge for the full reason. <strong>Red</strong> badges are strong signals: admin rights that appeared or changed since the scan before, or a breached address. '
+          +'<strong>Grey</strong> badges are only hints (a generic name, a free or unrelated e-mail domain): many real admins have them. '+(canDelete?'Hover <strong>Delete</strong> to see where posts are reassigned. ':'The <strong>Delete</strong> button can be switched on in Settings → WordPress admin accounts. ')
+          +'<strong>🛠 Fix</strong> (pwned address) warns the administrator or resets the password in an emergency; <strong>Reset pwd</strong> generates a strong random password — copy it immediately.</div>';
+      }
     }
   }
-  return '<details class="vt-wu-collapsible"'+(isOpen?' open':'')+' ontoggle="vtWpUsersToggle(this,\''+e+'\')">'
-    +'<summary>WordPress admin accounts'+tail+' <a onclick="event.stopPropagation();vtWpUsersLoad(\''+e+'\',true)" title="Reload" style="margin-left:auto;font-weight:400;font-size:11px;color:var(--blue)">↺</a></summary>'
+  const panelTitle=(data?.cms_only)?'Admin accounts':'WordPress admin accounts';
+  return '<details class="vt-wu-collapsible" id="vtwu-'+rid(domain)+'"'+(isOpen?' open':'')+' ontoggle="vtWpUsersToggle(this,\''+e+'\')">'
+    +'<summary>'+panelTitle+tail+' <a onclick="event.stopPropagation();vtWpUsersLoad(\''+e+'\',true)" title="Reload" style="margin-left:auto;font-weight:400;font-size:11px;color:var(--blue)">↺</a></summary>'
     +inner
     +'</details>';
 }

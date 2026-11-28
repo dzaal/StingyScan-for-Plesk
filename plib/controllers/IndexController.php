@@ -1800,7 +1800,45 @@ class IndexController extends pm_Controller_Action
         if (!(bool)$this->settings->get('wp_rogue_scan', true)) {
             $this->respond(['error' => 'WordPress admin scan is disabled in Settings', 'disabled' => true]); return;
         }
-        $this->respond(self::fetchWpAdmins($domain) + ['can_delete' => (bool)$this->settings->get('wp_user_delete', false)]);
+        $data = self::fetchWpAdmins($domain);
+        // No WordPress install → fall back to multi-CMS accounts from VtPwned (Joomla, Drupal, etc.)
+        if (!empty($data['error']) && str_contains($data['error'], 'No WordPress install')) {
+            $allAccounts = VtPwned::accounts();
+            $rawList     = $allAccounts[$domain] ?? $allAccounts['www.'.$domain] ?? [];
+            $users = [];
+            foreach ($rawList as $a) {
+                $user = [
+                    'id'         => 0,
+                    'login'      => (string)($a['login'] ?? ''),
+                    'email'      => (string)($a['email'] ?? ''),
+                    'display'    => '',
+                    'registered' => (string)($a['registered'] ?? ''),
+                    'cms'        => (string)($a['cms'] ?? 'Unknown'),
+                    'flags'      => [],
+                ];
+                $breaches = self::xonCheck($user['email']);
+                if ($breaches !== null && count($breaches) > 0) {
+                    $n         = count($breaches);
+                    $listShown = array_slice($breaches, 0, 5);
+                    $extra     = $n > 5 ? ' and '.($n - 5).' more' : '';
+                    $user['flags'][] = [
+                        'code'   => 'hibp_breach',
+                        'label'  => 'Found in '.$n.' breach'.($n === 1 ? '' : 'es'),
+                        'detail' => 'The email address '.htmlspecialchars($user['email'])
+                            .' appears in '.$n.' known data breach'.($n === 1 ? '' : 'es')
+                            .' (source: XposedOrNot): '
+                            .htmlspecialchars(implode(', ', $listShown).$extra).'. '
+                            .'If the same or a similar password is used for this admin account, '
+                            .'attackers can log in and infect every site on this server. '
+                            .'Contact this admin immediately to change their password.',
+                    ];
+                }
+                $users[] = $user;
+            }
+            $this->respond(['users' => $users, 'can_delete' => false, 'cms_only' => true]);
+            return;
+        }
+        $this->respond($data + ['can_delete' => (bool)$this->settings->get('wp_user_delete', false)]);
     }
 
     /** Delete or reset the password of one WordPress admin user (administrator only) */
@@ -2170,7 +2208,7 @@ class IndexController extends pm_Controller_Action
         VtAvastStore::recordCachedObservations();
         $recent = VtSiteLog::recentChanges();
         if ($this->role() === 'admin') { // the whole server, including sites that have left the list
-            $this->respond(['events' => array_slice($recent, 0, 200)]);
+            $this->respond(['events' => array_slice($recent, 0, 2000)]);
             return;
         }
         $allowed = array_flip(array_merge(
@@ -2181,7 +2219,7 @@ class IndexController extends pm_Controller_Action
             $recent,
             fn($e) => isset($allowed[$e['domain'] ?? ''])
         ));
-        $this->respond(['events' => array_slice($events, 0, 200)]);
+        $this->respond(['events' => array_slice($events, 0, 2000)]);
     }
 
     /** VirusTotal checks: only the user's own sites, never the hostname of an orphan database */

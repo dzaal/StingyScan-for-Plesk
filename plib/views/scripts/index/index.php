@@ -130,11 +130,12 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 #vt-load-bar.vt-load-done{display:none}
 #vt-load-msg{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
 #vt-load-sub{font-size:11px;color:var(--muted);margin-bottom:8px;min-height:1.4em}
-.vt-load-track{height:10px;background:var(--border);border-radius:6px;overflow:hidden;margin:0 auto 6px;max-width:480px}
+.vt-load-row{display:flex;align-items:center;gap:8px;max-width:480px;margin:0 auto 6px}
+.vt-load-track{height:10px;background:var(--border);border-radius:6px;overflow:hidden;flex:1}
 .vt-load-fill{height:100%;background:var(--blue);border-radius:6px;transition:width 1s ease;width:0}
 .vt-load-fill.ticking{background:repeating-linear-gradient(-45deg,#2563eb 0 8px,#60a5fa 8px 16px);background-size:22px 22px;animation:vtLdStripe .6s linear infinite}
 @keyframes vtLdStripe{to{background-position:22px 0}}
-#vt-load-pct{font-size:12px;color:var(--muted)}
+#vt-load-pct{font-size:12px;color:var(--muted);white-space:nowrap;min-width:2.5em;text-align:right}
 
 /* Table */
 .vt-tbl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
@@ -1024,8 +1025,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
     <div id="vt-load-bar">
       <div id="vt-load-msg">Connecting to StingyScan…</div>
       <div id="vt-load-sub"></div>
-      <div class="vt-load-track"><div class="vt-load-fill" id="vt-load-fill"></div></div>
-      <div id="vt-load-pct">0%</div>
+      <div class="vt-load-row"><div class="vt-load-track"><div class="vt-load-fill" id="vt-load-fill"></div></div><div id="vt-load-pct">0%</div></div>
     </div>
     <div class="vt-prog-wrap"><div class="vt-prog-fill" id="vt-prog"></div></div>
 

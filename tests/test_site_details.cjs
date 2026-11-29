@@ -87,3 +87,5 @@ t.vtRenderScanners({engines:{clamav:{installed:true}},drweb:{installed:true,enab
 t.logSecData['bans.example']={failed_logins:42,top_ips:[{ip:'198.51.100.9',count:42}],ban_status:{iptables_present:true,checked:true,ips:{'198.51.100.9':{state:'ban_rule',chains:['f2b-wordpress'],jails:['wordpress']}}}};
 h=t.vtLogSecHTML('bans.example');assert.match(h,/Banned \(rule found\)/);assert.match(h,/f2b-wordpress/);assert.match(h,/<td>42<\/td>/);assert.match(h,/vt-ls-ip-address/);assert.match(source,/table-layout:fixed/);assert.match(source,/width:65px/);
 t.logSecData['bans.example'].ban_status={iptables_present:false,checked:false,ips:{}};h=t.vtLogSecHTML('bans.example');assert.match(h,/iptables not detected/);assert.doesNotMatch(h,/Banned \(rule found\)/);
+t.logSecData['bans.example'].ban_status={iptables_present:false,checked:false,ips:{'198.51.100.9':{state:'fail2ban',chains:[],jails:['wordpress']}}};
+h=t.vtLogSecHTML('bans.example');assert.match(h,/Banned \(Fail2ban\)/);assert.match(h,/Fail2ban: wordpress/);assert.doesNotMatch(h,/DROP\/REJECT rule in/);

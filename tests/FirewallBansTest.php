@@ -15,7 +15,7 @@ $r=VtFirewallBans::inspect(['198.51.100.7','198.51.100.8','2001:db8:0:0::7','203
 check($r['ips']['198.51.100.7']['state']==='ban_rule','Exact reject rule');
 check($r['ips']['198.51.100.7']['jails']===['wordpress'],'Fail2ban jail evidence');
 check(isset($r['ips']['2001:db8:0:0::7']),'Canonical IPv6 match');
-check(!isset($r['ips']['198.51.100.8']),'Fail2ban membership alone and negated source are not proof');
+check($r['ips']['198.51.100.8']['state']==='fail2ban'&&$r['ips']['198.51.100.8']['chains']===[],'Fail2ban ban is shown without claiming an iptables rule');
 check(!isset($r['ips']['203.0.113.9']),'Accept is not a ban');
 check(!isset($r['ips']['203.0.113.111']),'Do not disclose unrelated firewall IPs');
 $r=VtFirewallBans::inspect(['198.51.100.7'],$find,fn($argv)=>null);
@@ -26,3 +26,7 @@ $method=new ReflectionMethod(VtFirewallBans::class,'readCommand');$method->setAc
 $start=microtime(true);$slow=$method->invoke(null,[PHP_BINARY,'-r','usleep(3000000);'],microtime(true)+2);
 check($slow===null&&microtime(true)-$start<1.5,'Slow commands must be terminated, not stall the site panel');
 check($method->invoke(null,[PHP_BINARY,'-r','echo "ok";'],microtime(true)+2)==='ok','Successful command result');
+
+$order=[];
+$r=VtFirewallBans::inspect(['198.51.100.8'],function($name)use(&$order){$order[]=$name;return $name==='fail2ban-client'?'/usr/bin/fail2ban-client':'';},fn($args)=>$args[1]==='status'?"Jail list: wordpress":"198.51.100.8");
+check($order[0]==='iptables'&&!$r['iptables_present']&&$r['ips']['198.51.100.8']['state']==='fail2ban','Presence checked first; Fail2ban-only backend still reports its ban');

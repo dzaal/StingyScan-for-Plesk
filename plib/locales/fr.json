@@ -304,5 +304,7 @@
   "Failed login requests per day": "Requêtes de connexion échouées par jour",
   "No attempted usernames were recorded in the access logs.": "Aucun nom d’utilisateur tenté n’a été enregistré dans les journaux d’accès.",
   "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.": "Seuls les noms d’utilisateur présents dans HTTP Basic Auth ou les paramètres d’URL de connexion peuvent être affichés. Les journaux standard omettent les champs de formulaire envoyés. Les mots de passe ne sont jamais affichés.",
-  "No suspicious admins found.": "Aucun administrateur suspect trouvé."
+  "No suspicious admins found.": "Aucun administrateur suspect trouvé.",
+  "Banned (Fail2ban)": "Bannie (Fail2ban)",
+  "iptables not detected; any displayed bans come from Fail2ban.": "iptables non détecté ; les blocages affichés proviennent de Fail2ban."
 }

@@ -5377,13 +5377,13 @@ function vtLogSecHTML(domain){
       +vtI18n.literal('<table><thead><tr><th>IP address</th><th>Attempts</th></tr></thead><tbody>');
     const bans=d.ban_status;
     d.top_ips.slice(0,10).forEach(({ip,count,users})=>{
-      const ban=bans?.ips?.[ip],tip=ban?'DROP/REJECT rule in '+ban.chains.join(', ')+(ban.jails?.length?' · Fail2ban: '+ban.jails.join(', '):'')+'. The rule may apply only to certain ports.':'';
+      const ban=bans?.ips?.[ip],tip=ban?(ban.chains.length?'DROP/REJECT rule in '+ban.chains.join(', '):'')+(ban.jails?.length?(ban.chains.length?' · ':'')+'Fail2ban: '+ban.jails.join(', '):'')+'. The ban may apply only to certain services or ports.':'';
       h+='<tr><td><span class="vt-ls-ip-address">'+vtEsc(ip)+'</span><span class="vt-ls-ip-meta">'+vtGeoSpan(ip)+vtTrustBadge(ip)+'</span>'
         +(users?.length?'<span class="vt-ls-user-badges">'+users.map(u=>'<span>'+vtEsc(u.user)+' ×'+Number(u.count).toLocaleString(vtI18n.language)+'</span>').join('')+'</span>':'')
-        +(ban?.state==='ban_rule'?'<span class="vt-ls-ban" title="'+vtEsc(tip)+'">'+vtEsc(vtI18n.text('Banned (rule found)'))+'</span>':'')
+        +(ban?'<span class="vt-ls-ban" title="'+vtEsc(tip)+'">'+vtEsc(vtI18n.text(ban.state==='fail2ban'?'Banned (Fail2ban)':'Banned (rule found)'))+'</span>':'')
         +'</td><td>'+Number(count).toLocaleString(vtI18n.language)+'</td></tr>';
     });
-    h+='</tbody></table><p class="hint vt-ls-ban-note">'+vtEsc(vtI18n.text(!bans||bans.iptables_present===null?'Ban status unavailable':!bans.iptables_present?'iptables not detected; ban status was not checked.':!bans.checked?'iptables detected, but its rules could not be read.':'Current exact-IP iptables rules only. Other firewall methods may also block an IP.'))+'</p></details>';
+    h+='</tbody></table><p class="hint vt-ls-ban-note">'+vtEsc(vtI18n.text(!bans||bans.iptables_present===null?'Ban status unavailable':!bans.iptables_present?'iptables not detected; any displayed bans come from Fail2ban.':!bans.checked?'iptables detected, but its rules could not be read.':'Current exact-IP iptables rules only. Other firewall methods may also block an IP.'))+'</p></details>';
   }
   h+='<details class="vt-ls-users"><summary>'+vtEsc(vtI18n.text('Attempted usernames'))+' <span class="vt-ls-period">'+vtEsc(vtI18n.text('Last 24 hours'))+'</span></summary>';
   if(d.top_users?.length) h+='<div class="vt-ls-user-badges">'+d.top_users.map(u=>'<span>'+vtEsc(u.user)+' ×'+count(u.count)+'</span>').join('')+'</div>';

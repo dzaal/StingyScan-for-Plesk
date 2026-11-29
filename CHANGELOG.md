@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.25 — 2026-11-29
+- Show confirmed Fail2ban jail bans beside failed-login IPs even without an exact plain iptables rule. Check iptables presence first, then read Fail2ban independently; distinguish Fail2ban evidence from DROP/REJECT rule evidence and show jail details on hover. No firewall changes are made.
+
 ## 2.24.24 — 2026-11-29
 - Clarify the admin scan empty result as No suspicious admins found, including the summary and translated explanation about excluded trusted accounts.
 

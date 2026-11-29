@@ -304,5 +304,7 @@
   "Failed login requests per day": "Mislukte inlogverzoeken per dag",
   "No attempted usernames were recorded in the access logs.": "Er zijn geen gebruikte gebruikersnamen vastgelegd in de accesslogs.",
   "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.": "Alleen gebruikersnamen uit HTTP Basic Auth of URL-parameters van loginverzoeken kunnen worden getoond. Standaardaccesslogs bevatten geen ingestuurde formuliervelden. Wachtwoorden worden nooit weergegeven.",
-  "No suspicious admins found.": "Geen verdachte beheerders gevonden."
+  "No suspicious admins found.": "Geen verdachte beheerders gevonden.",
+  "Banned (Fail2ban)": "Geblokkeerd (Fail2ban)",
+  "iptables not detected; any displayed bans come from Fail2ban.": "iptables niet gevonden; getoonde blokkades komen van Fail2ban."
 }

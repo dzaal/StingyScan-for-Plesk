@@ -304,5 +304,7 @@
   "Failed login requests per day": "Failed login requests per day",
   "No attempted usernames were recorded in the access logs.": "No attempted usernames were recorded in the access logs.",
   "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.": "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.",
-  "No suspicious admins found.": "No suspicious admins found."
+  "No suspicious admins found.": "No suspicious admins found.",
+  "Banned (Fail2ban)": "Banned (Fail2ban)",
+  "iptables not detected; any displayed bans come from Fail2ban.": "iptables not detected; any displayed bans come from Fail2ban."
 }

@@ -11,10 +11,10 @@ class VtFirewallBans
         };
         $deadline=microtime(true)+2;
         $run=$run ?? static fn(array $command)=>self::readCommand($command,$deadline);
-        // Presence comes first. Fail2ban state alone is not proof of an iptables ban.
+        // Check iptables presence first; Fail2ban may use another firewall backend.
         $iptables=$find('iptables');
         $result=['iptables_present'=>$iptables!=='','checked_at'=>time(),'checked'=>false,'fail2ban_present'=>false,'ips'=>[]];
-        if(!$iptables || !$ips) return $result;
+        if(!$ips) return $result;
         $rules=[];
         foreach (['iptables','ip6tables'] as $name) {
             $binary=$name==='iptables'?$iptables:$find($name);
@@ -40,7 +40,8 @@ class VtFirewallBans
         }
         foreach ($ips as $ip) {
             $key=self::key($ip);$chains=$rules[$key]??[];
-            if($chains) $result['ips'][$ip]=['state'=>'ban_rule','chains'=>$chains,'jails'=>array_values(array_unique($jailsByIp[$key]??[]))];
+            $jails=array_values(array_unique($jailsByIp[$key]??[]));
+            if($chains||$jails) $result['ips'][$ip]=['state'=>$chains?'ban_rule':'fail2ban','chains'=>$chains,'jails'=>$jails];
         }
         return $result;
     }

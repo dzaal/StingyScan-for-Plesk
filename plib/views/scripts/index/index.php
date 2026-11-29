@@ -1763,8 +1763,8 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 <div class="vt-toasts" id="vt-toasts"></div>
 
 
+<script src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'js/i18n.js', ENT_QUOTES, 'UTF-8') ?>"></script>
 <script>
-<?php readfile(dirname(__DIR__, 4) . '/htdocs/js/i18n.js'); ?>
 const vtI18n = StingyI18n.create(<?= json_encode($vtLanguage) ?>, <?= json_encode(VtI18n::catalog($vtLanguage), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
 
 // Opened inside a Plesk frame (e.g. a custom button with "Open URL in Plesk"):

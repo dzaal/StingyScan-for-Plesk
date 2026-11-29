@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.1 — 2026-11-29
+- Load the local language runtime through the extension web URL, matching Plesk’s separate deployment directories for PHP views and web assets. Fix the startup error found during the live Juno check.
+
 ## 2.24.0 — 2026-11-29
 - Group Google Safe Browsing with the external reputation services.
 - Compact access-log security results into three wrapping widgets with transparent backgrounds: login activity, WordPress comments including the database spam review, and access-log totals. Keep the small ring dials and explain suspicious request sources in readable sentences.

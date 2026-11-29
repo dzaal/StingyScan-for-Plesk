@@ -353,7 +353,7 @@ const SCANNERS = ['clamav', 'maldet', 'imunify', 'drweb', 'sophos'];
 
 // ── Helpers ────────────────────────────────────────────────────
 
-function out(array $a): void { echo json_encode($a, JSON_UNESCAPED_SLASHES), "\n"; exit(0); }
+function out(array $a): void { echo json_encode($a, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE), "\n"; exit(0); }
 
 function scanners(): array
 {

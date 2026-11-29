@@ -2433,6 +2433,8 @@ class IndexController extends pm_Controller_Action
         $this->_helper->layout->disableLayout();
         $this->_helper->viewRenderer->setNoRender(true);
         $this->getResponse()->setHeader('Content-Type', 'application/json', true);
-        $this->getResponse()->setBody(json_encode($data));
+        $json = json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE);
+        if ($json === false) $json = '{"error":"Could not encode scan response"}';
+        $this->getResponse()->setBody($json);
     }
 }

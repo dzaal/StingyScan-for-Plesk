@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.21 — 2026-11-29
+- Preserve valid JSON responses when stored accounts or log text contains malformed UTF-8. Replace invalid bytes instead of returning an empty response.
+- Show HTTP, timeout, network or invalid-response details for log and admin scans instead of hiding every failure behind Request failed. Live Juno error diagnosis remains pending.
+
 ## 2.24.20 — 2026-11-29
 - Move estimated visitors directly below suspected failed login requests, beside the gauge. Put the all-time comment total directly below the 24-hour comment figure in the same large number style; retain moderation totals below.
 

@@ -5438,7 +5438,7 @@ window.vtLogSecToggle=async function(det,domain){
   const lsj={id:'ls-'+(++jobSeq),logsec:true,domain,state:'running',startedAt:Date.now(),endedAt:null,result:null,msg:''};
   logSecJobs=logSecJobs.filter(x=>x.domain!==domain||x.endedAt);
   logSecJobs.push(lsj); startQTicker(); renderQueue();
-  const r=await vtFetch('?action=site-log-sec&domain='+encodeURIComponent(domain)).catch(()=>({error:vtI18n.literal('Request failed')}));
+  const r=await vtFetch('?action=site-log-sec&domain='+encodeURIComponent(domain)).catch(e=>({error:vtRequestError(e)}));
   logSecData[domain]=r;
   lsj.state=r&&!r.error?'done':'failed';
   lsj.result=r&&!r.error?r:null;
@@ -5954,6 +5954,11 @@ async function vtFsPoll(domain,id){
   }finally{fsPolling.delete(key);}
 }
 
+function vtRequestError(error){
+  const detail=error?.message||'';
+  if(detail==='session') return 'Plesk session expired; reloading…';
+  return vtI18n.literal('Request failed')+(detail?' · '+detail:'');
+}
 function vtFetch(url){
   return fetch(BASE+url).then(r=>{
     // Plesk redirects to its login page when the session expires
@@ -5962,8 +5967,8 @@ function vtFetch(url){
       setTimeout(()=>window.location.reload(),1200);
       throw new Error('session');
     }
-    if(!r.ok)throw new Error(r.status);
-    return r.json();
+    if(!r.ok)throw new Error('HTTP '+r.status+(r.status===504?' — server timeout':r.status===502?' — upstream server unavailable':''));
+    return r.json().catch(()=>{throw new Error('Server returned an empty or invalid JSON response (HTTP '+r.status+')');});
   });
 }
 function vtSet(id,v){const e=document.getElementById(id);if(e)e.textContent=v;}
@@ -6043,7 +6048,7 @@ async function vtWpUsersLoad(domain,force){
   if(wpUsersData[domain]==='loading') return;
   if(!force&&wpUsersData[domain]) return;
   wpUsersData[domain]='loading'; vtWpUsersRefresh(domain);
-  const r=await vtFetch('?action=wp-users&domain='+encodeURIComponent(domain)).catch(()=>null);
+  const r=await vtFetch('?action=wp-users&domain='+encodeURIComponent(domain)).catch(e=>({error:vtRequestError(e),users:[]}));
   if(Array.isArray(r?.users)) r.users=r.users.filter(u=>!wpUsersDeleted.has(domain+'|'+Number(u.id)));
   wpUsersData[domain]=r||{error:vtI18n.literal('Request failed'),users:[]};
   vtWpUsersRefresh(domain);

@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.13 — 2026-11-29
+- Animate both security gauge pointers from zero to their reading with a small, damped bounce. Keep the pointer rigid, constrain the motion to the dial scale, and honor reduced-motion preferences. Unknown and zero readings stay still.
+
 ## 2.24.12 — 2026-11-29
 - Make the 24-hour window prominent in security widget headings. Show estimated visitors and total logged requests alongside the failed-login figure, clearly distinguishing unique IPs from requests.
 

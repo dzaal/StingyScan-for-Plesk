@@ -244,7 +244,100 @@ function imunify_scan(array $s, string $root): array
     ];
 }
 
-const SCANNERS = ['clamav', 'maldet', 'imunify'];
+/**
+ * Dr.Web for Servers (Plesk Premium Antivirus for Servers): active file scanner.
+ * Installs as a Plesk extension; provides drweb-ctl CLI.
+ */
+function drweb_detect(): ?array
+{
+    $bin = '';
+    foreach (['/opt/drweb.com/bin/drweb-ctl', '/usr/bin/drweb-ctl', '/usr/local/bin/drweb-ctl'] as $b) {
+        if (is_executable($b)) { $bin = $b; break; }
+    }
+    if (!$bin) $bin = bin_path('drweb-ctl');
+    if (!$bin) return null;
+
+    $version = trim((string)shell_exec('timeout 10 ' . escapeshellarg($bin) . ' --version 2>/dev/null'));
+    if (preg_match('/(?:Dr\.Web|drweb)[^\d]*(\d[\d.]+)/i', $version, $m)) $version = $m[1];
+    else $version = '';
+
+    return ['id' => 'drweb', 'name' => 'Dr.Web', 'bin' => $bin, 'version' => $version];
+}
+
+function drweb_scan(array $s, string $root): array
+{
+    $total = count_files($root);
+    progress(0, $total);
+
+    $cmd = 'timeout ' . TIMEOUT . ' nice -n 19 ionice -c3 '
+         . escapeshellarg($s['bin']) . ' scan '
+         . escapeshellarg($root)
+         . ' --ScanMode=all --Heuristic=on --MaxInfectedCount=0 2>&1';
+    exec($cmd, $lines, $code);
+
+    $found = [];
+    foreach ($lines as $line) {
+        $line = trim($line);
+        // "  /path/file.php - infected with PHP.BackDoor.Generic"
+        if (preg_match('/^(.+?) - (?:infected with|probably infected with|virus)\s+(.+)$/i', $line, $m)) {
+            $file = trim($m[1]);
+            if (strpos($file . '/', $root . '/') === 0 || $file === $root)
+                $found[] = ['file' => $file, 'signature' => trim($m[2])];
+        }
+    }
+
+    // exit 0 = clean, exit 1 = infected, exit >1 = error
+    $failed = $code > 1 && $code !== 124;
+    return ['found' => $found, 'errors' => $failed ? 1 : 0, 'timeout' => $code === 124, 'files' => $total,
+            'message' => $failed ? 'Dr.Web scan error (exit ' . $code . ')' : ''];
+}
+
+/**
+ * Sophos Anti-Virus for Linux: active file scanner using savscan/sweep CLI.
+ */
+function sophos_detect(): ?array
+{
+    $bin = '';
+    foreach (['/opt/sophos-av/bin/savscan', '/opt/sophos-av/bin/sweep', '/usr/local/bin/savscan'] as $b) {
+        if (is_executable($b)) { $bin = $b; break; }
+    }
+    if (!$bin) $bin = bin_path('savscan') ?: bin_path('sweep');
+    if (!$bin) return null;
+
+    $version = trim((string)shell_exec('timeout 10 ' . escapeshellarg($bin) . ' --version 2>/dev/null'));
+    if (preg_match('/version\s+(\d[\d.]+)/i', $version, $m)) $version = $m[1];
+    else $version = '';
+
+    return ['id' => 'sophos', 'name' => 'Sophos', 'bin' => $bin, 'version' => $version];
+}
+
+function sophos_scan(array $s, string $root): array
+{
+    $total = count_files($root);
+    progress(0, $total);
+
+    $cmd = 'timeout ' . TIMEOUT . ' nice -n 19 ionice -c3 '
+         . escapeshellarg($s['bin']) . ' -all -recurse --no-follow-symlinks '
+         . escapeshellarg($root) . ' 2>&1';
+    exec($cmd, $lines, $code);
+
+    $found = [];
+    foreach ($lines as $line) {
+        // ">>> Virus 'PHP/Backdoor-Shell' found in file /path/file.php"
+        if (preg_match("/^>>> (?:Virus|Threat|Malware) '(.+?)' found in (?:file )?(.+)$/i", trim($line), $m)) {
+            $file = trim($m[2]);
+            if (strpos($file . '/', $root . '/') === 0 || $file === $root)
+                $found[] = ['file' => $file, 'signature' => trim($m[1])];
+        }
+    }
+
+    // exit 0 = clean, exit 1 = infected, exit 2 = error
+    $failed = $code > 1 && $code !== 124;
+    return ['found' => $found, 'errors' => $failed ? 1 : 0, 'timeout' => $code === 124, 'files' => $total,
+            'message' => $failed ? 'Sophos scan error (exit ' . $code . ')' : ''];
+}
+
+const SCANNERS = ['clamav', 'maldet', 'imunify', 'drweb', 'sophos'];
 
 // ── Helpers ────────────────────────────────────────────────────
 
@@ -268,6 +361,8 @@ function scanner_detail(array $s): string
                              : ($s['mode'] === 'clamscan' ? 'clamscan (no clamd running)' : 'clamd not running, clamscan not installed');
         case 'maldet':  return $s['bin'];
         case 'imunify': return $s['bin'] . ', results only';
+        case 'drweb':   return $s['bin'] . ($s['version'] ? ' · version ' . $s['version'] : '');
+        case 'sophos':  return $s['bin'] . ($s['version'] ? ' · version ' . $s['version'] : '');
     }
     return '';
 }
@@ -352,7 +447,7 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
 $mode = $argv[1] ?? '';
 if ($mode === 'list') {
     // Every known scanner, installed or not, so the settings can show what was found
-    $names = ['clamav' => 'ClamAV', 'maldet' => 'Maldet', 'imunify' => 'Imunify'];
+    $names = ['clamav' => 'ClamAV', 'maldet' => 'Maldet', 'imunify' => 'Imunify', 'drweb' => 'Dr.Web', 'sophos' => 'Sophos'];
     $found = scanners();
     $list  = [];
     foreach (SCANNERS as $id) {
@@ -460,6 +555,9 @@ if ($mode === 'logsec') {
         if ($u === '' || $u === '-' || strlen($u) > 60 || preg_match('/[\x00-\x1f<>]/', $u)) return;
         $userCounts[$u] = ($userCounts[$u] ?? 0) + 1;
     };
+    // Comment attempt pattern — POST to WP comment form or REST comment-creation route
+    $commentRe = '#^POST (?:/wp-comments-post\.php|/wp-json/wp/v2/comments)(?:[?/ "]|$)#i';
+    $comment24h = 0; $commentAll = 0;
     foreach ($files as $file) {
         $fh = @fopen($file, 'r'); if (!$fh) continue;
         while (($line = fgets($fh)) !== false) {
@@ -467,9 +565,15 @@ if ($mode === 'logsec') {
             if (!preg_match('#^(\S+) \S+ (\S+) \[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})\] "([^"]+)" (\d{3}) #', $line, $m)) continue;
             $ts  = gmmktime((int)$m[6],(int)$m[7],(int)$m[8],$mon[$m[4]]??1,(int)$m[3],(int)$m[5]);
             $off = (int)substr($m[9],1,2)*3600+(int)substr($m[9],3,2)*60; $ts -= $m[9][0]==='-'?-$off:$off;
+            $req = $m[10]; $status = (int)$m[11]; $ip = $m[1]; $authUser = $m[2];
+            // Count comment attempts across ALL retained log lines (before 24h filter)
+            $isComment = preg_match($commentRe, $req) ||
+                (strpos($req, 'rest_route=') !== false &&
+                 (strpos($req, '/wp/v2/comments') !== false || strpos($req, '%2Fwp%2Fv2%2Fcomments') !== false));
+            if ($isComment) $commentAll++;
             if ($ts < $since) continue;
             $totalRequests++;
-            $status = (int)$m[11]; $req = $m[10]; $ip = $m[1]; $authUser = $m[2];
+            if ($isComment) $comment24h++;
             if ($status === 401) {
                 $failed401++;
                 $ipCounts[$ip] = ($ipCounts[$ip] ?? 0) + 1;
@@ -498,6 +602,7 @@ if ($mode === 'logsec') {
     out(['failed_logins' => $totalFailed, 'failed_401' => $failed401, 'login_attempts' => $loginAttempts,
          'success_logins' => $successLogins, 'unique_ips' => $uniqueIps, 'total_requests' => $totalRequests,
          'botnet_possible' => $botnet, 'botnet_trigger' => $trigger, 'since' => $since,
+         'comment_attempts' => $comment24h, 'comment_total' => $commentAll,
          'top_ips' => $topIps, 'top_users' => $topUsers]);
 }
 if ($mode === 'cmsconfigs') {

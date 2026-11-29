@@ -577,8 +577,8 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-dc-row strong{font-size:13px;color:#1e293b;font-weight:700}
 .vt-dc-ago{font-size:11px;color:#78716c}
 .vt-dc-note{font-size:10px;color:#b45309;font-style:italic;margin-top:2px}
-.vt-cal-outer{filter:drop-shadow(0 4px 14px rgba(0,0,0,.30));flex-shrink:0;display:flex;flex-direction:column;gap:8px}
-.vt-cal-blue .vt-cal-head,.vt-cal-blue .vt-cal-foot{background:var(--blue,#2563eb)}.vt-cal-wrap{display:flex;flex-direction:column;width:150px;min-width:150px;overflow:hidden;clip-path:polygon(0% 4px,2% 1px,4.5% 0,6% 3px,8% 1px,10% 5px,13% 0,15.5% 2px,17% 0,19.5% 4px,22% 1px,25% 5px,27.5% 0,29% 3px,31.5% 1px,34% 4px,36% 0,38.5% 2px,40% 5px,42.5% 1px,45% 3px,47% 0,49.5% 4px,52% 1px,54% 0,56.5% 3px,59% 1px,61% 4px,63.5% 0,65% 3px,67.5% 1px,70% 5px,72% 0,74.5% 3px,76.5% 1px,79% 4px,81% 0,83.5% 2px,85.5% 1px,88% 4px,90% 0,92.5% 3px,95% 1px,97% 4px,100% 2px,100% 100%,0% 100%)}.vt-cal-head{background:#c8211a;color:#fff;font-size:11px;font-weight:800;padding:7px 10px 6px;text-align:center;line-height:1.3;letter-spacing:.01em;text-transform:uppercase}.vt-cal-body{background:#f0efeb;padding:10px 14px 14px;text-align:center;display:flex;flex-direction:column;align-items:center}.vt-cal-lbl{font-size:13px;font-weight:700;color:#111;margin-bottom:5px;letter-spacing:-.01em}.vt-cal-day{font-family:'Arial Narrow','Impact',ui-sans-serif,sans-serif;font-size:72px;font-weight:700;color:#080808;line-height:1;letter-spacing:-.02em;text-shadow:0 0 3px black}.vt-cal-mon{font-family:'Arial Narrow','Impact',ui-sans-serif,sans-serif;font-size:14px;font-weight:700;letter-spacing:.2em;color:#080808;margin-top:4px}.vt-cal-foot{background:#c8211a;color:#fff;font-size:11px;font-weight:700;padding:8px 12px;text-align:center;letter-spacing:-.01em;white-space:nowrap}.vt-cal-note{background:#f0efeb;font-size:10px;color:#555;font-style:italic;text-align:center;padding:5px 10px 8px;line-height:1.4;border-top:1px solid #ddd}.vt-why-steps{margin:10px 0 4px 18px;padding:0;font-size:12.5px;line-height:1.55}
+.vt-cal-outer{filter:drop-shadow(0 2px 6px rgba(0,0,0,.12));flex-shrink:0;display:flex;flex-direction:row;gap:8px;align-items:flex-start}
+.vt-cal-blue .vt-cal-head,.vt-cal-blue .vt-cal-foot{background:#3b82f6}.vt-cal-wrap{display:flex;flex-direction:column;width:110px;min-width:110px;overflow:hidden;clip-path:polygon(0% 4px,2% 1px,4.5% 0,6% 3px,8% 1px,10% 5px,13% 0,15.5% 2px,17% 0,19.5% 4px,22% 1px,25% 5px,27.5% 0,29% 3px,31.5% 1px,34% 4px,36% 0,38.5% 2px,40% 5px,42.5% 1px,45% 3px,47% 0,49.5% 4px,52% 1px,54% 0,56.5% 3px,59% 1px,61% 4px,63.5% 0,65% 3px,67.5% 1px,70% 5px,72% 0,74.5% 3px,76.5% 1px,79% 4px,81% 0,83.5% 2px,85.5% 1px,88% 4px,90% 0,92.5% 3px,95% 1px,97% 4px,100% 2px,100% 100%,0% 100%)}.vt-cal-head{background:#c0392b;color:#fff;font-size:10px;font-weight:700;padding:5px 8px 4px;text-align:center;line-height:1.3;letter-spacing:.01em;text-transform:uppercase}.vt-cal-body{background:#f5f4f0;padding:6px 10px 10px;text-align:center;display:flex;flex-direction:column;align-items:center}.vt-cal-lbl{font-size:10px;font-weight:600;color:#444;margin-bottom:3px;letter-spacing:-.01em}.vt-cal-day{font-family:'Arial Narrow','Impact',ui-sans-serif,sans-serif;font-size:40px;font-weight:700;color:#1a1a1a;line-height:1;letter-spacing:-.02em}.vt-cal-mon{font-family:'Arial Narrow','Impact',ui-sans-serif,sans-serif;font-size:11px;font-weight:700;letter-spacing:.15em;color:#1a1a1a;margin-top:2px}.vt-cal-foot{background:#c0392b;color:#fff;font-size:10px;font-weight:600;padding:5px 8px;text-align:center;letter-spacing:-.01em;white-space:nowrap}.vt-cal-note{background:#f5f4f0;font-size:10px;color:#555;font-style:italic;text-align:center;padding:4px 8px 6px;line-height:1.4;border-top:1px solid #ddd}.vt-why-steps{margin:10px 0 4px 18px;padding:0;font-size:12.5px;line-height:1.55}
 .vt-why-steps li{margin-bottom:5px}
 .vt-why-tbl td:first-child{font-family:inherit;font-weight:600}
 /* Access log security stats */
@@ -586,6 +586,10 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 @media(max-width:700px){.vt-ls-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:450px){.vt-ls-grid{grid-template-columns:1fr}}
 .vt-ls-metric{background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
+.vt-ls-meter-wrap{display:flex;flex-direction:column;align-items:center;background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:6px 8px 4px}
+.vt-ls-meter-wrap svg{display:block;width:100%;max-width:190px}
+.vt-ls-meter-sub{font-size:10px;color:var(--muted);margin-top:2px;text-align:center}
+.vt-ls-meters{display:flex;flex-direction:column;gap:8px}
 .vt-ls-val{font-size:22px;font-weight:700;line-height:1;margin-bottom:4px}
 .vt-ls-val.bad{color:var(--red)}
 .vt-ls-label{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px}
@@ -764,6 +768,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-key-state.off{color:#202020;background:#f3f4f6;border:1px solid var(--border)}
 /* Brand favicons next to scanner names */
 .vt-brand-ico{width:20px;height:20px;flex-shrink:0;border-radius:4px;vertical-align:middle;object-fit:contain}
+.vt-brand-ico-btn{width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:4px;flex-shrink:0;object-fit:contain}
 .vt-sc-row .vt-sc-name,.vt-provider .vt-radio strong,.vt-settings-title h3{display:inline-flex;align-items:center;gap:7px}
 /* VirusTotal daily budget: two sliders, each with its name inside, coloured ranges and today's usage (orange) */
 .vt-qs-today{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:2px 0 14px}
@@ -1721,7 +1726,8 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <div class="vt-card">
         <h3>License and trademarks</h3>
         <p>&copy; 2026 Dirk Zaal, trading as Digizaal. All rights reserved. Stingy Scanner, its code, design and the way it works, is the intellectual property of Dirk Zaal. You may install and use it exactly as published, free of charge; changing or distributing it needs written permission. <a href="https://github.com/dzaal/StingyScan-for-Plesk/blob/main/LICENSE" target="_blank" rel="noopener">License &rarr;</a></p>
-        <p class="hint">Stingy Scanner is an independent product. It is not affiliated with, endorsed or sponsored by VirusTotal, Google, Gen Digital (AVG, Avast), WebPros (Plesk) or the makers of the file scanners. VirusTotal, Google Safe Browsing and Chrome are trademarks of Google LLC; AVG and Avast of Gen Digital Inc.; Plesk of WebPros International GmbH; WordPress of the WordPress Foundation; ClamAV of Cisco Systems, Inc.; Imunify360 and ImunifyAV of CloudLinux Software, Inc. All other names and logos belong to their respective owners and are used only to identify their services. <a href="https://github.com/dzaal/StingyScan-for-Plesk#trademarks" target="_blank" rel="noopener">All trademarks &rarr;</a></p>
+        <p class="hint">Stingy Scanner is an independent product. It is not affiliated with, endorsed or sponsored by VirusTotal, Google, Gen Digital (AVG, Avast), WebPros (Plesk), Doctor Web, Sophos, CloudLinux or the makers of any other file scanner it integrates with.</p>
+        <p class="hint">The following are trademarks or registered trademarks of their respective owners, used here only to identify their products and services: <strong>VirusTotal</strong>, <strong>Google Safe Browsing</strong> and <strong>Chrome</strong> — Google LLC; <strong>AVG</strong> and <strong>Avast</strong> — Gen Digital Inc.; <strong>Plesk</strong> — WebPros International GmbH; <strong>WordPress</strong> — WordPress Foundation; <strong>ClamAV</strong> — Cisco Systems, Inc.; <strong>Imunify360</strong> and <strong>ImunifyAV</strong> — CloudLinux Software, Inc.; <strong>Dr.Web</strong> — Doctor Web, Ltd.; <strong>Sophos Anti-Virus</strong> — Sophos Limited; <strong>Linux Malware Detect (Maldet)</strong> — Ryan MacDonald / rfxn.com. All logos displayed next to these names are the property of their respective owners. Stingy Scanner does not claim any rights to them. <a href="https://github.com/dzaal/StingyScan-for-Plesk#trademarks" target="_blank" rel="noopener">Full trademark notice &rarr;</a></p>
       </div>
 
       <div class="vt-card vt-coffee">
@@ -1751,9 +1757,9 @@ try{ if(window.top!==window && top.location.origin===location.origin) top.locati
 (function(){
 const BASE = <?= json_encode($this->baseUrl ?: '') ?> || location.pathname;
 const BRAND_IMG = <?= json_encode(($this->baseUrl ?: '') . 'images/brands/') ?>;
-const BRAND_ICO = {clamav:1,maldet:1,imunify:1,virustotal:1,avast:1,avg:1,google:1,146:'avast',147:'avg'};
-/** 20px favicon of a scanner or reputation service, or '' when there is none */
-function vtBrandIco(id){const k=BRAND_ICO[id]; if(!k) return ''; return '<img class="vt-brand-ico" src="'+BRAND_IMG+(k===1?id:k)+'.png" alt="" width="20" height="20">';}
+const BRAND_ICO = {clamav:1,maldet:1,imunify:1,virustotal:1,avast:1,avg:1,google:1,drweb:'drweb.svg',sophos:'sophos.svg',146:'avast',147:'avg'};
+/** Brand favicon: cls defaults to 20px settings size; pass 'vt-brand-ico-btn' for 14px button size */
+function vtBrandIco(id,cls='vt-brand-ico'){const k=BRAND_ICO[id]; if(!k) return ''; const f=k===1?id+'.png':(k.includes('.')?k:k+'.png'); return '<img class="'+cls+'" src="'+BRAND_IMG+f+'" alt="" width="20" height="20">';}
 
 // Keep --vt-header-h in sync so the fixed Scan Monitor panel starts right below the app header
 function vtSyncHeaderH(){
@@ -2588,7 +2594,7 @@ function vtAgo(ts){
   if(s<60) return 'just now';
   if(s<3600) return Math.floor(s/60)+'m ago';
   if(s<86400) return Math.floor(s/3600)+'h ago';
-  if(s<86400*30) return Math.floor(s/86400)+'d ago';
+  if(s<86400*30) return Math.floor(s/86400)+' days ago';
   if(s<86400*365) return Math.floor(s/86400/30)+'mo ago';
   return Math.floor(s/86400/365)+'y ago';
 }
@@ -2622,7 +2628,7 @@ function rowHTML(domain,data){
         const sinceDate=new Date(evTs*1000);
         const sinceStr=pad(sinceDate.getDate())+'-'+pad(sinceDate.getMonth()+1)+'-'+sinceDate.getFullYear();
         const ageSince=Math.floor((Date.now()/1000-evTs)/86400);
-        const sinceAgo=ageSince===0?'today':ageSince===1?'yesterday':ageSince+'d ago';
+        const sinceAgo=ageSince===0?'today':ageSince===1?'yesterday':ageSince+' days ago';
         badge+='<div class="vt-status-age warn" title="StingyScan first recorded this status on '+sinceStr+'">Since '+sinceStr+' ('+sinceAgo+')</div>';
       }
       // VT's own analysis date — only show if older than 1 day (it's usually today for active scans)
@@ -2630,7 +2636,7 @@ function rowHTML(domain,data){
         const ageDays=Math.floor((Date.now()/1000-data.last_scan_ts)/86400);
         if(ageDays>1){
           const cls=ageDays>30?'old':'warn';
-          badge+='<div class="vt-status-age '+cls+'" title="VirusTotal last analyzed this URL '+ageDays+' days ago — the verdict may be from an earlier infection">VT last analyzed: '+fmtD(data.last_scan_ts)+' ('+ageDays+'d ago)</div>';
+          badge+='<div class="vt-status-age '+cls+'" title="VirusTotal last analyzed this URL '+ageDays+' days ago — the verdict may be from an earlier infection">VT last analyzed: '+fmtD(data.last_scan_ts)+' ('+ageDays+' days ago)</div>';
         }
       }
     }
@@ -4135,7 +4141,7 @@ function vtRenderScanners(sc,isAdmin){
   const el=document.getElementById('vt-sc-list');
   document.getElementById('vt-sc-detect').style.display=isAdmin?'':'none';
   if(!sc||!sc.engines||sc.failed){el.innerHTML='<span class="hint">Could not ask the server which scanners are installed.</span>';return;}
-  const c=sc.engines.clamav||{}, m=sc.engines.maldet||{}, a=sc.active||{}, i=sc.imunify||{};
+  const c=sc.engines.clamav||{}, m=sc.engines.maldet||{}, a=sc.active||{}, i=sc.imunify||{}, dw=sc.drweb||{}, so=sc.sophos||{};
   const rate=(id,name)=>'<label class="vt-rate" for="vt-rate-'+id+'"><input type="number" id="vt-rate-'+id+'" data-check-rate="'+id+'" min="1" max="5" step="1" value="'+(checkRates[id]||2)+'" '+(!isAdmin?'disabled ':'')+'aria-label="'+name+' scans per minute"> / minute</label>';
   const sw=(id,on,can,title)=>'<label class="vt-sw" title="'+title+'"><input type="checkbox" '+(on?'checked ':'')+(can&&isAdmin?'':'disabled ')+'onchange="vtToggleScanner(\''+id+'\',this.checked)"><span></span></label>';
   // How recent the newest signatures (definitions) are: orange after 3 days, red after 7, with how to update them
@@ -4170,6 +4176,25 @@ function vtRenderScanners(sc,isAdmin){
       +'<span class="vt-sc-name">'+vtBrandIco('imunify')+'Imunify</span><span class="vt-sc-info">Installed: '+vtEsc(i.detail||'')+' · shows the results of Imunify\'s own scans, starts no scan'+(i.enabled?'':' · <strong>switched off</strong>')+sig(i.sigdate,'Imunify updates itself: check its service')+'</span>'
       +rate('imunify','Imunify')+'</div>';
   }
+  h+='<div class="vt-sc-sub">Additional active file scanners</div>';
+  h+='<div class="vt-sc-row'+(dw.installed?'':' missing')+'">'+sw('drweb',dw.enabled,dw.installed,isAdmin?'Switch Dr.Web on or off':'Set by the administrator')
+    +'<span class="vt-sc-name">'+vtBrandIco('drweb')+'Dr.Web</span>'
+    +'<span class="vt-sc-info">'
+    +(dw.installed
+      ?'<strong>Installed</strong>'+(dw.detail?' · '+vtEsc(dw.detail):'')+' · Scans <em>alongside</em> ClamAV/Maldet'+(dw.enabled?'':' · <strong>switched off</strong>')
+      :'Not installed — install <strong>Premium Antivirus for Servers</strong> from the Plesk Extension Catalog')
+    +'</span>'
+    +(dw.installed&&isAdmin?rate('drweb','Dr.Web'):'')
+    +'</div>';
+  h+='<div class="vt-sc-row'+(so.installed?'':' missing')+'">'+sw('sophos',so.enabled,so.installed,isAdmin?'Switch Sophos on or off':'Set by the administrator')
+    +'<span class="vt-sc-name">'+vtBrandIco('sophos')+'Sophos</span>'
+    +'<span class="vt-sc-info">'
+    +(so.installed
+      ?'<strong>Installed</strong>'+(so.detail?' · '+vtEsc(so.detail):'')+' · Scans <em>alongside</em> ClamAV/Maldet'+(so.enabled?'':' · <strong>switched off</strong>')
+      :'Not installed — install <strong>Sophos Anti-Virus</strong> (<code>savscan</code> or <code>sweep</code>)')
+    +'</span>'
+    +(so.installed&&isAdmin?rate('sophos','Sophos'):'')
+    +'</div>';
   el.innerHTML=h+(isAdmin?'':'<div class="hint" style="margin-top:6px">Only the administrator can change these.</div>');
 }
 function vtScMsg(ok,text){
@@ -4766,7 +4791,7 @@ function fsBarHTML(domain){
     else if(r?.status==='done') mark=r.infected?'<span class="n">'+r.infected+'</span>':'<span class="ok">✓</span>';
     else if(r) mark='<span style="color:var(--red)">!</span>';
     const open=fsOpen[domain]===sc.id;
-    return '<button type="button" class="vt-sbtn'+(open?' open':'')+'" title="'+(sc.instant?'Show the results of Imunify\'s own scans of this site':'Scan the files of this site with '+vtEsc(sc.name))+'" onclick="vtFsClick(\''+e+'\',\''+sc.id+'\')">'+vtEsc(sc.label||sc.name)+mark+'</button>';
+    return '<button type="button" class="vt-sbtn'+(open?' open':'')+'" title="'+(sc.instant?'Show the results of Imunify\'s own scans of this site':'Scan the files of this site with '+vtEsc(sc.name))+'" onclick="vtFsClick(\''+e+'\',\''+sc.id+'\')">'+vtBrandIco(sc.id,'vt-brand-ico-btn')+vtEsc(sc.label||sc.name)+mark+'</button>';
   }).join('')+'</span>';
 }
 // ── Why flagged, and how to get delisted after cleaning ─────────
@@ -5082,7 +5107,7 @@ function vtWhyRowHTML(domain,st){
   }
   const detTs=detectedEnt?.ts||(infectedSince[domain]||infectedSince['www.'+domain]||0);
   const fmtDate=(ts)=>{const pad=n=>String(n).padStart(2,'0'),dt=new Date(ts*1000);return pad(dt.getDate())+'-'+pad(dt.getMonth()+1)+'-'+dt.getFullYear();};
-  const fmtAgo=(ts)=>{const d=Math.floor((Date.now()/1000-ts)/86400);return d===0?'today':d===1?'yesterday':d+'d ago';};
+  const fmtAgo=(ts)=>{const d=Math.floor((Date.now()/1000-ts)/86400);return d===0?'today':d===1?'yesterday':d+' days ago';};
   const fmtDet=(ts)=>fmtDate(ts)+' ('+fmtAgo(ts)+')';
   const vtFirstSeen=d.vt_first_seen||0;
   const MN=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
@@ -5188,6 +5213,87 @@ let avChecking={};
 let gsbChecking={};
 // ── Access log security stats (logsec) ───────────────────────────────────
 const logSecData={};
+function vtLsMeter(failed,total,gaugeLabel='failed logins / total',meterSub=null){
+  const uid='mg'+(Math.random()*1e6|0);
+  const rawPct=total>0?failed/total*100:0;
+  const scale=25; // gauge max %
+  const pct=Math.min(rawPct,scale);
+  const cx=100,cy=103,ro=78,ri=56;
+  const f=n=>n.toFixed(2);
+  // angle: 0%→180°, scale%→0°
+  const ang=p=>(1-Math.min(p,scale)/scale)*180;
+  const pt=(r,deg)=>{const rad=deg*Math.PI/180;return[cx+r*Math.cos(rad),cy-r*Math.sin(rad)];};
+  // donut sector: outer arc a1→a2 (a1>a2), inner arc back
+  const sector=(r1,r2,a1,a2)=>{
+    const[ox1,oy1]=pt(r1,a1),[ox2,oy2]=pt(r1,a2);
+    const[ix1,iy1]=pt(r2,a1),[ix2,iy2]=pt(r2,a2);
+    const lf=(a1-a2)>180?1:0;
+    return`M${f(ox1)},${f(oy1)} A${r1},${r1} 0 ${lf},0 ${f(ox2)},${f(oy2)} L${f(ix2)},${f(iy2)} A${r2},${r2} 0 ${lf},1 ${f(ix1)},${f(iy1)} Z`;
+  };
+  const a0=ang(0),a2=ang(2),a8=ang(8),a25=ang(25);
+  // needle
+  const needleAng=ang(pct);
+  const[ntx,nty]=pt(69,needleAng);
+  const[nb1x,nb1y]=pt(9,needleAng+90);
+  const[nb2x,nb2y]=pt(9,needleAng-90);
+  const nCol=rawPct>=8?'#f87171':rawPct>=2?'#fbbf24':'#4ade80';
+  const nColDark=rawPct>=8?'#991b1b':rawPct>=2?'#92400e':'#166534';
+  // ticks
+  let ticks='';
+  for(let p=0;p<=scale;p++){
+    const a=ang(p);
+    const major=p%5===0;
+    const[x1,y1]=pt(ro+1,a);
+    const[x2,y2]=pt(ro+(major?10:5),a);
+    ticks+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${major?'#aaa':'#555'}" stroke-width="${major?1.5:0.8}" stroke-linecap="round"/>`;
+    if(major&&(p===0||p===5||p===10||p===15||p===20||p===25)){
+      const[lx,ly]=pt(ro+19,a);
+      ticks+=`<text x="${f(lx)}" y="${f(ly+2.5)}" font-size="7" text-anchor="middle" fill="#888" font-family="monospace">${p}%</text>`;
+    }
+  }
+  const dispPct=rawPct.toFixed(2);
+  const sub=meterSub!=null?meterSub:`${(failed).toLocaleString?failed.toLocaleString():failed} failed / ${(total).toLocaleString?total.toLocaleString():total} requests`;
+  return `<div class="vt-ls-meter-wrap"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">`
+    // face
+    +`<defs><radialGradient id="${uid}bg" cx="50%" cy="80%" r="80%"><stop offset="0%" stop-color="#2e2e2e"/><stop offset="100%" stop-color="#161616"/></radialGradient>`
+    +`<linearGradient id="${uid}bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#666"/><stop offset="100%" stop-color="#333"/></linearGradient>`
+    +`<filter id="${uid}ns"><feDropShadow dx="0" dy="1" stdDeviation="2.5" flood-color="#000" flood-opacity="0.8"/></filter></defs>`
+    // bezel ring
+    +`<rect x="0" y="0" width="200" height="118" rx="10" fill="url(#${uid}bezel)"/>`
+    // face inset
+    +`<rect x="2" y="2" width="196" height="114" rx="8" fill="url(#${uid}bg)" stroke="#222" stroke-width="1"/>`
+    // inner bevel highlight
+    +`<rect x="3" y="3" width="194" height="112" rx="7" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`
+    // arc zones
+    +`<path d="${sector(ro,ri,a0,a2)}" fill="#15803d"/>`
+    +`<path d="${sector(ro,ri,a2,a8)}" fill="#b45309"/>`
+    +`<path d="${sector(ro,ri,a8,a25)}" fill="#b91c1c"/>`
+    // arc zone highlights (top-edge shimmer)
+    +`<path d="${sector(ro,ro-3,a0,a2)}" fill="rgba(255,255,255,.18)"/>`
+    +`<path d="${sector(ro,ro-3,a2,a8)}" fill="rgba(255,255,255,.12)"/>`
+    +`<path d="${sector(ro,ro-3,a8,a25)}" fill="rgba(255,255,255,.10)"/>`
+    // arc inner shadow
+    +`<path d="${sector(ri+4,ri,a0,a25)}" fill="rgba(0,0,0,.35)"/>`
+    // tick marks
+    +ticks
+    // needle shadow
+    +`<polygon points="${f(ntx)},${f(nty)} ${f(nb1x)},${f(nb1y)} ${f(nb2x)},${f(nb2y)}" fill="rgba(0,0,0,.4)" filter="url(#${uid}ns)" transform="translate(1,2)"/>`
+    // needle
+    +`<polygon points="${f(ntx)},${f(nty)} ${f(nb1x)},${f(nb1y)} ${f(nb2x)},${f(nb2y)}" fill="${nCol}"/>`
+    // needle edge highlight
+    +`<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(ntx)}" y2="${f(nty)}" stroke="rgba(255,255,255,.25)" stroke-width="0.8"/>`
+    // center cap outer ring
+    +`<circle cx="${cx}" cy="${cy}" r="11" fill="#1a1a1a" stroke="#555" stroke-width="1.5"/>`
+    +`<circle cx="${cx}" cy="${cy}" r="9" fill="url(#${uid}bezel)"/>`
+    +`<circle cx="${cx}" cy="${cy}" r="6" fill="#2a2a2a" stroke="${nColDark}" stroke-width="1"/>`
+    +`<circle cx="${cx}" cy="${cy}" r="2.5" fill="${nCol}"/>`
+    // glass reflection
+    +`<path d="M${f(cx-30)},${f(cy-45)} A35,22 0 0,1 ${f(cx+30)},${f(cy-45)}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="8" stroke-linecap="round"/>`
+    // pct value
+    +`<text x="${cx}" y="${cy+22}" font-size="12" font-weight="700" text-anchor="middle" fill="${nCol}" font-family="monospace">${dispPct}%</text>`
+    +`<text x="${cx}" y="${cy+32}" font-size="8" text-anchor="middle" fill="#777" font-family="sans-serif">${gaugeLabel}</text>`
+    +`</svg><div class="vt-ls-meter-sub">${sub}</div></div>`;
+}
 function vtLogSecHTML(domain){
   const d=logSecData[domain];
   if(!d) return '<span class="hint">Open to scan the access log for the last 24 hours…</span>';
@@ -5211,15 +5317,13 @@ function vtLogSecHTML(domain){
     +(d.botnet_possible?'<strong>What triggered this: '+vtEsc(d.botnet_trigger)+'.</strong>':'')+'</div>'
     +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')
     +'</div>';
-  if(d.total_requests!=null){
-    const pct=d.total_requests>0?(d.failed_logins/d.total_requests*100).toFixed(2):'0.00';
-    const totalBad=d.failed_logins>0&&d.total_requests>0&&parseFloat(pct)>1;
-    h+='<div class="vt-ls-metric">'
-      +'<div class="vt-ls-val'+(totalBad?' bad':'')+'">'+d.total_requests.toLocaleString()+'</div>'
-      +'<div class="vt-ls-label">Total requests in 24h</div>'
-      +'<div class="hint">'+pct+'% of requests '+(d.failed_logins===1?'was':'were')+' a failed login attempt'+(d.failed_logins>0?' ('+d.failed_logins+' of '+d.total_requests.toLocaleString()+')':'')+'.</div>'
-      +'</div>';
-  }
+  h+='<div class="vt-ls-meters">';
+  if(d.total_requests!=null) h+=vtLsMeter(d.failed_logins,d.total_requests);
+  if(d.comment_attempts!=null) h+=vtLsMeter(
+    d.comment_attempts,d.total_requests,
+    'comment attempts / total',
+    ((d.comment_total!=null?(d.comment_total.toLocaleString?d.comment_total.toLocaleString():d.comment_total):0))+'\u00a0Total in retained logs');
+  h+='</div>';
   h+='</div>';
   h+='<div class="hint" style="margin-top:4px">Access logs of '+vtEsc(domain)+' · past 24 h: '
     +d.success_logins+' successful login redirect'+(d.success_logins===1?'':'s')+', '
@@ -5691,10 +5795,10 @@ function vtFsRefresh(domain){updateRow(domain,results[domain]||null);}
 window.vtFsRefresh=vtFsRefresh;
 window.vtFsClose=function(domain){delete fsOpen[domain];vtFsRefresh(domain);};
 window.vtFsClick=function(domain,id){
-  if(fsOpen[domain]===id){vtWhyClick(domain);return;}  // click again: back to the details
+  if(fsOpen[domain]===id){vtWhyClick(domain);return;}
   fsOpen[domain]=id; vtFaLoad(domain);
   const r=fsGet(domain,id);
-  if(!r) return vtFsScan(domain,id);                   // never scanned: start
+  if(!r) return vtFsScan(domain,id);
   vtFsRefresh(domain);
   if(fsBusy(domain,id)) vtFsPoll(domain,id);
   else if(r.status==='done'&&(r.infected||r.listed)) vtFsLoad(domain,id);

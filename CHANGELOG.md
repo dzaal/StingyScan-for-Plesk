@@ -3,6 +3,25 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.9 — 2026-11-29
+- **Dr.Web and Sophos scanners:** Revisium / AI-Bolit replaced with two new independent file scanners. Dr.Web (Plesk Premium Antivirus for Servers) and Sophos Anti-Virus are auto-detected, shown in Settings → File scanners with enable/disable toggles, and appear as scan buttons in every site's details when installed and enabled. Both run *alongside* ClamAV/Maldet.
+- **Fix scanner buttons:** clicking a file scanner button (ClamAV, Dr.Web, Sophos, Imunify) now correctly opens the scan result panel and shows the loading bar. The 2.23.6 "keep details open" change was reverted as it prevented the scanner panel from displaying.
+- **Fix AVG/Avast logos and settings card:** brand icons for AVG and Avast are restored in site rows and in the External reputation section of Settings.
+- **Trademark notice updated:** About now names Dr.Web (Doctor Web, Ltd.) and Sophos (Sophos Limited) instead of Revisium.
+
+## 2.23.8 — 2026-11-29
+- **Revisium / AI-Bolit scanner:** added as an independent file scanner that runs *alongside* ClamAV/Maldet. Specialised in PHP web shells, obfuscated backdoors and injected code. Auto-detected from common install paths; custom path configurable in Settings → File scanners → AI-Bolit path. Enable/disable toggle same as Imunify.
+- **Logos on scan buttons:** each scan button (ClamAV, Maldet, Imunify, Revisium) now shows the product's 14 px brand icon before its label.
+- **Trademark notice expanded:** "License and trademarks" in About now individually names every integrated product and its owner, including Revisium Antivirus, AI-Bolit, Linux Malware Detect, and states that all logos are the property of their respective owners.
+
+## 2.23.7 — 2026-11-29
+- **Access log — login pressure gauge:** the third column now shows a realistic analogue SVG gauge. The needle indicates the percentage of requests that were failed login attempts on a 0–25 % scale. Green zone (0–2 %) is normal, amber (2–8 %) is elevated, red (8–25 %+) is under attack. Visuals include a machined bezel, dark face with radial gradient, coloured arc sectors with edge shimmer, minor + major tick marks, a glowing needle with drop shadow, metallic centre cap, and a subtle glass-reflection arc.
+
+## 2.23.6 — 2026-11-29
+- **Calendar widgets side by side:** "Detection history" and "VirusTotal" date calendars now render horizontally next to each other instead of stacked. The widgets are smaller and more subtle (110 px wide, day number 40 px, softer shadow).
+- **ClamAV/file scanner — keep details open:** clicking a file scanner button (ClamAV, Imunify, etc.) while the site detail tray is open no longer switches away from the VT details panel. The scan starts in the background and a toast notification appears when it finishes.
+- **"31 days ago" wording:** relative time values that previously read "31d ago" now read "31 days ago" everywhere (site list, detection badges, VT analysis age, calendar footer).
+
 ## 2.23.5 — 2026-11-29
 - **3D depth on site rows:** when a site row is expanded, it casts a downward box-shadow onto the detail tray. The detail tray uses a dark-to-grey gradient at the top plus an inset highlight line, making it visually lower than the site row above it.
 

@@ -460,21 +460,42 @@ class IndexController extends pm_Controller_Action
         return false;
     }
 
+    private static function drwebOn(): bool
+    {
+        foreach (self::scanners() as $s) {
+            if ($s['id'] === 'drweb') return !empty($s['installed']) && !in_array('drweb', self::disabledScanners(), true);
+        }
+        return false;
+    }
+
+    private static function sophosOn(): bool
+    {
+        foreach (self::scanners() as $s) {
+            if ($s['id'] === 'sophos') return !empty($s['installed']) && !in_array('sophos', self::disabledScanners(), true);
+        }
+        return false;
+    }
+
     /**
      * The buttons in a site's details: ONE scan engine (VtScanEngine decides which), or a disabled
-     * button with the reason, plus Imunify's results when switched on.
+     * button with the reason, plus Dr.Web/Sophos when on, plus Imunify's results when switched on.
      */
     private static function enabledScanners(): array
     {
-        return VtScanEngine::buttons(self::detection()['engines'], self::maldetEnabled(), self::imunifyOn());
+        return VtScanEngine::buttons(self::detection()['engines'], self::maldetEnabled(), self::imunifyOn(), self::drwebOn(), self::sophosOn());
     }
 
     /** Engine status and switches, for the settings page */
     private static function scannerSettings(bool $fresh = false): array
     {
-        $d   = self::detection($fresh);
-        $imu = null;
-        foreach ($d['scanners'] as $s) if ($s['id'] === 'imunify') $imu = $s;
+        $d     = self::detection($fresh);
+        $imu   = null; $drweb = null; $sophos = null;
+        foreach ($d['scanners'] as $s) {
+            if ($s['id'] === 'imunify') $imu   = $s;
+            if ($s['id'] === 'drweb')   $drweb  = $s;
+            if ($s['id'] === 'sophos')  $sophos = $s;
+        }
+        $disabled = self::disabledScanners();
         return [
             'failed'         => !empty($d['failed']),
             'engines'        => $d['engines'],
@@ -482,8 +503,10 @@ class IndexController extends pm_Controller_Action
             'maldet_enabled' => self::maldetEnabled(),
             'clamav_detail'  => self::detailOf($d['scanners'], 'clamav'),
             'imunify'        => ['installed' => !empty($imu['installed']), 'detail' => (string)($imu['detail'] ?? ''), 'sigdate' => (int)($imu['sigdate'] ?? 0),
-                                 'enabled' => !in_array('imunify', self::disabledScanners(), true)],
-            'buttons'        => VtScanEngine::buttons($d['engines'], self::maldetEnabled(), self::imunifyOn()),
+                                 'enabled' => !in_array('imunify', $disabled, true)],
+            'drweb'          => ['installed' => !empty($drweb),  'detail' => (string)($drweb['detail']  ?? ''), 'enabled' => !in_array('drweb',  $disabled, true)],
+            'sophos'         => ['installed' => !empty($sophos), 'detail' => (string)($sophos['detail'] ?? ''), 'enabled' => !in_array('sophos', $disabled, true)],
+            'buttons'        => VtScanEngine::buttons($d['engines'], self::maldetEnabled(), self::imunifyOn(), self::drwebOn(), self::sophosOn()),
         ];
     }
 
@@ -515,6 +538,16 @@ class IndexController extends pm_Controller_Action
             if (!$on) $off[] = 'imunify';
             (new VtSettings('admin'))->setAll(['scanners_disabled' => $off]);
             $this->appendLog('[files] Imunify results ' . ($on ? 'switched on' : 'switched off'));
+        } elseif ($id === 'drweb') {
+            $off = array_values(array_diff(self::disabledScanners(), ['drweb']));
+            if (!$on) $off[] = 'drweb';
+            (new VtSettings('admin'))->setAll(['scanners_disabled' => $off]);
+            $this->appendLog('[files] Dr.Web ' . ($on ? 'enabled' : 'disabled'));
+        } elseif ($id === 'sophos') {
+            $off = array_values(array_diff(self::disabledScanners(), ['sophos']));
+            if (!$on) $off[] = 'sophos';
+            (new VtSettings('admin'))->setAll(['scanners_disabled' => $off]);
+            $this->appendLog('[files] Sophos ' . ($on ? 'enabled' : 'disabled'));
         } else {
             $this->respond(['error' => 'The scan engine is chosen automatically']); return;
         }

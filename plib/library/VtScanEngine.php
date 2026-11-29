@@ -50,14 +50,16 @@ class VtScanEngine
 
     /**
      * The buttons a site gets: the one engine (or a disabled button with the reason),
-     * plus Imunify's results when it is installed and switched on.
+     * plus Dr.Web and/or Sophos when installed and enabled, plus Imunify's results when switched on.
      */
-    public static function buttons(array $engines, bool $maldetEnabled, bool $imunifyOn): array
+    public static function buttons(array $engines, bool $maldetEnabled, bool $imunifyOn, bool $drwebOn = false, bool $sophosOn = false): array
     {
         $e = self::select($engines, $maldetEnabled);
         $out = [$e['id']
             ? ['id' => $e['id'], 'name' => $e['name'], 'label' => $e['label'], 'instant' => false]
             : ['id' => '', 'name' => '', 'label' => $e['label'], 'disabled' => true, 'message' => $e['message']]];
+        if ($drwebOn)   $out[] = ['id' => 'drweb',  'name' => 'Dr.Web',  'label' => 'Dr.Web scan',  'instant' => false];
+        if ($sophosOn)  $out[] = ['id' => 'sophos', 'name' => 'Sophos',  'label' => 'Sophos scan',  'instant' => false];
         if ($imunifyOn) $out[] = ['id' => 'imunify', 'name' => 'Imunify', 'label' => 'Imunify results', 'instant' => true];
         return $out;
     }

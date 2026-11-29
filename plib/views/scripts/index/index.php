@@ -5339,10 +5339,10 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null,dailyLogins=false){
   const pct=Math.min(rawPct,100), cx=110,cy=110,ro=73,ri=64;
   const needleEnd=-45+pct*2.7, zero=available&&pct===0;
   const bounce=zero?6:Math.min(7,pct*2.7*.08);
-  // At zero, approach from mid-scale, rebound inward, then settle against the stop.
-  const openingAnimation=rawPct>100?'vtLsEaseOutBounce':pct>0&&pct<100?'vtLsEaseOutElastic':pct===100?'vtLsNeedleEndStop':'vtLsNeedleSettle';
-  const sampledEasing=rawPct>100||(pct>0&&pct<100);
-  const needleStyle=available?` class="vt-ls-needle vt-ls-needle-motion" style="--needle-animation:${openingAnimation};--needle-easing:${sampledEasing?'linear':'ease-out'};--needle-duration:${zero||pct===100?.65:1.15}s;--needle-start:${zero?90:-45}deg;--needle-end:${needleEnd}deg;--needle-over:${zero?-45:Math.min(225,needleEnd+bounce)}deg;--needle-under:${zero?-45+bounce:Math.max(-45,needleEnd-bounce*.5)}deg;--needle-settle:${zero?-45:Math.min(225,needleEnd+bounce*.2)}deg"`:' class="vt-ls-needle"';
+  // At zero, sweep from full scale down to the stop using easeOutElastic.
+  const openingAnimation=rawPct>100?'vtLsEaseOutBounce':pct>0&&pct<100?'vtLsEaseOutElastic':pct===100?'vtLsNeedleEndStop':'vtLsEaseOutElastic';
+  const sampledEasing=rawPct!==100;
+  const needleStyle=available?` class="vt-ls-needle vt-ls-needle-motion" style="--needle-animation:${openingAnimation};--needle-easing:${sampledEasing?'linear':'ease-out'};--needle-duration:${pct===100?.65:1.15}s;--needle-start:${zero?225:-45}deg;--needle-end:${needleEnd}deg;--needle-over:${zero?-45:Math.min(225,needleEnd+bounce)}deg;--needle-under:${zero?-45+bounce:Math.max(-45,needleEnd-bounce*.5)}deg;--needle-settle:${zero?-45:Math.min(225,needleEnd+bounce*.2)}deg"`:' class="vt-ls-needle"';
   const uid='ls'+Math.random().toString(36).slice(2);
   const high=dailyLogins?Number(value)>10:rawPct>=25, elevated=dailyLogins?Number(value)>0:rawPct>=10;
   const amberAt=dailyLogins?100/44:10, redAt=25;

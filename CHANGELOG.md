@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.2 — 2026-11-29
+- Inline the trusted language runtime from the PHP library directory to avoid script-loading races when Plesk injects the view. Package the runtime beside its loader and retain an English fallback so translation problems cannot block the dashboard or updates.
+
 ## 2.24.1 — 2026-11-29
 - Load the local language runtime through the extension web URL, matching Plesk’s separate deployment directories for PHP views and web assets. Fix the startup error found during the live Juno check.
 

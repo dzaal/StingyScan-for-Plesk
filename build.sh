@@ -22,6 +22,8 @@ trap 'rm -rf "$BUILD"' EXIT
 # Package layout: <ext-id>/meta.xml + htdocs/ + plib/ + sbin/ (root helper) + _meta/ (catalog icons and screenshots)
 mkdir -p "$BUILD/$EXT_ID" dist
 cp -r htdocs plib sbin _meta "$BUILD/$EXT_ID/"
+# Plesk deploys plib and web assets separately; keep a trusted inline runtime beside its PHP loader.
+cp htdocs/js/i18n.js "$BUILD/$EXT_ID/plib/library/i18n.js"
 chmod 755 "$BUILD/$EXT_ID"/sbin/*
 cp META_INF/meta.xml "$BUILD/$EXT_ID/meta.xml"
 cp LICENSE "$BUILD/$EXT_ID/LICENSE"

@@ -11,4 +11,4 @@ assert.equal(t.html('<span>Action</span>'),'<span>&lt;script&gt;bad&lt;/script&g
 assert.equal(t.html('<button title="Quote">unknown</button>'),'<button title="A &quot;quote&quot;">unknown</button>');
 console.log('Localized literals, unchanged control values/data and translation escaping passed');
 
-const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');assert.match(source,/<script src="<\?= htmlspecialchars\(\(\$this->baseUrl/);assert.doesNotMatch(source,/readfile\(dirname\(__DIR__, 4\)/);
+const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');assert.match(source,/VtI18n::runtime\(\)/);assert.doesNotMatch(source,/<script src=/);

@@ -5,6 +5,16 @@ class VtI18n
     public const LANGUAGES = ['en','nl','de','fr','es'];
     private static array $catalogs = [];
 
+    /** Inline runtime avoids execution-order races when Plesk injects the extension view. */
+    public static function runtime(): string
+    {
+        foreach ([__DIR__.'/i18n.js', dirname(__DIR__,2).'/htdocs/js/i18n.js'] as $path) {
+            if (is_readable($path)) return (string)file_get_contents($path);
+        }
+        // Translation failure must never prevent update discovery or the rest of the dashboard.
+        return 'window.StingyI18n={create:function(){return {language:"en",literal:function(v){return v},text:function(v){return v},format:function(s,p){return s.replace(/\\{(\\w+)\\}/g,function(m,k){return p[k]===undefined?m:p[k]})}}}};';
+    }
+
     public static function detect(?string $plesk = null, ?string $accept = null): string
     {
         if ($plesk === null && class_exists('pm_Locale')) {

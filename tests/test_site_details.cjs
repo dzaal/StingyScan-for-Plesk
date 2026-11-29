@@ -100,5 +100,7 @@ assert.equal(nodes['vt-s-daily'].value,priorDaily);assert.equal(nodes['vt-key-va
 assert.equal(nodes['vt-settings-load-error'].style.display,'block');assert.match(nodes['vt-settings-load-detail'].textContent,/504/);
 
 h=t.vtLsMeter(100,100,'Full');assert.match(h,/--needle-animation:vtLsNeedleEndStop/);assert.match(h,/--needle-end:225deg/);
-h=t.vtLsMeter(38,100,'Partial');assert.match(h,/--needle-animation:vtLsNeedleSettle/);
+h=t.vtLsMeter(38,100,'Partial');assert.match(h,/--needle-animation:vtLsEaseOutElastic/);
+h=t.vtLsMeter(101,100,'Overflow');assert.match(h,/--needle-animation:vtLsEaseOutBounce/);assert.match(h,/--needle-end:225deg/);
+h=t.vtLsMeter(0,100,'Zero');assert.match(h,/--needle-animation:vtLsNeedleSettle/);
 assert.match(source,/60%\{transform:rotate\(var\(--needle-end\)\)/);assert.match(source,/needle-end\) - 10deg/);

@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.30 — 2026-11-29
+- Use sampled easeOutBounce for values exceeding the dial maximum and easeOutElastic for readings strictly between zero and full scale. Preserve the dedicated zero and exact-full-scale animations, click replay and reduced-motion support. Keep animated angles within the dial stops.
+
 ## 2.24.29 — 2026-11-29
 - Give full-scale gauge readings a dedicated animation: accelerate into the 100% stop, recoil 10 degrees, return, then settle after a smaller 3-degree bounce. Click replay uses the same animation; reduced motion remains respected.
 

@@ -590,7 +590,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 @media(max-width:450px){.vt-ls-grid{grid-template-columns:1fr}}
 .vt-ls-alert{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #b8c3cf;border-left:5px solid #667788;border-radius:6px;background:#f5f7fa;padding:12px 14px;margin:10px 0}
 .vt-ls-alert strong{font-size:17px;display:block}.vt-ls-alert small{display:block;margin-top:4px;font-size:12px}.vt-ls-alert.warn,.vt-ls-metric.warn{background:#fff8e6;border-color:#d99216}.vt-ls-alert.danger,.vt-ls-metric.danger{background:#fff1f0;border-color:#d33a35}.vt-ls-alert.danger strong,.vt-ls-metric.danger .vt-ls-val{color:#ad201d}.vt-ls-alert.warn strong,.vt-ls-metric.warn .vt-ls-val{color:#8a5900}.vt-ls-alert-period{white-space:nowrap;font-size:12px;font-weight:600}
-.vt-ls-overview{grid-column:1 / span 2;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:9px 0 12px}
+.vt-ls-overview{grid-column:1 / span 2;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;background:#fff;border:1px solid var(--border);border-radius:6px;padding:12px}.vt-ls-overview>strong{flex-basis:100%}
 .vt-ls-overview>strong{font-size:13px;margin-right:4px}
 .vt-ls-stat{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:5px;padding:4px 7px;background:#fff;font-size:12px;line-height:1.35}
 .vt-ls-stat b{font-size:14px;font-variant-numeric:tabular-nums}
@@ -5326,7 +5326,7 @@ function vtLogSecHTML(domain){
   h+='<div class="vt-ls-metric'+tone(d.botnet_possible?2:0)+'"><div class="vt-ls-val" style="font-size:20px">'
     +(d.botnet_possible?'Possible distributed activity':'No distributed pattern detected')+'</div><div class="vt-ls-label">Login request sources · 24h</div>'
     +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')+'</div>';
-  h+='<div class="vt-ls-overview"><strong>Access log · 24h</strong>'
+  h+='<div class="vt-ls-overview"><strong>Access log <span class="vt-ls-period">Last 24 hours</span></strong>'
     +badge(d.comment_attempts??0,'comment attempts')
     +badge(redirects,'login redirects','POST requests to login endpoints that redirected. These are not confirmed logins and cannot be assigned to a WordPress account from the access log.')
     +badge(loginIps,'login IPs')

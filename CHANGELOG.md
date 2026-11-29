@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.21 — 2026-11-29
+- Group comment attempts, login redirects, login IPs and visitor IPs in their own bordered access-log widget, labeled Last 24 hours.
+
 ## 2.23.20 — 2026-11-29
 - Replace gauge pie sectors with a narrow green/amber/red ring around the white dial, keeping the center clear for the pointer.
 - Combine failed-login and new-comment figures in one compact activity widget.

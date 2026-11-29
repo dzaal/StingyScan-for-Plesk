@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.16 — 2026-11-29
+- Start the access-log security section collapsed when site details open. Rebuild cached log widgets on reopening the section so both CSS pointer animations restart without another scan request.
+
 ## 2.24.15 — 2026-11-29
 - Animate known zero gauge readings from the 50% midpoint down to zero with a small inward rebound. Keep unknown readings still and honor reduced-motion preferences.
 

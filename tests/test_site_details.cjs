@@ -36,7 +36,8 @@ h=t.vtWpUserActHTML('history.example',1);assert.match(h,/Recorded login history/
 t.wpUserAct['noip.example|1']={logins:[],stream:[{ts:1,action:'updated',summary:'Edited page'}],posts:[]};
 h=t.vtWpUserActHTML('noip.example',1);assert.match(h,/IP not recorded/);
 t.loadSettingsForm({scanners:{failed:true},role:'admin',trusted_resolved:resolved});t.loadSettingsForm({});assert.equal(nodes['vt-av-card'].style.display,'');assert.equal(nodes['vt-gsb-card'].style.display,'');assert.match(t.vtWpUsersHTML('site.example'),/suspect/);
-h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" open ontoggle="vtLogSecToggle/);
+h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" ontoggle="vtLogSecToggle/);
+t.logSecOpen['site.example']=true;h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" open ontoggle="vtLogSecToggle/);
 t.logSecOpen['site.example']=false;h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" ontoggle="vtLogSecToggle/);
 const restricted={...ctx,window:null};restricted.window=restricted;vm.createContext(restricted);vm.runInContext(script.replace('const scIsAdmin=true','const scIsAdmin=false'),restricted);
 assert.equal(restricted.test.vtWpUsersHTML('site.example'),'');restricted.test.loadSettingsForm({role:'client'});assert.equal(nodes['vt-av-card'].style.display,'none');assert.equal(nodes['vt-gsb-card'].style.display,'none');

@@ -5237,7 +5237,7 @@ function vtWhyRowHTML(domain,st){
     +'<div id="vtsh-'+rid(domain)+'">'+vtSiteHistHTML(domain)+'</div>'
     +'</details>';
   const rid2=rid(domain);
-  h+='<details class="vt-collapsible"'+(logSecOpen[domain]!==false?' open':'')+' ontoggle="vtLogSecToggle(this,\''+e+'\')">'
+  h+='<details class="vt-collapsible"'+(logSecOpen[domain]===true?' open':'')+' ontoggle="vtLogSecToggle(this,\''+e+'\')">'
     +vtI18n.literal('<summary>Access log security scan')
     +' <span style="font-weight:400;color:var(--muted)" id="vtls-sum-'+rid2+'"></span>'
     +'</summary>'
@@ -5257,9 +5257,9 @@ document.addEventListener('click',ev=>{
 });
 window.vtWhyClick=function(domain){
   if(fsOpen[domain]==='vt'){vtFsClose(domain);return;}
+  logSecOpen[domain]=false;
   fsOpen[domain]='vt'; fsSlidePending.add(domain); vtFsRefresh(domain); vtLoadSiteHist(domain); vtAvastLive(domain); vtGsbLive(domain); vtFaLoad(domain);
   if(scIsAdmin) vtWpUsersLoad(domain);
-  if(logSecOpen[domain]!==false) vtLogSecToggle({open:true},domain);
 };
 window.vtLoadSiteHist=async function(domain){
   const r=await vtFetch('?action=site-history&domain='+encodeURIComponent(domain)).catch(()=>null);
@@ -5398,7 +5398,11 @@ window.vtLogSecToggle=async function(det,domain){
   if(det.isConnected===false) return;
   logSecOpen[domain]=det.open;
   if(!det.open||logSecData[domain]==='loading') return;
-  if(logSecData[domain]) return;
+  if(logSecData[domain]){
+    const cached=document.getElementById('vtls-'+rid(domain));
+    if(cached){cached.innerHTML=vtLogSecHTML(domain);vtGeoFill(cached);}
+    return;
+  }
   logSecData[domain]='loading';
   const rid2=rid(domain);
   const el=document.getElementById('vtls-'+rid2);
@@ -5850,6 +5854,7 @@ function vtSlideSitePanel(domain){
   animation.onfinish=()=>animation.cancel();
 }
 window.vtFsClose=function(domain){
+  logSecOpen[domain]=false;
   delete fsOpen[domain];fsSlidePending.delete(domain);
   const panel=document.getElementById('vtfs-'+rid(domain))?.querySelector('.vt-fs');
   if(!panel?.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){vtFsRefresh(domain);return;}

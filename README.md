@@ -771,6 +771,8 @@ The collector itself (the service at stats.digizaal.nl) is in [`collector/`](col
 
 ### Releases
 
+See [Release and update workflow](WORKFLOW.md) for download triggers, update caching, package identities, GitHub release assets and the separate Plesk Extensions Catalog process.
+
 Every new version gets a ready-made zip on the [Releases page](https://github.com/dzaal/StingyScan-for-Plesk/releases). This happens automatically: when the `<version>` in `META_INF/meta.xml` changes on `main`, the GitHub Action in `.github/workflows/release.yml` builds the package with `build.sh` and publishes release `v<version>` with three copies of it: `stingyscan-<version>.zip`, `stingyscan.zip` (a fixed name, so the `releases/latest/download/...` link always gives the newest version) and `virustotal-extension.zip` (the same Stingy Scanner built with the old extension id by `bash build.sh legacy`, so installations of VT Site Scanner 1.x update to it in place).
 
 The release notes come from `CHANGELOG.md` (`.github/release-notes.sh`): add a `## <version> — <date>` section there with each version bump. Changing `CHANGELOG.md` also refreshes the notes of all existing releases.

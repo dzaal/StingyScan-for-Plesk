@@ -1,14 +1,15 @@
-# Publish a ready-made, installable zip as a GitHub Release for every new version.
-# Runs when META_INF/meta.xml or CHANGELOG.md changes on main; skips versions that already have a release.
-# Release notes come from CHANGELOG.md (see .github/release-notes.sh).
-# Each release has three copies of the same package:
-#   stingyscan-<version>.zip   (that version)
-#   stingyscan.zip             (fixed name, so .../releases/latest/download/stingyscan.zip
-#                               always points to the newest version)
-#   virustotal-extension.zip   (the same Stingy Scanner built with the old extension id, see build.sh legacy:
-#                               installations of VT Site Scanner 1.x update to it in place)
-# plus the edition for the Plesk Extensions Catalog (build.sh catalog: no updater of its own, no statistics):
-#   stingyscan-catalog-<version>.zip
+# Release/update process: see WORKFLOW.md at the repository root.
+# Trigger: main pushes changing META_INF/meta.xml or CHANGELOG.md, or workflow_dispatch.
+# A new metadata version creates v<version> with four installable assets:
+#   stingyscan-<version>.zip + stingyscan.zip: standard GitHub edition, ID stingyscan.
+#   virustotal-extension.zip: legacy-ID edition for in-place upgrades of the original module.
+#   stingyscan-catalog-<version>.zip: separate Plesk Catalog edition, ID stingyscan,
+#     with no GitHub updater or installation statistics. Build/upload only: Catalog
+#     submission, review and publication are a separate process, not performed here.
+# Existing release: skip rebuild/publication; only refresh release notes.
+# Dashboard load checks releases/latest (15-minute server cache); Install starts the
+# privileged version-specific ZIP download. Catalog installations update through Plesk.
+# Never copy legacy metadata into the canonical source; build.sh checks the package ID.
 name: Release
 
 on:

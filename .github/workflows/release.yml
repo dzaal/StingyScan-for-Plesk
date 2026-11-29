@@ -7,7 +7,7 @@
 #     with no GitHub updater or installation statistics. Build/upload only: Catalog
 #     submission, review and publication are a separate process, not performed here.
 # Existing release: skip rebuild/publication; only refresh release notes.
-# Dashboard load checks releases/latest (15-minute server cache); Install starts the
+# Dashboard load/manual checks refresh releases/latest (5-minute normal cache); Install starts the
 # privileged version-specific ZIP download. Catalog installations update through Plesk.
 # Never copy legacy metadata into the canonical source; build.sh checks the package ID.
 name: Release

@@ -973,7 +973,10 @@ class IndexController extends pm_Controller_Action
         // Only the GitHub API response is cached (avoid hitting the API on every page load)
         $cacheFile = VtDataDir::path('vt_update_check.json');
         $github    = null;
-        if (is_file($cacheFile) && time() - filemtime($cacheFile) < 900) {
+        // Manual administrator checks bypass normal caching; coalesce double-clicks for ten seconds.
+        $fresh = $this->role() === 'admin' && (string)$this->_getParam('fresh', '') === '1';
+        $ttl = $fresh ? 10 : 300;
+        if (is_file($cacheFile) && time() - filemtime($cacheFile) < $ttl) {
             $d = json_decode((string)file_get_contents($cacheFile), true);
             if (is_array($d) && isset($d['latest'])) $github = $d;
         }

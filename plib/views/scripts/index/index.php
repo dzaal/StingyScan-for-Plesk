@@ -18,6 +18,9 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 #vt-wrap{padding-top:8px}
 
 /* About */
+.vt-update-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:4px 0;font-size:12px;color:var(--muted)}
+.vt-update-check{border:1px solid var(--border);border-radius:4px;background:#fff;color:var(--text);padding:3px 7px;font:inherit;cursor:pointer}
+.vt-update-check:disabled{opacity:.6;cursor:wait}
 .vt-update-banner{display:none;align-items:center;gap:10px;padding:9px 16px;margin-bottom:12px;border-radius:var(--radius);background:#fefce8;border:1px solid #fde047;font-size:13px;color:#713f12}
 .vt-update-banner a{color:#92400e;font-weight:700;text-decoration:none;border-bottom:1px solid #d97706}
 .vt-update-banner a:hover{color:#78350f}
@@ -924,6 +927,9 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
     <img class="vt-brand-logo" src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'images/logo-128.png') ?>" alt="" width="48" height="48">
     <div class="vt-brand-text">
       <div class="vt-brand-name">Stingy Reputation Scanner<?php if ($this->version): ?> <span class="vt-brand-ver">v<?= htmlspecialchars($this->version) ?></span><?php endif; ?></div>
+      <?php if ($this->isAdmin && !VtEdition::CATALOG): ?>
+      <div class="vt-update-tools"><button type="button" class="vt-update-check" id="vt-update-check-btn" onclick="vtCheckUpdate(true)">Check for updates</button><span id="vt-update-check-state" role="status" aria-live="polite"></span></div>
+      <?php endif; ?>
       <div class="vt-brand-tag">Watches the reputation of every website on this server, finds malware, phishing and hacked admin accounts, and helps a site win its good name back after an attack</div>
     </div>
     <div class="vt-budget" title="VirusTotal API calls today">
@@ -1907,19 +1913,31 @@ async function init(){
   // Check server queue — show any domains queued from a previous browser session
   vtPollServerQueue().then(()=>{ if(serverQueue.length) startServerQueuePoll(); });
 }
-async function vtCheckUpdate(){
+let updateChecking=false, updateInstalling=false;
+async function vtCheckUpdate(fresh=false){
+  if(updateChecking||updateInstalling) return;
+  updateChecking=true;
+  const btn=document.getElementById('vt-update-check-btn'), state=document.getElementById('vt-update-check-state');
+  if(btn) btn.disabled=true;
+  if(state&&fresh) state.textContent='Checking GitHub…';
   try{
-    const r=await vtFetch('?action=check-update');
-    if(!r.update_available) return;
+    const r=await vtFetch('?action=check-update'+(fresh?'&fresh=1':''));
+    if(r.error) throw new Error(r.error);
+    if(r.catalog){if(btn) btn.hidden=true;return;}
+    if(state) state.textContent=r.update_available?'v'+r.latest+' available':'Up to date · v'+r.current;
+    if(!r.update_available){document.getElementById('vt-update-banner').style.display='none';vtSyncHeaderH();return;}
     const releaseLink='<a href="'+vtEsc(r.url)+'" target="_blank" rel="noopener">release notes</a>';
     let installBtn='';
-    if(r.zip) installBtn='<button class="vt-update-btn" id="vt-update-install-btn" data-zip="'+vtEsc(r.zip)+'" data-ver="'+vtEsc(r.latest)+'" onclick="vtInstallUpdate(this.dataset.zip,this.dataset.ver)">Install v'+vtEsc(r.latest)+'</button>';
+    if(r.zip&&scIsAdmin) installBtn='<button class="vt-update-btn" id="vt-update-install-btn" data-zip="'+vtEsc(r.zip)+'" data-ver="'+vtEsc(r.latest)+'" onclick="vtInstallUpdate(this.dataset.zip,this.dataset.ver)">Install v'+vtEsc(r.latest)+'</button>';
     document.getElementById('vt-update-msg').innerHTML=
       'Version <strong>v'+vtEsc(r.latest)+'</strong> is available (you have v'+vtEsc(r.current)+') — '+releaseLink+installBtn;
-    document.getElementById('vt-update-banner').style.display='flex'; vtSyncHeaderH();
-  }catch(e){}
+    document.getElementById('vt-update-banner').style.display='flex';vtSyncHeaderH();
+  }catch(e){if(state) state.textContent='Update check failed: '+(e.message||'connection error');}
+  finally{updateChecking=false;if(btn) btn.disabled=false;}
 }
+window.vtCheckUpdate=vtCheckUpdate;
 window.vtInstallUpdate=async function(zip,ver){
+  updateInstalling=true;
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   const btn=document.getElementById('vt-update-install-btn');
   btn.disabled=true; btn.innerHTML='<span class="vt-spin"></span> Installing…';
@@ -1942,6 +1960,7 @@ window.vtInstallUpdate=async function(zip,ver){
     }
     throw new Error('Update has not finished. Reload to check the installed version.');
   }catch(e){fail(e.message||'Connection lost. Reload to check the installed version.');}
+  finally{updateInstalling=false;}
 };
 
 function isStale(d){
@@ -6279,7 +6298,8 @@ window.vtWpFix=async function(email){
 };
 
 // Update discovery must survive slow or failing dashboard/settings initialization.
-vtCheckUpdate();
+vtCheckUpdate(scIsAdmin);
+setInterval(()=>{if(document.visibilityState!=='hidden') vtCheckUpdate();},60000);
 init().catch(e=>console.error('Stingy Scanner dashboard initialization failed',e));
 })();
 </script>

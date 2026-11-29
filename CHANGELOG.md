@@ -3,6 +3,12 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.17 — 2026-11-29
+- Fix stale update notices confirmed on Juno: add a visible Check for updates button and request a fresh release check when the administrator opens the extension. Manual checks bypass cached results older than 10 seconds.
+- Check again every minute while the page is visible, with a five-minute normal server cache. Show GitHub/network errors beside the button instead of silently hiding them.
+- Preserve the update progress banner while an installation is running, and only show Install controls to administrators.
+- Includes all admin activity/IP, login-redirect wording and compact widget fixes from 2.23.16.
+
 ## 2.23.16 — 2026-11-29
 - Make the past-24-hour access-log counts prominent as compact badges: comment attempts, login redirects, login IPs, visitor IPs and comment counts. Move the top 10 failed-request IPs into a small collapsible widget; remove the long gauge explanation.
 - Correct misleading login wording: HTTP redirects from login POST requests do not prove successful authentication or identify a WordPress admin. Count 307/308 redirects as redirects too, and count distinct login IPs separately from failed-request IPs.

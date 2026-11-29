@@ -7,9 +7,14 @@ const needle={getAnimations:()=>[{cancel(){cancels++;}}],style:{getPropertyValue
 const gauge={querySelector:()=>needle,contains:x=>x===needle};
 const ctx={window:{matchMedia:()=>({matches:reduced})},document:{addEventListener:(n,fn)=>handlers[n]=fn},getComputedStyle:()=>({transform:'matrix(1,0,0,1,0,0)'})};
 vm.createContext(ctx);vm.runInContext(code,ctx);ctx.vtGaugeReplay=ctx.window.vtGaugeReplay;ctx.vtGaugeWiggle=ctx.window.vtGaugeWiggle;
-handlers.click({target:{closest:()=>gauge}});assert.ok(flushed&&removed);assert.equal(cancels,1);
+handlers.click({target:{closest:s=>s==='.vt-ls-meter-wrap'?gauge:null}});assert.ok(flushed&&removed);assert.equal(cancels,1);
 handlers.pointerout({target:{closest:()=>gauge},relatedTarget:needle});assert.equal(frames,undefined);
-handlers.pointerout({target:{closest:()=>gauge},relatedTarget:null});assert.equal(frames[1].transform,'rotate(27.5deg)');assert.equal(frames.at(-1).transform,'rotate(22.5deg)');
-end=225;ctx.window.vtGaugeWiggle(gauge);assert.equal(frames[1].transform,'rotate(220deg)');
+handlers.pointerout({target:{closest:()=>gauge},relatedTarget:null});assert.equal(frames[1].transform,'rotate(32.5deg)');
+for(const frame of frames){const angle=parseFloat(frame.transform.slice(7));assert.ok(Math.abs(angle-end)<=10.00001);}assert.equal(frames.at(-1).transform,'rotate(22.5deg)');
+end=225;ctx.window.vtGaugeWiggle(gauge);assert.equal(frames[1].transform,'rotate(215deg)');
 reduced=true;const before=cancels;ctx.window.vtGaugeReplay(gauge);ctx.window.vtGaugeWiggle(gauge);assert.equal(cancels,before);
-console.log('Click replay, leaving-only five-degree wobble, scale bounds and reduced motion passed');
+console.log('Click replay, elastic ten-degree wiggle, scale bounds and reduced motion passed');
+
+reduced=false;needle.contains=x=>x===needle;needle.closest=()=>gauge;
+const oldFrames=frames;handlers.pointerover({target:{closest:()=>needle},relatedTarget:null});assert.notEqual(frames,oldFrames);
+const pointerFrames=frames;handlers.click({target:{closest:s=>s==='.vt-ls-needle'?needle:gauge}});assert.equal(frames,pointerFrames);

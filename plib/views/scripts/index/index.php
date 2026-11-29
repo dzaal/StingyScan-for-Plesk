@@ -5297,7 +5297,7 @@ let gsbChecking={};
 // ── Access log security stats (logsec) ───────────────────────────────────
 const logSecData={}, logSecOpen={}, logSecListOpen={};
 window.vtLogSecListToggle=function(el,domain,list){if(el.isConnected===false)return;(logSecListOpen[domain]??={})[list]=el.open;};
-// Click replays the opening sweep; leaving gives the pointer a damped five-degree wobble.
+// Both gauges share replay and bounded elastic pointer interaction.
 window.vtGaugeReplay=function(el){
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
   const needle=el.querySelector('.vt-ls-needle-motion');
@@ -5310,21 +5310,36 @@ window.vtGaugeReplay=function(el){
 window.vtGaugeWiggle=function(el){
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
   const needle=el.querySelector('.vt-ls-needle-motion');
-  if(!needle?.animate) return;
-  const current=getComputedStyle(needle).transform;
+  if(!needle?.animate||needle._vtWiggle?.playState==='running') return;
   const end=parseFloat(needle.style.getPropertyValue('--needle-end'));
   if(!Number.isFinite(end)) return;
   needle.getAnimations().forEach(a=>a.cancel());
   needle.style.animation='none';
-  const direction=end>220?-1:1;
+  const direction=end>215?-1:1;
   const turn=offset=>'rotate('+Math.max(-45,Math.min(225,end+offset*direction))+'deg)';
-  needle.animate([{transform:current},{transform:turn(5)},{transform:turn(-3)},{transform:turn(1.5)},{transform:turn(-.5)},{transform:turn(0)}],{duration:750,easing:'ease-out'});
+  const frames=[{transform:turn(0),offset:0}];
+  for(let i=0;i<=60;i++){
+    const t=i/60,ease=t===0?0:t===1?1:Math.pow(2,-10*t)*Math.sin((10*t-.75)*(2*Math.PI/3))+1;
+    frames.push({transform:turn(Math.max(-10,Math.min(10,10*(1-ease)))),offset:.12+.88*t});
+  }
+  needle._vtWiggle=needle.animate(frames,{duration:850,easing:'linear'});
 };
+document.addEventListener('pointerover',event=>{
+  const needle=event.target.closest?.('.vt-ls-needle');
+  if(needle&&!needle.contains(event.relatedTarget)){
+    const gauge=needle.closest('.vt-ls-meter-wrap');if(gauge)vtGaugeWiggle(gauge);
+  }
+});
+document.addEventListener('pointerdown',event=>{
+  const needle=event.target.closest?.('.vt-ls-needle');
+  const gauge=needle?.closest('.vt-ls-meter-wrap');if(gauge)vtGaugeWiggle(gauge);
+});
 document.addEventListener('pointerout',event=>{
   const gauge=event.target.closest?.('.vt-ls-meter-wrap');
   if(gauge&&!gauge.contains(event.relatedTarget)) vtGaugeWiggle(gauge);
 });
 document.addEventListener('click',event=>{
+  if(event.target.closest?.('.vt-ls-needle')) return; // touching the pointer wiggles; clicking the dial replays
   const gauge=event.target.closest?.('.vt-ls-meter-wrap');if(gauge) vtGaugeReplay(gauge);
 });
 document.addEventListener('keydown',event=>{

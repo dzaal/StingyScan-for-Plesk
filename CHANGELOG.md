@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.32 — 2026-11-29
+- Trigger a bounded elastic wiggle when hovering over or touching the pointer, with at most 10 degrees of movement around its reading. Share all interactions between login and comment gauges. Clicking the dial still replays opening; pointer touches wiggle instead.
+
 ## 2.24.31 — 2026-11-29
 - Open known zero readings from the 100% position down to zero using easeOutElastic. Click replay follows the same path; unknown readings stay still and reduced-motion preferences remain respected.
 

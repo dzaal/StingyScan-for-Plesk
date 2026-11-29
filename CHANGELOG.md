@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.5 — 2026-11-29
+- **3D depth on site rows:** when a site row is expanded, it casts a downward box-shadow onto the detail tray. The detail tray uses a dark-to-grey gradient at the top plus an inset highlight line, making it visually lower than the site row above it.
+
 ## 2.23.4 — 2026-11-29
 - **Collapsible sections:** toggle bar is now a prominent pill with background, hover effect and a smooth `›` arrow that rotates 90° when open. Content slides in with a brief fade+translate animation.
 - **Fix JS syntax error:** missing ternary else branch in the logsec total-requests hint caused `Unexpected token ')'` and broke the page.

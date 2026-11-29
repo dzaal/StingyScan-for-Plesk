@@ -415,7 +415,13 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-sbtn.open{color:var(--blue);background:var(--blue-bg);box-shadow:inset 0 -2px 0 var(--blue)}
 .vt-sbtn .n{background:var(--red);color:#fff;border-radius:8px;padding:0 5px;font-size:10px}
 .vt-sbtn .ok{color:var(--green,#16a34a)}
-tr.vt-fs-row>td{background:var(--gray-bg);border-top:0;padding:10px 13px 12px 50px}
+/* 3D depth — open site row casts a shadow down into the detail tray */
+.vt-tbl-wrap tbody tr[data-domain]:not(.vt-fs-row):has(+.vt-fs-row)>td{
+  position:relative;z-index:1;
+  box-shadow:0 4px 8px -2px rgba(0,0,0,.13);
+  border-bottom-color:transparent}
+tr.vt-fs-row>td{background:linear-gradient(180deg,#dde3ee 0,var(--gray-bg) 22px);border-top:0;padding:10px 13px 12px 50px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
 @media(max-width:700px){tr.vt-fs-row>td{padding-left:13px}}
 .vt-fs{font-size:12.5px;overflow-wrap:anywhere}
 .vt-fs-row>td{max-width:0} /* the details never make the site table wider than the page */

@@ -3,6 +3,11 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.0 — 2026-11-29
+- **Settings → Trusted admin IPs** (new section with TOC entry): on/off toggle for IP-to-country country flag; textarea for trusted IPv4/IPv6 addresses (one per line); textarea for DNS hostnames (e.g. `office.digizaal.nl`) whose A/AAAA records are resolved server-side on every settings load, with a *Resolve now* button for an immediate re-resolve.
+- **IP trust badges:** every IP address shown in admin logins, the access log, the Stream audit log and site history now shows a green *trusted* badge when the IP is in the trusted list, or an amber *not trusted* badge when any trusted IPs are configured but the IP is not in the list.
+- **Geo IP toggle restored:** the country flag lookup (ipwho.is) is now a proper on/off setting in *Settings → Trusted admin IPs* instead of being always-on.
+
 ## 2.22.3 — 2026-11-29
 - **Scan Monitor:** IP-to-country lookups (ipwho.is) now appear in the Scan Monitor as a first-priority item at the top of the active queue, with a teal accent. While lookups are running, the item shows the number of IPs being resolved and the current IP. When all are done it collapses to a single "X addresses resolved" line and expires after 30 seconds. The Scan Monitor button pulses while geo lookups are in flight.
 

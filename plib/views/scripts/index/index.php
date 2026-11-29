@@ -431,6 +431,9 @@ tr.vt-fs-row>td{background:var(--gray-bg);border-top:0;padding:10px 13px 12px 50
 .vt-fs-head a{cursor:pointer;color:var(--blue);font-weight:600}
 .vt-vsince{font-size:10px;color:var(--muted);display:block;margin-top:1px}
 .vt-geoip{font-size:11px;color:var(--muted);margin-left:3px;white-space:nowrap}
+.vt-trust{font-size:10px;font-weight:700;padding:1px 4px;border-radius:3px;margin-left:3px;white-space:nowrap;vertical-align:middle}
+.vt-trust.ok{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0}
+.vt-trust.warn{background:#fef9c3;color:#a16207;border:1px solid #fde68a}
 .vt-fs-bar{height:6px;border-radius:3px;margin-top:8px;background:repeating-linear-gradient(45deg,var(--blue) 0 10px,#93c5fd 10px 20px);background-size:28px 28px;animation:vtFsMove 1s linear infinite;opacity:.8}
 .vt-fs-prog{height:8px;border-radius:4px;margin-top:8px;background:#e2e8f0;overflow:hidden}
 .vt-fs-prog>div{height:100%;background:var(--blue);border-radius:4px;transition:width .8s ease}
@@ -1462,6 +1465,30 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <label class="vt-radio" style="margin-top:6px"><input type="checkbox" id="vt-aw-mail">
         <span><strong>E-mail me when admin rights change</strong><br><span class="hint">Once per change, to the notification address (or your Plesk address). Checked every hour.</span></span></label>
       <div class="hint" style="margin-top:8px;font-size:12px"><strong>Data breach check:</strong> each admin e-mail address is checked once against the breach service chosen under <a href="#vt-pwcfg-card" onclick="vtTocGo(event,'vt-pwcfg-card')">Breached admin accounts</a> (XposedOrNot, free, by default; or Have I Been Pwned with your own key). A red badge appears when an address was found in known breach data, with the breach names in the tooltip. The Pwned Admins tab lists every site's administrators at once.</div>
+      <div class="vt-save-row">
+        <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
+      </div>
+    </div>
+
+    <div class="vt-card" id="vt-set-trusted" data-toc="Trusted admin IPs">
+      <h3>Trusted admin IPs</h3>
+      <label class="vt-radio"><input type="checkbox" id="vt-s-ip-geo">
+        <span><strong>Show country flag for admin IP addresses</strong><br>
+        <span class="hint">Looks up the country of each IP address in admin logins, access logs and history (via ipwho.is — HTTPS, free, no API key). Shown as a flag and two-letter code next to each IP.</span></span></label>
+      <div class="vt-settings-numbers" style="margin-top:10px" id="vt-trusted-wrap">
+        <div class="vt-field wide">
+          <label for="vt-trusted-ips">Trusted IP addresses</label>
+          <textarea id="vt-trusted-ips" rows="4" style="width:100%;font-family:monospace;font-size:12px;padding:6px 8px;border:1px solid var(--border);border-radius:5px" placeholder="203.0.113.1&#10;2001:db8::1"></textarea>
+          <div class="hint">One IPv4 or IPv6 address per line. Logins from these IPs are shown with a green <em>trusted</em> badge; from any other IP with an amber <em>not trusted</em> badge (only when this list is not empty).</div>
+        </div>
+        <div class="vt-field wide" style="margin-top:8px">
+          <label for="vt-trusted-hosts">Trusted DNS hostnames</label>
+          <textarea id="vt-trusted-hosts" rows="3" style="width:100%;font-family:monospace;font-size:12px;padding:6px 8px;border:1px solid var(--border);border-radius:5px" placeholder="office.yourcompany.com"></textarea>
+          <div class="hint">One hostname per line. Each is resolved to its current A and AAAA records. Useful for offices with a stable hostname but a dynamic IP — StingyScan resolves it on every settings page load. Example: <code>office.digizaal.nl</code></div>
+          <div id="vt-trusted-resolved" class="hint" style="margin-top:4px;line-height:1.6"></div>
+          <button type="button" class="vt-btn ghost" onclick="vtResolveTrustedHosts()" id="vt-trusted-resolve-btn" style="margin-top:4px">Resolve now</button>
+        </div>
+      </div>
       <div class="vt-save-row">
         <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
       </div>
@@ -3617,6 +3644,23 @@ function serverJobHTML(domain){
     +'<div class="vt-q-right">'+'<button type="button" class="vt-row-btn vt-q-skip" data-d="'+vtEsc(domain)+'" title="Take this entry out of the queue" onclick="event.stopPropagation();vtQSkipSrv(this.dataset.d)">Skip</button>'+'</div></div>';
 }
 
+function vtShowTrustedResolved(resolved){
+  const el=document.getElementById('vt-trusted-resolved'); if(!el) return;
+  if(!resolved||!Object.keys(resolved).length){el.textContent=''; return;}
+  el.innerHTML=Object.entries(resolved).map(([h,ips])=>'<strong>'+vtEsc(h)+'</strong> → '+(ips.length?ips.map(vtEsc).join(', '):'<em>no A/AAAA records found</em>')).join('<br>');
+}
+window.vtResolveTrustedHosts=async function(){
+  const btn=document.getElementById('vt-trusted-resolve-btn');
+  const hosts=document.getElementById('vt-trusted-hosts').value;
+  if(btn){btn.disabled=true;btn.textContent='Resolving…';}
+  const r=await vtFetch('?action=resolve-trusted-hosts&hosts='+encodeURIComponent(hosts)).catch(()=>null);
+  if(btn){btn.disabled=false;btn.textContent='Resolve now';}
+  if(r?.resolved){
+    vtShowTrustedResolved(r.resolved);
+    // Also refresh the trustedIpSet so the UI updates immediately
+    Object.values(r.resolved).forEach(ips=>ips.forEach(ip=>trustedIpSet.add(ip)));
+  }
+};
 // ── Geo IP lookup jobs in the Scan Monitor (first priority) ───────────────
 let geoJobs=[], geoSeq=0;
 function geoJobHTML(){
@@ -3856,6 +3900,17 @@ function loadSettingsForm(cfg){
   savedWpOnly=!!cfg.wordpress_only;
   document.getElementById('vt-s-rogue-scan').checked=cfg.wp_rogue_scan!==false;
   document.getElementById('vt-s-wp-delete').checked=!!cfg.wp_user_delete;
+  document.getElementById('vt-s-ip-geo').checked=!!cfg.ip_geo_lookup;
+  geoLookup=!!cfg.ip_geo_lookup;
+  if(cfg.trusted_ips!==undefined) document.getElementById('vt-trusted-ips').value=cfg.trusted_ips||'';
+  if(cfg.trusted_hosts!==undefined) document.getElementById('vt-trusted-hosts').value=cfg.trusted_hosts||'';
+  // Build the set of trusted IPs from stored IPs + DNS-resolved IPs
+  trustedIpSet=new Set();
+  (cfg.trusted_ips||'').split('\n').forEach(ip=>{ip=ip.trim();if(ip) trustedIpSet.add(ip);});
+  if(cfg.trusted_resolved){
+    Object.values(cfg.trusted_resolved).forEach(ips=>ips.forEach(ip=>trustedIpSet.add(ip)));
+    vtShowTrustedResolved(cfg.trusted_resolved);
+  }
   if(cfg.role==='admin'){
   }
   // Notifications: only offer the recipients this role may use
@@ -4115,7 +4170,9 @@ window.vtSaveSettings=async function(){
   const wpOnly=document.getElementById('vt-s-scope-wp').checked;
   const rogueScan=document.getElementById('vt-s-rogue-scan').checked;
   const checked=n=>[...document.querySelectorAll('input[name='+n+']:checked')].map(c=>c.value).join(',');
+  geoLookup=document.getElementById('vt-s-ip-geo').checked;
   const payload={wordpress_only:wpOnly?'true':'false',wp_rogue_scan:rogueScan?'true':'false',
+    ip_geo_lookup:geoLookup?'true':'false',
     wp_user_delete:document.getElementById('vt-s-wp-delete').checked?'true':'false',
     notify_enabled:document.getElementById('vt-n-enabled').checked?'true':'false',
     notify_events:checked('vt-n-ev'),notify_email:document.getElementById('vt-n-email').value.trim(),
@@ -4139,6 +4196,8 @@ window.vtSaveSettings=async function(){
   if(scIsAdmin){
     payload.admin_trusted=document.getElementById('vt-aw-trusted').value;
     payload.admin_watch_mail=document.getElementById('vt-aw-mail').checked?'true':'false';
+    payload.trusted_ips=document.getElementById('vt-trusted-ips').value;
+    payload.trusted_hosts=document.getElementById('vt-trusted-hosts').value;
   }
   if(document.getElementById('vt-ms-card').style.display!=='none'){
     payload.mail_from=document.getElementById('vt-ms-from').value.trim();
@@ -4389,7 +4448,7 @@ function pwActTxt(a){
   if(!a) return '';
   const d=ts=>new Date(ts*1000).toLocaleString([], {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const p=[];
-  p.push(a.last_login?'last login '+d(a.last_login)+(a.last_ip?' from '+a.last_ip+vtGeoSpan(a.last_ip):''):'last login not recorded');
+  p.push(a.last_login?'last login '+d(a.last_login)+(a.last_ip?' from '+a.last_ip+vtGeoSpan(a.last_ip)+vtTrustBadge(a.last_ip):''):'last login not recorded');
   if(a.sessions!==undefined) p.push(a.sessions+' active session'+(a.sessions===1?'':'s'));
   if(a.last_edit) p.push('last edit '+d(a.last_edit));
   return p.join(' · ');
@@ -5124,7 +5183,14 @@ window.vtLogSecToggle=async function(det,domain){
   if(sum&&r&&!r.error) sum.textContent=r.failed_logins+' failed login'+(r.failed_logins===1?'':'s')+(r.botnet_possible?' · possible botnet activity':'');
 };
 // ── IP-to-country (ipwho.is, HTTPS, free, no key) ────────────────────────
-const geoLookup=true; // always on; one HTTPS request per unique IP, no API key required
+let geoLookup=false; // enabled via Settings → Trusted admin IPs
+let trustedIpSet=new Set(); // IPs that are known-safe (from trusted_ips + trusted_resolved)
+function vtTrustBadge(ip){
+  if(!ip||trustedIpSet.size===0) return '';
+  if(trustedIpSet.has(ip)||trustedIpSet.has(ip.toLowerCase()))
+    return '<span class="vt-trust ok" title="Trusted IP address">trusted</span>';
+  return '<span class="vt-trust warn" title="Not in the trusted IP list">not trusted</span>';
+}
 const geoCache={};
 async function vtGeoIp(ip){
   if(!geoLookup||!ip) return null;
@@ -5726,7 +5792,7 @@ function vtWpUserActHTML(domain,userId){
     } else {
       h+=d.logins.map(l=>{
         const dt=new Date(l.ts*1000).toLocaleString();
-        return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">🔑 Login'+(l.ip?' <span class="hint">from '+vtEsc(l.ip)+vtGeoSpan(l.ip)+'</span>':'')+'</div></div>';
+        return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">🔑 Login'+(l.ip?' <span class="hint">from '+vtEsc(l.ip)+vtGeoSpan(l.ip)+vtTrustBadge(l.ip)+'</span>':'')+'</div></div>';
       }).join('');
     }
   }
@@ -5883,16 +5949,16 @@ function awExplainHTML(x,ev){
   if(x.log_error) h+='<div class="hint">'+vtEsc(x.log_error)+'</div>';
   else if(!x.log.length) h+='<div class="hint">None found. The change may have been made directly in the database, through FTP/SSH (a script), or the logs of that period are already rotated.</div>';
   else h+='<table class="vt-fs-tbl vt-aw-tbl"><thead><tr><th>Time</th><th>IP address</th><th>Request</th><th>Status</th></tr></thead><tbody>'
-    +x.log.map(l=>'<tr><td>'+vtEsc(t(l.t))+'</td><td>'+vtEsc(l.ip)+vtGeoSpan(l.ip)+'</td><td title="'+vtEsc(l.ua)+'">'+vtEsc(l.req)+'</td><td>'+l.status+'</td></tr>').join('')+'</tbody></table>';
+    +x.log.map(l=>'<tr><td>'+vtEsc(t(l.t))+'</td><td>'+vtEsc(l.ip)+vtGeoSpan(l.ip)+vtTrustBadge(l.ip)+'</td><td title="'+vtEsc(l.ua)+'">'+vtEsc(l.req)+'</td><td>'+l.status+'</td></tr>').join('')+'</tbody></table>';
   if(!String(ev.key||'').startsWith('cms:')){
     h+='<div class="vt-aw-sub">WordPress audit log <span class="hint">(Stream plugin)</span></div>';
     h+=x.stream_missing?'<div class="hint">The Stream plugin is not installed on this site. With it, WordPress itself records who changed which account.</div>'
       :!x.stream.length?'<div class="hint">No user changes recorded in this period.</div>'
-      :x.stream.map(s=>'<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(t(s.t))+'</div><div class="vt-sh-text">'+vtEsc(s.summary||s.action)+(s.ip?' <span class="hint">from '+vtEsc(s.ip)+vtGeoSpan(s.ip)+'</span>':'')+'</div></div>').join('');
+      :x.stream.map(s=>'<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(t(s.t))+'</div><div class="vt-sh-text">'+vtEsc(s.summary||s.action)+(s.ip?' <span class="hint">from '+vtEsc(s.ip)+vtGeoSpan(s.ip)+vtTrustBadge(s.ip)+'</span>':'')+'</div></div>').join('');
     if(ev.uid){
       h+='<div class="vt-aw-sub">Logins of this account <span class="hint">(sessions that are still stored)</span></div>';
       h+=!x.logins.length?'<div class="hint">No stored sessions.</div>'
-        :x.logins.slice(0,8).map(s=>'<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(t(s.t))+'</div><div class="vt-sh-text">🔑 Login'+(s.ip?' from '+vtEsc(s.ip)+vtGeoSpan(s.ip):'')+(s.ua?' <span class="hint">'+vtEsc(s.ua)+'</span>':'')+'</div></div>').join('');
+        :x.logins.slice(0,8).map(s=>'<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(t(s.t))+'</div><div class="vt-sh-text">🔑 Login'+(s.ip?' from '+vtEsc(s.ip)+vtGeoSpan(s.ip)+vtTrustBadge(s.ip):'')+(s.ua?' <span class="hint">'+vtEsc(s.ua)+'</span>':'')+'</div></div>').join('');
     }
   }
   return h;

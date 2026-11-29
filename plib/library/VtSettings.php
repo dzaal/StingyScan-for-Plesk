@@ -66,6 +66,9 @@ class VtSettings
         'gsb_api_key'        => '',     // the administrator's Google API key; never sent to the browser
         'avast_products'     => null,   // Avast / AVG classification: [] = off, [146] Avast, [147] AVG, or both (admin only, server-wide)
         'admin_trusted'      => [],     // trusted admin addresses and @domains: their admin changes are approved, they are left out of Pwned Admins (admin only)
+        'trusted_ips'        => '',     // trusted admin IP addresses, one per line (IPv4 and IPv6)
+        'trusted_hosts'      => '',     // DNS hostnames whose resolved IPs are trusted, one per line
+        'ip_geo_lookup'      => false,  // show country flag next to admin IP addresses (all users)
         'admin_watch_mail'   => true,   // e-mail the administrator when admin rights change (admin only)
         'wp_rogue_scan'      => true,   // list and score the WordPress admin accounts of a site (Settings → WordPress admin accounts)
         'wp_user_delete'     => false,  // show a Delete button for WordPress admin accounts (off by default)

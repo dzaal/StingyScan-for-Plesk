@@ -1023,7 +1023,11 @@ class IndexController extends pm_Controller_Action
         if ($this->role() === 'admin') {
             $adm = $adm ?? new VtSettings('admin');
             $s['admin_watch'] = ['trusted' => implode("\n", VtAdminWatch::trusted()), 'mail' => (bool)$adm->get('admin_watch_mail', true), 'last' => VtAdminWatch::lastScan()];
+            $s['trusted_ips']      = (string)$adm->get('trusted_ips', '');
+            $s['trusted_hosts']    = (string)$adm->get('trusted_hosts', '');
+            $s['trusted_resolved'] = self::resolveTrustedHosts((string)$adm->get('trusted_hosts', ''));
         }
+        $s['ip_geo_lookup'] = (bool)$this->settings->get('ip_geo_lookup', false);
         if ($this->role() === 'admin') {
             $adm = new VtSettings('admin');
             $s['mail_sender'] = ['from' => (string)$adm->get('mail_from', ''), 'name' => (string)$adm->get('mail_from_name', ''),
@@ -1173,6 +1177,26 @@ class IndexController extends pm_Controller_Action
                     $list[$t] = true;
                 }
                 $aw['admin_trusted'] = array_slice(array_keys($list), 0, 200);
+            }
+            if (isset($input['trusted_ips'])) {
+                $ips = [];
+                foreach (preg_split('/[\r\n,;]+/', (string)$input['trusted_ips']) as $ip) {
+                    $ip = trim($ip);
+                    if ($ip === '') continue;
+                    if (!filter_var($ip, FILTER_VALIDATE_IP)) { $this->respond(['error' => 'Trusted IPs: "' . $ip . '" is not a valid IPv4 or IPv6 address']); return; }
+                    $ips[] = $ip;
+                }
+                $aw['trusted_ips'] = implode("\n", array_slice(array_unique($ips), 0, 200));
+            }
+            if (isset($input['trusted_hosts'])) {
+                $hosts = [];
+                foreach (preg_split('/[\r\n,;]+/', (string)$input['trusted_hosts']) as $h) {
+                    $h = trim($h);
+                    if ($h === '') continue;
+                    if (!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z]{2,}$/i', $h)) { $this->respond(['error' => 'Trusted hosts: "' . $h . '" is not a valid hostname']); return; }
+                    $hosts[] = strtolower($h);
+                }
+                $aw['trusted_hosts'] = implode("\n", array_slice(array_unique($hosts), 0, 50));
             }
             if ($this->settings->getUserId() === 'admin') $save += $aw; // same file: saved below
             else (new VtSettings('admin'))->setAll($aw);
@@ -1339,6 +1363,32 @@ class IndexController extends pm_Controller_Action
             }
         }
         $this->respond($out);
+    }
+
+    /**
+     * Resolve trusted DNS hostnames to their current A and AAAA records.
+     * Returns {hostname: [ip, …], …}. Used in getSettingsAction and as a standalone AJAX endpoint.
+     */
+    private static function resolveTrustedHosts(string $hostsStr): array
+    {
+        $result = [];
+        foreach (preg_split('/[\r\n,;]+/', $hostsStr) as $h) {
+            $h = trim($h);
+            if (!$h || !preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z]{2,}$/i', $h)) continue;
+            $ips = [];
+            foreach (@dns_get_record($h, DNS_A)    ?: [] as $r) if (isset($r['ip']))   $ips[] = $r['ip'];
+            foreach (@dns_get_record($h, DNS_AAAA) ?: [] as $r) if (isset($r['ipv6'])) $ips[] = $r['ipv6'];
+            $result[strtolower($h)] = array_values(array_unique($ips));
+        }
+        return $result;
+    }
+
+    /** Resolve trusted hosts on demand (used by the "Resolve now" button in Settings). */
+    public function resolveTrustedHostsAction(): void
+    {
+        if ($this->role() !== 'admin') { $this->respond(['error' => 'Admin only']); return; }
+        $hostsStr = (string)$this->_getParam('hosts', '');
+        $this->respond(['resolved' => self::resolveTrustedHosts($hostsStr)]);
     }
 
     /**

@@ -434,6 +434,47 @@ if ($mode === 'adminlog') {
     krsort($hits);
     out(['hits' => array_values(array_slice($hits, 0, 80)), 'files' => array_map('basename', $files)]);
 }
+if ($mode === 'logsec') {
+    // Security stats from the site's access logs for the past 24 hours: failed logins and possible botnet activity.
+    // Failed logins = POST requests to known login paths that did NOT redirect (200 = form rejection, 4xx = auth failure).
+    // Botnet flag = ≥5 unique IPs and ≥10 failed attempts within 24 hours.
+    $host = strtolower((string)($argv[2] ?? ''));
+    if (!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z][a-z0-9\-]+$/', $host)) out(['error' => 'Invalid hostname']);
+    $dir = VHOSTS . 'system/' . $host . '/logs/';
+    if (!is_dir($dir)) out(['error' => 'No logs for ' . $host]);
+    $files = [];
+    foreach (['access_ssl_log', 'access_log'] as $f) foreach (['', '.processed'] as $x) if (is_file($dir . $f . $x)) $files[] = $dir . $f . $x;
+    if (!$files) foreach (['proxy_access_ssl_log', 'proxy_access_log'] as $f) if (is_file($dir . $f)) $files[] = $dir . $f;
+    if (!$files) out(['error' => 'No access log files found for ' . $host]);
+    $since = time() - 86400;
+    $mon   = ['Jan'=>1,'Feb'=>2,'Mar'=>3,'Apr'=>4,'May'=>5,'Jun'=>6,'Jul'=>7,'Aug'=>8,'Sep'=>9,'Oct'=>10,'Nov'=>11,'Dec'=>12];
+    // Login path pattern — WordPress, Joomla, Drupal, generic /login, /admin/login
+    $loginRe = '#^POST (?:/wp-login\.php|/wp-json/wp/v2/users|/xmlrpc\.php|/administrator(?:/index\.php)?|/user/login|/index\.php/user/login|/index\.php\?option=com_users|/admin/login(?:\.php)?|/login(?:\.php)?)(?:[?/ "]|$)#i';
+    $failed401 = 0; $loginAttempts = 0; $successLogins = 0; $loginIps = [];
+    foreach ($files as $file) {
+        $fh = @fopen($file, 'r'); if (!$fh) continue;
+        while (($line = fgets($fh)) !== false) {
+            if (!preg_match('#^(\S+) \S+ \S+ \[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})\] "([^"]+)" (\d{3}) #', $line, $m)) continue;
+            $ts  = gmmktime((int)$m[5],(int)$m[6],(int)$m[7],$mon[$m[3]]??1,(int)$m[2],(int)$m[4]);
+            $off = (int)substr($m[8],1,2)*3600+(int)substr($m[8],3,2)*60; $ts -= $m[8][0]==='-'?-$off:$off;
+            if ($ts < $since) continue;
+            $status = (int)$m[10]; $req = $m[9]; $ip = $m[1];
+            if ($status === 401) { $failed401++; continue; }
+            if (!preg_match($loginRe, $req)) continue;
+            if ($status === 301 || $status === 302 || $status === 303) { $successLogins++; continue; }
+            $loginAttempts++;
+            $loginIps[$ip] = true;
+        }
+        fclose($fh);
+    }
+    $uniqueIps   = count($loginIps);
+    $totalFailed = $failed401 + $loginAttempts;
+    $botnet      = $uniqueIps >= 5 && $totalFailed >= 10;
+    $trigger     = $botnet ? $uniqueIps . ' unique IP' . ($uniqueIps === 1 ? '' : 's') . ' made ' . $totalFailed . ' failed login attempt' . ($totalFailed === 1 ? '' : 's') . ' in the past 24 hours' : '';
+    out(['failed_logins' => $totalFailed, 'failed_401' => $failed401, 'login_attempts' => $loginAttempts,
+         'success_logins' => $successLogins, 'unique_ips' => $uniqueIps,
+         'botnet_possible' => $botnet, 'botnet_trigger' => $trigger, 'since' => $since]);
+}
 if ($mode === 'cmsconfigs') {
     // Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel installs: their folder and database (read-only; passwords are never returned)
     $list = [];
@@ -1124,7 +1165,7 @@ function q_restore(string $qid): array
     return ['ok' => true, 'qid' => $qid, 'domain' => $m['domain'], 'rel' => $m['rel'], 'note' => ''];
 }
 
-if ($mode !== 'start' && $mode !== '--run') out(['error' => 'usage: site-scan list | start <scanner> <hostname> | fileact <op> <hostname> <file> | wpconfigs | cmsconfigs | adminlog <hostname> <from> <to> | mailcheck <domain> | wpuser | wpreset | dump <db> [prefix] [hostname] | dbscan <db> <prefix|-> <host|-> [--start]']);
+if ($mode !== 'start' && $mode !== '--run') out(['error' => 'usage: site-scan list | start <scanner> <hostname> | fileact <op> <hostname> <file> | wpconfigs | cmsconfigs | adminlog <hostname> <from> <to> | logsec <hostname> | mailcheck <domain> | wpuser | wpreset | dump <db> [prefix] [hostname] | dbscan <db> <prefix|-> <host|-> [--start]']);
 
 $id   = (string)($argv[2] ?? '');
 $host = strtolower(trim((string)($argv[3] ?? '')));

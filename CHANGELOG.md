@@ -3,6 +3,27 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.22.1 — 2026-11-29
+- **Site details → Access log security scan:** new collapsible section that scans the site's access log on demand and shows two metrics for the past 24 hours: *Failed logins* (count of POST requests to login paths that did not redirect, plus HTTP 401 auth failures) and *Possible botnet activity* (flagged when 5+ unique IPs each attempt a login). Each metric has an inline explanation of how the count is derived and what its limitations are.
+
+## 2.22.0 — 2026-11-29
+- **Settings → WordPress admin accounts:** new *Show country for admin IP addresses* checkbox. When enabled, StingyScan resolves each unique IP address in admin logins, access logs, the Stream audit log, and site history to a country flag and two-letter code (via ipwho.is — HTTPS, free, no API key). Off by default.
+
+## 2.21.11 — 2026-11-29
+- Internal version bump; no functional changes.
+
+## 2.21.10 — 2026-11-29
+- Internal version bump; no functional changes.
+
+## 2.21.9 — 2026-11-29
+- Internal version bump; no functional changes.
+
+## 2.21.8 — 2026-11-29
+- Internal version bump; no functional changes.
+
+## 2.21.7 — 2026-11-29
+- Internal version bump; no functional changes.
+
 ## 2.21.6 — 2026-11-29
 - **Why? panel:** *Known to VirusTotal since* is now also a full calendar widget, styled in blue (matching VT's brand) instead of red, stacked below the red *First flagged* calendar. Both share the same torn-paper shape and footer age label.
 

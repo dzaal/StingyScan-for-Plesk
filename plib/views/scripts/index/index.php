@@ -427,6 +427,7 @@ tr.vt-fs-row>td{background:var(--gray-bg);border-top:0;padding:10px 13px 12px 50
 .vt-fs-head .sp{flex:1}
 .vt-fs-head a{cursor:pointer;color:var(--blue);font-weight:600}
 .vt-vsince{font-size:10px;color:var(--muted);display:block;margin-top:1px}
+.vt-geoip{font-size:11px;color:var(--muted);margin-left:3px;white-space:nowrap}
 .vt-fs-bar{height:6px;border-radius:3px;margin-top:8px;background:repeating-linear-gradient(45deg,var(--blue) 0 10px,#93c5fd 10px 20px);background-size:28px 28px;animation:vtFsMove 1s linear infinite;opacity:.8}
 .vt-fs-prog{height:8px;border-radius:4px;margin-top:8px;background:#e2e8f0;overflow:hidden}
 .vt-fs-prog>div{height:100%;background:var(--blue);border-radius:4px;transition:width .8s ease}
@@ -568,6 +569,14 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-cal-blue .vt-cal-head,.vt-cal-blue .vt-cal-foot{background:var(--blue,#2563eb)}.vt-cal-wrap{display:flex;flex-direction:column;width:150px;min-width:150px;overflow:hidden;clip-path:polygon(0% 4px,2% 1px,4.5% 0,6% 3px,8% 1px,10% 5px,13% 0,15.5% 2px,17% 0,19.5% 4px,22% 1px,25% 5px,27.5% 0,29% 3px,31.5% 1px,34% 4px,36% 0,38.5% 2px,40% 5px,42.5% 1px,45% 3px,47% 0,49.5% 4px,52% 1px,54% 0,56.5% 3px,59% 1px,61% 4px,63.5% 0,65% 3px,67.5% 1px,70% 5px,72% 0,74.5% 3px,76.5% 1px,79% 4px,81% 0,83.5% 2px,85.5% 1px,88% 4px,90% 0,92.5% 3px,95% 1px,97% 4px,100% 2px,100% 100%,0% 100%)}.vt-cal-head{background:#c8211a;color:#fff;font-size:11px;font-weight:800;padding:7px 10px 6px;text-align:center;line-height:1.3;letter-spacing:.01em;text-transform:uppercase}.vt-cal-body{background:#f0efeb;padding:10px 14px 14px;text-align:center;display:flex;flex-direction:column;align-items:center}.vt-cal-lbl{font-size:13px;font-weight:700;color:#111;margin-bottom:5px;letter-spacing:-.01em}.vt-cal-day{font-family:'Arial Narrow','Impact',ui-sans-serif,sans-serif;font-size:72px;font-weight:700;color:#080808;line-height:1;letter-spacing:-.02em;text-shadow:0 0 3px black}.vt-cal-mon{font-family:'Arial Narrow','Impact',ui-sans-serif,sans-serif;font-size:14px;font-weight:700;letter-spacing:.2em;color:#080808;margin-top:4px}.vt-cal-foot{background:#c8211a;color:#fff;font-size:11px;font-weight:700;padding:8px 12px;text-align:center;letter-spacing:-.01em;white-space:nowrap}.vt-cal-note{background:#f0efeb;font-size:10px;color:#555;font-style:italic;text-align:center;padding:5px 10px 8px;line-height:1.4;border-top:1px solid #ddd}.vt-why-steps{margin:10px 0 4px 18px;padding:0;font-size:12.5px;line-height:1.55}
 .vt-why-steps li{margin-bottom:5px}
 .vt-why-tbl td:first-child{font-family:inherit;font-weight:600}
+/* Access log security stats */
+.vt-ls-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:600px){.vt-ls-grid{grid-template-columns:1fr}}
+.vt-ls-metric{background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
+.vt-ls-val{font-size:22px;font-weight:700;line-height:1;margin-bottom:4px}
+.vt-ls-val.bad{color:var(--red)}
+.vt-ls-label{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px}
+.vt-ls-trigger{margin-top:4px;font-size:11px;font-weight:600;color:var(--red);background:var(--red-bg);border:1px solid var(--red-border);border-radius:4px;padding:3px 7px;display:inline-block}
 .vt-sh-row{display:flex;align-items:center;gap:12px;padding:6px 2px;border-bottom:1px solid var(--border);font-size:12.5px;flex-wrap:wrap}
 .vt-sh-row:last-child{border-bottom:none}
 .vt-sh-time{color:var(--muted);white-space:nowrap;min-width:150px;font-variant-numeric:tabular-nums}
@@ -1429,6 +1438,9 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <label class="vt-radio"><input type="checkbox" id="vt-s-rogue-scan">
         <span><strong>Scan for rogue WordPress admin accounts</strong><br>
         <span class="hint">Shows every account with admin rights in a site's details and flags suspicious ones. Only visible to the server administrator.</span></span></label>
+      <label class="vt-radio"><input type="checkbox" id="vt-s-ip-geo">
+        <span><strong>Show country for admin IP addresses</strong><br>
+        <span class="hint">Looks up the country of each IP address in admin logins, access logs and history (via ipwho.is — one HTTPS request per unique IP, no API key required).</span></span></label>
       <label class="vt-radio"><input type="checkbox" id="vt-s-wp-delete">
         <span><strong>Show a Delete button for admin accounts</strong><br>
         <span class="hint">Off by default. When on, each account in a site's details gets a <em>Delete</em> button (click it twice to confirm); its posts and pages go to another admin of that site. Deleting cannot be undone: <em>Reset pwd</em> or <em>🛠 Fix</em> locks an account out without losing anything.</span></span></label>
@@ -3814,6 +3826,8 @@ function loadSettingsForm(cfg){
   document.getElementById(cfg.wordpress_only?'vt-s-scope-wp':'vt-s-scope-all').checked=true;
   savedWpOnly=!!cfg.wordpress_only;
   document.getElementById('vt-s-rogue-scan').checked=cfg.wp_rogue_scan!==false;
+  document.getElementById('vt-s-ip-geo').checked=!!cfg.ip_geo_lookup;
+  geoLookup=!!cfg.ip_geo_lookup;
   document.getElementById('vt-s-wp-delete').checked=!!cfg.wp_user_delete;
   if(cfg.role==='admin'){
   }
@@ -4074,7 +4088,9 @@ window.vtSaveSettings=async function(){
   const wpOnly=document.getElementById('vt-s-scope-wp').checked;
   const rogueScan=document.getElementById('vt-s-rogue-scan').checked;
   const checked=n=>[...document.querySelectorAll('input[name='+n+']:checked')].map(c=>c.value).join(',');
+  geoLookup=document.getElementById('vt-s-ip-geo').checked;
   const payload={wordpress_only:wpOnly?'true':'false',wp_rogue_scan:rogueScan?'true':'false',
+    ip_geo_lookup:geoLookup?'true':'false',
     wp_user_delete:document.getElementById('vt-s-wp-delete').checked?'true':'false',
     notify_enabled:document.getElementById('vt-n-enabled').checked?'true':'false',
     notify_events:checked('vt-n-ev'),notify_email:document.getElementById('vt-n-email').value.trim(),
@@ -4348,7 +4364,7 @@ function pwActTxt(a){
   if(!a) return '';
   const d=ts=>new Date(ts*1000).toLocaleString([], {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const p=[];
-  p.push(a.last_login?'last login '+d(a.last_login)+(a.last_ip?' from '+a.last_ip:''):'last login not recorded');
+  p.push(a.last_login?'last login '+d(a.last_login)+(a.last_ip?' from '+a.last_ip+vtGeoSpan(a.last_ip):''):'last login not recorded');
   if(a.sessions!==undefined) p.push(a.sessions+' active session'+(a.sessions===1?'':'s'));
   if(a.last_edit) p.push('last edit '+d(a.last_edit));
   return p.join(' · ');
@@ -5003,6 +5019,13 @@ function vtWhyRowHTML(domain,st){
     +'<summary>History of this site <span style="font-weight:400;color:var(--muted)">(newest first)</span></summary>'
     +'<div id="vtsh-'+rid(domain)+'">'+vtSiteHistHTML(domain)+'</div>'
     +'</details>';
+  const rid2=rid(domain);
+  h+='<details class="vt-collapsible" ontoggle="vtLogSecToggle(this,\''+e+'\')">'
+    +'<summary>Access log security scan'
+    +' <span style="font-weight:400;color:var(--muted)" id="vtls-sum-'+rid2+'"></span>'
+    +'</summary>'
+    +'<div id="vtls-'+rid2+'">'+vtLogSecHTML(domain)+'</div>'
+    +'</details>';
   h+=vtWpUsersHTML(domain);
   if(!list.length) return '<tr class="vt-fs-row" id="vtfs-'+rid(domain)+'" data-domain="'+vtEsc(domain)+'" data-status="'+st+'"><td colspan="5"><div class="vt-fs">'+h+'</div></td></tr>';
   return '<tr class="vt-fs-row" id="vtfs-'+rid(domain)+'" data-domain="'+vtEsc(domain)+'" data-status="'+st+'"'+(inQueue(domain)?' data-job="1"':'')+'><td colspan="5"><div class="vt-fs">'+h+'</div></td></tr>';
@@ -5024,12 +5047,89 @@ window.vtLoadSiteHist=async function(domain){
   const r=await vtFetch('?action=site-history&domain='+encodeURIComponent(domain)).catch(()=>null);
   if(r&&Array.isArray(r.history)){siteHist[domain]=r.history; if(r.history.length) histSites.add(domain);}
   const el=document.getElementById('vtsh-'+rid(domain));
-  if(el) el.innerHTML=vtSiteHistHTML(domain);
+  if(el) { el.innerHTML=vtSiteHistHTML(domain); vtGeoFill(el); }
   if(fsOpen[domain]==='vt') vtFsRefresh(domain); // re-render head with vendor-since data
 };
 let avChecking={};
 /** Google Safe Browsing as its own vendor row in the details: official API, checked live and every night */
 let gsbChecking={};
+// ── Access log security stats (logsec) ───────────────────────────────────
+const logSecData={};
+function vtLogSecHTML(domain){
+  const d=logSecData[domain];
+  if(!d) return '<span class="hint">Open to scan the access log for the last 24 hours…</span>';
+  if(d==='loading') return '<span class="hint"><span class="vt-spin"></span> Scanning access logs…</span>';
+  if(d.error) return '<span style="color:var(--red)">'+vtEsc(d.error)+'</span>';
+  const badLogin=d.failed_logins>0;
+  let h='<div class="vt-ls-grid">';
+  h+='<div class="vt-ls-metric">'
+    +'<div class="vt-ls-val'+(badLogin?' bad':'')+'">'+d.failed_logins+'</div>'
+    +'<div class="vt-ls-label">Failed logins in the last 24 hours</div>'
+    +'<div class="hint">Can be an exact count if the site records every failed authentication attempt. '
+    +'A login page can return HTTP 200 even when it rejects a password — this count is based on POST requests to login endpoints that did not redirect. '
+    +(d.failed_401>0?d.failed_401+' were HTTP 401 (token or Basic auth failures). ':'')
+    +'For wrong passwords specifically, use the application log (e.g. WordPress debug log) which records the failure reason and excludes failures like expired codes.</div>'
+    +'</div>';
+  h+='<div class="vt-ls-metric">'
+    +'<div class="vt-ls-val'+(d.botnet_possible?' bad':'')+'">'+(!d.botnet_possible?'None detected':ICO.shieldx+' Possible')+'</div>'
+    +'<div class="vt-ls-label">Possible botnet activity</div>'
+    +'<div class="hint">An estimate: flagged when 5 or more unique IP addresses each attempt a login within 24 hours — a sudden spike compared with normal traffic. '
+    +'Use firewall or CDN logs to see requests blocked before they reach the site, since those can show a wider picture. '
+    +(d.botnet_possible?'<strong>What triggered this: '+vtEsc(d.botnet_trigger)+'.</strong>':'')+'</div>'
+    +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')
+    +'</div>';
+  h+='</div>';
+  h+='<div class="hint" style="margin-top:4px">Access logs of '+vtEsc(domain)+' · past 24 h: '
+    +d.success_logins+' successful login redirect'+(d.success_logins===1?'':'s')+', '
+    +d.unique_ips+' unique IP'+(d.unique_ips===1?'':'s')+' on login paths</div>';
+  return h;
+}
+window.vtLogSecToggle=async function(det,domain){
+  if(!det.open) return;
+  if(logSecData[domain]&&logSecData[domain]!=='loading') return;
+  logSecData[domain]='loading';
+  const rid2=rid(domain);
+  const el=document.getElementById('vtls-'+rid2);
+  if(el) el.innerHTML=vtLogSecHTML(domain);
+  const r=await vtFetch('?action=site-log-sec&domain='+encodeURIComponent(domain)).catch(()=>({error:'Request failed'}));
+  logSecData[domain]=r;
+  const el2=document.getElementById('vtls-'+rid2);
+  if(el2) el2.innerHTML=vtLogSecHTML(domain);
+  const sum=document.getElementById('vtls-sum-'+rid2);
+  if(sum&&r&&!r.error) sum.textContent=r.failed_logins+' failed login'+(r.failed_logins===1?'':'s')+(r.botnet_possible?' · possible botnet activity':'');
+};
+// ── IP-to-country (ipwho.is, HTTPS, free, no key) ────────────────────────
+let geoLookup=false; // enabled via Settings → WordPress admin accounts
+const geoCache={};
+async function vtGeoIp(ip){
+  if(!geoLookup||!ip) return null;
+  if(/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)) return null;
+  if(ip in geoCache) return geoCache[ip];
+  geoCache[ip]=null;
+  try{
+    const r=await fetch('https://ipwho.is/'+encodeURIComponent(ip)).then(r=>r.json());
+    if(r.success&&r.country_code) geoCache[ip]={cc:r.country_code,name:r.country};
+  }catch(e){}
+  return geoCache[ip];
+}
+function vtGeoFlag(cc){
+  if(!cc||cc.length!==2) return '';
+  const u=cc.toUpperCase();
+  return String.fromCodePoint(0x1F1E6+u.charCodeAt(0)-65)+String.fromCodePoint(0x1F1E6+u.charCodeAt(1)-65);
+}
+function vtGeoSpan(ip){
+  if(!geoLookup||!ip) return '';
+  return '<span class="vt-geoip" data-geoip="'+vtEsc(ip)+'"></span>';
+}
+async function vtGeoFill(root){
+  if(!geoLookup) return;
+  const spans=[...(root||document).querySelectorAll('.vt-geoip[data-geoip]:not([data-geo-done])')];
+  for(const span of spans){
+    span.dataset.geoDone='1';
+    const geo=await vtGeoIp(span.dataset.geoip);
+    if(geo) span.textContent=' '+vtGeoFlag(geo.cc)+' '+geo.cc;
+  }
+}
 function vtGsbRow(domain){
   if(!gsb.enabled) return '';
   const r=gsb.results?.[domain], p=x=>String(x).padStart(2,'0'), name='Google Safe Browsing';
@@ -5595,7 +5695,7 @@ function vtWpUserActHTML(domain,userId){
     } else {
       h+=d.logins.map(l=>{
         const dt=new Date(l.ts*1000).toLocaleString();
-        return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">🔑 Login'+(l.ip?' <span class="hint">from '+vtEsc(l.ip)+'</span>':'')+'</div></div>';
+        return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">🔑 Login'+(l.ip?' <span class="hint">from '+vtEsc(l.ip)+vtGeoSpan(l.ip)+'</span>':'')+'</div></div>';
       }).join('');
     }
   }
@@ -5752,16 +5852,16 @@ function awExplainHTML(x,ev){
   if(x.log_error) h+='<div class="hint">'+vtEsc(x.log_error)+'</div>';
   else if(!x.log.length) h+='<div class="hint">None found. The change may have been made directly in the database, through FTP/SSH (a script), or the logs of that period are already rotated.</div>';
   else h+='<table class="vt-fs-tbl vt-aw-tbl"><thead><tr><th>Time</th><th>IP address</th><th>Request</th><th>Status</th></tr></thead><tbody>'
-    +x.log.map(l=>'<tr><td>'+vtEsc(t(l.t))+'</td><td>'+vtEsc(l.ip)+'</td><td title="'+vtEsc(l.ua)+'">'+vtEsc(l.req)+'</td><td>'+l.status+'</td></tr>').join('')+'</tbody></table>';
+    +x.log.map(l=>'<tr><td>'+vtEsc(t(l.t))+'</td><td>'+vtEsc(l.ip)+vtGeoSpan(l.ip)+'</td><td title="'+vtEsc(l.ua)+'">'+vtEsc(l.req)+'</td><td>'+l.status+'</td></tr>').join('')+'</tbody></table>';
   if(!String(ev.key||'').startsWith('cms:')){
     h+='<div class="vt-aw-sub">WordPress audit log <span class="hint">(Stream plugin)</span></div>';
     h+=x.stream_missing?'<div class="hint">The Stream plugin is not installed on this site. With it, WordPress itself records who changed which account.</div>'
       :!x.stream.length?'<div class="hint">No user changes recorded in this period.</div>'
-      :x.stream.map(s=>'<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(t(s.t))+'</div><div class="vt-sh-text">'+vtEsc(s.summary||s.action)+(s.ip?' <span class="hint">from '+vtEsc(s.ip)+'</span>':'')+'</div></div>').join('');
+      :x.stream.map(s=>'<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(t(s.t))+'</div><div class="vt-sh-text">'+vtEsc(s.summary||s.action)+(s.ip?' <span class="hint">from '+vtEsc(s.ip)+vtGeoSpan(s.ip)+'</span>':'')+'</div></div>').join('');
     if(ev.uid){
       h+='<div class="vt-aw-sub">Logins of this account <span class="hint">(sessions that are still stored)</span></div>';
       h+=!x.logins.length?'<div class="hint">No stored sessions.</div>'
-        :x.logins.slice(0,8).map(s=>'<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(t(s.t))+'</div><div class="vt-sh-text">🔑 Login'+(s.ip?' from '+vtEsc(s.ip):'')+(s.ua?' <span class="hint">'+vtEsc(s.ua)+'</span>':'')+'</div></div>').join('');
+        :x.logins.slice(0,8).map(s=>'<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(t(s.t))+'</div><div class="vt-sh-text">🔑 Login'+(s.ip?' from '+vtEsc(s.ip)+vtGeoSpan(s.ip):'')+(s.ua?' <span class="hint">'+vtEsc(s.ua)+'</span>':'')+'</div></div>').join('');
     }
   }
   return h;
@@ -5845,6 +5945,7 @@ function vtAwRender(){
       +'</tbody></table>';
   }
   box.innerHTML=h;
+  vtGeoFill(box);
 }
 window.vtAwSite=function(host){
   const s=document.getElementById('vt-search'); if(s){s.value=host; s.dispatchEvent(new Event('input'));}

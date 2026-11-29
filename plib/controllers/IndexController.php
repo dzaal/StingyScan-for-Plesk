@@ -1059,7 +1059,7 @@ class IndexController extends pm_Controller_Action
         $raw = $this->getRequest()->getRawBody();
         $input = ($raw && $raw[0] === '{') ? (json_decode($raw, true) ?? []) : $this->getRequest()->getPost();
 
-        $allowed = ['api_key', 'wordpress_only', 'wp_rogue_scan', 'wp_user_delete', 'notify_enabled', 'notify_events', 'notify_email', 'daily_limit', 'auto_scan_share', 'clean_ttl_days', 'infected_ttl_days', 'review_name', 'review_company', 'review_email'];
+        $allowed = ['api_key', 'wordpress_only', 'wp_rogue_scan', 'wp_user_delete', 'ip_geo_lookup', 'notify_enabled', 'notify_events', 'notify_email', 'daily_limit', 'auto_scan_share', 'clean_ttl_days', 'infected_ttl_days', 'review_name', 'review_company', 'review_email'];
         $save    = [];
         foreach ($allowed as $k) {
             if (!isset($input[$k])) continue;
@@ -1082,7 +1082,7 @@ class IndexController extends pm_Controller_Action
                 $save[$k] = $v;
             } elseif ($k === 'review_name' || $k === 'review_company') {
                 $save[$k] = trim(mb_substr(preg_replace('/[\x00-\x1f<>]/', '', (string)$input[$k]), 0, 100));
-            } elseif ($k === 'wordpress_only' || $k === 'notify_enabled' || $k === 'wp_rogue_scan' || $k === 'wp_user_delete') {
+            } elseif ($k === 'wordpress_only' || $k === 'notify_enabled' || $k === 'wp_rogue_scan' || $k === 'wp_user_delete' || $k === 'ip_geo_lookup') {
                 $save[$k] = filter_var($input[$k], FILTER_VALIDATE_BOOLEAN);
             } elseif (in_array($k, ['daily_limit', 'clean_ttl_days', 'infected_ttl_days'])) {
                 $save[$k] = max(1, (int)$input[$k]);
@@ -1339,6 +1339,28 @@ class IndexController extends pm_Controller_Action
             }
         }
         $this->respond($out);
+    }
+
+    /**
+     * Failed logins and possible botnet activity from the site's access log in the last 24 hours.
+     * Calls the logsec mode in the site-scan sbin helper (read-only).
+     */
+    public function siteLogSecAction(): void
+    {
+        $domain = strtolower(trim((string)$this->_getParam('domain', '')));
+        if (!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z][a-z0-9\-]+$/', $domain)) {
+            $this->respond(['error' => 'Invalid domain']); return;
+        }
+        if ($this->role() !== 'admin' && !in_array($domain, PleskDomains::hostedForCurrentUser(), true)) {
+            $this->respond(['error' => 'Not your domain']); return;
+        }
+        try {
+            $res = pm_ApiCli::callSbin('site-scan', ['logsec', $domain], pm_ApiCli::RESULT_FULL);
+            $j   = json_decode(trim((string)($res['stdout'] ?? '')), true) ?: [];
+            $this->respond($j);
+        } catch (\Throwable $e) {
+            $this->respond(['error' => 'Could not read the access logs']);
+        }
     }
 
     // ── E-mail sender (Settings, administrator) ────────────────

@@ -274,5 +274,9 @@
   "Only the administrator can change the scanners": "Solo el administrador puede cambiar los escáneres",
   "Each request limit must be a whole number from 1 to 5 per minute": "Cada límite debe ser un número entero de 1 a 5 por minuto",
   "Unknown scanner or provider in request limits": "Escáner o proveedor desconocido en los límites",
-  "Settings saved": "Configuración guardada"
+  "Settings saved": "Configuración guardada",
+  "File scanning unavailable: no supported Dr.Web command-line scanner was detected. Mail protection may still be installed.": "Análisis de archivos no disponible: no se detectó un escáner Dr.Web compatible de línea de comandos. La protección del correo puede estar instalada.",
+  "No supported command-line file scanner detected. Dr.Web mail protection may still be installed. Website scans require": "No se detectó un escáner de archivos compatible de línea de comandos. La protección de correo Dr.Web puede estar instalada. El análisis de sitios requiere",
+  "or the legacy": "o el antiguo",
+  "scanner.": "escáner."
 }

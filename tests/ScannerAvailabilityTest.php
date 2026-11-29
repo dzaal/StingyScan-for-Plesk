@@ -11,7 +11,8 @@ foreach([true,false] as $installed){
  ScannerFixture::$list=[['id'=>'drweb','name'=>'Dr.Web','installed'=>$installed],['id'=>'sophos','name'=>'Sophos','installed'=>false]];
  ScannerFixture::$off=[];$r=ScannerFixture::settings();
  if($r['drweb']['installed']!==$installed||$r['sophos']['installed'])throw new RuntimeException('Incorrect installed status');
- if(in_array('drweb',array_column($r['buttons'],'id'))!==$installed)throw new RuntimeException('Missing scan option');
+ if(!in_array('drweb',array_column($r['buttons'],'id')))throw new RuntimeException('Missing scanner readiness widget');
+ if(in_array('drweb',array_column(ScannerFixture::active(),'id'))!==$installed)throw new RuntimeException('Incorrect executable scan availability');
 }
 ScannerFixture::$list=[['id'=>'drweb','name'=>'Dr.Web','installed'=>true]];ScannerFixture::$off=['drweb'];
 $r=ScannerFixture::settings();$dw=array_values(array_filter($r['buttons'],fn($s)=>$s['id']==='drweb'))[0];

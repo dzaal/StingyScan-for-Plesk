@@ -487,8 +487,12 @@ class IndexController extends pm_Controller_Action
     {
         $out = VtScanEngine::buttons(self::detection()['engines'], self::maldetEnabled(), self::imunifyOn(), self::drwebOn(), self::sophosOn());
         if ($showDisabled) foreach (self::scanners() as $s) {
-            if (!in_array($s['id'], ['drweb','sophos','imunify'], true) || empty($s['installed']) || in_array($s['id'], array_column($out,'id'), true)) continue;
-            $out[] = ['id'=>$s['id'],'name'=>$s['name'],'label'=>$s['name'],'disabled'=>true,'message'=>'Installed, but switched off in Settings','can_enable'=>true];
+            if (!in_array($s['id'], ['drweb','sophos','imunify'], true) || in_array($s['id'], array_column($out,'id'), true)) continue;
+            if (empty($s['installed']) && $s['id'] !== 'drweb') continue;
+            $installed = !empty($s['installed']);
+            $out[] = ['id'=>$s['id'],'name'=>$s['name'],'label'=>$s['name'],'disabled'=>true,
+                'message'=>$installed ? 'Installed, but switched off in Settings' : 'File scanning unavailable: no supported Dr.Web command-line scanner was detected. Mail protection may still be installed.',
+                'can_enable'=>$installed];
         }
         return $out;
     }

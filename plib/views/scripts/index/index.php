@@ -4222,7 +4222,7 @@ function vtRenderScanners(sc,isAdmin){
     +'<span class="vt-sc-info">'
     +(dw.installed
       ?vtI18n.literal('<strong>Installed</strong>')+(dw.detail?' · '+vtEsc(dw.detail):'')+' · Scans <em>alongside</em> ClamAV/Maldet'+(dw.enabled?'':vtI18n.literal(' · <strong>switched off</strong>'))
-      :'Not installed — install <strong>Premium Antivirus for Servers</strong> from the Plesk Extension Catalog')
+      :vtI18n.literal('No supported command-line file scanner detected. Dr.Web mail protection may still be installed. Website scans require <code>drweb-ctl</code> or the legacy <code>drweb</code> scanner.'))
     +'</span>'
     +(dw.installed&&isAdmin?rate('drweb','Dr.Web'):'')
     +'</div>';
@@ -4816,7 +4816,7 @@ function fsScanCollHTML(domain){
     +'<div style="margin-top:10px"><button type="button" class="vt-btn sm" onclick="vtFsScanAll(\''+e+vtI18n.literal('\')">Run all available scanners</button></div>')
     +'<div class="vt-sc-widgets">'+scanners.map(sc=>{
       const id=sc.id, r=fsGet(domain,id);
-      const control=sc.disabled?'<span class="hint">'+vtEsc(sc.message||vtI18n.literal('Unavailable'))+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+vtI18n.literal('\')">Enable scanner</button>'):''):'<button type="button" class="vt-btn sm" '+(fsBusy(domain,id)?'disabled ':'')+'onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(sc.instant?vtI18n.literal('Refresh findings'):r?vtI18n.literal('Scan again'):vtI18n.literal('Start scan'))+'</button>';
+      const control=sc.disabled?'<span class="hint">'+vtEsc(vtI18n.text(sc.message||'Unavailable'))+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+vtI18n.literal('\')">Enable scanner</button>'):''):'<button type="button" class="vt-btn sm" '+(fsBusy(domain,id)?'disabled ':'')+'onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(sc.instant?vtI18n.literal('Refresh findings'):r?vtI18n.literal('Scan again'):vtI18n.literal('Start scan'))+'</button>';
       return '<section class="vt-sc-widget" data-scanner="'+vtEsc(id)+'"><h4>'+vtBrandIco(id)+vtEsc(sc.label||sc.name||'File scanner')+'</h4><div class="vt-sc-widget-controls">'+control+'</div>'
         +(sc.disabled?'':fsResultHTML(domain,id,true))+'</section>';
     }).join('')+'</div></details>';

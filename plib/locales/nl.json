@@ -274,5 +274,9 @@
   "Only the administrator can change the scanners": "Alleen de beheerder kan de scanners wijzigen",
   "Each request limit must be a whole number from 1 to 5 per minute": "Elke verzoeklimiet moet een geheel getal van 1 tot 5 per minuut zijn",
   "Unknown scanner or provider in request limits": "Onbekende scanner of dienst in de verzoeklimieten",
-  "Settings saved": "Instellingen opgeslagen"
+  "Settings saved": "Instellingen opgeslagen",
+  "File scanning unavailable: no supported Dr.Web command-line scanner was detected. Mail protection may still be installed.": "Bestandsscan niet beschikbaar: geen ondersteunde Dr.Web-opdrachtregelscanner gevonden. E-mailbescherming kan wel geïnstalleerd zijn.",
+  "No supported command-line file scanner detected. Dr.Web mail protection may still be installed. Website scans require": "Geen ondersteunde opdrachtregelscanner voor bestanden gevonden. Dr.Web-e-mailbescherming kan wel geïnstalleerd zijn. Websitescans vereisen",
+  "or the legacy": "of de oudere",
+  "scanner.": "scanner."
 }

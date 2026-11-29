@@ -274,5 +274,9 @@
   "Only the administrator can change the scanners": "Only the administrator can change the scanners",
   "Each request limit must be a whole number from 1 to 5 per minute": "Each request limit must be a whole number from 1 to 5 per minute",
   "Unknown scanner or provider in request limits": "Unknown scanner or provider in request limits",
-  "Settings saved": "Settings saved"
+  "Settings saved": "Settings saved",
+  "File scanning unavailable: no supported Dr.Web command-line scanner was detected. Mail protection may still be installed.": "File scanning unavailable: no supported Dr.Web command-line scanner was detected. Mail protection may still be installed.",
+  "No supported command-line file scanner detected. Dr.Web mail protection may still be installed. Website scans require": "No supported command-line file scanner detected. Dr.Web mail protection may still be installed. Website scans require",
+  "or the legacy": "or the legacy",
+  "scanner.": "scanner."
 }

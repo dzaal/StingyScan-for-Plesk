@@ -103,4 +103,4 @@ h=t.vtLsMeter(100,100,'Full');assert.match(h,/--needle-animation:vtLsNeedleEndSt
 h=t.vtLsMeter(38,100,'Partial');assert.match(h,/--needle-animation:vtLsEaseOutElastic/);
 h=t.vtLsMeter(101,100,'Overflow');assert.match(h,/--needle-animation:vtLsEaseOutBounce/);assert.match(h,/--needle-end:225deg/);
 h=t.vtLsMeter(0,100,'Zero');assert.match(h,/--needle-animation:vtLsEaseOutElastic/);assert.match(h,/--needle-start:225deg/);assert.match(h,/--needle-end:-45deg/);
-assert.match(source,/60%\{transform:rotate\(var\(--needle-end\)\)/);assert.match(source,/needle-end\) - 10deg/);
+assert.match(source,/60%\{transform:rotate\(var\(--needle-end\)\)/);assert.match(source,/needle-end\) - 6\.666667deg/);

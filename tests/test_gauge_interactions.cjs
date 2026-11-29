@@ -1,20 +1,21 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
-const code=source.slice(source.indexOf('window.vtGaugeReplay='),source.indexOf('function vtLsMeter('));
-let reduced=false,end=22.5,frames,flushed=false,removed=false,cancels=0;
-const handlers={};
-const needle={getAnimations:()=>[{cancel(){cancels++;}}],style:{getPropertyValue:()=>String(end),removeProperty(name){assert.equal(name,'animation');removed=true;}},getBoundingClientRect(){flushed=true;},animate(f){frames=f;}};
-const gauge={querySelector:()=>needle,contains:x=>x===needle};
-const ctx={window:{matchMedia:()=>({matches:reduced})},document:{addEventListener:(n,fn)=>handlers[n]=fn},getComputedStyle:()=>({transform:'matrix(1,0,0,1,0,0)'})};
-vm.createContext(ctx);vm.runInContext(code,ctx);ctx.vtGaugeReplay=ctx.window.vtGaugeReplay;ctx.vtGaugeWiggle=ctx.window.vtGaugeWiggle;
-handlers.click({target:{closest:s=>s==='.vt-ls-meter-wrap'?gauge:null}});assert.ok(flushed&&removed);assert.equal(cancels,1);
-handlers.pointerout({target:{closest:()=>gauge},relatedTarget:needle});assert.equal(frames,undefined);
-handlers.pointerout({target:{closest:()=>gauge},relatedTarget:null});assert.equal(frames[1].transform,'rotate(32.5deg)');
-for(const frame of frames){const angle=parseFloat(frame.transform.slice(7));assert.ok(Math.abs(angle-end)<=10.00001);}assert.equal(frames.at(-1).transform,'rotate(22.5deg)');
-end=225;ctx.window.vtGaugeWiggle(gauge);assert.equal(frames[1].transform,'rotate(215deg)');
-reduced=true;const before=cancels;ctx.window.vtGaugeReplay(gauge);ctx.window.vtGaugeWiggle(gauge);assert.equal(cancels,before);
-console.log('Click replay, elastic ten-degree wiggle, scale bounds and reduced motion passed');
-
-reduced=false;needle.contains=x=>x===needle;needle.closest=()=>gauge;
-const oldFrames=frames;handlers.pointerover({target:{closest:()=>needle},relatedTarget:null});assert.notEqual(frames,oldFrames);
-const pointerFrames=frames;handlers.click({target:{closest:s=>s==='.vt-ls-needle'?needle:gauge}});assert.equal(frames,pointerFrames);
+const code=source.slice(source.indexOf('// The same mouse-follow'),source.indexOf('function vtLsMeter('));
+const handlers={},windowHandlers={};let reduced=false,cancels=0;
+function dial(){
+ const props=new Map();const style={setProperty:(k,v)=>props.set(k,v),removeProperty:k=>{if(k==='transform')delete style.transform;else if(k==='animation')delete style.animation;props.delete(k);}};
+ const needle={style,getAnimations:()=>[{cancel(){cancels++;}}],getBoundingClientRect:()=>({})};
+ const svg={querySelector:()=>needle,getBoundingClientRect:()=>({left:0,top:0,width:110,height:110}),contains:x=>x===needle};
+ return {needle,svg,props,target:{closest:()=>svg}};
+}
+const ctx={document:{addEventListener:(n,fn)=>handlers[n]=fn},Math,addEventListener:(n,fn)=>windowHandlers[n]=fn,matchMedia:()=>({matches:reduced})};ctx.window=ctx;
+vm.createContext(ctx);vm.runInContext(code,ctx);
+for(const d of [dial(),dial()]){
+ handlers.pointerover({target:d.target,clientX:55,clientY:0});assert.equal(d.needle.style.transform,'rotate(90deg)');
+ handlers.pointermove({target:d.target,clientX:110,clientY:55});assert.equal(d.needle.style.transform,'rotate(180deg)');
+ handlers.pointerout({relatedTarget:d.needle});assert.equal(d.needle.style.animation,'none');
+ handlers.pointerout({relatedTarget:null});assert.equal(d.needle.style.transform,undefined);assert.equal(d.needle.style.animation,undefined);assert.equal(d.props.get('--needle-start'),'180deg');
+}
+assert.equal(cancels,2);assert.equal(handlers.click,undefined);assert.equal(handlers.keydown,undefined);assert.equal(handlers.pointerdown,undefined);
+const d=dial();reduced=true;handlers.pointermove({target:d.target,clientX:55,clientY:0});handlers.pointerout({relatedTarget:null});assert.equal(d.needle.style.transform,undefined);assert.equal(d.needle.style.animation,'none');
+console.log('Both dials follow mouse coordinates, return from that position, respect reduced motion, and have no click/wiggle effects');

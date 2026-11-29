@@ -1456,6 +1456,8 @@ class IndexController extends pm_Controller_Action
                 $counts = $stmt->fetch(\PDO::FETCH_ASSOC);
                 $j['comments_total'] = (int)$counts['total'];
                 $j['comments_added_24h'] = (int)$counts['added'];
+                try { $j['comment_spam'] = VtCommentSpam::inspect($pdo, $db, $prefix); }
+                catch (\Throwable $e) { $j['comment_spam'] = ['error' => 'Stored comment spam check unavailable']; }
             } catch (\Throwable $e) {
                 $j['comments_note'] = 'Stored WordPress comment counts unavailable';
             }

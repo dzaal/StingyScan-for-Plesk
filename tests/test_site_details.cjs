@@ -2,7 +2,7 @@ const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/
 const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
 const html=source.replace(/<\?= json_encode\(\(bool\)\$this->isAdmin\) \?>/g,'true').replace(/<\?=[\s\S]*?\?>/g,'""');
 let script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-script=script.slice(0,script.indexOf('// Update discovery must survive'))+'window.test={vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML};})();';
+script=script.slice(0,script.indexOf('// Update discovery must survive'))+'window.test={fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML};})();';
 
 function node(){return {style:{setProperty(){},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},toggle(){},contains(){return false}},addEventListener(){},setAttribute(){},querySelectorAll(){return []},querySelector(){return null},getBoundingClientRect(){return {height:0,width:100,left:0}},value:'80',innerHTML:'',textContent:'',checked:false};}
 const ids=new Set([...source.matchAll(/id="([\w-]+)"/g)].map(m=>m[1]));
@@ -43,3 +43,11 @@ assert.equal(restricted.test.vtWpUsersHTML('site.example'),'');restricted.test.l
 // Duplicate open events while a request is in flight must send only one request.
 ctx.vtWpUsersLoad('pending.example');ctx.vtWpUsersLoad('pending.example');assert.equal(requestCount,1);
 console.log('Admin visibility, whitelist, activity IPs, external settings, two gauges, stored comment counts and request deduplication passed');
+
+// Each configured scanner retains its own output in the shared details view.
+t.scanners.push({id:'clamav',name:'ClamAV',label:'ClamAV/Maldet scan'},{id:'imunify',name:'Imunify',instant:true});
+t.scans['widgets.example']={clamav:{status:'done',infected:1,files:42,finished:1},imunify:{status:'failed',message:'Provider unavailable'}};
+t.fsFull['widgets.example|clamav']={found:[{file:'bad<script>.php',signature:'Example.Test'}]};
+h=t.fsScanCollHTML('widgets.example');assert.match(h,/data-scanner="clamav"/);assert.match(h,/data-scanner="imunify"/);assert.match(h,/Example.Test/);assert.match(h,/bad&lt;script&gt;.php/);assert.match(h,/Provider unavailable/);assert.match(h,/Run all available scanners/);assert.doesNotMatch(h,/<tr class="vt-fs-row"/);
+t.logSecData['spam.example']={failed_logins:0,comment_spam:{marked_spam_24h:3,suspected:1,checked:20,findings:[{id:4,date:'2026-11-29',reasons:['Many links'],excerpt:'<script>bad</script>'}]}};
+h=t.vtLogSecHTML('spam.example');assert.match(h,/Stored comment spam check/);assert.match(h,/3<\/b>marked as spam/);assert.match(h,/&lt;script&gt;bad/);assert.doesNotMatch(h,/<script>bad/);

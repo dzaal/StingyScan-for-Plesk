@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.22 — 2026-11-29
+- Give every configured file scanner its own widget with controls, saved findings, running progress and errors together. Add Run all available scanners; preserve the server scan queue and combined ClamAV/Maldet engine.
+- Add a read-only WordPress database comment spam review to the access-log section. Separate comments marked spam from content signals needing review; check up to 500 recent non-spam comments, show reasons and escaped excerpts, and disclose sampling limits.
+
 ## 2.23.21 — 2026-11-29
 - Group comment attempts, login redirects, login IPs and visitor IPs in their own bordered access-log widget, labeled Last 24 hours.
 

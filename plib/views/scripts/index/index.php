@@ -407,6 +407,8 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-n-email:focus{border-color:var(--blue)}
 .vt-n-group.hint{color:var(--muted)}
 /* File scanners (ClamAV, maldet, …) */
+.vt-sc-widgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin-top:10px}.vt-sc-widget{background:#fff;border:1px solid var(--border);border-radius:7px;padding:13px;min-width:0;overflow:auto}.vt-sc-widget h4{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:15px}.vt-sc-widget .vt-fs-head{font-size:12px}.vt-sc-widget .vt-fs-head>strong{display:none}.vt-sc-widget .vt-fs-tbl td:last-child{white-space:normal}.vt-sc-widget-controls{margin-bottom:10px}
+
 .vt-fs-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:12px;font-weight:600}
 .vt-fs-tools .hint{font-weight:400}
 .vt-fs-n{background:var(--red);color:#fff;border-radius:8px;padding:0 5px;font-size:10px;font-weight:700}
@@ -4821,15 +4823,17 @@ function fsToolsHTML(domain){
 function fsScanCollHTML(domain){
   if(!scanners.length||relSet.has(domain)||extSet.has(domain)) return '';
   const e=vtEsca(domain), isOpen=!!fsScanCollOpen[domain];
-  const off=scanners.find(sc=>sc.disabled);
   return '<details class="vt-collapsible"'+(isOpen?' open':'')+' ontoggle="vtFsScanCollToggle(this,\''+e+'\')">'
     +'<summary>Check the files on the server</summary>'
-    +'<div style="margin-top:6px"><span class="hint">For further investigation — each scan starts only when you click.</span> '
-    +fsBarHTML(domain)
-    +(off?' <span class="hint">'+vtEsc(off.message||'')+'</span>':'')
-    +'</div>'
-    +'</details>';
+    +'<div style="margin-top:10px"><button type="button" class="vt-btn sm" onclick="vtFsScanAll(\''+e+'\')">Run all available scanners</button></div>'
+    +'<div class="vt-sc-widgets">'+scanners.map(sc=>{
+      const id=sc.id, r=fsGet(domain,id);
+      const control=sc.disabled?'<span class="hint">'+vtEsc(sc.message||'Unavailable')+'</span>':'<button type="button" class="vt-btn sm" '+(fsBusy(domain,id)?'disabled ':'')+'onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(sc.instant?'Refresh findings':r?'Scan again':'Start scan')+'</button>';
+      return '<section class="vt-sc-widget" data-scanner="'+vtEsc(id)+'"><h4>'+vtBrandIco(id)+vtEsc(sc.label||sc.name||'File scanner')+'</h4><div class="vt-sc-widget-controls">'+control+'</div>'
+        +(sc.disabled?'':fsResultHTML(domain,id,true))+'</section>';
+    }).join('')+'</div></details>';
 }
+
 function fsBarHTML(domain){
   if(!scanners.length) return '';
   const e=vtEsca(domain);
@@ -5331,6 +5335,16 @@ function vtLogSecHTML(domain){
     +badge(redirects,'login redirects','POST requests to login endpoints that redirected. These are not confirmed logins and cannot be assigned to a WordPress account from the access log.')
     +badge(loginIps,'login IPs')
     +badge(d.visitors_24h,'visitor IPs','Distinct IPs making successful GET requests; includes bots and shared IPs.')+'</div>';
+  const spam=d.comment_spam;
+  h+='<section class="vt-ls-metric" style="grid-column:1 / span 2"><div class="vt-ls-label">Stored comment spam check · Last 24 hours</div>';
+  if(!spam||spam.error) h+='<div class="hint">'+vtEsc(spam?.error||'Stored comment spam check unavailable')+'</div>';
+  else{
+    h+='<div class="vt-ls-overview" style="border:0;padding:0;margin-top:8px">'+badge(spam.marked_spam_24h,'marked as spam by WordPress')+badge(spam.suspected,'other comments to review')+'</div>'
+      +'<div class="hint" style="margin-top:7px">Checked '+count(spam.checked)+' recent non-spam comments'+(spam.limited?' (latest 500; more comments were not checked)':'')+'. Content signals are suggestions for review; nothing is changed.</div>';
+    if(spam.findings?.length) h+='<details style="margin-top:8px"><summary>Review flagged comments ('+Math.min(spam.findings.length,20)+' shown)</summary>'
+      +spam.findings.map(c=>'<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>Comment #'+count(c.id)+'</strong> · '+vtEsc(c.date)+' UTC<div>'+vtEsc(c.reasons.join(' · '))+'</div><div class="hint">'+vtEsc(c.excerpt)+'</div></div>').join('')+'</details>';
+  }
+  h+='</section>';
   h+='<div class="vt-ls-meters">';
   h+=vtLsMeter(d.failed_logins,d.visitors_24h,'Failed logins / visitors',
     d.visitors_24h!=null?d.failed_logins.toLocaleString()+' failed / '+d.visitors_24h.toLocaleString()+' visitors (24h)':'Visitor estimate unavailable');
@@ -5745,9 +5759,13 @@ window.vtFaBulkGo=async function(domain,id){
 function fsRowHTML(domain,st){
   const id=fsOpen[domain]; if(!id) return '';
   if(id==='vt') return vtWhyRowHTML(domain,st);
+  return '<tr class="vt-fs-row" id="vtfs-'+rid(domain)+'" data-domain="'+vtEsc(domain)+'" data-status="'+st+'"><td colspan="5"><div class="vt-fs">'+fsToolsHTML(domain)+fsResultHTML(domain,id,false)+'</div></td></tr>';
+}
+function fsResultHTML(domain,id,inline=false){
   const r=fsGet(domain,id), full=fsFull[domain+'|'+id], name=vtEsc(fsGet(domain,id)?.name||fsName(id)), e=vtEsca(domain);
-  const close='<a onclick="vtWhyClick(\''+e+'\')">&larr; Details</a> · <a onclick="vtFsClose(\''+e+'\')">Close</a>';
+  const close=inline?'':'<a onclick="vtWhyClick(\''+e+'\')">&larr; Details</a> · <a onclick="vtFsClose(\''+e+'\')">Close</a>';
   let h;
+  if(!r&&inline) return '<div class="hint">No saved result. '+(scanners.find(sc=>sc.id===id)?.instant?'Refresh to read this scanner’s existing findings.':'Start a scan to check this site’s files.')+'</div>';
   if(!r){
     h='<div class="vt-fs-head"><span class="vt-spin"></span> <strong>'+name+'</strong> starting…<span class="sp"></span>'+close+'</div><div class="vt-fs-bar"></div>';
   }else if(r.status==='queued'){
@@ -5788,7 +5806,7 @@ function fsRowHTML(domain,st){
     h='<div class="vt-fs-head"><strong>'+name+'</strong><span class="bad">'+vtEsc(r.message||r.status)+'</span><span class="sp"></span>'
      +'<a onclick="vtFsScan(\''+e+'\',\''+id+'\')">Try again</a> · '+close+'</div>';
   }
-  return '<tr class="vt-fs-row" id="vtfs-'+rid(domain)+'" data-domain="'+vtEsc(domain)+'" data-status="'+st+'"'+(inQueue(domain)?' data-job="1"':'')+'><td colspan="5"><div class="vt-fs">'+fsToolsHTML(domain)+h+'</div></td></tr>';
+  return h;
 }
 /** Progress of a running file scan: {pct, files, left} or null when the scanner does not report it */
 function fsProgress(r){
@@ -5810,21 +5828,18 @@ function vtFsRefresh(domain){updateRow(domain,results[domain]||null);}
 window.vtFsRefresh=vtFsRefresh;
 window.vtFsClose=function(domain){delete fsOpen[domain];vtFsRefresh(domain);};
 window.vtFsClick=function(domain,id){
-  if(fsOpen[domain]===id){vtWhyClick(domain);return;}
-  fsOpen[domain]=id; vtFaLoad(domain);
-  const r=fsGet(domain,id);
-  if(!r) return vtFsScan(domain,id);
-  vtFsRefresh(domain);
-  if(fsBusy(domain,id)) vtFsPoll(domain,id);
-  else if(r.status==='done'&&(r.infected||r.listed)) vtFsLoad(domain,id);
+  fsOpen[domain]='vt';fsScanCollOpen[domain]=true;vtFaLoad(domain);vtFsRefresh(domain);
+  vtFsLoadWidgets(domain);
 };
+
 async function vtFsLoad(domain,id){
   const r=await vtFetch('?action=file-result&scanner='+id+'&domain='+encodeURIComponent(domain)).catch(()=>null);
   if(!r?.result) return;
   (scans[domain]=scans[domain]||{})[id]=r.result; fsFull[domain+'|'+id]=r.result; vtFsRefresh(domain);
 }
 window.vtFsScan=async function(domain,id){
-  fsOpen[domain]=id; delete fsFull[domain+'|'+id];
+  if(fsBusy(domain,id)) return;
+  fsOpen[domain]='vt'; fsScanCollOpen[domain]=true; delete fsFull[domain+'|'+id];
   (scans[domain]=scans[domain]||{})[id]={status:'running',started:Date.now()/1000};
   addFsJob(domain,id);
   vtFsRefresh(domain);
@@ -5834,7 +5849,7 @@ window.vtFsScan=async function(domain,id){
   if(res.error){
     vtToast(res.error,'error');
     updateFsJob(domain,id,'failed',null,res.error);
-    if(res.result&&!['running','queued'].includes(res.result.status)) scans[domain][id]=res.result; else delete scans[domain][id];
+    if(res.result&&!['running','queued'].includes(res.result.status)) scans[domain][id]=res.result; else scans[domain][id]={status:'failed',message:res.error};
     vtFsRefresh(domain); return;
   }
   if(res.result){
@@ -5905,7 +5920,25 @@ let wpUserActOpen={};     // {'domain|id': bool} — activity row open state
 
 window.vtHistToggle=function(el,domain){histOpen[domain]=el.open;};
 window.vtStepsToggle=function(el,domain){stepsOpen[domain]=el.open;};
-window.vtFsScanCollToggle=function(el,domain){fsScanCollOpen[domain]=el.open;};
+const fsWidgetsLoading=new Set();
+async function vtFsLoadWidgets(domain){
+  if(fsWidgetsLoading.has(domain)) return;
+  fsWidgetsLoading.add(domain);
+  try{await Promise.all(scanners.filter(sc=>sc.id&&!sc.disabled).map(async sc=>{
+    await vtFsLoad(domain,sc.id);
+    if(fsBusy(domain,sc.id)) vtFsPoll(domain,sc.id);
+  }));}finally{fsWidgetsLoading.delete(domain);}
+}
+window.vtFsScanAll=async function(domain){
+  for(const sc of scanners.filter(sc=>sc.id&&!sc.disabled)){
+    if(!fsBusy(domain,sc.id)) await vtFsScan(domain,sc.id);
+  }
+};
+window.vtFsScanCollToggle=function(el,domain){
+  if(el.isConnected===false) return;
+  const wasOpen=fsScanCollOpen[domain];fsScanCollOpen[domain]=el.open;
+  if(el.open&&!wasOpen) vtFsLoadWidgets(domain);
+};
 window.vtWpUsersToggle=function(el,domain){
   if(el.isConnected===false) return;
   wpUsersOpen[domain]=el.open;

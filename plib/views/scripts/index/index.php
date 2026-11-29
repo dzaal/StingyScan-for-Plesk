@@ -5231,7 +5231,8 @@ const logSecData={}, logSecOpen={};
 function vtLsMeter(value,total,gaugeLabel,meterSub=null){
   const available=value!=null&&total!=null&&Number.isFinite(Number(value))&&Number.isFinite(Number(total))&&Number(total)>0;
   const rawPct=available?Math.max(0,Number(value)/Number(total)*100):0;
-  const pct=Math.min(rawPct,100), cx=110,cy=110,ro=72,ri=61;
+  const pct=Math.min(rawPct,100), cx=110,cy=110,ro=52;
+  const uid='ls'+Math.random().toString(36).slice(2);
   const color=!available?'#6b7280':rawPct>=25?'#dc2626':rawPct>=10?'#d97706':'#16a34a';
   const angle=p=>225-p/100*270;
   const point=(r,a)=>{const rad=a*Math.PI/180;return[cx+r*Math.cos(rad),cy-r*Math.sin(rad)];};
@@ -5239,27 +5240,27 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null){
   const sector=(from,to)=>{
     const large=(to-from)*2.7>180?1:0;
     const [x1,y1]=point(ro,angle(from)),[x2,y2]=point(ro,angle(to));
-    const [x3,y3]=point(ri,angle(to)),[x4,y4]=point(ri,angle(from));
-    return `M${f(x1)},${f(y1)} A${ro},${ro} 0 ${large},1 ${f(x2)},${f(y2)} L${f(x3)},${f(y3)} A${ri},${ri} 0 ${large},0 ${f(x4)},${f(y4)} Z`;
+    return `M${cx},${cy} L${f(x1)},${f(y1)} A${ro},${ro} 0 ${large},1 ${f(x2)},${f(y2)} Z`;
   };
   let ticks='';
-  for(let p=0;p<=100;p+=5){
-    const major=p%25===0,[x1,y1]=point(ro+3,angle(p)),[x2,y2]=point(ro+(major?9:6),angle(p));
-    ticks+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#6b7280" stroke-width="${major?1.4:0.7}"/>`;
-    if(p%50===0){const[x,y]=point(ro+18,angle(p));ticks+=`<text x="${f(x)}" y="${f(y+5)}" text-anchor="middle" font-size="16" fill="#4b5563">${p}%</text>`;}
+  for(let p=0;p<=100;p+=2){
+    const major=p%10===0,[x1,y1]=point(76,angle(p)),[x2,y2]=point(major?85:81,angle(p));
+    ticks+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#1a1d23" stroke-width="${major?1.8:0.8}"/>`;
+    if(p%50===0){const[x,y]=point(92,angle(p));ticks+=`<text x="${f(x)}" y="${f(y+5)}" text-anchor="middle" font-size="16" fill="#4b5563">${p}%</text>`;}
   }
   const reading=available?rawPct.toFixed(1)+'%':'—';
   const state=!available?'No comparison data':rawPct>=25?'High':rawPct>=10?'Elevated':'Low';
   return `<div class="vt-ls-meter-wrap"><svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${vtEsc(gaugeLabel+': '+reading+' — '+state)}">`
-    +`<circle cx="110" cy="110" r="106" fill="#1a1d23" stroke="#4b5563" stroke-width="1"/><circle cx="110" cy="110" r="98" fill="#ffffff" stroke="#dde1e7" stroke-width="1"/>`
-    +`<path d="${sector(0,10)}" fill="#16a34a"/><path d="${sector(10,25)}" fill="#d97706"/><path d="${sector(25,100)}" fill="#dc2626"/>`
+    +`<defs><linearGradient id="${uid}rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b7280"/><stop offset="0.2" stop-color="#ffffff"/><stop offset="0.48" stop-color="#c6cbd0"/><stop offset="0.7" stop-color="#ffffff"/><stop offset="1" stop-color="#6b7280"/></linearGradient></defs>`
+    +`<circle cx="110" cy="110" r="106" fill="url(#${uid}rim)" stroke="#9ca3af" stroke-width="1"/><circle cx="110" cy="110" r="101" fill="#292d32"/><circle cx="110" cy="110" r="98" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>`
+    +`<path d="${sector(0,10)}" fill="#16a34a"/><path d="${sector(10,25)}" fill="#eab308"/><path d="${sector(25,100)}" fill="#dc2626"/>`
     +ticks
     // One rigid pointer: a long tapered needle and the rounded counterweight from the reference gauge.
     +`<g class="vt-ls-needle" transform="rotate(${f(-45+pct*2.7)} ${cx} ${cy})" fill="#1a1d23">`
-    +`<polygon class="vt-ls-pointer-tip" points="${cx-69},${cy} ${cx-8},${cy-3.5} ${cx+3},${cy-3.5} ${cx+3},${cy+3.5} ${cx-8},${cy+3.5}"/>`
-    +`<path class="vt-ls-counterweight" d="M${cx},${cy-4} L${cx+16},${cy-12} Q${cx+21},${cy-14} ${cx+25},${cy-8} L${cx+29},${cy-3} Q${cx+31},${cy} ${cx+29},${cy+3} L${cx+25},${cy+8} Q${cx+21},${cy+14} ${cx+16},${cy+12} L${cx},${cy+4} Z"/></g>`
-    +`<circle cx="${cx}" cy="${cy}" r="7" fill="#f4f1e8" stroke="#55534c" stroke-width="1.5"/>`
-    +`<circle cx="${cx}" cy="${cy}" r="2" fill="#a48c58"/>`
+    +`<polygon class="vt-ls-pointer-tip" points="${cx-84},${cy} ${cx-8},${cy-3.5} ${cx+3},${cy-3.5} ${cx+3},${cy+3.5} ${cx-8},${cy+3.5}"/>`
+    +`<path class="vt-ls-counterweight" d="M${cx},${cy-4} L${cx+27},${cy-6} Q${cx+34},${cy-6} ${cx+34},${cy} Q${cx+34},${cy+6} ${cx+27},${cy+6} L${cx},${cy+4} Z"/></g>`
+    +`<circle cx="${cx}" cy="${cy}" r="8" fill="#292d32" stroke="#aeb4ba" stroke-width="1.5"/>`
+    +`<circle cx="${cx}" cy="${cy}" r="5.5" fill="url(#${uid}rim)" stroke="#55534c" stroke-width="0.8"/><circle cx="${cx}" cy="${cy}" r="1.5" fill="#9b875c"/>`
     +`</svg><div class="vt-ls-meter-title">${vtEsc(gaugeLabel)}</div>`
     +`<div class="vt-ls-meter-reading" style="color:${color}">${reading}<small>${state}</small></div>`
     +(meterSub?'<div class="vt-ls-meter-sub">'+vtEsc(meterSub)+'</div>':'')+'</div>';

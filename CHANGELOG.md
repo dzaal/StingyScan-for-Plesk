@@ -3,6 +3,11 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.15 — 2026-11-29
+- Follow the refined gauge reference: a slim silver rim, white face, fine black outer ticks, green/yellow/red center sectors and a long straight tapered pointer with a narrow rounded counterweight.
+- Keep the compact 110 px diameter and readable external titles, percentages and counts from 2.23.14.
+- Includes the automatic update-discovery and settings-loading fixes from 2.23.13.
+
 ## 2.23.14 — 2026-11-29
 - Make the round gauges half the diameter (110 px), with a compact right-hand column.
 - Move titles, percentages and counts outside the SVG so text stays readable at the smaller size; simplify dial labels and enlarge supporting text.

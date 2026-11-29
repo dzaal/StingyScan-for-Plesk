@@ -598,7 +598,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-needle-motion{transform-box:view-box;transform-origin:110px 110px;transform:rotate(var(--needle-end));animation:vtLsNeedleSettle var(--needle-duration,1.15s) ease-out both}
 @media(prefers-reduced-motion:reduce){.vt-ls-needle-motion{animation:none}}
 .vt-ls-card h4>.vt-ls-period{display:block;width:fit-content;margin:6px 0 0;padding:3px 7px;border:1px solid var(--border);border-radius:4px;font-size:13px;font-weight:700;color:var(--heading)}.vt-ls-traffic{display:flex;flex-wrap:wrap;gap:12px 24px;margin:12px 0;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}.vt-ls-traffic b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}.vt-ls-traffic span{font-size:12px}.vt-ls-period{display:inline-block;font-size:10px;font-weight:500;white-space:nowrap;margin-left:4px;color:var(--muted)}.vt-ls-ipbox{max-width:100%;overflow-x:hidden;margin-top:12px}.vt-ls-ipbox summary,.vt-ls-comments summary,.vt-ls-users summary,.vt-ls-spam summary{cursor:pointer;font-size:12px;font-weight:600}.vt-ls-ipbox table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:7px}.vt-ls-ipbox th,.vt-ls-ipbox td{padding:4px;font-size:11px;text-align:left;white-space:nowrap;word-break:normal;overflow-wrap:normal}.vt-ls-ipbox th:last-child,.vt-ls-ipbox td:last-child{text-align:right;width:65px;vertical-align:top;font-weight:700}.vt-ls-ip-address{display:block;white-space:nowrap;overflow-x:auto;max-width:100%}.vt-ls-ip-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;margin-top:3px}.vt-ls-ban{display:inline-block;font-size:10px;color:#8a5900;margin-top:3px;white-space:normal}.vt-ls-ban-note{font-size:10px!important;line-height:1.5!important}.vt-ls-users{margin-top:10px;font-size:12px}.vt-ls-spam{border-top:1px solid var(--border);padding-top:10px;margin-top:10px;font-size:12px}.vt-ls-comments{margin-top:12px}.vt-ls-comment{padding:8px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.vt-ls-counts{margin:0}.vt-ls-counts>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--border);padding:8px 0}.vt-ls-counts dt{font-size:12px;line-height:1.5}.vt-ls-counts dd{margin:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.vt-ls-meter-wrap{flex:0 0 110px;min-width:0;display:flex;flex-direction:column;align-items:center;background:transparent;padding:0}.vt-ls-meter-wrap svg{display:block;width:110px;max-width:100%;height:auto;overflow:visible}.vt-ls-meter-title{font-size:11px;font-weight:600;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading{font-size:16px;font-weight:700;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading small{font-size:10px;font-weight:500;margin-left:4px}.vt-ls-meter-sub{font-size:11px;line-height:1.4;color:var(--muted);margin-top:3px;text-align:center}
+.vt-ls-meter-wrap{flex:0 0 110px;min-width:0;display:flex;flex-direction:column;align-items:center;background:transparent;padding:0}.vt-ls-meter-wrap{cursor:pointer;border-radius:8px}.vt-ls-meter-wrap:focus-visible{outline:2px solid var(--blue);outline-offset:4px}.vt-ls-meter-wrap svg{display:block;width:110px;max-width:100%;height:auto;overflow:visible}.vt-ls-meter-title{font-size:11px;font-weight:600;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading{font-size:16px;font-weight:700;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading small{font-size:10px;font-weight:500;margin-left:4px}.vt-ls-meter-sub{font-size:11px;line-height:1.4;color:var(--muted);margin-top:3px;text-align:center}
 
 .vt-sh-row{display:flex;align-items:center;gap:12px;padding:6px 2px;border-bottom:1px solid var(--border);font-size:12.5px;flex-wrap:wrap}
 .vt-sh-row:last-child{border-bottom:none}
@@ -4830,7 +4830,6 @@ function fsScanCollHTML(domain){
   const e=vtEsca(domain), isOpen=!!fsScanCollOpen[domain];
   return '<details class="vt-collapsible"'+(isOpen?' open':'')+' ontoggle="vtFsScanCollToggle(this,\''+e+'\')">'
     +vtI18n.literal('<summary>Check the files on the server</summary>')
-    +'<div style="margin-top:10px"><button type="button" class="vt-btn sm" onclick="vtFsScanAll(\''+e+vtI18n.literal('\')">Run all available scanners</button></div>')
     +'<div class="vt-sc-widgets">'+scanners.map(sc=>{
       const id=sc.id, r=fsGet(domain,id);
       const control=sc.disabled?'<span class="hint">'+vtEsc(vtI18n.text(sc.message||'Unavailable'))+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+vtI18n.literal('\')">Enable scanner</button>'):''):'<button type="button" class="vt-btn sm" '+(fsBusy(domain,id)?'disabled ':'')+'onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(sc.instant?vtI18n.literal('Refresh findings'):r?vtI18n.literal('Scan again'):vtI18n.literal('Start scan'))+'</button>';
@@ -5274,6 +5273,34 @@ let gsbChecking={};
 // ── Access log security stats (logsec) ───────────────────────────────────
 const logSecData={}, logSecOpen={}, logSecListOpen={};
 window.vtLogSecListToggle=function(el,domain,list){if(el.isConnected===false)return;(logSecListOpen[domain]??={})[list]=el.open;};
+// A brief mechanical wobble, always settling back to the actual reading.
+window.vtGaugeWiggle=function(el){
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  const svg=el.querySelector('svg'),needle=el.querySelector('.vt-ls-needle-motion');
+  if(!svg?.animate) return;
+  svg.getAnimations().forEach(a=>a.cancel());
+  svg.animate([{transform:'rotate(0deg)'},{transform:'rotate(-1.4deg)'},{transform:'rotate(1deg)'},{transform:'rotate(-.5deg)'},{transform:'rotate(.2deg)'},{transform:'rotate(0deg)'}],{duration:550,easing:'ease-out'});
+  if(!needle?.animate) return;
+  const current=getComputedStyle(needle).transform;
+  const end=parseFloat(needle.style.getPropertyValue('--needle-end'));
+  if(!Number.isFinite(end)) return;
+  needle.getAnimations().forEach(a=>a.cancel());
+  needle.style.animation='none';
+  const turn=n=>'rotate('+Math.max(-45,Math.min(225,n))+'deg)';
+  needle.animate([{transform:current},{transform:turn(end+5)},{transform:turn(end-3)},{transform:turn(end+1.5)},{transform:turn(end-.5)},{transform:turn(end)}],{duration:750,easing:'ease-out'});
+};
+document.addEventListener('pointerover',event=>{
+  const gauge=event.target.closest?.('.vt-ls-meter-wrap');
+  if(gauge&&!gauge.contains(event.relatedTarget)) vtGaugeWiggle(gauge);
+});
+document.addEventListener('click',event=>{
+  const gauge=event.target.closest?.('.vt-ls-meter-wrap');if(gauge) vtGaugeWiggle(gauge);
+});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'&&event.key!==' ') return;
+  const gauge=event.target.closest?.('.vt-ls-meter-wrap');
+  if(gauge){event.preventDefault();vtGaugeWiggle(gauge);}
+});
 function vtLsMeter(value,total,gaugeLabel,meterSub=null){
   const available=value!=null&&total!=null&&Number.isFinite(Number(value))&&Number.isFinite(Number(total))&&Number(total)>0;
   const rawPct=available?Math.max(0,Number(value)/Number(total)*100):0;
@@ -5301,7 +5328,7 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null){
   }
   const reading=available?rawPct.toFixed(1)+'%':'—';
   const state=!available?vtI18n.literal('No comparison data'):rawPct>=25?vtI18n.literal('High'):rawPct>=10?vtI18n.literal('Elevated'):vtI18n.literal('Low');
-  return `<div class="vt-ls-meter-wrap"><svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${vtEsc(gaugeLabel+': '+reading+' — '+state)}">`
+  return `<div class="vt-ls-meter-wrap" role="button" tabindex="0" aria-label="${vtEsc(gaugeLabel)}"><svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${vtEsc(gaugeLabel+': '+reading+' — '+state)}">`
     +`<defs><linearGradient id="${uid}rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b7280"/><stop offset="0.2" stop-color="#ffffff"/><stop offset="0.48" stop-color="#c6cbd0"/><stop offset="0.7" stop-color="#ffffff"/><stop offset="1" stop-color="#6b7280"/></linearGradient></defs>`
     +`<circle cx="110" cy="110" r="106" fill="url(#${uid}rim)" stroke="#9ca3af" stroke-width="1"/><circle cx="110" cy="110" r="101" fill="#292d32"/><circle cx="110" cy="110" r="98" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>`
     +`<path d="${sector(0,10)}" fill="#16a34a"/><path d="${sector(10,25)}" fill="#eab308"/><path d="${sector(25,100)}" fill="#dc2626"/>`

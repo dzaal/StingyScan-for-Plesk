@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.19 — 2026-11-29
+- Remove the Run all available scanners button; retain each scanner’s own controls.
+- Add a brief gauge wobble and damped pointer movement on hover, click, Enter or Space. Always settle on the actual reading, constrain the pointer to the scale and honor reduced-motion preferences.
+
 ## 2.24.18 — 2026-11-29
 - Expand access-log login recognition for WHMCS dologin.php, login routes and explicit query routes, including subdirectory installations.
 - Recognize Joomla user.login tasks regardless of query ordering and avoid counting explicit registration, logout or administrator editing actions as login attempts. Retain Wotan admin/member routes.

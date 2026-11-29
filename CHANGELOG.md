@@ -3,6 +3,11 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.11 — 2026-11-29
+- Fix the standard and catalog ZIPs declaring the old extension ID in their metadata: they now correctly update stingyscan. The legacy ZIP still updates virustotal-extension in place.
+- Refuse a build if the package folder and metadata IDs differ, so a successful download cannot silently target the other installation.
+- Includes the admin details, external scanner settings, comment counts and gauge fixes from 2.23.10.
+
 ## 2.23.10 — 2026-11-29
 - Restore WordPress admin accounts and external scanner settings (Google Safe Browsing, AVG and Avast) using the authenticated server role, independently of scanner detection and settings loading.
 - Open admin accounts and access-log security details with the site; preserve their state across refreshes and prevent duplicate in-flight requests. Exclude trusted admin addresses from the account list.

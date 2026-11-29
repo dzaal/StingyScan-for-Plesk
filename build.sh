@@ -42,6 +42,12 @@ if [ "$EXT_ID" = "virustotal-extension" ]; then
     # names and the zip that updates download. Names, texts and the rest stay Stingy Scanner.
     find "$BUILD/$EXT_ID" -type f \( -name '*.php' -o -name '*.xml' -o -path '*/sbin/*' \) -print0 | xargs -0 sed -i         -e 's#/modules/stingyscan/#/modules/virustotal-extension/#g'         -e "s#pm_Context::init('stingyscan')#pm_Context::init('virustotal-extension')#g"         -e 's#<id>stingyscan</id>#<id>virustotal-extension</id>#g'         -e 's#Modules_Stingyscan_#Modules_VirustotalExtension_#g'         -e 's#/stingyscan\.zip#/virustotal-extension.zip#g'
 fi
+# Refuse a ZIP whose folder/code identity differs from the identity Plesk will install.
+PACKAGE_ID=$(sed -n 's:.*<id>\(.*\)</id>.*:\1:p' "$BUILD/$EXT_ID/meta.xml")
+if [ "$PACKAGE_ID" != "$EXT_ID" ]; then
+    echo "Package ID mismatch: expected $EXT_ID, metadata says $PACKAGE_ID" >&2
+    exit 1
+fi
 rm -f "$OUT"
 
 if command -v zip >/dev/null 2>&1; then

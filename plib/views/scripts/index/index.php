@@ -411,7 +411,8 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-sbtn.open{color:var(--blue);background:var(--blue-bg);box-shadow:inset 0 -2px 0 var(--blue)}
 .vt-sbtn .n{background:var(--red);color:#fff;border-radius:8px;padding:0 5px;font-size:10px}
 .vt-sbtn .ok{color:var(--green,#16a34a)}
-tr.vt-fs-row>td{background:var(--gray-bg);border-top:0;padding:10px 13px 12px}
+tr.vt-fs-row>td{background:var(--gray-bg);border-top:0;padding:10px 13px 12px 50px}
+@media(max-width:700px){tr.vt-fs-row>td{padding-left:13px}}
 .vt-fs{font-size:12.5px;overflow-wrap:anywhere}
 .vt-fs-row>td{max-width:0} /* the details never make the site table wider than the page */
 .vt-why-tbl{table-layout:fixed}

@@ -16,6 +16,7 @@ require_once $_vtLib . '/VtHistory.php';
 require_once $_vtLib . '/VtManualQueue.php';
 require_once $_vtLib . '/VtEvents.php';
 require_once $_vtLib . '/VtScanEngine.php';
+require_once $_vtLib . '/VtCommentSpam.php';
 require_once $_vtLib . '/VtReviews.php';
 require_once $_vtLib . '/VtSiteLog.php';
 require_once $_vtLib . '/VtAvastStore.php';

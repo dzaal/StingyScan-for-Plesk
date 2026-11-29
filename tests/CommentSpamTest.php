@@ -1,4 +1,5 @@
 <?php
+if (strpos(file_get_contents(__DIR__.'/../plib/controllers/IndexController.php'), "require_once \$_vtLib . '/VtCommentSpam.php';") === false) throw new RuntimeException('Controller must load helper');
 require __DIR__.'/../plib/library/VtCommentSpam.php';
 $p=new PDO('sqlite::memory:');
 $p->exec('CREATE TABLE wp_comments(comment_ID INTEGER,comment_date_gmt TEXT,comment_type TEXT,comment_approved TEXT,comment_content TEXT)');

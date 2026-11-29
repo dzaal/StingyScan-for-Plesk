@@ -450,30 +450,54 @@ if ($mode === 'logsec') {
     $mon   = ['Jan'=>1,'Feb'=>2,'Mar'=>3,'Apr'=>4,'May'=>5,'Jun'=>6,'Jul'=>7,'Aug'=>8,'Sep'=>9,'Oct'=>10,'Nov'=>11,'Dec'=>12];
     // Login path pattern — WordPress, Joomla, Drupal, generic /login, /admin/login
     $loginRe = '#^POST (?:/wp-login\.php|/wp-json/wp/v2/users|/xmlrpc\.php|/administrator(?:/index\.php)?|/user/login|/index\.php/user/login|/index\.php\?option=com_users|/admin/login(?:\.php)?|/login(?:\.php)?)(?:[?/ "]|$)#i';
-    $failed401 = 0; $loginAttempts = 0; $successLogins = 0; $loginIps = [];
+    // Username query-param pattern — catches scripts that PUT the username in the URL
+    $userRe  = '/[?&](?:log|username|user_login|user|email|j_username)=([^&\s"<>]{1,64})/i';
+    $failed401 = 0; $loginAttempts = 0; $successLogins = 0;
+    $ipCounts = []; // IP → failed-attempt count
+    $userCounts = []; // username → attempt count
+    $addUser = function (string $raw) use (&$userCounts): void {
+        $u = rawurldecode($raw);
+        if ($u === '' || $u === '-' || strlen($u) > 60 || preg_match('/[\x00-\x1f<>]/', $u)) return;
+        $userCounts[$u] = ($userCounts[$u] ?? 0) + 1;
+    };
     foreach ($files as $file) {
         $fh = @fopen($file, 'r'); if (!$fh) continue;
         while (($line = fgets($fh)) !== false) {
-            if (!preg_match('#^(\S+) \S+ \S+ \[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})\] "([^"]+)" (\d{3}) #', $line, $m)) continue;
-            $ts  = gmmktime((int)$m[5],(int)$m[6],(int)$m[7],$mon[$m[3]]??1,(int)$m[2],(int)$m[4]);
-            $off = (int)substr($m[8],1,2)*3600+(int)substr($m[8],3,2)*60; $ts -= $m[8][0]==='-'?-$off:$off;
+            // Capture auth-user field (3rd field): non-empty when HTTP Basic Auth was attempted
+            if (!preg_match('#^(\S+) \S+ (\S+) \[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})\] "([^"]+)" (\d{3}) #', $line, $m)) continue;
+            $ts  = gmmktime((int)$m[6],(int)$m[7],(int)$m[8],$mon[$m[4]]??1,(int)$m[3],(int)$m[5]);
+            $off = (int)substr($m[9],1,2)*3600+(int)substr($m[9],3,2)*60; $ts -= $m[9][0]==='-'?-$off:$off;
             if ($ts < $since) continue;
-            $status = (int)$m[10]; $req = $m[9]; $ip = $m[1];
-            if ($status === 401) { $failed401++; continue; }
+            $status = (int)$m[11]; $req = $m[10]; $ip = $m[1]; $authUser = $m[2];
+            if ($status === 401) {
+                $failed401++;
+                $ipCounts[$ip] = ($ipCounts[$ip] ?? 0) + 1;
+                if ($authUser !== '-') $addUser($authUser); // HTTP Basic Auth: username is in the log
+                continue;
+            }
             if (!preg_match($loginRe, $req)) continue;
             if ($status === 301 || $status === 302 || $status === 303) { $successLogins++; continue; }
             $loginAttempts++;
-            $loginIps[$ip] = true;
+            $ipCounts[$ip] = ($ipCounts[$ip] ?? 0) + 1;
+            // Extract username from URL query string (some brute-force scripts use GET params)
+            if (preg_match($userRe, $req, $um)) $addUser($um[1]);
         }
         fclose($fh);
     }
-    $uniqueIps   = count($loginIps);
+    $uniqueIps   = count($ipCounts);
     $totalFailed = $failed401 + $loginAttempts;
     $botnet      = $uniqueIps >= 5 && $totalFailed >= 10;
     $trigger     = $botnet ? $uniqueIps . ' unique IP' . ($uniqueIps === 1 ? '' : 's') . ' made ' . $totalFailed . ' failed login attempt' . ($totalFailed === 1 ? '' : 's') . ' in the past 24 hours' : '';
+    // Top IPs by attempt count
+    arsort($ipCounts);
+    $topIps = array_map(fn($ip) => ['ip' => $ip, 'count' => $ipCounts[$ip]], array_slice(array_keys($ipCounts), 0, 10));
+    // Top usernames by attempt count
+    arsort($userCounts);
+    $topUsers = array_map(fn($u) => ['user' => $u, 'count' => $userCounts[$u]], array_slice(array_keys($userCounts), 0, 10));
     out(['failed_logins' => $totalFailed, 'failed_401' => $failed401, 'login_attempts' => $loginAttempts,
          'success_logins' => $successLogins, 'unique_ips' => $uniqueIps,
-         'botnet_possible' => $botnet, 'botnet_trigger' => $trigger, 'since' => $since]);
+         'botnet_possible' => $botnet, 'botnet_trigger' => $trigger, 'since' => $since,
+         'top_ips' => $topIps, 'top_users' => $topUsers]);
 }
 if ($mode === 'cmsconfigs') {
     // Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel installs: their folder and database (read-only; passwords are never returned)

@@ -2006,7 +2006,7 @@ class IndexController extends pm_Controller_Action
                     }
                 }
                 usort($list, fn($a, $b) => $b['ts'] - $a['ts']);
-                $logins = array_slice($list, 0, 5);
+                $logins = array_slice($list, 0, 50);
             }
         }
 

@@ -3,6 +3,14 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.2 — 2026-11-29
+- **WordPress admin → Login sessions:** the "Recent logins (active sessions)" fallback (shown when the Stream plugin is not installed) now groups sessions by IP address and displays the top 10 most frequent source IPs as a table (IP + country flag + trust badge + last login time + session count). The backend session limit was raised from 5 to 50 so there is enough data to aggregate. Country flags are filled in after the row re-renders.
+
+## 2.23.1 — 2026-11-29
+- **Access log security scan — top attacking IPs:** below the two overview metrics a ranked table now shows the top 10 source IPs, each with country flag (when geo lookup is enabled) and a trust badge. After the table loads, `vtGeoFill` fills in the country flags asynchronously.
+- **Access log security scan — top attempted usernames:** a second ranked table shows the most-used usernames extracted from HTTP Basic Auth and URL query parameters (`log=`, `username=`, `user_login=` etc.). A note explains that POST body credentials are not visible in Apache/Nginx access logs.
+- **Scan Monitor — log scans:** opening the access log security scan for a site now creates a *Log Scan* entry in the Scan Monitor (amber badge), showing the domain, elapsed time, and a result badge (failed-login count or clean). The entry expires after 30 s like other completed jobs.
+
 ## 2.23.0 — 2026-11-29
 - **Settings → Trusted admin IPs** (new section with TOC entry): on/off toggle for IP-to-country country flag; textarea for trusted IPv4/IPv6 addresses (one per line); textarea for DNS hostnames (e.g. `office.digizaal.nl`) whose A/AAAA records are resolved server-side on every settings load, with a *Resolve now* button for an immediate re-resolve.
 - **IP trust badges:** every IP address shown in admin logins, the access log, the Stream audit log and site history now shows a green *trusted* badge when the IP is in the trusted list, or an amber *not trusted* badge when any trusted IPs are configured but the IP is not in the list.

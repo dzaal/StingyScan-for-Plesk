@@ -3418,6 +3418,7 @@ window.vtCancelWaiting=function(){
 window.vtClearFinished=function(){
   jobs=jobs.filter(j=>ACTIVE.has(j.state));
   fsJobs=fsJobs.filter(j=>j.state==='running'||j.state==='queued');
+  logSecJobs=logSecJobs.filter(j=>!j.endedAt);
   renderQueue();
 };
 
@@ -3429,8 +3430,9 @@ function startQTicker(){
     jobs=jobs.filter(j=>ACTIVE.has(j.state)||!j.endedAt||(j.endedAt>cut));
     fsJobs=fsJobs.filter(j=>!j.endedAt||(j.endedAt>cut));
     pwJobs=pwJobs.filter(j=>!j.endedAt||(j.endedAt>cut));
+    logSecJobs=logSecJobs.filter(j=>!j.endedAt||(j.endedAt>cut));
     renderQueue();
-    const fsIdle=!fsJobs.some(j=>!j.endedAt)&&!pwJobs.some(j=>!j.endedAt);
+    const fsIdle=!fsJobs.some(j=>!j.endedAt)&&!pwJobs.some(j=>!j.endedAt)&&!logSecJobs.some(j=>!j.endedAt);
     if(!jobs.some(j=>ACTIVE.has(j.state))&&!pumpRunning&&fsIdle&&!serverQueue.length&&!pwJobs.length){clearInterval(qTicker);qTicker=null;}
   },1000);
 }
@@ -3537,7 +3539,7 @@ function vtSyncQueueBtn(){
   if(!btn) return;
   if(!queueDismissed){ btn.classList.remove('active'); return; }
   const busy=pumpRunning&&(pumpCurrent||scanQueue.length);
-  const anyActive=jobs.length||fsJobs.length||pwJobs.length||busy||serverQueue.length||geoJobs.some(j=>j.state==='running');
+  const anyActive=jobs.length||fsJobs.length||pwJobs.length||busy||serverQueue.length||geoJobs.some(j=>j.state==='running')||logSecJobs.some(j=>!j.endedAt);
   btn.classList.toggle('active',true);
   // Show pulsing dot when scans are running in the background
   let dot=btn.querySelector('.vt-dot');
@@ -3684,6 +3686,38 @@ function geoJobHTML(){
     +'<div class="vt-q-right"></div></div>';
 }
 
+// ── Access log security scan jobs in the Scan Monitor ─────────────────────
+let logSecJobs=[];
+function logSecJobHTML(j){
+  let icon;
+  if(j.state==='done')        icon='<div class="vt-q-icon ok">✓</div>';
+  else if(j.state==='failed') icon='<div class="vt-q-icon bad">✕</div>';
+  else                        icon='<div class="vt-q-icon"><span class="vt-spin"></span></div>';
+  let msg=j.msg;
+  if(!msg){
+    if(j.state==='running') msg='Scanning access logs…';
+    else if(j.state==='done'&&j.result){
+      const r=j.result;
+      msg=r.failed_logins+' failed login'+(r.failed_logins===1?'':'s')
+        +(r.botnet_possible?' · possible botnet detected':'')
+        +' · '+r.unique_ips+' unique IP'+(r.unique_ips===1?'':'s');
+    } else msg='Log scan failed';
+  }
+  let right='';
+  if(j.endedAt&&j.startedAt) right='<div>'+fmtSecs(j.endedAt-j.startedAt)+'</div>';
+  if(j.state==='done'&&j.result){
+    const r=j.result;
+    right+=(r.failed_logins>0
+      ?'<span class="vt-badge infected"><span class="vt-dot dot-r"></span>'+r.failed_logins+' failed</span>'
+      :'<span class="vt-badge clean"><span class="vt-dot dot-g"></span>Clean</span>');
+  }
+  return '<div class="vt-q-item vt-q-fs '+j.state+'">'+icon
+    +'<div class="vt-q-main"><div class="vt-q-dom">'+vtEsc(j.domain)
+    +'<span class="vt-q-kind" style="background:#fef3c7;border-color:#fde68a;color:#92400e">Log Scan</span></div>'
+    +'<div class="vt-q-msg">'+vtEsc(msg)+'</div></div>'
+    +'<div class="vt-q-right">'+right+'</div></div>';
+}
+
 // ── File-scanner jobs in the Scan Monitor ──────────────────────
 let fsJobs=[];
 function getFsJob(domain,id){return fsJobs.find(j=>j.domain===domain&&j.scanner===id&&!j.endedAt);}
@@ -3790,10 +3824,11 @@ function renderQueue(){
   const box=document.getElementById('vt-queue');
   if(!box) return;
   const pumpBusy=pumpRunning&&(pumpCurrent||scanQueue.length);
-  // Expire geo done items older than 30s
+  // Expire geo/logsec done items older than 30s
   const geoCutoff=Date.now()-30000;
   geoJobs=geoJobs.filter(j=>j.state==='running'||j.endedAt>geoCutoff);
-  if(!jobs.length&&!fsJobs.length&&!pwJobs.length&&!pumpBusy&&!serverQueue.length&&!geoJobs.length){box.style.display='none';vtSyncQueueBtn();return;}
+  logSecJobs=logSecJobs.filter(j=>!j.endedAt||(j.endedAt>geoCutoff));
+  if(!jobs.length&&!fsJobs.length&&!pwJobs.length&&!pumpBusy&&!serverQueue.length&&!geoJobs.length&&!logSecJobs.length){box.style.display='none';vtSyncQueueBtn();return;}
   if(queueDismissed){vtSyncQueueBtn();return;}
   box.style.display='block';
   applyQueueCollapse();
@@ -3809,12 +3844,14 @@ function renderQueue(){
   const pwDone=pwJobs.filter(j=>j.endedAt);
   const geoActive=geoJobs.filter(j=>j.state==='running');
   const geoDone=geoJobs.filter(j=>j.state!=='running');
-  const allFinished=[...finished,...fsDone,...pwDone].sort((a,b)=>b.endedAt-a.endedAt).slice(0,8);
+  const lsActive=logSecJobs.filter(j=>!j.endedAt);
+  const lsDone=logSecJobs.filter(j=>j.endedAt);
+  const allFinished=[...finished,...fsDone,...pwDone,...lsDone].sort((a,b)=>b.endedAt-a.endedAt).slice(0,8);
   // Server-queue: domains pushed to server but not in any active in-browser job
   const inBrowserDomains=new Set([...jobs.filter(j=>ACTIVE.has(j.state)).map(j=>j.domain),...(pumpCurrent?[pumpCurrent]:[])]);
   const srvItems=serverQueue.filter(d=>!inBrowserDomains.has(d)).sort((a,b)=>srvBusy(b)-srvBusy(a)); // the one the server checks now first
   const srvRunning=srvItems.filter(srvBusy).length, srvWaiting=srvItems.length-srvRunning;
-  const hasActive=pumpCurrent||running.length||waiting.length||fsActive.length||srvItems.length||pwActive.length||geoActive.length;
+  const hasActive=pumpCurrent||running.length||waiting.length||fsActive.length||srvItems.length||pwActive.length||geoActive.length||lsActive.length;
 
   // Geo IP first (first priority), then other active items, then completed
   let html='';
@@ -3823,10 +3860,11 @@ function renderQueue(){
   running.forEach(j=>{ html+=jobHTML(j); });
   fsActive.forEach(j=>{ html+=fsJobHTML(j); });
   pwActive.forEach(j=>{ html+=pwJobHTML(j); });
+  lsActive.forEach(j=>{ html+=logSecJobHTML(j); });
   waiting.slice(0,5).forEach(j=>{ html+=jobHTML(j); });
   srvItems.forEach(d=>{ html+=serverJobHTML(d); });
   if(allFinished.length&&hasActive) html+='<div class="vt-q-divider">Completed</div>';
-  allFinished.forEach(j=>{ html+=(j.pw?pwJobHTML(j):j.scanner?fsJobHTML(j):jobHTML(j)); });
+  allFinished.forEach(j=>{ html+=(j.logsec?logSecJobHTML(j):j.pw?pwJobHTML(j):j.scanner?fsJobHTML(j):jobHTML(j)); });
   document.getElementById('vt-q-list').innerHTML=html;
 
   // Pause bar
@@ -3848,7 +3886,7 @@ function renderQueue(){
 
   const left=waiting.length+scanQueue.length;
   const parts=[];
-  const checking=running.length+fsActive.length+pwActive.length+(pumpCurrent?1:0)+srvRunning;
+  const checking=running.length+fsActive.length+pwActive.length+lsActive.length+(pumpCurrent?1:0)+srvRunning;
   if(geoActive.length) parts.push(geoActive.length+' geo IP lookup'+(geoActive.length===1?'':'s'));
   if(checking) parts.push('checking '+checking);
   if(left+srvWaiting) parts.push((left+srvWaiting)+' queued'+(srvWaiting?' ('+(left?srvWaiting+' ':'')+'on server)':''));
@@ -5166,6 +5204,34 @@ function vtLogSecHTML(domain){
   h+='<div class="hint" style="margin-top:4px">Access logs of '+vtEsc(domain)+' · past 24 h: '
     +d.success_logins+' successful login redirect'+(d.success_logins===1?'':'s')+', '
     +d.unique_ips+' unique IP'+(d.unique_ips===1?'':'s')+' on login paths</div>';
+  if(d.top_ips&&d.top_ips.length){
+    const thStyle='text-align:left;padding:4px 8px;font-size:12px;border-bottom:1px solid var(--border)';
+    const tdStyle='padding:4px 8px;font-size:12px';
+    h+='<div style="margin-top:12px"><strong style="font-size:13px">Top attacking IPs</strong>'
+      +'<table style="margin-top:6px;width:100%;border-collapse:collapse">'
+      +'<thead><tr><th style="'+thStyle+'">IP address</th>'
+      +'<th style="'+thStyle+';text-align:right">Attempts</th></tr></thead><tbody>';
+    d.top_ips.forEach(({ip,count})=>{
+      h+='<tr><td style="'+tdStyle+'">'+vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip)+'</td>'
+        +'<td style="'+tdStyle+';text-align:right">'+count+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+  }
+  if(d.top_users&&d.top_users.length){
+    const thStyle='text-align:left;padding:4px 8px;font-size:12px;border-bottom:1px solid var(--border)';
+    const tdStyle='padding:4px 8px;font-size:12px';
+    h+='<div style="margin-top:12px"><strong style="font-size:13px">Top attempted usernames</strong>'
+      +'<table style="margin-top:6px;width:100%;border-collapse:collapse">'
+      +'<thead><tr><th style="'+thStyle+'">Username</th>'
+      +'<th style="'+thStyle+';text-align:right">Attempts</th></tr></thead><tbody>';
+    d.top_users.forEach(({user,count})=>{
+      h+='<tr><td style="'+tdStyle+';font-family:monospace">'+vtEsc(user)+'</td>'
+        +'<td style="'+tdStyle+';text-align:right">'+count+'</td></tr>';
+    });
+    h+='</tbody></table>'
+      +'<div class="hint" style="margin-top:4px">Usernames from HTTP Basic Auth and URL query parameters only — POST body credentials are not visible in Apache/Nginx access logs.</div>'
+      +'</div>';
+  }
   return h;
 }
 window.vtLogSecToggle=async function(det,domain){
@@ -5175,10 +5241,18 @@ window.vtLogSecToggle=async function(det,domain){
   const rid2=rid(domain);
   const el=document.getElementById('vtls-'+rid2);
   if(el) el.innerHTML=vtLogSecHTML(domain);
+  // Create a Scan Monitor job for this log scan
+  const lsj={id:'ls-'+(++jobSeq),logsec:true,domain,state:'running',startedAt:Date.now(),endedAt:null,result:null,msg:''};
+  logSecJobs=logSecJobs.filter(x=>x.domain!==domain||x.endedAt);
+  logSecJobs.push(lsj); startQTicker(); renderQueue();
   const r=await vtFetch('?action=site-log-sec&domain='+encodeURIComponent(domain)).catch(()=>({error:'Request failed'}));
   logSecData[domain]=r;
+  lsj.state=r&&!r.error?'done':'failed';
+  lsj.result=r&&!r.error?r:null;
+  lsj.endedAt=Date.now();
+  renderQueue();
   const el2=document.getElementById('vtls-'+rid2);
-  if(el2) el2.innerHTML=vtLogSecHTML(domain);
+  if(el2){ el2.innerHTML=vtLogSecHTML(domain); vtGeoFill(el2); }
   const sum=document.getElementById('vtls-sum-'+rid2);
   if(sum&&r&&!r.error) sum.textContent=r.failed_logins+' failed login'+(r.failed_logins===1?'':'s')+(r.botnet_possible?' · possible botnet activity':'');
 };
@@ -5705,7 +5779,11 @@ function vtWpUsersRefresh(domain){
     const nSus=(data.users||[]).filter(u=>u.flags?.length).length;
     if(nSus) wpUsersOpen[domain]=true;
   }
-  if(fsOpen[domain]==='vt') updateRow(domain,results[domain]||null);
+  if(fsOpen[domain]==='vt'){
+    updateRow(domain,results[domain]||null);
+    const row=document.getElementById('vtr-'+rid(domain));
+    if(row) vtGeoFill(row);
+  }
 }
 
 window.vtWpUsersLoad=(...a)=>vtWpUsersLoad(...a);
@@ -5786,14 +5864,33 @@ function vtWpUserActHTML(domain,userId){
     }).join('');
   } else {
     // Fallback: logins from session tokens
-    h+='<div style="font-weight:600;margin-bottom:4px">Recent logins <span class="hint" style="font-weight:400">(active sessions)</span></div>';
+    h+='<div style="font-weight:600;margin-bottom:4px">Login sessions <span class="hint" style="font-weight:400">(WordPress session tokens — top 10 IPs)</span></div>';
     if(!d.logins||!d.logins.length){
       h+='<div class="hint" style="padding:3px 0">No active sessions recorded.</div>';
     } else {
-      h+=d.logins.map(l=>{
-        const dt=new Date(l.ts*1000).toLocaleString();
-        return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">🔑 Login'+(l.ip?' <span class="hint">from '+vtEsc(l.ip)+vtGeoSpan(l.ip)+vtTrustBadge(l.ip)+'</span>':'')+'</div></div>';
-      }).join('');
+      // Group by IP, sort by frequency descending, top 10
+      const ipMap={};
+      d.logins.forEach(l=>{
+        const k=l.ip||'—';
+        if(!ipMap[k]) ipMap[k]={ip:l.ip||'',count:0,last:0};
+        ipMap[k].count++;
+        if(l.ts>ipMap[k].last) ipMap[k].last=l.ts;
+      });
+      const topIps=Object.values(ipMap).sort((a,b)=>b.count-a.count).slice(0,10);
+      const thS='text-align:left;padding:4px 8px;font-size:12px;border-bottom:1px solid var(--border)';
+      const tdS='padding:4px 8px;font-size:12px';
+      h+='<table style="margin-top:4px;width:100%;border-collapse:collapse">'
+        +'<thead><tr><th style="'+thS+'">IP address</th>'
+        +'<th style="'+thS+'">Last login</th>'
+        +'<th style="'+thS+';text-align:right">Sessions</th></tr></thead><tbody>';
+      topIps.forEach(({ip,count,last})=>{
+        const dt=last?new Date(last*1000).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+        h+='<tr><td style="'+tdS+'">'+(ip?vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip):'<span class="hint">unknown</span>')+'</td>'
+          +'<td style="'+tdS+';color:var(--muted)">'+vtEsc(dt)+'</td>'
+          +'<td style="'+tdS+';text-align:right">'+count+'</td></tr>';
+      });
+      h+='</tbody></table>';
+      h+='<div class="hint" style="margin-top:4px">'+d.logins.length+' active session'+(d.logins.length===1?'':'s')+' total · grouped by IP · most frequent first</div>';
     }
   }
 

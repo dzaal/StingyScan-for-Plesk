@@ -51,5 +51,29 @@ class VisitorsTest(unittest.TestCase):
             self.assertEqual(8,data['login_ips'])
             self.assertEqual(3,data['unique_ips'])
 
+class LoginRoutesTest(unittest.TestCase):
+    def test_real_matcher_for_whmcs_joomla_and_wotan(self):
+        source=(Path(__file__).resolve().parents[1]/'sbin/site-scan').read_text()
+        start=source.index('    $isLoginRequest = static function')
+        end=source.index('    // Username query-param',start)
+        yes=['/dologin.php','/billing/dologin.php','/billing/login','/billing/index.php/login',
+             '/billing/index.php?rp=%2Flogin','/billing/admin/login.php',
+             '/billing/clientarea.php?action=dologin','/index.php?task=user.login',
+             '/cms/index.php?Itemid=3&option=com_users&task=user.login',
+             '/cms/index.php?task=user%2Elogin&option=com_users',
+             '/cms/administrator/','/cms/administrator/index.php',
+             '/cms/administrator/index.php?option=com_login&task=login',
+             '/login/','/login/chklogin/','/memberlogin/chklogin/']
+        no=['/clientarea.php?action=details','/index.php?option=com_users&task=registration.register',
+            '/index.php?option=com_users&view=reset','/index.php?option=com_users&task=user.logout',
+            '/administrator/index.php?option=com_content&task=article.save',
+            '/billing/login/password/reset','/index.php?rp=/logout','/index.php?task[]=user.login']
+        requests=['POST '+x+' HTTP/1.1' for x in yes+no]+['GET '+x+' HTTP/1.1' for x in yes]
+        script='<?php '+source[start:end]+'$requests=json_decode(stream_get_contents(STDIN),true);echo json_encode(array_map($isLoginRequest,$requests));'
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'routes.php';path.write_text(script)
+            result=json.loads(subprocess.check_output([shutil.which('php'),str(path)],input=json.dumps(requests),text=True))
+        self.assertEqual([True]*len(yes)+[False]*(len(no)+len(yes)),result)
+
 if __name__=='__main__':
     unittest.main()

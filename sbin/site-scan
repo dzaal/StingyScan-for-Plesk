@@ -555,8 +555,28 @@ if ($mode === 'logsec') {
     if (!$files) out(['error' => 'No access log files found for ' . $host]);
     $since = time() - 86400;
     $mon   = ['Jan'=>1,'Feb'=>2,'Mar'=>3,'Apr'=>4,'May'=>5,'Jun'=>6,'Jul'=>7,'Aug'=>8,'Sep'=>9,'Oct'=>10,'Nov'=>11,'Dec'=>12];
-    // Login path pattern — WordPress, Joomla, Drupal, generic /login, /admin/login
-    $loginRe = '#^POST (?:/wp-login\.php|/wp-json/wp/v2/users|/xmlrpc\.php|/administrator(?:/index\.php)?|/user/login|/index\.php/user/login|/index\.php\?option=com_users|/admin/login(?:\.php)?|/login(?:\.php)?|/memberlogin(?:/chklogin)?)(?:[?/ "]|$)#i';
+    // Match POST login routes, including installations in subdirectories. Never inspect request bodies.
+    $isLoginRequest = static function(string $request): bool {
+        if (!preg_match('/^POST ([^ ]+) /i', $request, $match)) return false;
+        $url = parse_url($match[1]);
+        if (!is_array($url)) return false;
+        $path = rawurldecode($url['path'] ?? '/');
+        parse_str($url['query'] ?? '', $query);
+        $scalar = static fn($key) => isset($query[$key]) && is_string($query[$key]) ? $query[$key] : '';
+        // WordPress, Drupal, Wotan admin/member and WHMCS dedicated login routes.
+        if (preg_match('#/(?:wp-login\.php|wp-json/wp/v2/users|xmlrpc\.php|user/login|admin/login(?:\.php)?|(?:index\.php/)?login(?:\.php)?(?:/chklogin)?|memberlogin(?:/chklogin)?|dologin\.php)/?$#i', $path)) return true;
+        // WHMCS friendly-route fallback and legacy explicit client-area login action.
+        if (preg_match('#/index\.php$#i', $path) && preg_match('#^/login/?$#i', $scalar('rp'))) return true;
+        if (preg_match('#/clientarea\.php$#i', $path) && in_array(strtolower($scalar('action')), ['login','dologin'], true)) return true;
+        // Joomla login task may appear anywhere in the query string. Exclude registration, logout and admin edits.
+        $task = strtolower($scalar('task')); $option = strtolower($scalar('option'));
+        if ($task === 'user.login' && ($option === '' || $option === 'com_users')) return true;
+        if ($option === 'com_users' && $task === '' && strtolower($scalar('view')) === 'login') return true;
+        if (preg_match('#/administrator(?:/index\.php)?/?$#i', $path)) {
+            return ($option === '' || $option === 'com_login') && ($task === '' || $task === 'login');
+        }
+        return false;
+    };
     // Username query-param pattern — catches scripts that PUT the username in the URL
     $userRe  = '/[?&](?:log|username|user_login|user|email|j_username)=([^&\s"<>]{1,64})/i';
     $failed401 = 0; $loginAttempts = 0; $successLogins = 0; $totalRequests = 0;
@@ -589,7 +609,7 @@ if ($mode === 'logsec') {
             $totalRequests++;
             if ($status >= 200 && $status < 400 && preg_match('/^GET /i', $req)) $visitorIps[$ip] = true;
             if ($isComment) $comment24h++;
-            $isLogin = (bool)preg_match($loginRe, $req);
+            $isLogin = $isLoginRequest($req);
             if ($isLogin || $status === 401) $loginIps[$ip] = true;
             if ($status === 401) {
                 $failed401++;

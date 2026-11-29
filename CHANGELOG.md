@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.35 — 2026-11-29
+- Double pointer animation duration from 1.15 to 2.3 seconds for readings strictly between zero and full scale, on both gauges, including return after mouse hover.
+
 ## 2.24.34 — 2026-11-29
 - Refine over-range easeOutBounce to accelerate into the stop and settle with three short, shrinking mechanical rebounds. Cap the first recoil at 6.67 degrees instead of scaling it to a large fraction of the dial; scale it down further when returning from near the stop.
 

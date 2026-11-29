@@ -5342,7 +5342,7 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null,dailyLogins=false){
   // At zero, sweep from full scale down to the stop using easeOutElastic.
   const openingAnimation=rawPct>100?'vtLsEaseOutBounce':pct>0&&pct<100?'vtLsEaseOutElastic':pct===100?'vtLsNeedleEndStop':'vtLsEaseOutElastic';
   const sampledEasing=rawPct!==100;
-  const needleStyle=available?` class="vt-ls-needle vt-ls-needle-motion" style="--needle-animation:${openingAnimation};--needle-easing:${sampledEasing?'linear':'ease-out'};--needle-duration:${rawPct>100?.72:pct===100?.65:1.15}s;--needle-start:${zero?225:-45}deg;--needle-end:${needleEnd}deg;--needle-over:${zero?-45:Math.min(225,needleEnd+bounce)}deg;--needle-under:${zero?-45+bounce:Math.max(-45,needleEnd-bounce*.5)}deg;--needle-settle:${zero?-45:Math.min(225,needleEnd+bounce*.2)}deg"`:' class="vt-ls-needle"';
+  const needleStyle=available?` class="vt-ls-needle vt-ls-needle-motion" style="--needle-animation:${openingAnimation};--needle-easing:${sampledEasing?'linear':'ease-out'};--needle-duration:${rawPct>100?.72:pct===100?.65:pct>0?2.3:1.15}s;--needle-start:${zero?225:-45}deg;--needle-end:${needleEnd}deg;--needle-over:${zero?-45:Math.min(225,needleEnd+bounce)}deg;--needle-under:${zero?-45+bounce:Math.max(-45,needleEnd-bounce*.5)}deg;--needle-settle:${zero?-45:Math.min(225,needleEnd+bounce*.2)}deg"`:' class="vt-ls-needle"';
   const uid='ls'+Math.random().toString(36).slice(2);
   const high=dailyLogins?Number(value)>10:rawPct>=25, elevated=dailyLogins?Number(value)>0:rawPct>=10;
   const amberAt=dailyLogins?100/44:10, redAt=25;

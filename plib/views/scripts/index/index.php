@@ -3476,7 +3476,7 @@ function liveHTML(d){
 // One line only: what is being checked right now, otherwise the latest result.
 // Below it, an animated bar while waiting for VirusTotal's 4 requests/minute limit.
 let queueCollapsed=localStorage.getItem('vt_q_collapsed')==='1';
-let queueDismissed=false;
+let queueDismissed=true; // never auto-open; user opens via Scan Monitor button
 window.vtQueueToggle=function(e){
   if(e&&e.target&&e.target.tagName==='BUTTON') return; // let button handle its own click
   queueCollapsed=!queueCollapsed;

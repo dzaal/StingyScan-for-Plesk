@@ -613,6 +613,13 @@ if ($mode === 'logsec') {
     // Top IPs by attempt count
     arsort($ipCounts);
     $topIps = array_map(fn($ip) => ['ip' => $ip, 'count' => $ipCounts[$ip]], array_slice(array_keys($ipCounts), 0, 10));
+    $banFile='/usr/local/psa/admin/plib/modules/stingyscan/library/VtFirewallBans.php';
+    if(!is_file($banFile)) $banFile=dirname(__DIR__).'/plib/library/VtFirewallBans.php';
+    $banStatus=['iptables_present'=>null,'checked'=>false,'ips'=>[]];
+    if(is_file($banFile)){
+        require_once $banFile;
+        try{$banStatus=VtFirewallBans::inspect(array_column($topIps,'ip'));}catch(Throwable $e){$banStatus=['iptables_present'=>null,'checked'=>false,'ips'=>[]];}
+    }
     // Top usernames by attempt count
     arsort($userCounts);
     $topUsers = array_map(fn($u) => ['user' => $u, 'count' => $userCounts[$u]], array_slice(array_keys($userCounts), 0, 10));
@@ -622,7 +629,7 @@ if ($mode === 'logsec') {
          'unique_ips' => $uniqueIps, 'total_requests' => $totalRequests,
          'botnet_possible' => $botnet, 'botnet_trigger' => $trigger, 'since' => $since,
          'comment_attempts' => $comment24h, 'comment_total' => $commentAll,
-         'top_ips' => $topIps, 'top_users' => $topUsers]);
+         'top_ips' => $topIps, 'top_users' => $topUsers, 'ban_status' => $banStatus]);
 }
 if ($mode === 'cmsconfigs') {
     // Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel installs: their folder and database (read-only; passwords are never returned)

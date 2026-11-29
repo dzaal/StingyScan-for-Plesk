@@ -289,3 +289,8 @@ Spam|Spam|Spam|Spam|Spam
 Trash|Prullenbak|Papierkorb|Corbeille|Papelera
 Anonymous|Anoniem|Anonym|Anonyme|Anónimo
 Other status|Andere status|Anderer Status|Autre état|Otro estado
+Banned (rule found)|Geblokkeerd (regel gevonden)|Gesperrt (Regel gefunden)|Banni (règle trouvée)|Bloqueado (regla encontrada)
+Ban status unavailable|Blokkeerstatus niet beschikbaar|Sperrstatus nicht verfügbar|État de blocage indisponible|Estado de bloqueo no disponible
+iptables not detected; ban status was not checked.|iptables niet gevonden; blokkeerstatus is niet gecontroleerd.|iptables nicht erkannt; Sperrstatus wurde nicht geprüft.|iptables non détecté ; état de blocage non vérifié.|iptables no detectado; no se comprobó el estado de bloqueo.
+iptables detected, but its rules could not be read.|iptables gevonden, maar de regels konden niet worden gelezen.|iptables erkannt, aber die Regeln konnten nicht gelesen werden.|iptables détecté, mais ses règles sont illisibles.|iptables detectado, pero no se pudieron leer sus reglas.
+Current exact-IP iptables rules only. Other firewall methods may also block an IP.|Alleen huidige iptables-regels voor dit exacte IP-adres. Andere firewallmethoden kunnen het IP-adres ook blokkeren.|Nur aktuelle iptables-Regeln für die genaue IP-Adresse. Andere Firewallmethoden können sie ebenfalls blockieren.|Uniquement les règles iptables actuelles pour l’IP exacte. D’autres méthodes peuvent aussi la bloquer.|Solo reglas actuales de iptables para la IP exacta. Otros métodos también pueden bloquearla.

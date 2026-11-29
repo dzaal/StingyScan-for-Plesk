@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.9 — 2026-11-29
+- Keep failed-request attempt counts visible in a fixed-width column. Long IPs scroll within their own cell; country/trust metadata stays beneath the address.
+- Check iptables presence before inspecting ban evidence. Read exact-host DROP/REJECT rules and corroborate Fail2ban jail membership without changing any rule or ban. Label matching rules with their scope; unavailable checks never imply an all-clear. Bound firewall checks to two seconds and return only evidence for this site’s top IPs.
+
 ## 2.24.8 — 2026-11-29
 - Hide the Dr.Web site widget and Settings row when its scanner is no longer installed. Prefer the fresh scanner inventory at startup so an uninstall is reflected immediately. Retain Dr.Web support on servers where it is installed.
 

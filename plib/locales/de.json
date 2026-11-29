@@ -288,5 +288,10 @@
   "Spam": "Spam",
   "Trash": "Papierkorb",
   "Anonymous": "Anonym",
-  "Other status": "Anderer Status"
+  "Other status": "Anderer Status",
+  "Banned (rule found)": "Gesperrt (Regel gefunden)",
+  "Ban status unavailable": "Sperrstatus nicht verfügbar",
+  "iptables not detected; ban status was not checked.": "iptables nicht erkannt; Sperrstatus wurde nicht geprüft.",
+  "iptables detected, but its rules could not be read.": "iptables erkannt, aber die Regeln konnten nicht gelesen werden.",
+  "Current exact-IP iptables rules only. Other firewall methods may also block an IP.": "Nur aktuelle iptables-Regeln für die genaue IP-Adresse. Andere Firewallmethoden können sie ebenfalls blockieren."
 }

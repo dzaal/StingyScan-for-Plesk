@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.28 — 2026-11-29
+- Do not interpret a failed settings request as empty/default settings or a missing API key. Preserve displayed values, disable saving until a valid settings response arrives, show the request error and provide Retry loading saved settings. This addresses apparent settings loss during intermittent request failures; recovery of an actually damaged server file still requires checking backups.
+
 ## 2.24.27 — 2026-11-29
 - Read retained Wordfence failed-login usernames and IPs from this installation’s wfLogins/wflogins table over the last 24 hours. Keep these records separate from access-log estimates, show per-IP username badges, and disclose sampling beyond 2,000 failures. Never read passwords or execute WordPress/plugin code.
 - Hide the attempted-username subsection when neither Wordfence records nor observed access-log usernames are available.

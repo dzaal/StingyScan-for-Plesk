@@ -1320,6 +1320,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 
   <!-- Settings -->
   <div class="vt-panel" id="vtpanel-settings">
+    <div id="vt-settings-load-error" class="vt-card" role="alert" style="display:none"><strong>Settings could not be loaded.</strong><p id="vt-settings-load-detail"></p><p>Saving is disabled until your saved settings have loaded.</p><button type="button" class="vt-btn" onclick="vtRetrySettings()">Retry loading saved settings</button></div>
     <nav class="vt-card vt-toc" id="vt-toc" aria-label="Settings sections">
       <div class="vt-toc-title"><?= VtI18n::htmlText('Settings', $vtLanguage) ?></div>
       <div class="vt-toc-cols" id="vt-toc-cols"></div>
@@ -1877,7 +1878,7 @@ async function init(){
   vtBuildToc(); // show static settings TOC immediately while data loads
   const [data,cfg]=await Promise.all([
     vtFetch('?action=all').catch(()=>({})),
-    vtFetch('?action=get-settings').catch(()=>({}))
+    vtFetch('?action=get-settings').catch(e=>({error:vtRequestError(e)}))
   ]);
   vtStopLoadTick();
   vtLoadProgress(90,'Building dashboard…','Rendering site list and vendor data');
@@ -1892,9 +1893,10 @@ async function init(){
   vtLoadProgress(100,'Ready','Dashboard loaded');
   vtLoadPwned(); // load in background so clean-site health bars can reflect pwned admin counts
 
-  if(!cfg.has_key||cfg.api_key_invalid) document.getElementById('vt-api-warning').style.display='flex';
+  if(vtSettingsValid(cfg)&&(!cfg.has_key||cfg.api_key_invalid)) document.getElementById('vt-api-warning').style.display='flex';
   loadSettingsForm(cfg); // also rebuilds TOC with dynamic sections
   vtAwLoad();
+  if(!vtSettingsValid(cfg)) return; // Unknown settings must never be treated as a missing API key.
   if(!cfg.has_key||cfg.api_key_invalid){
     // Without a working key every lookup fails: show the sites as waiting for a key, not as errors
     noKey=true;
@@ -3995,7 +3997,24 @@ window.vtTestNotify=async function(){
   setTimeout(()=>{msg.style.display='none';},6000);
 };
 let savedWpOnly=false;
+let settingsLoaded=false;
+function vtSettingsValid(cfg){return !!cfg&&typeof cfg.has_key==='boolean'&&!cfg.error;}
+function vtSettingsLoadState(cfg){
+  const valid=vtSettingsValid(cfg);settingsLoaded=valid;
+  const error=document.getElementById('vt-settings-load-error');if(error) error.style.display=valid?'none':'block';
+  const detail=document.getElementById('vt-settings-load-detail');if(detail) detail.textContent=valid?'':(cfg?.error||'The server did not return saved settings.');
+  document.querySelectorAll('button[onclick="vtSaveSettings()"]').forEach(b=>b.disabled=!valid);
+  return valid;
+}
+window.vtRetrySettings=async function(){
+  const cfg=await vtFetch('?action=get-settings').catch(e=>({error:vtRequestError(e)}));
+  if(!loadSettingsForm(cfg)) return;
+  noKey=!cfg.has_key||!!cfg.api_key_invalid;
+  const warning=document.getElementById('vt-api-warning');if(warning)warning.style.display=noKey?'flex':'none';
+  vtToast('Saved settings loaded.','success');
+};
 function loadSettingsForm(cfg){
+  if(!vtSettingsLoadState(cfg)) return false;
   document.getElementById('vt-av-card').style.display=scIsAdmin?'':'none';
   document.getElementById('vt-gsb-card').style.display=scIsAdmin?'':'none';
   const keyInput=document.getElementById('vt-s-apikey');
@@ -4087,6 +4106,7 @@ function loadSettingsForm(cfg){
   }
   document.querySelectorAll('[data-check-rate]').forEach(input=>{input.value=cfg.check_rates?.[input.dataset.checkRate]||2;input.disabled=!scIsAdmin;});
   vtBuildToc();
+  return true;
 }
 
 // ── Contents at the top of Settings: one column per group, a link per visible section ──
@@ -4270,7 +4290,7 @@ window.vtToggleScanner=async function(id,on){
   const res=await fetch(BASE+'?action=save-scanner',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},
     body:new URLSearchParams({scanner:id,enabled:on?'true':'false'})}).then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
   if(res.ok){vtApplyScanners(res.scanners);vtScMsg(true,vtI18n.literal('Saved'));}
-  else{vtScMsg(false,res.error||vtI18n.literal('Could not save'));const cfg=await vtFetch('?action=get-settings').catch(()=>({}));vtRenderScanners(cfg.scanners||[],scIsAdmin);}
+  else{vtScMsg(false,res.error||vtI18n.literal('Could not save'));const cfg=await vtFetch('?action=get-settings').catch(e=>({error:vtRequestError(e)}));vtRenderScanners(cfg.scanners||[],scIsAdmin);}
 };
 window.vtDetectScanners=async function(){
   const b=document.getElementById('vt-sc-detect');b.disabled=true;b.textContent='Detecting…';
@@ -4292,6 +4312,7 @@ function vtSaveBtns(state,text){
   });
 }
 window.vtSaveSettings=async function(){
+  if(!settingsLoaded){vtToast('Load saved settings before saving.','error');return;}
   if(document.querySelector('button[onclick="vtSaveSettings()"][disabled]')) return; // already saving
   const key  =document.getElementById('vt-s-apikey').value.trim();
   const daily=parseInt(document.getElementById('vt-s-daily').value)||500;
@@ -4367,7 +4388,7 @@ window.vtSaveSettings=async function(){
     document.getElementById('vt-s-apikey').value='';
     if(noKey&&key){setTimeout(()=>location.reload(),800);} // key added: start looking sites up
     const scopeChanged=wpOnly!==savedWpOnly;
-    const cfg=await vtFetch('?action=get-settings').catch(()=>({}));
+    const cfg=await vtFetch('?action=get-settings').catch(e=>({error:vtRequestError(e)}));
     loadSettingsForm(cfg);
     if(scopeChanged) vtRefreshDomains(); // reload the site list for the new scope
   }else{msg.className='vt-smsg err'; msg.textContent=res.error??'Error saving';}

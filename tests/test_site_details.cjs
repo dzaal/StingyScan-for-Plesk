@@ -2,7 +2,7 @@ const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/
 const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
 const html=source.replace(/<\?= json_encode\(\(bool\)\$this->isAdmin\) \?>/g,'true').replace(/<\?php[\s\S]*?\?>/g,'').replace(/<\?=[\s\S]*?\?>/g,'""');
 let script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-script=script.slice(0,script.indexOf('// Update discovery must survive'))+'window.test={vtRenderScanners,rowHTML,fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML};})();';
+script=script.slice(0,script.indexOf('// Update discovery must survive'))+'window.test={vtRenderScanners,rowHTML,fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML,vtSettingsValid};})();';
 
 function node(){return {style:{setProperty(){},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},toggle(){},contains(){return false}},addEventListener(){},setAttribute(){},querySelectorAll(){return []},querySelector(){return null},getBoundingClientRect(){return {height:0,width:100,left:0}},value:'80',innerHTML:'',textContent:'',checked:false};}
 const ids=new Set([...source.matchAll(/id="([\w-]+)"/g)].map(m=>m[1]));
@@ -43,12 +43,12 @@ t.wpUserAct['history.example|1']={logins:[],login_history:[{ts:1,ip:'198.51.100.
 h=t.vtWpUserActHTML('history.example',1);assert.match(h,/Recorded login history/);assert.match(h,/198.51.100.8/);
 t.wpUserAct['noip.example|1']={logins:[],stream:[{ts:1,action:'updated',summary:'Edited page'}],posts:[]};
 h=t.vtWpUserActHTML('noip.example',1);assert.match(h,/IP not recorded/);
-t.loadSettingsForm({scanners:{failed:true},role:'admin',trusted_resolved:resolved});t.loadSettingsForm({});assert.equal(nodes['vt-av-card'].style.display,'');assert.equal(nodes['vt-gsb-card'].style.display,'');assert.match(t.vtWpUsersHTML('site.example'),/suspect/);
+t.loadSettingsForm({has_key:true,scanners:{failed:true},role:'admin',trusted_resolved:resolved});t.loadSettingsForm({});assert.equal(nodes['vt-av-card'].style.display,'');assert.equal(nodes['vt-gsb-card'].style.display,'');assert.match(t.vtWpUsersHTML('site.example'),/suspect/);
 h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" ontoggle="vtLogSecToggle/);
 t.logSecOpen['site.example']=true;h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" open ontoggle="vtLogSecToggle/);
 t.logSecOpen['site.example']=false;h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" ontoggle="vtLogSecToggle/);
 const restricted={...ctx,window:null};restricted.window=restricted;vm.createContext(restricted);vm.runInContext(script.replace('const scIsAdmin=true','const scIsAdmin=false'),restricted);
-assert.equal(restricted.test.vtWpUsersHTML('site.example'),'');restricted.test.loadSettingsForm({role:'client'});assert.equal(nodes['vt-av-card'].style.display,'none');assert.equal(nodes['vt-gsb-card'].style.display,'none');
+assert.equal(restricted.test.vtWpUsersHTML('site.example'),'');restricted.test.loadSettingsForm({has_key:false,role:'client'});assert.equal(nodes['vt-av-card'].style.display,'none');assert.equal(nodes['vt-gsb-card'].style.display,'none');
 // Duplicate open events while a request is in flight must send only one request.
 ctx.vtWpUsersLoad('pending.example');ctx.vtWpUsersLoad('pending.example');assert.equal(requestCount,1);
 console.log('Admin visibility, whitelist, activity IPs, external settings, two gauges, stored comment counts and request deduplication passed');
@@ -91,3 +91,10 @@ t.logSecData['bans.example'].ban_status={iptables_present:false,checked:false,ip
 h=t.vtLogSecHTML('bans.example');assert.match(h,/Banned \(Fail2ban\)/);assert.match(h,/Fail2ban: wordpress/);assert.doesNotMatch(h,/DROP\/REJECT rule in/);
 t.logSecData['wordfence.example']={failed_logins:0,wordfence_logins:{available:true,checked:3,limited:false,top_users:[{user:'admin',count:2},{user:'<script>bad</script>',count:1}],top_ips:[{ip:'198.51.100.5',users:[{user:'admin',count:2}]}]}};
 h=t.vtLogSecHTML('wordfence.example');assert.match(h,/Attempted usernames · Wordfence/);assert.match(h,/admin ×2/);assert.match(h,/198.51.100.5/);assert.match(h,/&lt;script&gt;bad/);assert.doesNotMatch(h,/<script>bad/);assert.match(h,/separate from access-log estimates/);
+
+assert.equal(t.vtSettingsValid({}),false);assert.equal(t.vtSettingsValid({error:'HTTP 504'}),false);assert.equal(t.vtSettingsValid({has_key:false}),true);
+t.loadSettingsForm({has_key:true,daily_limit:731,api_key_readable:'fixture-not-a-real-key'});
+const priorDaily=nodes['vt-s-daily'].value,priorKey=nodes['vt-key-value'].textContent;
+assert.equal(t.loadSettingsForm({error:'HTTP 504 — server timeout'}),false);
+assert.equal(nodes['vt-s-daily'].value,priorDaily);assert.equal(nodes['vt-key-value'].textContent,priorKey);
+assert.equal(nodes['vt-settings-load-error'].style.display,'block');assert.match(nodes['vt-settings-load-detail'].textContent,/504/);

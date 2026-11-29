@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.26 — 2026-11-29
+- Replay the original opening pointer animation on gauge click, Enter or Space. Trigger a damped five-degree pointer wobble when leaving the gauge, rather than on hover entry. Keep motion within the scale and honor reduced-motion preferences.
+
 ## 2.24.25 — 2026-11-29
 - Show confirmed Fail2ban jail bans beside failed-login IPs even without an exact plain iptables rule. Check iptables presence first, then read Fail2ban independently; distinguish Fail2ban evidence from DROP/REJECT rule evidence and show jail details on hover. No firewall changes are made.
 

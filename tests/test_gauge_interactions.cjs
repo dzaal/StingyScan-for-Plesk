@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
+const code=source.slice(source.indexOf('window.vtGaugeReplay='),source.indexOf('function vtLsMeter('));
+let reduced=false,end=22.5,frames,flushed=false,removed=false,cancels=0;
+const handlers={};
+const needle={getAnimations:()=>[{cancel(){cancels++;}}],style:{getPropertyValue:()=>String(end),removeProperty(name){assert.equal(name,'animation');removed=true;}},getBoundingClientRect(){flushed=true;},animate(f){frames=f;}};
+const gauge={querySelector:()=>needle,contains:x=>x===needle};
+const ctx={window:{matchMedia:()=>({matches:reduced})},document:{addEventListener:(n,fn)=>handlers[n]=fn},getComputedStyle:()=>({transform:'matrix(1,0,0,1,0,0)'})};
+vm.createContext(ctx);vm.runInContext(code,ctx);ctx.vtGaugeReplay=ctx.window.vtGaugeReplay;ctx.vtGaugeWiggle=ctx.window.vtGaugeWiggle;
+handlers.click({target:{closest:()=>gauge}});assert.ok(flushed&&removed);assert.equal(cancels,1);
+handlers.pointerout({target:{closest:()=>gauge},relatedTarget:needle});assert.equal(frames,undefined);
+handlers.pointerout({target:{closest:()=>gauge},relatedTarget:null});assert.equal(frames[1].transform,'rotate(27.5deg)');assert.equal(frames.at(-1).transform,'rotate(22.5deg)');
+end=225;ctx.window.vtGaugeWiggle(gauge);assert.equal(frames[1].transform,'rotate(220deg)');
+reduced=true;const before=cancels;ctx.window.vtGaugeReplay(gauge);ctx.window.vtGaugeWiggle(gauge);assert.equal(cancels,before);
+console.log('Click replay, leaving-only five-degree wobble, scale bounds and reduced motion passed');

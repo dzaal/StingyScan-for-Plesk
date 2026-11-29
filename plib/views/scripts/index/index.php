@@ -5273,33 +5273,40 @@ let gsbChecking={};
 // ── Access log security stats (logsec) ───────────────────────────────────
 const logSecData={}, logSecOpen={}, logSecListOpen={};
 window.vtLogSecListToggle=function(el,domain,list){if(el.isConnected===false)return;(logSecListOpen[domain]??={})[list]=el.open;};
-// A brief mechanical wobble, always settling back to the actual reading.
+// Click replays the opening sweep; leaving gives the pointer a damped five-degree wobble.
+window.vtGaugeReplay=function(el){
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+  const needle=el.querySelector('.vt-ls-needle-motion');
+  if(!needle) return;
+  needle.getAnimations().forEach(a=>a.cancel());
+  needle.style.animation='none';
+  void needle.getBoundingClientRect();
+  needle.style.removeProperty('animation');
+};
 window.vtGaugeWiggle=function(el){
   if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-  const svg=el.querySelector('svg'),needle=el.querySelector('.vt-ls-needle-motion');
-  if(!svg?.animate) return;
-  svg.getAnimations().forEach(a=>a.cancel());
-  svg.animate([{transform:'rotate(0deg)'},{transform:'rotate(-1.4deg)'},{transform:'rotate(1deg)'},{transform:'rotate(-.5deg)'},{transform:'rotate(.2deg)'},{transform:'rotate(0deg)'}],{duration:550,easing:'ease-out'});
+  const needle=el.querySelector('.vt-ls-needle-motion');
   if(!needle?.animate) return;
   const current=getComputedStyle(needle).transform;
   const end=parseFloat(needle.style.getPropertyValue('--needle-end'));
   if(!Number.isFinite(end)) return;
   needle.getAnimations().forEach(a=>a.cancel());
   needle.style.animation='none';
-  const turn=n=>'rotate('+Math.max(-45,Math.min(225,n))+'deg)';
-  needle.animate([{transform:current},{transform:turn(end+5)},{transform:turn(end-3)},{transform:turn(end+1.5)},{transform:turn(end-.5)},{transform:turn(end)}],{duration:750,easing:'ease-out'});
+  const direction=end>220?-1:1;
+  const turn=offset=>'rotate('+Math.max(-45,Math.min(225,end+offset*direction))+'deg)';
+  needle.animate([{transform:current},{transform:turn(5)},{transform:turn(-3)},{transform:turn(1.5)},{transform:turn(-.5)},{transform:turn(0)}],{duration:750,easing:'ease-out'});
 };
-document.addEventListener('pointerover',event=>{
+document.addEventListener('pointerout',event=>{
   const gauge=event.target.closest?.('.vt-ls-meter-wrap');
   if(gauge&&!gauge.contains(event.relatedTarget)) vtGaugeWiggle(gauge);
 });
 document.addEventListener('click',event=>{
-  const gauge=event.target.closest?.('.vt-ls-meter-wrap');if(gauge) vtGaugeWiggle(gauge);
+  const gauge=event.target.closest?.('.vt-ls-meter-wrap');if(gauge) vtGaugeReplay(gauge);
 });
 document.addEventListener('keydown',event=>{
   if(event.key!=='Enter'&&event.key!==' ') return;
   const gauge=event.target.closest?.('.vt-ls-meter-wrap');
-  if(gauge){event.preventDefault();vtGaugeWiggle(gauge);}
+  if(gauge){event.preventDefault();vtGaugeReplay(gauge);}
 });
 function vtLsMeter(value,total,gaugeLabel,meterSub=null,dailyLogins=false){
   if(dailyLogins) total=44;

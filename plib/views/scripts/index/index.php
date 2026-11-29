@@ -592,11 +592,12 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-overview>strong{font-size:13px;margin-right:4px}
 .vt-ls-stat{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:5px;padding:4px 7px;background:#fff;font-size:12px;line-height:1.35}
 .vt-ls-stat b{font-size:14px;font-variant-numeric:tabular-nums}
-.vt-ls-ipbox{max-width:300px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px 10px;grid-column:1 / span 2;align-self:start}
-.vt-ls-ipbox td:first-child{overflow-wrap:anywhere}
+.vt-ls-ipbox{max-width:300px;min-width:0;overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px 10px;grid-column:1 / span 2;align-self:start}
+.vt-ls-ipbox td:first-child{overflow-wrap:normal}
 .vt-ls-ipbox summary{font-size:12px;font-weight:600;cursor:pointer}
-.vt-ls-ipbox table{width:100%;border-collapse:collapse;margin-top:5px}
-.vt-ls-ipbox th,.vt-ls-ipbox td{padding:3px 4px;font-size:11px;text-align:left}
+.vt-ls-ipbox table{width:max-content;min-width:100%;border-collapse:collapse;margin-top:5px}
+.vt-ls-ipbox th,.vt-ls-ipbox td{padding:3px 4px;font-size:11px;text-align:left;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+.vt-ls-period{display:inline-block;white-space:nowrap;margin-left:4px;padding:1px 4px;border-radius:3px;background:var(--gray-bg);color:var(--muted);font-size:10px;font-weight:500}
 .vt-ls-ipbox th:last-child,.vt-ls-ipbox td:last-child{text-align:right}
 @media(max-width:450px){.vt-ls-ipbox{grid-column:1;max-width:100%}}
 .vt-ls-metric{background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
@@ -5262,7 +5263,7 @@ const logSecData={}, logSecOpen={};
 function vtLsMeter(value,total,gaugeLabel,meterSub=null){
   const available=value!=null&&total!=null&&Number.isFinite(Number(value))&&Number.isFinite(Number(total))&&Number(total)>0;
   const rawPct=available?Math.max(0,Number(value)/Number(total)*100):0;
-  const pct=Math.min(rawPct,100), cx=110,cy=110,ro=52;
+  const pct=Math.min(rawPct,100), cx=110,cy=110,ro=36;
   const uid='ls'+Math.random().toString(36).slice(2);
   const color=!available?'#6b7280':rawPct>=25?'#dc2626':rawPct>=10?'#d97706':'#16a34a';
   const angle=p=>225-p/100*270;
@@ -5287,7 +5288,7 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null){
     +`<path d="${sector(0,10)}" fill="#16a34a"/><path d="${sector(10,25)}" fill="#eab308"/><path d="${sector(25,100)}" fill="#dc2626"/>`
     +ticks
     // One rigid pointer: a long tapered needle and the rounded counterweight from the reference gauge.
-    +`<g class="vt-ls-needle" transform="rotate(${f(-45+pct*2.7)} ${cx} ${cy})" fill="#1a1d23">`
+    +`<g class="vt-ls-needle" transform="rotate(${f(-45+pct*2.7)} ${cx} ${cy})" fill="#1a1d23" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round">`
     +`<polygon class="vt-ls-pointer-tip" points="${cx-84},${cy} ${cx-8},${cy-3.5} ${cx+3},${cy-3.5} ${cx+3},${cy+3.5} ${cx-8},${cy+3.5}"/>`
     +`<path class="vt-ls-counterweight" d="M${cx},${cy-4} L${cx+27},${cy-6} Q${cx+34},${cy-6} ${cx+34},${cy} Q${cx+34},${cy+6} ${cx+27},${cy+6} L${cx},${cy+4} Z"/></g>`
     +`<circle cx="${cx}" cy="${cy}" r="8" fill="#292d32" stroke="#aeb4ba" stroke-width="1.5"/>`
@@ -5324,7 +5325,7 @@ function vtLogSecHTML(domain){
     d.comments_total!=null?d.comments_added_24h.toLocaleString()+' new (24h) / '+d.comments_total.toLocaleString()+' total':'WordPress comment counts unavailable');
   h+='</div>';
   if(d.top_ips&&d.top_ips.length){
-    h+='<details class="vt-ls-ipbox" open><summary>Top '+Math.min(d.top_ips.length,10)+' IPs · failed requests</summary>'
+    h+='<details class="vt-ls-ipbox" open><summary>Top '+Math.min(d.top_ips.length,10)+' IPs · failed requests <span class="vt-ls-period">Last 24h</span></summary>'
       +'<table><thead><tr><th>IP address</th><th>Attempts</th></tr></thead><tbody>';
     d.top_ips.slice(0,10).forEach(({ip,count})=>{
       h+='<tr><td>'+vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip)+'</td><td>'+Number(count).toLocaleString()+'</td></tr>';

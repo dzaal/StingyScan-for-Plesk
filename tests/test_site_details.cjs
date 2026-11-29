@@ -18,10 +18,11 @@ assert.match(h,/WordPress admin accounts/);assert.match(h,/ open/);assert.match(
 t.wpUserAct['site.example|1']={stream:[{ts:1,action:'login',summary:'Signed in',ip:'198.51.100.7'}],logins:[{ts:1,ip:'203.0.113.1'}]};
 h=t.vtWpUserActHTML('site.example',1);assert.match(h,/Signed in/);assert.match(h,/203.0.113.1/);assert.match(h,/Saved WordPress sessions/);assert.match(h,/198.51.100.7/);assert.match(h,/vt-act-ip/);
 t.logSecData['site.example']={failed_logins:20,total_requests:1000,visitors_24h:100,comment_attempts:90,comments_total:321,comments_added_24h:12,success_logins:2,unique_ips:5,botnet_possible:true,botnet_trigger:'5 IPs made 20 failed attempts'};
-h=t.vtLogSecHTML('site.example');assert.equal((h.match(/class="vt-ls-meter-wrap"/g)||[]).length,2);assert.match(h,/321/);assert.match(h,/>12<\/b>new comments/);assert.match(h,/20 failed \/ 100 visitors/);assert.match(h,/12 new \(24h\) \/ 321 total/);assert.match(h,/20.0%/);assert.match(h,/vt-ls-overview/);assert.doesNotMatch(h,/successful login|Gauges: amber/);assert.match(h,/3.7%/);assert.match(h,/viewBox="0 0 220 220"/);assert.doesNotMatch(h,/NaN|undefined/);
+h=t.vtLogSecHTML('site.example');assert.equal((h.match(/class="vt-ls-meter-wrap"/g)||[]).length,2);assert.match(h,/321/);assert.match(h,/>12<\/b>new comments/);assert.match(h,/20 failed \/ 100 visitors/);assert.match(h,/12 new \(24h\) \/ 321 total/);assert.match(h,/20.0%/);assert.match(h,/vt-ls-overview/);assert.doesNotMatch(h,/successful login|Gauges: amber/);
+t.logSecData['site.example'].top_ips=[{ip:'2001:db8::1234',count:12}];h=t.vtLogSecHTML('site.example');assert.match(h,/Last 24h/);assert.match(h,/vt-ls-ipbox/);assert.match(h,/2001:db8::1234/);assert.match(h,/3.7%/);assert.match(h,/viewBox="0 0 220 220"/);assert.doesNotMatch(h,/NaN|undefined/);
 for(const [value,color,reading,rotation] of [[4,'#16a34a','4.0%',-34.2],[10,'#d97706','10.0%',-18],[25,'#dc2626','25.0%',22.5],[220,'#dc2626','220.0%',225]]){
  h=t.vtLsMeter(value,100,'login');assert.ok(h.includes('style="color:'+color+'"'));assert.ok(h.includes(reading));assert.ok(h.includes('rotate('+rotation.toFixed(2)+' 110 110)'));
- assert.match(h,/fill="#ffffff"/);assert.match(h,/class="vt-ls-needle"/);assert.match(h,/class="vt-ls-counterweight"/);assert.match(h,/class="vt-ls-pointer-tip"/);assert.match(h,/A52,52 0 1,1/);
+ assert.match(h,/fill="#ffffff"/);assert.match(h,/class="vt-ls-needle"/);assert.match(h,/class="vt-ls-counterweight"/);assert.match(h,/class="vt-ls-pointer-tip"/);assert.match(h,/A36,36 0 1,1/);
 }
 h=t.vtLsMeter(null,null,'comments');assert.match(h,/No comparison data/);assert.doesNotMatch(h,/NaN|Infinity/);
 h=t.vtLsMeter(0,0,'comments');assert.match(h,/No comparison data/);

@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.18 — 2026-11-29
+- Keep each failed-request IP row on one line in the compact widget; long rows scroll horizontally instead of wrapping. Explicitly label its time window Last 24h.
+- Shrink the gauges' center color sectors to less than half their previous area and add a fine light edge to the pointer, making the needle easier to distinguish.
+
 ## 2.23.17 — 2026-11-29
 - Fix stale update notices confirmed on Juno: add a visible Check for updates button and request a fresh release check when the administrator opens the extension. Manual checks bypass cached results older than 10 seconds.
 - Check again every minute while the page is visible, with a five-minute normal server cache. Show GitHub/network errors beside the button instead of silently hiding them.

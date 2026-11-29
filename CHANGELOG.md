@@ -3,6 +3,11 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.13 — 2026-11-29
+- Fix Juno's observed `ips.forEach is not a function` settings error: normalize resolved trusted-host IP lists before displaying or using them, including arrays, individual IP strings and indexed objects.
+- Start the GitHub update check independently of dashboard initialization. A slow or broken settings load can no longer prevent an available release from being announced.
+- Includes the round white gauges and tapered counterweight pointers from 2.23.12, with failed logins / estimated visitors and new comments / total comments ratios.
+
 ## 2.23.12 — 2026-11-29
 - Replace the dark gauges with round white dials, a dark rim, correct colored arc geometry and a straight tapered needle with a rounded counterweight and center cap, following the pressure-gauge reference.
 - Login gauge: failed login attempts in the last 24 hours divided by estimated visitors in the same period. Visitors are distinct IPs making successful GET requests; the display explains the limitations of this estimate.

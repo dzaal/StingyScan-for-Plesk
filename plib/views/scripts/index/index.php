@@ -3665,7 +3665,16 @@ function serverJobHTML(domain){
     +'<div class="vt-q-right">'+'<button type="button" class="vt-row-btn vt-q-skip" data-d="'+vtEsc(domain)+'" title="Take this entry out of the queue" onclick="event.stopPropagation();vtQSkipSrv(this.dataset.d)">Skip</button>'+'</div></div>';
 }
 
+function vtNormalizeTrustedResolved(resolved){
+  if(!resolved||typeof resolved!=='object') return {};
+  return Object.fromEntries(Object.entries(resolved).map(([host,value])=>{
+    const candidates=Array.isArray(value)?value:typeof value==='string'?value.split(/[\s,;]+/):Array.isArray(value?.ips)?value.ips:value&&typeof value==='object'?Object.values(value):[];
+    const ips=candidates.filter(ip=>typeof ip==='string'&&(/^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/.test(ip)||(/^[0-9a-f:]+$/i.test(ip)&&ip.includes(':'))));
+    return [host,[...new Set(ips)]];
+  }));
+}
 function vtShowTrustedResolved(resolved){
+  resolved=vtNormalizeTrustedResolved(resolved);
   const el=document.getElementById('vt-trusted-resolved'); if(!el) return;
   if(!resolved||!Object.keys(resolved).length){el.textContent=''; return;}
   el.innerHTML=Object.entries(resolved).map(([h,ips])=>'<strong>'+vtEsc(h)+'</strong> → '+(ips.length?ips.map(vtEsc).join(', '):'<em>no A/AAAA records found</em>')).join('<br>');
@@ -3679,7 +3688,7 @@ window.vtResolveTrustedHosts=async function(){
   if(r?.resolved){
     vtShowTrustedResolved(r.resolved);
     // Also refresh the trustedIpSet so the UI updates immediately
-    Object.values(r.resolved).forEach(ips=>ips.forEach(ip=>trustedIpSet.add(ip)));
+    Object.values(vtNormalizeTrustedResolved(r.resolved)).forEach(ips=>ips.forEach(ip=>trustedIpSet.add(ip)));
   }
 };
 // ── Geo IP lookup jobs in the Scan Monitor (first priority) ───────────────
@@ -3967,7 +3976,7 @@ function loadSettingsForm(cfg){
   trustedIpSet=new Set();
   (cfg.trusted_ips||'').split('\n').forEach(ip=>{ip=ip.trim();if(ip) trustedIpSet.add(ip);});
   if(cfg.trusted_resolved){
-    Object.values(cfg.trusted_resolved).forEach(ips=>ips.forEach(ip=>trustedIpSet.add(ip)));
+    Object.values(vtNormalizeTrustedResolved(cfg.trusted_resolved)).forEach(ips=>ips.forEach(ip=>trustedIpSet.add(ip)));
     vtShowTrustedResolved(cfg.trusted_resolved);
   }
   if(cfg.role==='admin'){
@@ -6270,6 +6279,8 @@ window.vtWpFix=async function(email){
   vtPwFixOpen(email);
 };
 
-init().then(()=>vtCheckUpdate());
+// Update discovery must survive slow or failing dashboard/settings initialization.
+vtCheckUpdate();
+init().catch(e=>console.error('Stingy Scanner dashboard initialization failed',e));
 })();
 </script>

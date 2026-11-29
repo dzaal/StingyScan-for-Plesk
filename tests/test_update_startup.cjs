@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const s=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
+const startup=s.slice(s.indexOf('// Update discovery must survive'),s.lastIndexOf('})();'));
+(async()=>{
+ for(const mode of ['success','failure','pending']){
+  let checks=0,errors=0;
+  const ctx={vtCheckUpdate(){checks++;},init(){return mode==='pending'?new Promise(()=>{}):mode==='failure'?Promise.reject(new Error('settings failed')):Promise.resolve();},console:{error(){errors++;}}};
+  vm.runInNewContext(startup,ctx);await Promise.resolve();
+  assert.equal(checks,1,mode+': update discovery must start without waiting for the dashboard');
+  assert.equal(errors,mode==='failure'?1:0);
+ }
+ console.log('Update discovery starts for successful, failed and pending dashboard initialization');
+})().catch(e=>{console.error(e);process.exitCode=1;});

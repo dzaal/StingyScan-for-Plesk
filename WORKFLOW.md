@@ -6,7 +6,7 @@ Stingy Scanner has two distribution paths: GitHub and the Plesk Extensions Catal
 
 ## How a GitHub installation finds an update
 
-1. Opening or reloading the extension starts the dashboard's `init()`. When it completes, `vtCheckUpdate()` requests `?action=check-update`.
+1. Opening or reloading the extension starts `vtCheckUpdate()` and the dashboard's `init()` independently. `vtCheckUpdate()` requests `?action=check-update`; a dashboard or settings error does not block it (since 2.23.13). Earlier releases waited for `init()` to complete, so an initialization error could hide the update notice even when the backend detected a new release.
 2. `IndexController::checkUpdateAction()` reads the installed version fresh from the module's `meta.xml`. It asks `https://api.github.com/repos/dzaal/StingyScan-for-Plesk/releases/latest` for GitHub's latest release.
 3. The GitHub result is cached in `vt_update_check.json` in the extension's data directory for **900 seconds (15 minutes)**. Reloading the browser does not bypass this server cache. There is currently no periodic background check or “check now” cache bypass in the dashboard.
 4. If GitHub's version is greater than the installed version, the dashboard shows an update banner with release notes and an Install button. Finding an update does not download or install it automatically.

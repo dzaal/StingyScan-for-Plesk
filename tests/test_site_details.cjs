@@ -1,7 +1,7 @@
 const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
 const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
 const html=source.replace(/<\?= json_encode\(\(bool\)\$this->isAdmin\) \?>/g,'true').replace(/<\?=[\s\S]*?\?>/g,'""');
-let script=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace('init().then(()=>vtCheckUpdate());','window.test={vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML};');
+let script=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace("vtCheckUpdate();\ninit().catch(e=>console.error('Stingy Scanner dashboard initialization failed',e));",'window.test={vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML};');
 function node(){return {style:{setProperty(){},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},toggle(){},contains(){return false}},addEventListener(){},setAttribute(){},querySelectorAll(){return []},querySelector(){return null},getBoundingClientRect(){return {height:0,width:100,left:0}},value:'80',innerHTML:'',textContent:'',checked:false};}
 const ids=new Set([...source.matchAll(/id="([\w-]+)"/g)].map(m=>m[1]));
 const nodes=Object.fromEntries([...ids].map(id=>[id,node()]));
@@ -24,7 +24,9 @@ for(const [value,color,reading,rotation] of [[4,'#16a34a','4.0%',-34.2],[10,'#d9
 h=t.vtLsMeter(null,null,'comments');assert.match(h,/No comparison data/);assert.doesNotMatch(h,/NaN|Infinity/);
 h=t.vtLsMeter(0,0,'comments');assert.match(h,/No comparison data/);
 
-t.loadSettingsForm({scanners:{failed:true},role:'admin'});t.loadSettingsForm({});assert.equal(nodes['vt-av-card'].style.display,'');assert.equal(nodes['vt-gsb-card'].style.display,'');assert.match(t.vtWpUsersHTML('site.example'),/suspect/);
+const resolved={'array.example':['203.0.113.1'],'single.example':'203.0.113.2','indexed.example':{'0':'203.0.113.3'},'wrapped.example':{ips:['2001:db8::1']},'invalid.example':false};
+assert.equal(JSON.stringify(t.vtNormalizeTrustedResolved(resolved)),JSON.stringify({'array.example':['203.0.113.1'],'single.example':['203.0.113.2'],'indexed.example':['203.0.113.3'],'wrapped.example':['2001:db8::1'],'invalid.example':[]}));
+t.loadSettingsForm({scanners:{failed:true},role:'admin',trusted_resolved:resolved});t.loadSettingsForm({});assert.equal(nodes['vt-av-card'].style.display,'');assert.equal(nodes['vt-gsb-card'].style.display,'');assert.match(t.vtWpUsersHTML('site.example'),/suspect/);
 h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" open ontoggle="vtLogSecToggle/);
 t.logSecOpen['site.example']=false;h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" ontoggle="vtLogSecToggle/);
 const restricted={...ctx,window:null};restricted.window=restricted;vm.createContext(restricted);vm.runInContext(script.replace('const scIsAdmin=true','const scIsAdmin=false'),restricted);

@@ -278,5 +278,15 @@
   "File scanning unavailable: no supported Dr.Web command-line scanner was detected. Mail protection may still be installed.": "Analyse des fichiers indisponible : aucun scanner Dr.Web compatible en ligne de commande détecté. La protection des e-mails peut être installée.",
   "No supported command-line file scanner detected. Dr.Web mail protection may still be installed. Website scans require": "Aucun scanner de fichiers compatible en ligne de commande détecté. La protection e-mail Dr.Web peut être installée. L’analyse des sites nécessite",
   "or the legacy": "ou l’ancien",
-  "scanner.": "scanner."
+  "scanner.": "scanner.",
+  "View comments": "Voir les commentaires",
+  "Recent comments unavailable": "Commentaires récents indisponibles",
+  "No comments were added in the last 24 hours.": "Aucun commentaire ajouté au cours des dernières 24 heures.",
+  "Latest 10 comments, including those awaiting moderation or marked as spam.": "Les 10 derniers commentaires, y compris ceux en attente de modération ou marqués comme spam.",
+  "Approved": "Approuvé",
+  "Awaiting moderation": "En attente de modération",
+  "Spam": "Spam",
+  "Trash": "Corbeille",
+  "Anonymous": "Anonyme",
+  "Other status": "Autre état"
 }

@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.6 — 2026-11-29
+- Keep the top failed-login IP list collapsed by default. Add a matching collapsed View comments list in the comments widget, showing the latest 10 stored comments from the past 24 hours with date, author, moderation state and a plain-text excerpt.
+
 ## 2.24.5 — 2026-11-29
 - Remove a successfully deleted WordPress administrator immediately, update the visible account count, and discard that account’s expanded activity and temporary password state. Prevent late account-list responses from reintroducing a confirmed deletion.
 - Keep accounts visible on deletion errors and verify server-side that WordPress no longer lists the removed administrator before reporting success.

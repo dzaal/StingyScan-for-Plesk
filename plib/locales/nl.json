@@ -278,5 +278,15 @@
   "File scanning unavailable: no supported Dr.Web command-line scanner was detected. Mail protection may still be installed.": "Bestandsscan niet beschikbaar: geen ondersteunde Dr.Web-opdrachtregelscanner gevonden. E-mailbescherming kan wel geïnstalleerd zijn.",
   "No supported command-line file scanner detected. Dr.Web mail protection may still be installed. Website scans require": "Geen ondersteunde opdrachtregelscanner voor bestanden gevonden. Dr.Web-e-mailbescherming kan wel geïnstalleerd zijn. Websitescans vereisen",
   "or the legacy": "of de oudere",
-  "scanner.": "scanner."
+  "scanner.": "scanner.",
+  "View comments": "Reacties bekijken",
+  "Recent comments unavailable": "Recente reacties niet beschikbaar",
+  "No comments were added in the last 24 hours.": "Er zijn in de afgelopen 24 uur geen reacties toegevoegd.",
+  "Latest 10 comments, including those awaiting moderation or marked as spam.": "De laatste 10 reacties, inclusief reacties die op moderatie wachten of als spam zijn gemarkeerd.",
+  "Approved": "Goedgekeurd",
+  "Awaiting moderation": "Wacht op moderatie",
+  "Spam": "Spam",
+  "Trash": "Prullenbak",
+  "Anonymous": "Anoniem",
+  "Other status": "Andere status"
 }

@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.21.6 — 2026-11-29
+- **Why? panel:** *Known to VirusTotal since* is now also a full calendar widget, styled in blue (matching VT's brand) instead of red, stacked below the red *First flagged* calendar. Both share the same torn-paper shape and footer age label.
+
 ## 2.21.5 — 2026-11-28
 - **Fix:** Remove Google Fonts `@import` (Oswald) — the project has no external dependencies; calendar day/month now uses `'Arial Narrow','Impact',ui-sans-serif` system font stack.
 - **Fix:** `shieldx` and `thumbup` icons now use `svgI()` (14×14 px) like all other icons in the project, instead of hardcoded 28×28 px raw SVG strings.

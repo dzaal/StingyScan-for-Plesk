@@ -301,5 +301,7 @@
   "All-time comment totals": "Kommentarzahlen insgesamt",
   "Total comments": "Kommentare insgesamt",
   "Total includes comments in the trash and other statuses.": "Die Gesamtzahl umfasst auch Kommentare im Papierkorb und andere Status.",
-  "Failed login requests per day": "Fehlgeschlagene Anmeldeanfragen pro Tag"
+  "Failed login requests per day": "Fehlgeschlagene Anmeldeanfragen pro Tag",
+  "No attempted usernames were recorded in the access logs.": "In den Zugriffsprotokollen wurden keine versuchten Benutzernamen erfasst.",
+  "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.": "Nur Benutzernamen aus HTTP Basic Auth oder Login-URL-Parametern können angezeigt werden. Standard-Zugriffsprotokolle enthalten keine übermittelten Formularfelder. Passwörter werden nie angezeigt."
 }

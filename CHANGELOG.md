@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.23 — 2026-11-29
+- Show observed attempted usernames and counts as compact badges beneath each failed-login IP (up to five names per IP). Keep an aggregate Last 24 hours username list visible as a collapsed item, including an explicit unavailable explanation when ordinary access logs omit submitted usernames. Escape all names and never infer account names from existing users.
+
 ## 2.24.22 — 2026-11-29
 - Use daily counts for login danger: zero green, 1–10 amber, more than 10 red, regardless of visitor traffic. Match the gauge pointer, colored ring and activity status to these thresholds. Display actual attempt counts on the login dial; retain the comment-growth ratio.
 

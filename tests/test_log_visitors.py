@@ -24,8 +24,8 @@ class VisitorsTest(unittest.TestCase):
                 line('203.0.113.2','GET /article'),
                 line('203.0.113.3','GET /denied',403),
                 line('203.0.113.4','GET /old',old=True),
-                line('203.0.113.5','POST /wp-login.php'),
-                line('203.0.113.5','POST /wp-login.php'),
+                line('203.0.113.5','POST /wp-login.php?log=admin'),
+                line('203.0.113.5','POST /wp-login.php?username=dirkzaal'),
                 line('203.0.113.6','POST /wp-comments-post.php'),
                 line('203.0.113.7','POST /wp-login.php',301),
                 line('203.0.113.8','POST /wp-login.php',307),
@@ -50,6 +50,10 @@ class VisitorsTest(unittest.TestCase):
             self.assertEqual(5,data['login_redirects'])
             self.assertEqual(8,data['login_ips'])
             self.assertEqual(3,data['unique_ips'])
+            self.assertEqual([{'user':'admin','count':1},{'user':'dirkzaal','count':1}],data['top_users'])
+            ip=next(x for x in data['top_ips'] if x['ip']=='203.0.113.5')
+            self.assertEqual(data['top_users'],ip['users'])
+            self.assertEqual([],next(x for x in data['top_ips'] if x['ip']=='203.0.113.14')['users'])
 
 class LoginRoutesTest(unittest.TestCase):
     def test_real_matcher_for_whmcs_joomla_and_wotan(self):

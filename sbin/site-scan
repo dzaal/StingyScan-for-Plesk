@@ -584,10 +584,12 @@ if ($mode === 'logsec') {
     $visitorIps = []; // Distinct IPs with a successful GET request in the past 24 hours (visitor estimate).
     $ipCounts = []; // IP → failed-attempt count
     $userCounts = []; // username → attempt count
-    $addUser = function (string $raw) use (&$userCounts): void {
+    $ipUsers = []; // IP → observed username counts
+    $addUser = function (string $raw, string $ip) use (&$userCounts, &$ipUsers): void {
         $u = rawurldecode($raw);
         if ($u === '' || $u === '-' || strlen($u) > 60 || preg_match('/[\x00-\x1f<>]/', $u)) return;
         $userCounts[$u] = ($userCounts[$u] ?? 0) + 1;
+        $ipUsers[$ip][$u] = ($ipUsers[$ip][$u] ?? 0) + 1;
     };
     // Comment attempt pattern — POST to WP comment form or REST comment-creation route
     $commentRe = '#^POST (?:/wp-comments-post\.php|/wp-json/wp/v2/comments)(?:[?/ "]|$)#i';
@@ -614,7 +616,8 @@ if ($mode === 'logsec') {
             if ($status === 401) {
                 $failed401++;
                 $ipCounts[$ip] = ($ipCounts[$ip] ?? 0) + 1;
-                if ($authUser !== '-') $addUser($authUser); // HTTP Basic Auth: username is in the log
+                if ($authUser !== '-') $addUser($authUser, $ip); // HTTP Basic Auth: username is in the log
+                elseif ($isLogin && preg_match($userRe, $req, $um)) $addUser($um[1], $ip);
                 continue;
             }
             if (!$isLogin) continue;
@@ -622,7 +625,7 @@ if ($mode === 'logsec') {
             $loginAttempts++;
             $ipCounts[$ip] = ($ipCounts[$ip] ?? 0) + 1;
             // Extract username from URL query string (some brute-force scripts use GET params)
-            if (preg_match($userRe, $req, $um)) $addUser($um[1]);
+            if (preg_match($userRe, $req, $um)) $addUser($um[1], $ip);
         }
         fclose($fh);
     }
@@ -632,7 +635,10 @@ if ($mode === 'logsec') {
     $trigger     = $botnet ? $uniqueIps . ' unique IP' . ($uniqueIps === 1 ? '' : 's') . ' made ' . $totalFailed . ' failed login attempt' . ($totalFailed === 1 ? '' : 's') . ' in the past 24 hours' : '';
     // Top IPs by attempt count
     arsort($ipCounts);
-    $topIps = array_map(fn($ip) => ['ip' => $ip, 'count' => $ipCounts[$ip]], array_slice(array_keys($ipCounts), 0, 10));
+    $topIps = array_map(function($ip) use ($ipCounts, $ipUsers) {
+        $names=$ipUsers[$ip] ?? []; arsort($names);
+        return ['ip'=>$ip,'count'=>$ipCounts[$ip],'users'=>array_map(fn($u)=>['user'=>(string)$u,'count'=>$names[$u]],array_slice(array_keys($names),0,5))];
+    }, array_slice(array_keys($ipCounts), 0, 10));
     $banFile='/usr/local/psa/admin/plib/modules/stingyscan/library/VtFirewallBans.php';
     if(!is_file($banFile)) $banFile=dirname(__DIR__).'/plib/library/VtFirewallBans.php';
     $banStatus=['iptables_present'=>null,'checked'=>false,'ips'=>[]];

@@ -32,6 +32,9 @@ for(const [n,color] of [[0,'#16a34a'],[1,'#d97706'],[10,'#d97706'],[11,'#dc2626'
 }
 t.logSecData['threshold.example']={failed_logins:38,visitors_24h:100000,comments_total:100,comments_added_24h:0};
 h=t.vtLogSecHTML('threshold.example');assert.match(h,/High activity · investigate/);assert.match(h,/Failed login requests per day: 38 — High/);
+t.logSecData['names.example']={failed_logins:3,top_ips:[{ip:'203.0.113.5',count:3,users:[{user:'admin',count:2},{user:'<img src=x onerror=alert(1)>',count:1}]}],top_users:[{user:'admin',count:2}]};
+h=t.vtLogSecHTML('names.example');assert.match(h,/admin ×2/);assert.match(h,/&lt;img/);assert.doesNotMatch(h,/<img src=x/);
+h=t.vtLogSecHTML('threshold.example');assert.match(h,/No attempted usernames were recorded/);
 const resolved={'array.example':['203.0.113.1'],'single.example':'203.0.113.2','indexed.example':{'0':'203.0.113.3'},'wrapped.example':{ips:['2001:db8::1']},'invalid.example':false};
 assert.equal(JSON.stringify(t.vtNormalizeTrustedResolved(resolved)),JSON.stringify({'array.example':['203.0.113.1'],'single.example':['203.0.113.2'],'indexed.example':['203.0.113.3'],'wrapped.example':['2001:db8::1'],'invalid.example':[]}));
 t.wpUserAct['empty.example|1']={logins:[],stream:[],posts:[],stream_status:'missing'};

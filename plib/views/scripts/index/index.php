@@ -592,7 +592,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-why-steps li{margin-bottom:5px}
 .vt-why-tbl td:first-child{font-family:inherit;font-weight:600}
 /* Access log security stats */
-.vt-ls-cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:flex-start}.vt-ls-card{flex:1 1 280px;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:6px;padding:12px;background:transparent}.vt-ls-card h4{font-size:14px;margin:0 0 12px}.vt-ls-card p{font-size:12px;line-height:1.6;margin:8px 0}.vt-ls-key{display:flex;align-items:center;justify-content:space-between;gap:8px}.vt-ls-key>div:first-child{min-width:0}.vt-ls-card .vt-ls-val.vt-ls-secondary{margin-top:12px;color:var(--text)}.vt-ls-key strong{font-size:13px}.vt-ls-val{font-size:30px;font-weight:700;line-height:1.25;margin-bottom:5px;font-variant-numeric:tabular-nums}.vt-ls-card.danger{border-top:3px solid #c1322c}.vt-ls-card.warn{border-top:3px solid #c68100}.vt-ls-card.danger .vt-ls-val{color:#ad201d}.vt-ls-card.warn .vt-ls-val{color:#8a5900}
+.vt-ls-cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:flex-start}.vt-ls-side{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px}.vt-ls-side>.vt-ls-card{flex:0 0 auto;box-sizing:border-box;width:100%}.vt-ls-card{flex:1 1 280px;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:6px;padding:12px;background:transparent}.vt-ls-card h4{font-size:14px;margin:0 0 12px}.vt-ls-card p{font-size:12px;line-height:1.6;margin:8px 0}.vt-ls-key{display:flex;align-items:center;justify-content:space-between;gap:8px}.vt-ls-key>div:first-child{min-width:0}.vt-ls-card .vt-ls-val.vt-ls-secondary{margin-top:12px;color:var(--text)}.vt-ls-key strong{font-size:13px}.vt-ls-val{font-size:30px;font-weight:700;line-height:1.25;margin-bottom:5px;font-variant-numeric:tabular-nums}.vt-ls-card.danger{border-top:3px solid #c1322c}.vt-ls-card.warn{border-top:3px solid #c68100}.vt-ls-card.danger .vt-ls-val{color:#ad201d}.vt-ls-card.warn .vt-ls-val{color:#8a5900}
 .vt-ls-alert{background:transparent;border:0;border-left:4px solid #667788;padding:6px 12px;margin:10px 0}.vt-ls-alert strong{font-size:16px;display:block}.vt-ls-alert small{display:block;font-size:12px;margin:5px 0;line-height:1.6}.vt-ls-alert.danger{border-color:#c1322c}.vt-ls-alert.warn{border-color:#c68100}.vt-ls-alert.danger strong{color:#ad201d}.vt-ls-alert.warn strong{color:#8a5900}.vt-ls-alert-period{font-size:11px}
 @keyframes vtLsNeedleSettle{0%{transform:rotate(var(--needle-start))}65%{transform:rotate(var(--needle-over))}80%{transform:rotate(var(--needle-under))}91%{transform:rotate(var(--needle-settle))}100%{transform:rotate(var(--needle-end))}}
 @keyframes vtLsNeedleEndStop{0%{transform:rotate(var(--needle-start));animation-timing-function:cubic-bezier(.55,0,1,.55)}60%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}73%{transform:rotate(calc(var(--needle-end) - 6.666667deg));animation-timing-function:ease-in}84%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}92%{transform:rotate(calc(var(--needle-end) - 2deg));animation-timing-function:ease-in}100%{transform:rotate(var(--needle-end))}}
@@ -5460,6 +5460,7 @@ function vtLogSecHTML(domain){
       +spam.findings.map(c=>'<div class="vt-ls-comment"><strong>'+vtEsc(vtI18n.format('Comment #{id}',{id:count(c.id)}))+'</strong> · '+vtEsc(c.date)+' UTC<div>'+vtEsc(c.reasons.map(reason=>{const m=reason.match(/^Many links \((\d+)\)$/);return m?vtI18n.format('Many links ({count})',{count:m[1]}):vtI18n.text(reason);}).join(' · '))+'</div><div class="hint">'+vtEsc(c.excerpt)+'</div></div>').join('')+'</details>';
   }
   h+='</div></section>';
+  h+='<div class="vt-ls-side">';
   h+=vtI18n.literal('<section class="vt-ls-card"><h4>Access log <span class="vt-ls-period">Last 24 hours</span></h4><dl class="vt-ls-counts">')
     +vtI18n.literal('<div><dt>Comment submission attempts</dt><dd>')+count(d.comment_attempts??0)+'</dd></div>'
     +vtI18n.literal('<div><dt>Login requests that redirected</dt><dd>')+count(redirects)+'</dd></div>'
@@ -5475,7 +5476,7 @@ function vtLogSecHTML(domain){
       +'<p class="hint">'+vtEsc(vtI18n.text('Sender-domain counts can include mailboxes, not just this website. SMTP handoff does not prove inbox delivery. External mail services may leave no local record.'))+'</p>';
     if(mail.limited)h+='<p class="hint">'+vtEsc(vtI18n.text('Partial log coverage: these are minimum observed counts.'))+'</p>';
   }
-  h+='</section></div>';
+  h+='</section></div></div>';
   return h;
 }
 window.vtLogSecRetry=function(domain){ delete logSecData[domain]; vtLogSecToggle({open:true},domain); };

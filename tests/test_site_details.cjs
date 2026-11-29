@@ -106,3 +106,5 @@ h=t.vtLsMeter(0,100,'Zero');assert.match(h,/--needle-animation:vtLsEaseOutElasti
 assert.match(source,/60%\{transform:rotate\(var\(--needle-end\)\)/);assert.match(source,/needle-end\) - 6\.666667deg/);
 t.logSecData['mail.example']={failed_logins:0,mail_activity:{available:true,queued:7,smtp_handoffs:5,limited:true}};
 h=t.vtLogSecHTML('mail.example');assert.match(h,/Email activity/);assert.match(h,/≥ 7/);assert.match(h,/≥ 5/);assert.match(h,/minimum observed counts/);assert.match(h,/not just this website/);
+
+assert.match(t.vtLogSecHTML('mail.example'),/<div class="vt-ls-side"><section class="vt-ls-card"><h4>Access log[\s\S]*?<h4>Email activity/);

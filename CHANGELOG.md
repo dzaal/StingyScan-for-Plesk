@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.37 — 2026-11-29
+- Stack Email activity directly beneath Access log in one right-hand column, keeping both together when the security overview wraps on smaller screens.
+
 ## 2.24.36 — 2026-11-29
 - Add a fourth transparent 24-hour email widget with observed Postfix queued messages using the exact sender domain and messages with recorded SMTP handoffs. Deduplicate queue retries, include retained rotations and label partial coverage as minimum counts.
 - Bound mail-log reads by time and bytes. Missing or unsupported logs remain unavailable, not zero. Explain mailbox/domain attribution, external-mail blind spots and the difference between SMTP handoff and inbox delivery.

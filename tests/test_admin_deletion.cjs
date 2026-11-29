@@ -19,5 +19,12 @@ const code=source.slice(source.indexOf('let wpUserDelArm='),source.indexOf('wind
   }else assert.equal(users['site.example'].users.length,2,'Failed deletions and password resets retain users');
   assert.equal(users['other.example'].users.length,1,'Same user ID on another site is unaffected');
  }
+ let deliver;
+ const ctx={scIsAdmin:true,extSet:new Set(),wpUsersData:{},wpUsersDeleted:new Set(),vtWpUsersRefresh(){},vtI18n:{literal:s=>s},vtFetch:()=>new Promise(resolve=>{deliver=resolve})};
+ const loader=source.slice(source.indexOf('async function vtWpUsersLoad(domain,force)'),source.indexOf('let wpUserDelArm='));
+ vm.runInNewContext(loader,ctx);
+ const pending=ctx.vtWpUsersLoad('late.example',true);
+ ctx.wpUsersDeleted.add('late.example|7');deliver({users:[{id:7},{id:8}]});await pending;
+ assert.deepEqual(ctx.wpUsersData['late.example'].users.map(u=>u.id),[8],'An older request cannot reintroduce a confirmed deletion');
  console.log('Confirmed deletions disappear immediately; errors/resets retain accounts and other sites stay unchanged');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -98,3 +98,7 @@ const priorDaily=nodes['vt-s-daily'].value,priorKey=nodes['vt-key-value'].textCo
 assert.equal(t.loadSettingsForm({error:'HTTP 504 — server timeout'}),false);
 assert.equal(nodes['vt-s-daily'].value,priorDaily);assert.equal(nodes['vt-key-value'].textContent,priorKey);
 assert.equal(nodes['vt-settings-load-error'].style.display,'block');assert.match(nodes['vt-settings-load-detail'].textContent,/504/);
+
+h=t.vtLsMeter(100,100,'Full');assert.match(h,/--needle-animation:vtLsNeedleEndStop/);assert.match(h,/--needle-end:225deg/);
+h=t.vtLsMeter(38,100,'Partial');assert.match(h,/--needle-animation:vtLsNeedleSettle/);
+assert.match(source,/60%\{transform:rotate\(var\(--needle-end\)\)/);assert.match(source,/needle-end\) - 10deg/);

@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.29 — 2026-11-29
+- Give full-scale gauge readings a dedicated animation: accelerate into the 100% stop, recoil 10 degrees, return, then settle after a smaller 3-degree bounce. Click replay uses the same animation; reduced motion remains respected.
+
 ## 2.24.28 — 2026-11-29
 - Do not interpret a failed settings request as empty/default settings or a missing API key. Preserve displayed values, disable saving until a valid settings response arrives, show the request error and provide Retry loading saved settings. This addresses apparent settings loss during intermittent request failures; recovery of an actually damaged server file still requires checking backups.
 

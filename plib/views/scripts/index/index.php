@@ -838,11 +838,15 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 @keyframes vtspin{to{transform:rotate(360deg)}}
 @keyframes vt-tin{from{transform:translateX(16px);opacity:0}to{transform:translateX(0);opacity:1}}
 /* Collapsible sections in details panel */
-.vt-collapsible,.vt-wu-collapsible{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
-.vt-collapsible>summary,.vt-wu-collapsible>summary{cursor:pointer;font-size:13px;font-weight:600;padding:4px 0;user-select:none;list-style:none;display:flex;align-items:center;gap:8px}
+@keyframes vtSlideDown{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.vt-collapsible,.vt-wu-collapsible{margin-top:10px}
+.vt-collapsible>summary,.vt-wu-collapsible>summary{cursor:pointer;font-size:13px;font-weight:600;padding:7px 10px;user-select:none;list-style:none;display:flex;align-items:center;gap:8px;background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;transition:background .15s}
+.vt-collapsible>summary:hover,.vt-wu-collapsible>summary:hover{background:#e9eef6}
+.vt-collapsible[open]>summary,.vt-wu-collapsible[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
 .vt-collapsible>summary::-webkit-details-marker,.vt-wu-collapsible>summary::-webkit-details-marker{display:none}
-.vt-collapsible>summary::before,.vt-wu-collapsible>summary::before{content:'▶';font-size:15px;color:var(--accent,#2563eb);flex-shrink:0;line-height:1}
-.vt-collapsible[open]>summary::before,.vt-wu-collapsible[open]>summary::before{content:'▼'}
+.vt-collapsible>summary::before,.vt-wu-collapsible>summary::before{content:'›';font-size:18px;font-weight:700;color:var(--accent,#2563eb);flex-shrink:0;line-height:1;transition:transform .2s;display:inline-block}
+.vt-collapsible[open]>summary::before,.vt-wu-collapsible[open]>summary::before{transform:rotate(90deg)}
+.vt-collapsible>:not(summary),.vt-wu-collapsible>:not(summary){animation:vtSlideDown .18s ease;border:1px solid var(--border);border-top:none;border-radius:0 0 6px 6px;padding:10px 10px 6px}
 /* WordPress admin user scan */
 .vt-wu-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
 .vt-wu-tbl th{text-align:left;padding:4px 8px;border-bottom:2px solid var(--border);font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
@@ -5207,7 +5211,7 @@ function vtLogSecHTML(domain){
     h+='<div class="vt-ls-metric">'
       +'<div class="vt-ls-val'+(totalBad?' bad':'')+'">'+d.total_requests.toLocaleString()+'</div>'
       +'<div class="vt-ls-label">Total requests in 24h</div>'
-      +'<div class="hint">'+pct+'% of requests '+(d.failed_logins===1?'was':'were')+' a failed login attempt'+(d.failed_logins>0?' ('+d.failed_logins+' of '+d.total_requests.toLocaleString()+')')+'.</div>'
+      +'<div class="hint">'+pct+'% of requests '+(d.failed_logins===1?'was':'were')+' a failed login attempt'+(d.failed_logins>0?' ('+d.failed_logins+' of '+d.total_requests.toLocaleString()+')':'')+'.</div>'
       +'</div>';
   }
   h+='</div>';

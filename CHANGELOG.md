@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.4 — 2026-11-29
+- **Collapsible sections:** toggle bar is now a prominent pill with background, hover effect and a smooth `›` arrow that rotates 90° when open. Content slides in with a brief fade+translate animation.
+- **Fix JS syntax error:** missing ternary else branch in the logsec total-requests hint caused `Unexpected token ')'` and broke the page.
+
 ## 2.23.3 — 2026-11-29
 - **Access log security scan — total requests:** a third metric card now shows the total number of requests in the past 24 hours alongside failed logins and botnet indicator. The card shows the percentage of requests that were a failed login attempt (e.g. "0.03% of requests were a failed login attempt (5 of 15,432)").
 

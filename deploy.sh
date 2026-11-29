@@ -27,6 +27,9 @@ rsync -rlptz --delete "$HTDOCS_SRC/" "$HTDOCS_DST"
 rsync -rlptz "$SBIN_SRC/" "$SBIN_DST"
 scp -q "$META_SRC" "root@${HOSTNAME_ONLY}:/usr/local/psa/admin/plib/modules/${EXT_ID}/meta.xml"
 
+echo "→ OPcache legen (PHP FPM herstarten)..."
+ssh "$SERVER" "systemctl restart plesk-php82-fpm plesk-php83-fpm plesk-php85-fpm 2>/dev/null; true"
+
 echo ""
 echo "✓ Geïnstalleerd!"
 echo "→ Zichtbaar in Plesk onder: Tools & Settings → Extensions → Stingy Reputation Scanner"

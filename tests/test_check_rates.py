@@ -34,6 +34,12 @@ foreach (range(1,5) as $limit) {
 }
 check(VtCheckRateLimiter::reserve('avast',1000)===0,'separate provider quota');
 check(VtCheckRateLimiter::reserve('clamav',1000)===0,'internal scanner quota');
+foreach (['drweb','sophos'] as $id) {
+    $s->set('check_rates',[$id=>5]);
+    check(VtCheckRateLimiter::rates()[$id]===5,'configured scanner rate retained');
+    check(VtCheckRateLimiter::reserve($id,1000)===0,'additional scanner accepted');
+    check(VtCheckRateLimiter::reserve($id,1000)===12,'additional scanner spacing');
+}
 $s->set('check_rates',['avg'=>1]);
 check(VtCheckRateLimiter::reserve('avg',1015)>0,'lower limit applies to existing reservations');
 check(VtCheckRateLimiter::reserve('avg',1100)===0,'old reservations expire');

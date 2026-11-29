@@ -1139,7 +1139,10 @@ class IndexController extends pm_Controller_Action
             if (!is_array($rates)) { $this->respond(['error' => 'Invalid check rates']); return; }
             $valid = [];
             foreach ($rates as $source => $value) {
-                if (!in_array($source, VtCheckRateLimiter::SOURCES, true) || !is_int($value) || $value < 1 || $value > 5) {
+                if (!in_array($source, VtCheckRateLimiter::SOURCES, true)) {
+                    $this->respond(['error' => 'Unknown scanner or provider in request limits']); return;
+                }
+                if (!is_int($value) || $value < 1 || $value > 5) {
                     $this->respond(['error' => 'Each request limit must be a whole number from 1 to 5 per minute']); return;
                 }
                 $valid[$source] = (int)$value;

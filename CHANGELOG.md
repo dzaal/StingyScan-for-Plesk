@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.24 — 2026-11-29
+- Fix settings save rejection when Dr.Web or Sophos is installed: accept both configured scanner rate fields and enforce their saved limits when scans run. Distinguish unknown scanner IDs from invalid numeric limits.
+
 ## 2.23.23 — 2026-11-29
 - Load the stored comment review helper explicitly in Plesk, alongside the extension’s other library classes.
 

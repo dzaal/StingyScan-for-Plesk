@@ -251,7 +251,7 @@ function imunify_scan(array $s, string $root): array
 function drweb_detect(): ?array
 {
     $bin = '';
-    foreach (['/opt/drweb.com/bin/drweb-ctl', '/usr/bin/drweb-ctl', '/usr/local/bin/drweb-ctl'] as $b) {
+    foreach (['/opt/drweb.com/bin/drweb-ctl', '/opt/drweb/bin/drweb-ctl', '/usr/bin/drweb-ctl', '/usr/local/bin/drweb-ctl', '/usr/sbin/drweb-ctl', '/usr/local/sbin/drweb-ctl'] as $b) {
         if (is_executable($b)) { $bin = $b; break; }
     }
     if (!$bin) $bin = bin_path('drweb-ctl');
@@ -279,7 +279,9 @@ function drweb_scan(array $s, string $root): array
          . escapeshellarg($s['bin'])
          . (!empty($s['legacy'])
             ? ' ' . escapeshellarg($root) . ' -ni -sd -al -ha -ar -ml -fl- -cu- -ic- -sp- -ot 2>&1'
-            : ' scan ' . escapeshellarg($root) . ' --ScanMode=all --Heuristic=on --MaxInfectedCount=0 2>&1');
+            : ' scan ' . escapeshellarg($root) . ' --Report BRIEF --HeuristicAnalysis On'
+              . ' --OnKnownVirus REPORT --OnIncurable REPORT --OnSuspicious REPORT --OnAdware REPORT'
+              . ' --OnDialers REPORT --OnJokes REPORT --OnRiskware REPORT --OnHacktools REPORT 2>&1');
     exec($cmd, $lines, $code);
 
     $found = [];
@@ -294,8 +296,10 @@ function drweb_scan(array $s, string $root): array
         }
     }
 
-    // exit 0 = clean, exit 1 = infected, exit >1 = error
-    $failed = $code !== 124 && ($code !== 0 && (!$found || !in_array($code, [1, 32, 33], true)));
+    // drweb-ctl returns zero on a completed scan, including detections; legacy uses threat codes.
+    $failed = $code !== 124 && (!empty($s['legacy'])
+        ? ($code !== 0 && (!$found || !in_array($code, [1, 32, 33], true)))
+        : $code !== 0);
     return ['found' => $found, 'errors' => $failed ? 1 : 0, 'timeout' => $code === 124, 'files' => $total,
             'message' => $failed ? 'Dr.Web scan error (exit ' . $code . ')' : ''];
 }

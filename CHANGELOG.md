@@ -3,6 +3,11 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.4 — 2026-11-29
+- Fix site details that could not be opened while reputation data was loading or unavailable, confirmed for dermadonna.projekt.nl. Always provide Details independently of scan status.
+- Slide site panels open and closed, with a narrow shadow. Animate only user-triggered opening, not every background result refresh; respect reduced-motion preferences.
+- Give expandable subsections a grey surface and larger, clearer arrows.
+
 ## 2.24.3 — 2026-11-29
 - Keep a Dr.Web readiness widget visible even when its command-line file scanner is unavailable. Explain that Dr.Web mail protection can be installed separately; do not offer an unusable scan or falsely claim a mail product supplies the file scanner.
 - Add a regression test for the language runtime in Plesk’s separated deployment directories, including the missing-asset English fallback.

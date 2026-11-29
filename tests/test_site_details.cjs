@@ -2,13 +2,13 @@ const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/
 const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
 const html=source.replace(/<\?= json_encode\(\(bool\)\$this->isAdmin\) \?>/g,'true').replace(/<\?php[\s\S]*?\?>/g,'').replace(/<\?=[\s\S]*?\?>/g,'""');
 let script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-script=script.slice(0,script.indexOf('// Update discovery must survive'))+'window.test={fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML};})();';
+script=script.slice(0,script.indexOf('// Update discovery must survive'))+'window.test={rowHTML,fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML};})();';
 
 function node(){return {style:{setProperty(){},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},toggle(){},contains(){return false}},addEventListener(){},setAttribute(){},querySelectorAll(){return []},querySelector(){return null},getBoundingClientRect(){return {height:0,width:100,left:0}},value:'80',innerHTML:'',textContent:'',checked:false};}
 const ids=new Set([...source.matchAll(/id="([\w-]+)"/g)].map(m=>m[1]));
 const nodes=Object.fromEntries([...ids].map(id=>[id,node()]));
 let requestCount=0, resolveRequest;
-const ctx={StingyI18n:require('../htdocs/js/i18n.js'),console,window:null,document:{getElementById:id=>nodes[id]||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},documentElement:node(),body:node()},location:{pathname:'/',origin:'https://panel.example'},localStorage:{getItem(){return null},setItem(){}},navigator:{},URLSearchParams,Set,Map,Date,Math,Promise,JSON,setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},addEventListener(){},getComputedStyle(){return {display:'block'}},fetch:()=>{requestCount++;return new Promise(r=>{resolveRequest=r})}};
+const ctx={btoa:v=>Buffer.from(v,'binary').toString('base64'),StingyI18n:require('../htdocs/js/i18n.js'),console,window:null,document:{getElementById:id=>nodes[id]||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},documentElement:node(),body:node()},location:{pathname:'/',origin:'https://panel.example'},localStorage:{getItem(){return null},setItem(){}},navigator:{},URLSearchParams,Set,Map,Date,Math,Promise,JSON,setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},addEventListener(){},getComputedStyle(){return {display:'block'}},fetch:()=>{requestCount++;return new Promise(r=>{resolveRequest=r})}};
 ctx.window=ctx;vm.createContext(ctx);vm.runInContext(script,ctx);
 const t=ctx.test;
 const admin={id:1,login:'suspect',email:'suspect@example.com',flags:[{code:'new_account',label:'New account',detail:'Recently created'}]};
@@ -60,4 +60,8 @@ assert.match(t.fsScanCollHTML('widgets.example'),/Enable scanner/);
 if(process.env.STINGY_PREVIEW){
  t.logSecData['preview.example']={failed_logins:166,unique_ips:150,login_ips:155,visitors_24h:900,comment_attempts:24,login_redirects:0,comments_added_24h:7,comments_total:112,botnet_possible:true,top_ips:[{ip:'2001:db8::1',count:30},{ip:'198.51.100.7',count:16}],comment_spam:{marked_spam_24h:3,suspected:2,checked:7,findings:[]}};
  fs.writeFileSync('/private/tmp/stingy-final-preview.html','<!doctype html><html><meta charset="utf-8"><title>Security overview preview</title><style>'+source.match(/<style>([\s\S]*?)<\/style>/)[1]+'</style><body><div id="vt-wrap" style="padding:24px"><h2>Access log security scan</h2>'+t.vtLogSecHTML('preview.example')+'</div></body></html>');
+}
+
+for(const data of [null,{status:'loading'},{status:'error'},{status:'pending'},{status:'clean',total:0}]){
+ h=t.rowHTML('dermadonna.projekt.nl',data);assert.match(h,/vt-why-btn/);assert.match(h,/vtWhyClick\('dermadonna.projekt.nl'\)/);
 }

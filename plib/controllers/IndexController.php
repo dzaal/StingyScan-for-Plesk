@@ -2030,7 +2030,15 @@ class IndexController extends pm_Controller_Action
         $newPass = $act === 'reset' ? (string)($o['new_password'] ?? '') : null;
 
         $this->appendLog('[wp-users] ' . $act . ' user ' . $user['login'] . ' (ID ' . $userId . ') on ' . $domain);
-        $result = ['ok' => true, 'users' => self::fetchWpAdmins($domain)['users'] ?? [], 'can_delete' => (bool)$this->settings->get('wp_user_delete', false)];
+        $remaining = self::fetchWpAdmins($domain);
+        if ($act === 'delete' && !empty($remaining['error'])) {
+            $this->respond(['error' => 'The command completed, but the remaining administrators could not be checked. Reload the account list.']); return;
+        }
+        if ($act === 'delete' && in_array($userId, array_map('intval', array_column($remaining['users'] ?? [], 'id')), true)) {
+            $this->respond(['error' => 'WordPress did not confirm that the administrator was removed']); return;
+        }
+        $result = ['ok' => true, 'users' => $remaining['users'] ?? [], 'can_delete' => (bool)$this->settings->get('wp_user_delete', false)];
+        if ($act === 'delete') $result['deleted_user_id'] = $userId;
         if ($newPass !== null) $result['new_password'] = $newPass;
         $this->respond($result);
     }

@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.5 — 2026-11-29
+- Remove a successfully deleted WordPress administrator immediately, update the visible account count, and discard that account’s expanded activity and temporary password state. Prevent late account-list responses from reintroducing a confirmed deletion.
+- Keep accounts visible on deletion errors and verify server-side that WordPress no longer lists the removed administrator before reporting success.
+
 ## 2.24.4 — 2026-11-29
 - Fix site details that could not be opened while reputation data was loading or unavailable, confirmed for dermadonna.projekt.nl. Always provide Details independently of scan status.
 - Slide site panels open and closed, with a narrow shadow. Animate only user-triggered opening, not every background result refresh; respect reduced-motion preferences.

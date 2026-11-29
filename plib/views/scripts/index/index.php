@@ -5901,6 +5901,7 @@ function vtToast(msg,type){
 
 // ── WordPress rogue admin user detection ─────────────────────
 let wpUsersData={}; // {domain: 'loading' | {users, error, wp_path} | null}
+const wpUsersDeleted=new Set(); // confirmed deletions; also filter late, in-flight account responses
 let wpUsersPwd={}; // {domain+'|'+id: newPassword} — temporary after reset
 let wpUsersOpen={}; // {domain: bool} — tracks open/closed state across re-renders
 let histOpen={};        // {domain: bool} — history collapsible state
@@ -5965,6 +5966,7 @@ async function vtWpUsersLoad(domain,force){
   if(!force&&wpUsersData[domain]) return;
   wpUsersData[domain]='loading'; vtWpUsersRefresh(domain);
   const r=await vtFetch('?action=wp-users&domain='+encodeURIComponent(domain)).catch(()=>null);
+  if(Array.isArray(r?.users)) r.users=r.users.filter(u=>!wpUsersDeleted.has(domain+'|'+Number(u.id)));
   wpUsersData[domain]=r||{error:vtI18n.literal('Request failed'),users:[]};
   vtWpUsersRefresh(domain);
 }
@@ -5988,15 +5990,23 @@ window.vtWpUserAction=async function(domain,userId,act){
   if(btn) btn.textContent=act==='delete'?'Deleting…':'Resetting…';
   const r=await fetch(BASE+'?action=wp-user-action',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},
     body:new URLSearchParams({domain,user_id:userId,act})}).then(x=>x.json()).catch(()=>({error:vtI18n.literal('Network error')}));
-  if(r.error){
-    vtToast(r.error,'error');
+  if(!r?.ok){
+    vtToast(r?.error||vtI18n.literal('Request failed'),'error');
     document.querySelectorAll('[data-wu-act^="delete-'+userId+'"],[data-wu-act^="reset-'+userId+'"]')
       .forEach(b=>{b.disabled=false;});
     if(btn) btn.textContent=act==='delete'?vtI18n.literal('Delete'):vtI18n.literal('Reset pwd');
     return;
   }
   if(r.new_password) wpUsersPwd[domain+'|'+userId]=r.new_password;
-  if(r.users){ const d=(wpUsersData[domain]=wpUsersData[domain]||{}); d.users=r.users; d.can_delete=!!r.can_delete; }
+  const previous=wpUsersData[domain];
+  const d=(previous&&typeof previous==='object')?previous:{};
+  if(act==='delete'){
+    const key=domain+'|'+Number(userId);wpUsersDeleted.add(key);
+    delete wpUserAct[key];delete wpUserActOpen[key];delete wpUsersPwd[key];
+  }
+  d.users=(Array.isArray(r.users)?r.users:(d.users||[])).filter(u=>!wpUsersDeleted.has(domain+'|'+Number(u.id)));
+  if(r.can_delete!==undefined) d.can_delete=!!r.can_delete;
+  wpUsersData[domain]=d;
   vtToast(act==='delete'?'User deleted':'Password reset — copy the new password now','ok');
   vtWpUsersRefresh(domain);
 };

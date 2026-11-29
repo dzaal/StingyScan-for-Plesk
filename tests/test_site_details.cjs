@@ -2,7 +2,7 @@ const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/
 const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
 const html=source.replace(/<\?= json_encode\(\(bool\)\$this->isAdmin\) \?>/g,'true').replace(/<\?php[\s\S]*?\?>/g,'').replace(/<\?=[\s\S]*?\?>/g,'""');
 let script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-script=script.slice(0,script.indexOf('// Update discovery must survive'))+'window.test={rowHTML,fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML};})();';
+script=script.slice(0,script.indexOf('// Update discovery must survive'))+'window.test={vtRenderScanners,rowHTML,fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML};})();';
 
 function node(){return {style:{setProperty(){},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},toggle(){},contains(){return false}},addEventListener(){},setAttribute(){},querySelectorAll(){return []},querySelector(){return null},getBoundingClientRect(){return {height:0,width:100,left:0}},value:'80',innerHTML:'',textContent:'',checked:false};}
 const ids=new Set([...source.matchAll(/id="([\w-]+)"/g)].map(m=>m[1]));
@@ -71,3 +71,6 @@ h=t.vtLogSecHTML('list.example');assert.match(h,/View comments/);assert.match(h,
 ctx.vtLogSecListToggle({open:true},'list.example','comments');h=t.vtLogSecHTML('list.example');assert.match(h,/<details class="vt-ls-comments" open/);assert.doesNotMatch(h,/<details class="vt-ls-ipbox" open/);
 
 module.exports=t;
+
+t.vtRenderScanners({engines:{clamav:{installed:true}},drweb:{installed:false},active:{}},true);assert.doesNotMatch(nodes['vt-sc-list'].innerHTML,/Dr.Web/);
+t.vtRenderScanners({engines:{clamav:{installed:true}},drweb:{installed:true,enabled:true},active:{}},true);assert.match(nodes['vt-sc-list'].innerHTML,/Dr.Web/);

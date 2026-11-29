@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.8 — 2026-11-29
+- Hide the Dr.Web site widget and Settings row when its scanner is no longer installed. Prefer the fresh scanner inventory at startup so an uninstall is reflected immediately. Retain Dr.Web support on servers where it is installed.
+
 ## 2.24.7 — 2026-11-29
 - Correct the modern Dr.Web adapter to use documented drweb-ctl scan options and explicit REPORT actions for all threat categories. Remove unsupported scan flags. Treat nonzero modern CLI exit codes as errors, even when partial findings exist.
 - Detect drweb-ctl in additional root-managed installation paths, including /opt/drweb/bin. Server installation and licensing still require live verification.

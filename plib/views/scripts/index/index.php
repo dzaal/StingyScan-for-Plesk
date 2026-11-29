@@ -1877,7 +1877,7 @@ async function init(){
   vtLoadProgress(90,'Building dashboard…','Rendering site list and vendor data');
   external=data.external||[]; extSet=new Set(external.map(x=>x.domain)); vtRenderExternal();
   panelUrl=data.panel||{}; domains=data.domains||domains; related=data.related||[]; relSet=new Set(related); orphans=data.orphans||{}; owners=data.owners||{}; results=data.results||{};
-  for(const d of related) if(!results[d]) results[d]={status:'unchecked',domain:d}; budget=data.budget||budget; scanners=data.scanners||[]; dbScanOk=!!data.dbscan; fileact=data.fileact||fileact; scans=data.scans||{}; reviews=data.reviews||{}; if(data.vendors?.vendors){ VENDORS=data.vendors.vendors; vendorSrc=data.vendors.source; } alertIds=data.alert_ids||{}; myEmail=data.my_email||''; reviewFrom=data.review_from||reviewFrom; histSites=new Set(data.history||[]); avast=data.avast||{products:[]}; gsb=data.gsb||{enabled:false}; infectedSince=data.detected_since||{};
+  for(const d of related) if(!results[d]) results[d]={status:'unchecked',domain:d}; budget=data.budget||budget; scanners=cfg.scanners?.buttons||data.scanners||[]; dbScanOk=!!data.dbscan; fileact=data.fileact||fileact; scans=data.scans||{}; reviews=data.reviews||{}; if(data.vendors?.vendors){ VENDORS=data.vendors.vendors; vendorSrc=data.vendors.source; } alertIds=data.alert_ids||{}; myEmail=data.my_email||''; reviewFrom=data.review_from||reviewFrom; histSites=new Set(data.history||[]); avast=data.avast||{products:[]}; gsb=data.gsb||{enabled:false}; infectedSince=data.detected_since||{};
   for(const d in scans) for(const id in scans[d]) if(fsBusy(d,id)) vtFsPoll(d,id);
   vtSet('vt-cnt-all',domains.length);
   vtSyncViewSeg();
@@ -4223,7 +4223,7 @@ function vtRenderScanners(sc,isAdmin){
       +rate('imunify','Imunify')+'</div>';
   }
   h+=vtI18n.literal('<div class="vt-sc-sub">Additional active file scanners</div>');
-  h+='<div class="vt-sc-row'+(dw.installed?'':' missing')+'">'+sw('drweb',dw.enabled,dw.installed,isAdmin?'Switch Dr.Web on or off':'Set by the administrator')
+  if(dw.installed) h+='<div class="vt-sc-row'+(dw.installed?'':' missing')+'">'+sw('drweb',dw.enabled,dw.installed,isAdmin?'Switch Dr.Web on or off':'Set by the administrator')
     +'<span class="vt-sc-name">'+vtBrandIco('drweb')+'Dr.Web</span>'
     +'<span class="vt-sc-info">'
     +(dw.installed

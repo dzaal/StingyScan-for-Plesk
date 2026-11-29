@@ -137,7 +137,7 @@
   "Clean all with Imunify": "Limpiar todo con Imunify",
   "Quarantine all": "Poner todo en cuarentena",
   "WordPress admin accounts": "Cuentas de administrador de WordPress",
-  "No untrusted admin accounts found. Trusted accounts are excluded using Settings.": "No se encontraron cuentas de administrador no fiables. Las cuentas de confianza se excluyen en Configuración.",
+  "No suspicious admins found. Trusted accounts are excluded using Settings.": "No se encontraron administradores sospechosos. Las cuentas de confianza se excluyen en Configuración.",
   "Reset pwd": "Restablecer contraseña",
   "Fix": "Corregir",
   "Log": "Registro",
@@ -303,5 +303,6 @@
   "Total includes comments in the trash and other statuses.": "El total incluye comentarios en la papelera y otros estados.",
   "Failed login requests per day": "Solicitudes de inicio de sesión fallidas por día",
   "No attempted usernames were recorded in the access logs.": "No se registraron nombres de usuario intentados en los registros de acceso.",
-  "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.": "Solo se muestran nombres de usuario presentes en HTTP Basic Auth o parámetros de URL de inicio de sesión. Los registros estándar omiten los campos enviados del formulario. Las contraseñas nunca se muestran."
+  "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.": "Solo se muestran nombres de usuario presentes en HTTP Basic Auth o parámetros de URL de inicio de sesión. Los registros estándar omiten los campos enviados del formulario. Las contraseñas nunca se muestran.",
+  "No suspicious admins found.": "No se encontraron administradores sospechosos."
 }

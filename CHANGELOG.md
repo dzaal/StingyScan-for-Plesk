@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.24 — 2026-11-29
+- Clarify the admin scan empty result as No suspicious admins found, including the summary and translated explanation about excluded trusted accounts.
+
 ## 2.24.23 — 2026-11-29
 - Show observed attempted usernames and counts as compact badges beneath each failed-login IP (up to five names per IP). Keep an aggregate Last 24 hours username list visible as a collapsed item, including an explicit unavailable explanation when ordinary access logs omit submitted usernames. Escape all names and never infer account names from existing users.
 

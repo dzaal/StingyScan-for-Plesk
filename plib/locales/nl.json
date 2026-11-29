@@ -137,7 +137,7 @@
   "Clean all with Imunify": "Alles opschonen met Imunify",
   "Quarantine all": "Alles in quarantaine plaatsen",
   "WordPress admin accounts": "WordPress-beheerdersaccounts",
-  "No untrusted admin accounts found. Trusted accounts are excluded using Settings.": "Geen niet-vertrouwde beheerdersaccounts gevonden. Vertrouwde accounts zijn uitgesloten via Instellingen.",
+  "No suspicious admins found. Trusted accounts are excluded using Settings.": "Geen verdachte beheerders gevonden. Vertrouwde accounts zijn uitgesloten via Instellingen.",
   "Reset pwd": "Wachtwoord herstellen",
   "Fix": "Oplossen",
   "Log": "Logboek",
@@ -303,5 +303,6 @@
   "Total includes comments in the trash and other statuses.": "Het totaal omvat ook reacties in de prullenbak en andere statussen.",
   "Failed login requests per day": "Mislukte inlogverzoeken per dag",
   "No attempted usernames were recorded in the access logs.": "Er zijn geen gebruikte gebruikersnamen vastgelegd in de accesslogs.",
-  "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.": "Alleen gebruikersnamen uit HTTP Basic Auth of URL-parameters van loginverzoeken kunnen worden getoond. Standaardaccesslogs bevatten geen ingestuurde formuliervelden. Wachtwoorden worden nooit weergegeven."
+  "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.": "Alleen gebruikersnamen uit HTTP Basic Auth of URL-parameters van loginverzoeken kunnen worden getoond. Standaardaccesslogs bevatten geen ingestuurde formuliervelden. Wachtwoorden worden nooit weergegeven.",
+  "No suspicious admins found.": "Geen verdachte beheerders gevonden."
 }

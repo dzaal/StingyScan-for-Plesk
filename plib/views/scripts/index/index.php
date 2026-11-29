@@ -6198,7 +6198,7 @@ function vtWpUsersHTML(domain){
     const nSus=users.filter(wuSuspect).length;
     if(nSus) tail=' · <span style="color:var(--red);font-weight:700">'+nSus+' to review</span>';
     else if(users.length) tail=' <span class="hint">· '+users.length+' admin'+(users.length===1?'':'s')+', no flags</span>';
-    else tail=' <span class="hint">· no admins found</span>';
+    else tail=' <span class="hint">· '+vtEsc(vtI18n.text('No suspicious admins found.'))+'</span>';
   }else if(data&&data.error) tail=' <span style="color:var(--red);font-size:11px">· error</span>';
 
   let inner='';
@@ -6212,7 +6212,7 @@ function vtWpUsersHTML(domain){
     const users=(data.users||[]).filter(u=>!u.watch?.trusted);
     const isCmsOnly=!!(data.cms_only);
     if(!users.length){
-      inner+=vtI18n.literal('<div class="vt-fs-note">No untrusted admin accounts found. Trusted accounts are excluded using Settings.</div>');
+      inner+=vtI18n.literal('<div class="vt-fs-note">No suspicious admins found. Trusted accounts are excluded using Settings.</div>');
     }else{
       const nSus=users.filter(wuSuspect).length;
       if(nSus) inner+='<div class="vt-fs-note" style="color:var(--red);font-weight:600">'+nSus+' account'+(nSus===1?'':'s')+' to review — hover a badge for the reason. Red = a breach; grey = only a hint.</div>';

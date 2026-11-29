@@ -548,6 +548,7 @@ if ($mode === 'logsec') {
     // Username query-param pattern — catches scripts that PUT the username in the URL
     $userRe  = '/[?&](?:log|username|user_login|user|email|j_username)=([^&\s"<>]{1,64})/i';
     $failed401 = 0; $loginAttempts = 0; $successLogins = 0; $totalRequests = 0;
+    $visitorIps = []; // Distinct IPs with a successful GET request in the past 24 hours (visitor estimate).
     $ipCounts = []; // IP → failed-attempt count
     $userCounts = []; // username → attempt count
     $addUser = function (string $raw) use (&$userCounts): void {
@@ -573,6 +574,7 @@ if ($mode === 'logsec') {
             if ($isComment) $commentAll++;
             if ($ts < $since) continue;
             $totalRequests++;
+            if ($status >= 200 && $status < 400 && preg_match('/^GET /i', $req)) $visitorIps[$ip] = true;
             if ($isComment) $comment24h++;
             if ($status === 401) {
                 $failed401++;
@@ -600,7 +602,7 @@ if ($mode === 'logsec') {
     arsort($userCounts);
     $topUsers = array_map(fn($u) => ['user' => $u, 'count' => $userCounts[$u]], array_slice(array_keys($userCounts), 0, 10));
     out(['failed_logins' => $totalFailed, 'failed_401' => $failed401, 'login_attempts' => $loginAttempts,
-         'success_logins' => $successLogins, 'unique_ips' => $uniqueIps, 'total_requests' => $totalRequests,
+         'visitors_24h' => count($visitorIps), 'success_logins' => $successLogins, 'unique_ips' => $uniqueIps, 'total_requests' => $totalRequests,
          'botnet_possible' => $botnet, 'botnet_trigger' => $trigger, 'since' => $since,
          'comment_attempts' => $comment24h, 'comment_total' => $commentAll,
          'top_ips' => $topIps, 'top_users' => $topUsers]);

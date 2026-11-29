@@ -586,8 +586,8 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 @media(max-width:700px){.vt-ls-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:450px){.vt-ls-grid{grid-template-columns:1fr}}
 .vt-ls-metric{background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
-.vt-ls-meter-wrap{display:flex;flex-direction:column;align-items:center;background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:6px 8px 4px}
-.vt-ls-meter-wrap svg{display:block;width:100%;max-width:190px}
+.vt-ls-meter-wrap{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid var(--border);border-radius:6px;padding:6px 8px 4px}
+.vt-ls-meter-wrap svg{display:block;width:100%;max-width:220px;overflow:visible}
 .vt-ls-meter-sub{font-size:10px;color:var(--muted);margin-top:2px;text-align:center}
 .vt-ls-meters{display:flex;flex-direction:column;gap:8px;grid-column:3;grid-row:1 / span 2}
 @media(max-width:700px){.vt-ls-meters{grid-column:1 / -1;grid-row:auto;flex-direction:row}.vt-ls-meters>*{flex:1;min-width:0}}
@@ -5216,87 +5216,42 @@ let avChecking={};
 let gsbChecking={};
 // ── Access log security stats (logsec) ───────────────────────────────────
 const logSecData={}, logSecOpen={};
-function vtLsMeter(failed,total,gaugeLabel='failed logins / total',meterSub=null,alert=false){
-  failed=Number(failed)||0; total=Number(total)||0;
-  const uid='mg'+(Math.random()*1e6|0);
-  const rawPct=total>0?failed/total*100:0;
-  const scale=25; // gauge max %
-  const pct=Math.min(Math.max(rawPct,alert?8:0),scale);
-  const cx=100,cy=103,ro=78,ri=56;
+function vtLsMeter(value,total,gaugeLabel,meterSub=null){
+  const available=value!=null&&total!=null&&Number.isFinite(Number(value))&&Number.isFinite(Number(total))&&Number(total)>0;
+  const rawPct=available?Math.max(0,Number(value)/Number(total)*100):0;
+  const pct=Math.min(rawPct,100), cx=110,cy=110,ro=72,ri=61;
+  const color=!available?'#6b7280':rawPct>=25?'#dc2626':rawPct>=10?'#d97706':'#16a34a';
+  const angle=p=>225-p/100*270;
+  const point=(r,a)=>{const rad=a*Math.PI/180;return[cx+r*Math.cos(rad),cy-r*Math.sin(rad)];};
   const f=n=>n.toFixed(2);
-  // angle: 0%→180°, scale%→0°
-  const ang=p=>(1-Math.min(p,scale)/scale)*180;
-  const pt=(r,deg)=>{const rad=deg*Math.PI/180;return[cx+r*Math.cos(rad),cy-r*Math.sin(rad)];};
-  // donut sector: outer arc a1→a2 (a1>a2), inner arc back
-  const sector=(r1,r2,a1,a2)=>{
-    const[ox1,oy1]=pt(r1,a1),[ox2,oy2]=pt(r1,a2);
-    const[ix1,iy1]=pt(r2,a1),[ix2,iy2]=pt(r2,a2);
-    const lf=(a1-a2)>180?1:0;
-    return`M${f(ox1)},${f(oy1)} A${r1},${r1} 0 ${lf},0 ${f(ox2)},${f(oy2)} L${f(ix2)},${f(iy2)} A${r2},${r2} 0 ${lf},1 ${f(ix1)},${f(iy1)} Z`;
+  const sector=(from,to)=>{
+    const large=(to-from)*2.7>180?1:0;
+    const [x1,y1]=point(ro,angle(from)),[x2,y2]=point(ro,angle(to));
+    const [x3,y3]=point(ri,angle(to)),[x4,y4]=point(ri,angle(from));
+    return `M${f(x1)},${f(y1)} A${ro},${ro} 0 ${large},1 ${f(x2)},${f(y2)} L${f(x3)},${f(y3)} A${ri},${ri} 0 ${large},0 ${f(x4)},${f(y4)} Z`;
   };
-  const a0=ang(0),a2=ang(2),a8=ang(8),a25=ang(25);
-  // needle
-  const needleAng=ang(pct);
-  const[ntx,nty]=pt(69,needleAng);
-  const[nb1x,nb1y]=pt(9,needleAng+90);
-  const[nb2x,nb2y]=pt(9,needleAng-90);
-  const nCol=(rawPct>=8||alert)?'#f87171':rawPct>=2?'#fbbf24':'#4ade80';
-  const nColDark=(rawPct>=8||alert)?'#991b1b':rawPct>=2?'#92400e':'#166534';
-  // ticks
   let ticks='';
-  for(let p=0;p<=scale;p++){
-    const a=ang(p);
-    const major=p%5===0;
-    const[x1,y1]=pt(ro+1,a);
-    const[x2,y2]=pt(ro+(major?10:5),a);
-    ticks+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${major?'#aaa':'#555'}" stroke-width="${major?1.5:0.8}" stroke-linecap="round"/>`;
-    if(major&&(p===0||p===5||p===10||p===15||p===20||p===25)){
-      const[lx,ly]=pt(ro+19,a);
-      ticks+=`<text x="${f(lx)}" y="${f(ly+2.5)}" font-size="7" text-anchor="middle" fill="#888" font-family="monospace">${p}%</text>`;
-    }
+  for(let p=0;p<=100;p+=5){
+    const major=p%25===0,[x1,y1]=point(ro+3,angle(p)),[x2,y2]=point(ro+(major?9:6),angle(p));
+    ticks+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#6b7280" stroke-width="${major?1.4:0.7}"/>`;
+    if(major){const[x,y]=point(ro+20,angle(p));ticks+=`<text x="${f(x)}" y="${f(y+3)}" text-anchor="middle" font-size="9" fill="#4b5563">${p}%</text>`;}
   }
-  const dispPct=rawPct.toFixed(2);
-  const sub=meterSub!=null?meterSub:`${(failed).toLocaleString?failed.toLocaleString():failed} failed / ${(total).toLocaleString?total.toLocaleString():total} requests`;
-  return `<div class="vt-ls-meter-wrap"><svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">`
-    // face
-    +`<defs><radialGradient id="${uid}bg" cx="50%" cy="80%" r="80%"><stop offset="0%" stop-color="#2e2e2e"/><stop offset="100%" stop-color="#161616"/></radialGradient>`
-    +`<linearGradient id="${uid}bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#666"/><stop offset="100%" stop-color="#333"/></linearGradient>`
-    +`<filter id="${uid}ns"><feDropShadow dx="0" dy="1" stdDeviation="2.5" flood-color="#000" flood-opacity="0.8"/></filter></defs>`
-    // bezel ring
-    +`<rect x="0" y="0" width="200" height="140" rx="10" fill="url(#${uid}bezel)"/>`
-    // face inset
-    +`<rect x="2" y="2" width="196" height="136" rx="8" fill="url(#${uid}bg)" stroke="#222" stroke-width="1"/>`
-    // inner bevel highlight
-    +`<rect x="3" y="3" width="194" height="134" rx="7" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`
-    // arc zones
-    +`<path d="${sector(ro,ri,a0,a2)}" fill="#15803d"/>`
-    +`<path d="${sector(ro,ri,a2,a8)}" fill="#b45309"/>`
-    +`<path d="${sector(ro,ri,a8,a25)}" fill="#b91c1c"/>`
-    // arc zone highlights (top-edge shimmer)
-    +`<path d="${sector(ro,ro-3,a0,a2)}" fill="rgba(255,255,255,.18)"/>`
-    +`<path d="${sector(ro,ro-3,a2,a8)}" fill="rgba(255,255,255,.12)"/>`
-    +`<path d="${sector(ro,ro-3,a8,a25)}" fill="rgba(255,255,255,.10)"/>`
-    // arc inner shadow
-    +`<path d="${sector(ri+4,ri,a0,a25)}" fill="rgba(0,0,0,.35)"/>`
-    // tick marks
+  const reading=available?rawPct.toFixed(1)+'%':'—';
+  const state=!available?'No comparison data':rawPct>=25?'High':rawPct>=10?'Elevated':'Low';
+  return `<div class="vt-ls-meter-wrap"><svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${vtEsc(gaugeLabel+': '+reading+' — '+state)}">`
+    +`<circle cx="110" cy="110" r="106" fill="#1a1d23" stroke="#4b5563" stroke-width="1"/><circle cx="110" cy="110" r="98" fill="#ffffff" stroke="#dde1e7" stroke-width="1"/>`
+    +`<path d="${sector(0,10)}" fill="#16a34a"/><path d="${sector(10,25)}" fill="#d97706"/><path d="${sector(25,100)}" fill="#dc2626"/>`
     +ticks
-    // needle shadow
-    +`<polygon points="${f(ntx)},${f(nty)} ${f(nb1x)},${f(nb1y)} ${f(nb2x)},${f(nb2y)}" fill="rgba(0,0,0,.4)" filter="url(#${uid}ns)" transform="translate(1,2)"/>`
-    // needle
-    +`<polygon points="${f(ntx)},${f(nty)} ${f(nb1x)},${f(nb1y)} ${f(nb2x)},${f(nb2y)}" fill="${nCol}"/>`
-    // needle edge highlight
-    +`<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(ntx)}" y2="${f(nty)}" stroke="rgba(255,255,255,.25)" stroke-width="0.8"/>`
-    // center cap outer ring
-    +`<circle cx="${cx}" cy="${cy}" r="11" fill="#1a1a1a" stroke="#555" stroke-width="1.5"/>`
-    +`<circle cx="${cx}" cy="${cy}" r="9" fill="url(#${uid}bezel)"/>`
-    +`<circle cx="${cx}" cy="${cy}" r="6" fill="#2a2a2a" stroke="${nColDark}" stroke-width="1"/>`
-    +`<circle cx="${cx}" cy="${cy}" r="2.5" fill="${nCol}"/>`
-    // glass reflection
-    +`<path d="M${f(cx-30)},${f(cy-45)} A35,22 0 0,1 ${f(cx+30)},${f(cy-45)}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="8" stroke-linecap="round"/>`
-    // pct value
-    +`<text x="${cx}" y="${cy+22}" font-size="12" font-weight="700" text-anchor="middle" fill="${nCol}" font-family="monospace">${dispPct}%</text>`
-    +`<text x="${cx}" y="${cy+32}" font-size="8" text-anchor="middle" fill="#777" font-family="sans-serif">${gaugeLabel}</text>`
-    +`</svg><div class="vt-ls-meter-sub">${sub}</div></div>`;
+    // One rigid pointer: a long tapered needle and the rounded counterweight from the reference gauge.
+    +`<g class="vt-ls-needle" transform="rotate(${f(-45+pct*2.7)} ${cx} ${cy})" fill="#1a1d23">`
+    +`<polygon class="vt-ls-pointer-tip" points="${cx-69},${cy} ${cx-8},${cy-3.5} ${cx+3},${cy-3.5} ${cx+3},${cy+3.5} ${cx-8},${cy+3.5}"/>`
+    +`<path class="vt-ls-counterweight" d="M${cx},${cy-4} L${cx+16},${cy-12} Q${cx+21},${cy-14} ${cx+25},${cy-8} L${cx+29},${cy-3} Q${cx+31},${cy} ${cx+29},${cy+3} L${cx+25},${cy+8} Q${cx+21},${cy+14} ${cx+16},${cy+12} L${cx},${cy+4} Z"/></g>`
+    +`<circle cx="${cx}" cy="${cy}" r="7" fill="#f4f1e8" stroke="#55534c" stroke-width="1.5"/>`
+    +`<circle cx="${cx}" cy="${cy}" r="2" fill="#a48c58"/>`
+    +`<text x="${cx}" y="168" text-anchor="middle" font-size="17" font-weight="700" fill="${color}">${reading}</text>`
+    +`<text x="${cx}" y="185" text-anchor="middle" font-size="9" fill="#4b5563">${vtEsc(gaugeLabel)}</text></svg>`
+    +`<div class="vt-ls-meter-sub" style="color:${color}">${state}</div>`
+    +(meterSub?'<div class="vt-ls-meter-sub">'+vtEsc(meterSub)+'</div>':'')+'</div>';
 }
 function vtLogSecHTML(domain){
   const d=logSecData[domain];
@@ -5322,11 +5277,10 @@ function vtLogSecHTML(domain){
     +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')
     +'</div>';
   h+='<div class="vt-ls-meters">';
-  if(d.total_requests!=null) h+=vtLsMeter(d.failed_logins,d.total_requests,'login attempts / traffic',null,!!d.botnet_possible);
-  if(d.comment_attempts!=null) h+=vtLsMeter(
-    d.comment_attempts,d.total_requests,
-    'comment attempts / total',
-    d.comment_attempts.toLocaleString()+' attempts in 24 hours');
+  h+=vtLsMeter(d.failed_logins,d.visitors_24h,'Failed logins / visitors',
+    d.visitors_24h!=null?d.failed_logins.toLocaleString()+' failed attempts / '+d.visitors_24h.toLocaleString()+' estimated visitors (24h)':'Visitor estimate unavailable');
+  h+=vtLsMeter(d.comments_added_24h,d.comments_total,'New comments / all comments',
+    d.comments_total!=null?d.comments_added_24h.toLocaleString()+' added in 24 hours / '+d.comments_total.toLocaleString()+' total comments':'WordPress comment counts unavailable');
   h+='</div>';
   h+='<div class="vt-ls-metric"><div class="vt-ls-val">'+(d.comments_total??'—')+'</div>'
     +'<div class="vt-ls-label">Total WordPress comments</div>'
@@ -5334,9 +5288,9 @@ function vtLogSecHTML(domain){
     +'Submission attempts can be blocked or rejected and do not necessarily create comments.</div>'
     +(d.comments_note?'<div class="hint">'+vtEsc(d.comments_note)+'</div>':'')+'</div>';
   h+='</div>';
-  h+='<div class="hint">Gauges: amber from 2%, red from 8% of requests; a possible botnet also moves the login needle into red. These are review signals, not proof of an attack.</div>';
+  h+='<div class="hint">Gauges: amber from 10%, red from 25%. Visitors are estimated from unique IPs making successful GET requests in the last 24 hours; bots and shared IPs affect this estimate. The comment ratio is comments added in 24 hours / all stored comments. These are review signals, not proof of an attack.</div>';
   h+='<div class="hint" style="margin-top:4px">Access logs of '+vtEsc(domain)+' · past 24 h: '
-    +d.success_logins+' successful login redirect'+(d.success_logins===1?'':'s')+', '
+    +(d.comment_attempts??0)+' comment submission attempts, '+d.success_logins+' successful login redirect'+(d.success_logins===1?'':'s')+', '
     +d.unique_ips+' unique IP'+(d.unique_ips===1?'':'s')+' on login paths</div>';
   if(d.top_ips&&d.top_ips.length){
     const thStyle='text-align:left;padding:4px 8px;font-size:12px;border-bottom:1px solid var(--border)';

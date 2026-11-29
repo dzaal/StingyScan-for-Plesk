@@ -648,10 +648,11 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 #vtpanel-settings>.vt-card.vt-toc{padding:16px 24px}
 #vtpanel-settings .vt-card.vt-toc>*{margin-left:0!important}
 .vt-toc-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px}
-.vt-toc-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;gap:18px 24px}
-@media(max-width:800px){.vt-toc-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vt-toc-cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:stretch;gap:18px 18px}
+@media(max-width:800px){.vt-toc-cols{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.vt-toc-cols{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}}
 .vt-toc-col{display:flex;flex-direction:column;gap:7px;min-width:0;box-sizing:border-box;break-inside:avoid;border-left:3px solid var(--border);padding:4px 0 8px 12px}
+.vt-toc-section{display:flex;flex-direction:column;gap:7px;break-inside:avoid}.vt-toc-section+.vt-toc-section{margin-top:12px}
 .vt-toc-col a{overflow-wrap:anywhere;line-height:1.4;font-size:13px;color:var(--blue);text-decoration:none;cursor:pointer}
 .vt-toc-col a:hover{text-decoration:underline}
 .vt-toc-col a.vt-toc-grp{font-weight:700;color:var(--heading);font-size:14px;margin-bottom:2px}
@@ -4100,9 +4101,14 @@ function vtBuildToc(){
     if(!c.el.querySelector('.vt-totop')) c.el.insertAdjacentHTML('beforeend',back);
     for(const it of c.items) if(!it.querySelector(':scope>.vt-totop-row')) it.insertAdjacentHTML('beforeend','<div class="vt-totop-row">'+back+'</div>');
   }
-  document.getElementById('vt-toc-cols').innerHTML=cols.filter(c=>c.items.length).map(c=>
-    '<div class="vt-toc-col"><a class="vt-toc-grp" href="#'+c.el.id+'" onclick="vtTocGo(event,\''+c.el.id+'\')">'+vtEsc(c.label)+'</a>'
-    +c.items.map(it=>'<a href="#'+it.id+'" onclick="vtTocGo(event,\''+it.id+'\')">'+it.dataset.toc+'</a>').join('')+'</div>').join('');
+  const visible=cols.filter(c=>c.items.length);
+  // Keep both reputation sections together; every remaining section gets its own desktop column.
+  const first=visible.filter(c=>c.el.id==='vt-grp-rep'||c.el.id==='vt-grp-reputation');
+  const columns=(first.length?[first]:[]).concat(visible.filter(c=>!first.includes(c)).map(c=>[c]));
+  document.getElementById('vt-toc-cols').innerHTML=columns.map(groups=>
+    '<div class="vt-toc-col">'+groups.map(c=>
+      '<div class="vt-toc-section"><a class="vt-toc-grp" href="#'+c.el.id+'" onclick="vtTocGo(event,\''+c.el.id+'\')">'+vtEsc(c.label)+'</a>'
+      +c.items.map(it=>'<a href="#'+it.id+'" onclick="vtTocGo(event,\''+it.id+'\')">'+it.dataset.toc+'</a>').join('')+'</div>').join('')+'</div>').join('');
 }
 window.vtTocGo=function(ev,id){
   if(ev) ev.preventDefault();

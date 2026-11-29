@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.11 — 2026-11-29
+- Keep the Settings index in one desktop row of five columns. Stack the two reputation sections in the first column and keep every subsection list intact. Retain a responsive layout on smaller screens.
+
 ## 2.24.10 — 2026-11-29
 - Arrange the Settings index in three equal-width columns with equal-height groups. Keep every subsection list together; use two columns on smaller screens and one on phones.
 

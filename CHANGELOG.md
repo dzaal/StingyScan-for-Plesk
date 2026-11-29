@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.20 — 2026-11-29
+- Move estimated visitors directly below suspected failed login requests, beside the gauge. Put the all-time comment total directly below the 24-hour comment figure in the same large number style; retain moderation totals below.
+
 ## 2.24.19 — 2026-11-29
 - Remove the Run all available scanners button; retain each scanner’s own controls.
 - Add a brief gauge wobble and damped pointer movement on hover, click, Enter or Space. Always settle on the actual reading, constrain the pointer to the scale and honor reduced-motion preferences.

@@ -602,6 +602,8 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-period{display:inline-block;white-space:nowrap;margin-left:4px;padding:1px 4px;border-radius:3px;background:var(--gray-bg);color:var(--muted);font-size:10px;font-weight:500}
 .vt-ls-ipbox th:last-child,.vt-ls-ipbox td:last-child{text-align:right}
 @media(max-width:450px){.vt-ls-ipbox{grid-column:1;max-width:100%}.vt-ls-overview{grid-column:1}.vt-ls-alert{align-items:flex-start;flex-direction:column}}
+.vt-ls-combined{grid-column:1 / span 2;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0!important;overflow:hidden}.vt-ls-combined>.vt-ls-metric{border:0;border-radius:0;background:transparent;padding:14px}.vt-ls-combined>.vt-ls-metric+div{border-left:1px solid var(--border)}
+@media(max-width:450px){.vt-ls-combined{grid-column:1;grid-template-columns:1fr}.vt-ls-combined>.vt-ls-metric+div{border-left:0;border-top:1px solid var(--border)}}
 .vt-ls-metric{background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
 .vt-ls-meter-wrap{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid var(--border);border-radius:6px;padding:6px 8px 4px}
 .vt-ls-meter-wrap svg{display:block;width:110px;max-width:100%;height:auto;overflow:visible}
@@ -5265,7 +5267,7 @@ const logSecData={}, logSecOpen={};
 function vtLsMeter(value,total,gaugeLabel,meterSub=null){
   const available=value!=null&&total!=null&&Number.isFinite(Number(value))&&Number.isFinite(Number(total))&&Number(total)>0;
   const rawPct=available?Math.max(0,Number(value)/Number(total)*100):0;
-  const pct=Math.min(rawPct,100), cx=110,cy=110,ro=36;
+  const pct=Math.min(rawPct,100), cx=110,cy=110,ro=73,ri=64;
   const uid='ls'+Math.random().toString(36).slice(2);
   const color=!available?'#6b7280':rawPct>=25?'#dc2626':rawPct>=10?'#d97706':'#16a34a';
   const angle=p=>225-p/100*270;
@@ -5274,7 +5276,8 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null){
   const sector=(from,to)=>{
     const large=(to-from)*2.7>180?1:0;
     const [x1,y1]=point(ro,angle(from)),[x2,y2]=point(ro,angle(to));
-    return `M${cx},${cy} L${f(x1)},${f(y1)} A${ro},${ro} 0 ${large},1 ${f(x2)},${f(y2)} Z`;
+    const [x3,y3]=point(ri,angle(to)),[x4,y4]=point(ri,angle(from));
+    return `M${f(x1)},${f(y1)} A${ro},${ro} 0 ${large},1 ${f(x2)},${f(y2)} L${f(x3)},${f(y3)} A${ri},${ri} 0 ${large},0 ${f(x4)},${f(y4)} Z`;
   };
   let ticks='';
   for(let p=0;p<=100;p+=2){
@@ -5317,9 +5320,9 @@ function vtLogSecHTML(domain){
     +(risk?'Review login requests, comment growth and the source IPs below. Activity alone does not confirm an attack.':'Based on access-log signals and stored WordPress comments.')
     +'</small></div><span class="vt-ls-alert-period">Last 24 hours</span></div>';
   const metric=(n,label,detail,severity)=>'<div class="vt-ls-metric'+tone(severity)+'"><div class="vt-ls-val">'+count(n)+'</div><div class="vt-ls-label">'+label+'</div><div class="hint">'+detail+'</div></div>';
-  h+='<div class="vt-ls-grid">'
+  h+='<div class="vt-ls-grid"><div class="vt-ls-metric vt-ls-combined'+tone(Math.max(loginLevel,commentLevel))+'">'
     +metric(d.failed_logins,'Suspected failed login requests · 24h','HTTP response signals; not confirmed password failures.',loginLevel)
-    +metric(d.comments_added_24h,'New WordPress comments · 24h',count(d.comments_total)+' stored comments in total',commentLevel);
+    +metric(d.comments_added_24h,'New WordPress comments · 24h',count(d.comments_total)+' stored comments in total',commentLevel)+'</div>';
   h+='<div class="vt-ls-metric'+tone(d.botnet_possible?2:0)+'"><div class="vt-ls-val" style="font-size:20px">'
     +(d.botnet_possible?'Possible distributed activity':'No distributed pattern detected')+'</div><div class="vt-ls-label">Login request sources · 24h</div>'
     +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')+'</div>';

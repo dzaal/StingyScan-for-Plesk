@@ -22,7 +22,7 @@ h=t.vtLogSecHTML('site.example');assert.equal((h.match(/class="vt-ls-meter-wrap"
 t.logSecData['site.example'].top_ips=[{ip:'2001:db8::1234',count:12}];h=t.vtLogSecHTML('site.example');assert.match(h,/Last 24h/);assert.match(h,/vt-ls-ipbox/);assert.match(h,/2001:db8::1234/);assert.match(h,/3.7%/);assert.match(h,/viewBox="0 0 220 220"/);assert.doesNotMatch(h,/NaN|undefined/);
 for(const [value,color,reading,rotation] of [[4,'#16a34a','4.0%',-34.2],[10,'#d97706','10.0%',-18],[25,'#dc2626','25.0%',22.5],[220,'#dc2626','220.0%',225]]){
  h=t.vtLsMeter(value,100,'login');assert.ok(h.includes('style="color:'+color+'"'));assert.ok(h.includes(reading));assert.ok(h.includes('rotate('+rotation.toFixed(2)+' 110 110)'));
- assert.match(h,/fill="#ffffff"/);assert.match(h,/class="vt-ls-needle"/);assert.match(h,/class="vt-ls-counterweight"/);assert.match(h,/class="vt-ls-pointer-tip"/);assert.match(h,/A36,36 0 1,1/);
+ assert.match(h,/fill="#ffffff"/);assert.match(h,/class="vt-ls-needle"/);assert.match(h,/class="vt-ls-counterweight"/);assert.match(h,/class="vt-ls-pointer-tip"/);assert.match(h,/A73,73 0 1,1/);
 }
 h=t.vtLsMeter(null,null,'comments');assert.match(h,/No comparison data/);assert.doesNotMatch(h,/NaN|Infinity/);
 h=t.vtLsMeter(0,0,'comments');assert.match(h,/No comparison data/);

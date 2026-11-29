@@ -412,7 +412,7 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-n-email:focus{border-color:var(--blue)}
 .vt-n-group.hint{color:var(--muted)}
 /* File scanners (ClamAV, maldet, …) */
-.vt-sc-widgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin-top:10px}.vt-sc-widget{background:#fff;border:1px solid var(--border);border-radius:7px;padding:13px;min-width:0;overflow:auto}.vt-sc-widget h4{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:15px}.vt-sc-widget .vt-fs-head{font-size:12px}.vt-sc-widget .vt-fs-head>strong{display:none}.vt-sc-widget .vt-fs-tbl td:last-child{white-space:normal}.vt-sc-widget-controls{margin-bottom:10px}
+.vt-sc-widgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin-top:10px}.vt-sc-widget{background:#fff;border:1px solid var(--border);border-radius:7px;padding:13px;min-width:0;overflow:auto}.vt-sc-result.busy{height:160px;overflow:auto;overflow-wrap:anywhere}.vt-sc-widget h4{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:15px}.vt-sc-widget .vt-fs-head{font-size:12px}.vt-sc-widget .vt-fs-head>strong{display:none}.vt-sc-widget .vt-fs-tbl td:last-child{white-space:normal}.vt-sc-widget-controls{margin-bottom:10px}
 
 .vt-fs-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:12px;font-weight:600}
 .vt-fs-tools .hint{font-weight:400}
@@ -595,7 +595,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:flex-start}.vt-ls-card{flex:1 1 280px;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:6px;padding:12px;background:transparent}.vt-ls-card h4{font-size:14px;margin:0 0 12px}.vt-ls-card p{font-size:12px;line-height:1.6;margin:8px 0}.vt-ls-key{display:flex;align-items:center;justify-content:space-between;gap:8px}.vt-ls-key>div:first-child{min-width:0}.vt-ls-key strong{font-size:13px}.vt-ls-val{font-size:30px;font-weight:700;line-height:1.25;margin-bottom:5px;font-variant-numeric:tabular-nums}.vt-ls-card.danger{border-top:3px solid #c1322c}.vt-ls-card.warn{border-top:3px solid #c68100}.vt-ls-card.danger .vt-ls-val{color:#ad201d}.vt-ls-card.warn .vt-ls-val{color:#8a5900}
 .vt-ls-alert{background:transparent;border:0;border-left:4px solid #667788;padding:6px 12px;margin:10px 0}.vt-ls-alert strong{font-size:16px;display:block}.vt-ls-alert small{display:block;font-size:12px;margin:5px 0;line-height:1.6}.vt-ls-alert.danger{border-color:#c1322c}.vt-ls-alert.warn{border-color:#c68100}.vt-ls-alert.danger strong{color:#ad201d}.vt-ls-alert.warn strong{color:#8a5900}.vt-ls-alert-period{font-size:11px}
 @keyframes vtLsNeedleSettle{0%{transform:rotate(var(--needle-start))}65%{transform:rotate(var(--needle-over))}80%{transform:rotate(var(--needle-under))}91%{transform:rotate(var(--needle-settle))}100%{transform:rotate(var(--needle-end))}}
-.vt-ls-needle-motion{transform-box:view-box;transform-origin:110px 110px;transform:rotate(var(--needle-end));animation:vtLsNeedleSettle 1.15s ease-out both}
+.vt-ls-needle-motion{transform-box:view-box;transform-origin:110px 110px;transform:rotate(var(--needle-end));animation:vtLsNeedleSettle var(--needle-duration,1.15s) ease-out both}
 @media(prefers-reduced-motion:reduce){.vt-ls-needle-motion{animation:none}}
 .vt-ls-card h4>.vt-ls-period{display:block;width:fit-content;margin:6px 0 0;padding:3px 7px;border:1px solid var(--border);border-radius:4px;font-size:13px;font-weight:700;color:var(--heading)}.vt-ls-traffic{display:flex;flex-wrap:wrap;gap:12px 24px;margin:12px 0;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}.vt-ls-traffic b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}.vt-ls-traffic span{font-size:12px}.vt-ls-period{display:inline-block;font-size:10px;font-weight:500;white-space:nowrap;margin-left:4px;color:var(--muted)}.vt-ls-ipbox{max-width:100%;overflow-x:hidden;margin-top:12px}.vt-ls-ipbox summary,.vt-ls-comments summary,.vt-ls-users summary,.vt-ls-spam summary{cursor:pointer;font-size:12px;font-weight:600}.vt-ls-ipbox table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:7px}.vt-ls-ipbox th,.vt-ls-ipbox td{padding:4px;font-size:11px;text-align:left;white-space:nowrap;word-break:normal;overflow-wrap:normal}.vt-ls-ipbox th:last-child,.vt-ls-ipbox td:last-child{text-align:right;width:65px;vertical-align:top;font-weight:700}.vt-ls-ip-address{display:block;white-space:nowrap;overflow-x:auto;max-width:100%}.vt-ls-ip-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;margin-top:3px}.vt-ls-ban{display:inline-block;font-size:10px;color:#8a5900;margin-top:3px;white-space:normal}.vt-ls-ban-note{font-size:10px!important;line-height:1.5!important}.vt-ls-users{margin-top:10px;font-size:12px}.vt-ls-spam{border-top:1px solid var(--border);padding-top:10px;margin-top:10px;font-size:12px}.vt-ls-comments{margin-top:12px}.vt-ls-comment{padding:8px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.vt-ls-counts{margin:0}.vt-ls-counts>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--border);padding:8px 0}.vt-ls-counts dt{font-size:12px;line-height:1.5}.vt-ls-counts dd{margin:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .vt-ls-meter-wrap{flex:0 0 110px;min-width:0;display:flex;flex-direction:column;align-items:center;background:transparent;padding:0}.vt-ls-meter-wrap svg{display:block;width:110px;max-width:100%;height:auto;overflow:visible}.vt-ls-meter-title{font-size:11px;font-weight:600;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading{font-size:16px;font-weight:700;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading small{font-size:10px;font-weight:500;margin-left:4px}.vt-ls-meter-sub{font-size:11px;line-height:1.4;color:var(--muted);margin-top:3px;text-align:center}
@@ -4835,7 +4835,7 @@ function fsScanCollHTML(domain){
       const id=sc.id, r=fsGet(domain,id);
       const control=sc.disabled?'<span class="hint">'+vtEsc(vtI18n.text(sc.message||'Unavailable'))+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+vtI18n.literal('\')">Enable scanner</button>'):''):'<button type="button" class="vt-btn sm" '+(fsBusy(domain,id)?'disabled ':'')+'onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(sc.instant?vtI18n.literal('Refresh findings'):r?vtI18n.literal('Scan again'):vtI18n.literal('Start scan'))+'</button>';
       return '<section class="vt-sc-widget" data-scanner="'+vtEsc(id)+'"><h4>'+vtBrandIco(id)+vtEsc(sc.label||sc.name||'File scanner')+'</h4><div class="vt-sc-widget-controls">'+control+'</div>'
-        +(sc.disabled?'':fsResultHTML(domain,id,true))+'</section>';
+        +'<div data-scanner-result class="vt-sc-result'+(r&&['running','queued'].includes(r.status)?' busy':'')+'">'+(sc.disabled?'':fsResultHTML(domain,id,true))+'</div></section>';
     }).join('')+'</div></details>';
 }
 
@@ -5281,7 +5281,7 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null){
   const needleEnd=-45+pct*2.7, zero=available&&pct===0;
   const bounce=zero?6:Math.min(7,pct*2.7*.08);
   // At zero, approach from mid-scale, rebound inward, then settle against the stop.
-  const needleStyle=available?` class="vt-ls-needle vt-ls-needle-motion" style="--needle-start:${zero?90:-45}deg;--needle-end:${needleEnd}deg;--needle-over:${zero?-45:Math.min(225,needleEnd+bounce)}deg;--needle-under:${zero?-45+bounce:Math.max(-45,needleEnd-bounce*.5)}deg;--needle-settle:${zero?-45:Math.min(225,needleEnd+bounce*.2)}deg"`:' class="vt-ls-needle"';
+  const needleStyle=available?` class="vt-ls-needle vt-ls-needle-motion" style="--needle-duration:${zero||pct===100?.65:1.15}s;--needle-start:${zero?90:-45}deg;--needle-end:${needleEnd}deg;--needle-over:${zero?-45:Math.min(225,needleEnd+bounce)}deg;--needle-under:${zero?-45+bounce:Math.max(-45,needleEnd-bounce*.5)}deg;--needle-settle:${zero?-45:Math.min(225,needleEnd+bounce*.2)}deg"`:' class="vt-ls-needle"';
   const uid='ls'+Math.random().toString(36).slice(2);
   const color=!available?'#6b7280':rawPct>=25?'#dc2626':rawPct>=10?'#d97706':'#16a34a';
   const angle=p=>225-p/100*270;
@@ -5844,6 +5844,14 @@ function fsProgress(r){
   }
   return {pct,files,left};
 }
+function vtFsProgressRefresh(domain,id){
+  const pane=document.getElementById('vtfs-'+rid(domain));
+  const widget=Array.from(pane?.querySelectorAll('[data-scanner]')||[]).find(el=>el.dataset.scanner===id);
+  const output=widget?.querySelector('[data-scanner-result]');
+  if(!output){vtFsRefresh(domain);return;}
+  output.classList.add('busy');
+  output.innerHTML=fsResultHTML(domain,id,true);
+}
 function vtFsRefresh(domain){updateRow(domain,results[domain]||null);}
 window.vtFsRefresh=vtFsRefresh;
 function vtSlideSitePanel(domain){
@@ -5908,7 +5916,7 @@ async function vtFsPoll(domain,id){
       else if(r.result.status==='queued') updateFsJob(domain,id,'queued',null,'',null);
       else if(r.result.status==='done') updateFsJob(domain,id,'done',r.result,'',null);
       else updateFsJob(domain,id,'failed',null,r.result.message||r.result.status||vtI18n.literal('Error'),null);
-      if(['running','queued'].includes(r.result.status)){ if(prev!==r.result.status||prevDone!==r.result.done) vtFsRefresh(domain); continue; }
+      if(['running','queued'].includes(r.result.status)){ if(prev!==r.result.status) vtFsRefresh(domain); else if(prevDone!==r.result.done) vtFsProgressRefresh(domain,id); continue; }
       fsFull[key]=r.result; vtFsRefresh(domain);
       if(fsOpen[domain]!==id){ // panel closed meanwhile: tell the user
         if(r.result.status==='done') vtToast(fsName(id)+' '+domain+': '+(r.result.infected?r.result.infected+' infected file(s) found':vtI18n.literal('no infected files')),r.result.infected?'error':'success');

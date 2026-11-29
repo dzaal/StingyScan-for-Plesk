@@ -30,17 +30,26 @@ class VisitorsTest(unittest.TestCase):
                 line('203.0.113.7','POST /wp-login.php',301),
                 line('203.0.113.8','POST /wp-login.php',307),
                 line('203.0.113.9','POST /wp-login.php',308),
+                line('203.0.113.10','POST /memberlogin/chklogin/'),
+                line('203.0.113.10','POST /memberlogin/chklogin/?next=%2F'),
+                line('203.0.113.11','POST /memberlogin/chklogin/',302),
+                line('203.0.113.12','GET /memberlogin/chklogin/'),
+                line('203.0.113.13','POST /memberlogin/chklogin/',old=True),
+                line('203.0.113.14','POST /login/'),
+                line('203.0.113.14','POST /login/chklogin/'),
+                line('203.0.113.15','POST /login/chklogin/',302),
+                line('203.0.113.16','GET /login/'),
             ]))
             helper=root/'site-scan.php'
             helper.write_text(source.replace("const VHOSTS   = '/var/www/vhosts/';", f"const VHOSTS   = '{root}/';"))
             data=json.loads(subprocess.check_output([shutil.which('php'),str(helper),'logsec','site.example'],text=True))
-            self.assertEqual(2,data['visitors_24h'])
-            self.assertEqual(2,data['failed_logins'])
+            self.assertEqual(4,data['visitors_24h'])
+            self.assertEqual(6,data['failed_logins'])
             self.assertEqual(1,data['comment_attempts'])
-            self.assertEqual(10,data['total_requests'])
-            self.assertEqual(3,data['login_redirects'])
-            self.assertEqual(4,data['login_ips'])
-            self.assertEqual(1,data['unique_ips'])
+            self.assertEqual(18,data['total_requests'])
+            self.assertEqual(5,data['login_redirects'])
+            self.assertEqual(8,data['login_ips'])
+            self.assertEqual(3,data['unique_ips'])
 
 if __name__=='__main__':
     unittest.main()

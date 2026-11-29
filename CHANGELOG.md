@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.22.3 — 2026-11-29
+- **Scan Monitor:** IP-to-country lookups (ipwho.is) now appear in the Scan Monitor as a first-priority item at the top of the active queue, with a teal accent. While lookups are running, the item shows the number of IPs being resolved and the current IP. When all are done it collapses to a single "X addresses resolved" line and expires after 30 seconds. The Scan Monitor button pulses while geo lookups are in flight.
+
 ## 2.22.2 — 2026-11-29
 - **Date formatting:** all dates throughout the UI now use the browser's own locale instead of a hardcoded Dutch format. Added shared `fmtDT(ts)` and `fmtD(ts)` helpers; `last_scan_ts` (raw Unix timestamp) added to VT API response so JS can format it.
 - **IP-to-country lookup:** now always enabled — the country flag and code appear next to every admin IP address in logins, access logs, the Stream audit log and site history without any setting toggle. The *Show country for admin IP addresses* checkbox has been removed from Settings.

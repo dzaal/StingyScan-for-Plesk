@@ -353,6 +353,9 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-q-kind.srv{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}
 .vt-q-kind.fs{background:#fef3c7;border-color:#fcd34d;color:#92400e}
 .vt-q-kind.pw{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
+/* Geo IP lookups — teal accent, first-priority */
+.vt-q-item.vt-q-geo.running{border-left-color:#0891b2;background:#ecfeff}
+.vt-q-kind.geo{background:#cffafe;border-color:#a5f3fc;color:#0e7490}
 .vt-q-item.vt-q-pw.running,.vt-q-item.vt-q-pw.queued{border-left-color:#dc2626;background:#fff5f5}
 .vt-q-icon{width:26px;text-align:center;flex-shrink:0;font-weight:700;font-size:12px;color:var(--muted)}
 .vt-q-icon.ok{color:var(--green)}.vt-q-icon.bad{color:var(--red)}
@@ -3507,7 +3510,7 @@ function vtSyncQueueBtn(){
   if(!btn) return;
   if(!queueDismissed){ btn.classList.remove('active'); return; }
   const busy=pumpRunning&&(pumpCurrent||scanQueue.length);
-  const anyActive=jobs.length||fsJobs.length||pwJobs.length||busy||serverQueue.length;
+  const anyActive=jobs.length||fsJobs.length||pwJobs.length||busy||serverQueue.length||geoJobs.some(j=>j.state==='running');
   btn.classList.toggle('active',true);
   // Show pulsing dot when scans are running in the background
   let dot=btn.querySelector('.vt-dot');
@@ -3612,6 +3615,29 @@ function serverJobHTML(domain){
     +'<span class="vt-q-kind srv">Server</span></div>'
     +'<div class="vt-q-msg">Waiting on the server — '+when+'</div></div>'
     +'<div class="vt-q-right">'+'<button type="button" class="vt-row-btn vt-q-skip" data-d="'+vtEsc(domain)+'" title="Take this entry out of the queue" onclick="event.stopPropagation();vtQSkipSrv(this.dataset.d)">Skip</button>'+'</div></div>';
+}
+
+// ── Geo IP lookup jobs in the Scan Monitor (first priority) ───────────────
+let geoJobs=[], geoSeq=0;
+function geoJobHTML(){
+  const active=geoJobs.filter(j=>j.state==='running');
+  const done=geoJobs.filter(j=>j.state!=='running');
+  if(!active.length&&!done.length) return '';
+  if(active.length){
+    const n=active.length;
+    return '<div class="vt-q-item vt-q-geo running">'
+      +'<div class="vt-q-icon"><span class="vt-spin"></span></div>'
+      +'<div class="vt-q-main"><div class="vt-q-dom">IP-to-country lookups<span class="vt-q-kind geo">Geo IP</span></div>'
+      +'<div class="vt-q-msg">Resolving '+n+' IP address'+(n===1?'':'es')+' via ipwho.is'
+      +(active[0]?' — '+vtEsc(active[0].ip):'')+'</div></div>'
+      +'<div class="vt-q-right">'+(done.length?done.length+' done':'')+'</div></div>';
+  }
+  const resolved=done.filter(j=>j.result).length, failed=done.filter(j=>j.state==='failed').length;
+  return '<div class="vt-q-item vt-q-geo done">'
+    +'<div class="vt-q-icon ok">✓</div>'
+    +'<div class="vt-q-main"><div class="vt-q-dom">IP-to-country lookups<span class="vt-q-kind geo">Geo IP</span></div>'
+    +'<div class="vt-q-msg">'+resolved+' IP address'+(resolved===1?'':'es')+' resolved'+(failed?' · '+failed+' failed':'')+'</div></div>'
+    +'<div class="vt-q-right"></div></div>';
 }
 
 // ── File-scanner jobs in the Scan Monitor ──────────────────────
@@ -3720,7 +3746,10 @@ function renderQueue(){
   const box=document.getElementById('vt-queue');
   if(!box) return;
   const pumpBusy=pumpRunning&&(pumpCurrent||scanQueue.length);
-  if(!jobs.length&&!fsJobs.length&&!pwJobs.length&&!pumpBusy&&!serverQueue.length){box.style.display='none';vtSyncQueueBtn();return;}
+  // Expire geo done items older than 30s
+  const geoCutoff=Date.now()-30000;
+  geoJobs=geoJobs.filter(j=>j.state==='running'||j.endedAt>geoCutoff);
+  if(!jobs.length&&!fsJobs.length&&!pwJobs.length&&!pumpBusy&&!serverQueue.length&&!geoJobs.length){box.style.display='none';vtSyncQueueBtn();return;}
   if(queueDismissed){vtSyncQueueBtn();return;}
   box.style.display='block';
   applyQueueCollapse();
@@ -3734,15 +3763,18 @@ function renderQueue(){
   const fsDone=fsJobs.filter(j=>j.state==='done'||j.state==='failed').sort((a,b)=>b.endedAt-a.endedAt);
   const pwActive=pwJobs.filter(j=>!j.endedAt);
   const pwDone=pwJobs.filter(j=>j.endedAt);
+  const geoActive=geoJobs.filter(j=>j.state==='running');
+  const geoDone=geoJobs.filter(j=>j.state!=='running');
   const allFinished=[...finished,...fsDone,...pwDone].sort((a,b)=>b.endedAt-a.endedAt).slice(0,8);
   // Server-queue: domains pushed to server but not in any active in-browser job
   const inBrowserDomains=new Set([...jobs.filter(j=>ACTIVE.has(j.state)).map(j=>j.domain),...(pumpCurrent?[pumpCurrent]:[])]);
   const srvItems=serverQueue.filter(d=>!inBrowserDomains.has(d)).sort((a,b)=>srvBusy(b)-srvBusy(a)); // the one the server checks now first
   const srvRunning=srvItems.filter(srvBusy).length, srvWaiting=srvItems.length-srvRunning;
-  const hasActive=pumpCurrent||running.length||waiting.length||fsActive.length||srvItems.length||pwActive.length;
+  const hasActive=pumpCurrent||running.length||waiting.length||fsActive.length||srvItems.length||pwActive.length||geoActive.length;
 
-  // Active queue first, then a divider, then recently completed
+  // Geo IP first (first priority), then other active items, then completed
   let html='';
+  if(geoActive.length||geoDone.length) html+=geoJobHTML();
   if(pumpCurrent) html+=liveHTML(pumpCurrent);
   running.forEach(j=>{ html+=jobHTML(j); });
   fsActive.forEach(j=>{ html+=fsJobHTML(j); });
@@ -3773,6 +3805,7 @@ function renderQueue(){
   const left=waiting.length+scanQueue.length;
   const parts=[];
   const checking=running.length+fsActive.length+pwActive.length+(pumpCurrent?1:0)+srvRunning;
+  if(geoActive.length) parts.push(geoActive.length+' geo IP lookup'+(geoActive.length===1?'':'s'));
   if(checking) parts.push('checking '+checking);
   if(left+srvWaiting) parts.push((left+srvWaiting)+' queued'+(srvWaiting?' ('+(left?srvWaiting+' ':'')+'on server)':''));
   if(allFinished.length) parts.push(allFinished.length+' done');
@@ -5098,10 +5131,16 @@ async function vtGeoIp(ip){
   if(/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)) return null;
   if(ip in geoCache) return geoCache[ip];
   geoCache[ip]=null;
+  const job={id:++geoSeq,ip,state:'running',startedAt:Date.now(),endedAt:null,result:null};
+  geoJobs.push(job);
+  renderQueue();
   try{
     const r=await fetch('https://ipwho.is/'+encodeURIComponent(ip)).then(r=>r.json());
-    if(r.success&&r.country_code) geoCache[ip]={cc:r.country_code,name:r.country};
-  }catch(e){}
+    if(r.success&&r.country_code){ const geo={cc:r.country_code,name:r.country}; geoCache[ip]=geo; job.result=geo; }
+    job.state='done';
+  }catch(e){ job.state='failed'; }
+  job.endedAt=Date.now();
+  renderQueue();
   return geoCache[ip];
 }
 function vtGeoFlag(cc){

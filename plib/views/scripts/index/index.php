@@ -589,7 +589,8 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-meter-wrap{display:flex;flex-direction:column;align-items:center;background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:6px 8px 4px}
 .vt-ls-meter-wrap svg{display:block;width:100%;max-width:190px}
 .vt-ls-meter-sub{font-size:10px;color:var(--muted);margin-top:2px;text-align:center}
-.vt-ls-meters{display:flex;flex-direction:column;gap:8px}
+.vt-ls-meters{display:flex;flex-direction:column;gap:8px;grid-column:3;grid-row:1 / span 2}
+@media(max-width:700px){.vt-ls-meters{grid-column:1 / -1;grid-row:auto;flex-direction:row}.vt-ls-meters>*{flex:1;min-width:0}}
 .vt-ls-val{font-size:22px;font-weight:700;line-height:1;margin-bottom:4px}
 .vt-ls-val.bad{color:var(--red)}
 .vt-ls-label{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px}
@@ -1368,7 +1369,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       </div>
     </div>
 
-    <div class="vt-card" id="vt-gsb-card" style="display:none" data-toc="Google Safe Browsing">
+    <div class="vt-card" id="vt-gsb-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="Google Safe Browsing">
       <div class="vt-settings-title"><h3>Google Safe Browsing</h3><span class="hint">Official Google API &middot; optional</span></div>
       <div class="vt-provider-list" style="margin-top:0">
         <div class="vt-provider vt-svc google" style="margin-top:0">
@@ -1396,7 +1397,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       </div>
     </div>
 
-    <div class="vt-card vt-settings-experimental" id="vt-av-card" style="display:none" data-toc="AVG &amp; Avast">
+    <div class="vt-card vt-settings-experimental" id="vt-av-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="AVG &amp; Avast">
       <div class="vt-settings-title"><h3>External reputation checks</h3><span class="vt-experimental-tag">Experimental</span></div>
       <p class="hint">Optional direct checks with AVG and Avast. Checks run when opening site details and after a rescan. Off by default.</p>
       <div class="vt-why-note" style="margin-top:6px"><strong>Experimental, undocumented endpoints.</strong> AVG and Avast do not offer a public API for these checks: Stingy Scanner asks the same reputation service their browser protection uses. That service is not documented or supported by Gen Digital, so it may change, give different answers, limit requests or stop working at any time, without notice. Use the results as a hint, not as proof; VirusTotal (which also includes AVG and Avast) stays the main source.</div>
@@ -2581,6 +2582,7 @@ function updateRow(domain,data){
   if(!row){renderTable();return;}
   document.getElementById('vtfs-'+rid(domain))?.remove();
   row.outerHTML=rowHTML(domain,data);
+  vtGeoFill(document.getElementById('vtfs-'+rid(domain)));
   vtApplyFilter();
 }
 
@@ -3944,6 +3946,8 @@ window.vtTestNotify=async function(){
 };
 let savedWpOnly=false;
 function loadSettingsForm(cfg){
+  document.getElementById('vt-av-card').style.display=scIsAdmin?'':'none';
+  document.getElementById('vt-gsb-card').style.display=scIsAdmin?'':'none';
   const keyInput=document.getElementById('vt-s-apikey');
   const kd=document.getElementById('vt-key-display');
   if(cfg.api_key_readable){
@@ -3995,9 +3999,7 @@ function loadSettingsForm(cfg){
   if(cfg.clean_ttl_days)    document.getElementById('vt-s-clean-ttl').value=cfg.clean_ttl_days;
   if(cfg.infected_ttl_days) document.getElementById('vt-s-inf-ttl').value  =cfg.infected_ttl_days;
   checkRates=cfg.check_rates||{};
-  vtRenderScanners(cfg.scanners||[],cfg.role==='admin');
-  document.getElementById('vt-av-card').style.display=cfg.role==='admin'?'':'none';
-  document.getElementById('vt-gsb-card').style.display=cfg.role==='admin'?'':'none';
+  vtRenderScanners(cfg.scanners||[],scIsAdmin);
   document.querySelectorAll('input[name=vt-av]').forEach(r=>r.checked=(cfg.avast_products||[]).includes(+r.value));
   for(const id of [146,147]) vtSet('vt-av-calls-'+id,(cfg.avast_calls||{})[id]??0);
   // Green check when a key is accepted and in use, red cross with the reason when not
@@ -4033,7 +4035,7 @@ function loadSettingsForm(cfg){
     const mb=b=>(b/1048576).toFixed(b<104858?2:1)+' MB';
     vtSet('vt-lr-info','Now: '+lr.logs+' log'+(lr.logs===1?'':'s')+' ('+mb(lr.logs_bytes)+'), '+lr.old+' old cop'+(lr.old===1?'y':'ies')+' ('+mb(lr.old_bytes)+').');
   }
-  document.querySelectorAll('[data-check-rate]').forEach(input=>{input.value=cfg.check_rates?.[input.dataset.checkRate]||2;input.disabled=cfg.role!=='admin';});
+  document.querySelectorAll('[data-check-rate]').forEach(input=>{input.value=cfg.check_rates?.[input.dataset.checkRate]||2;input.disabled=!scIsAdmin;});
   vtBuildToc();
 }
 
@@ -4134,10 +4136,10 @@ window.vtQDeleteAll=async function(){
 };
 
 // ── File scanners on/off (server-wide, administrator) ─────────
-let scIsAdmin=false, checkRates={};
+const scIsAdmin=<?= json_encode((bool)$this->isAdmin) ?>;
+let checkRates={};
 // One scan engine only (see VtScanEngine): ClamAV when installed, else Maldet when "Maldet enabled" is on.
 function vtRenderScanners(sc,isAdmin){
-  scIsAdmin=isAdmin;
   const el=document.getElementById('vt-sc-list');
   document.getElementById('vt-sc-detect').style.display=isAdmin?'':'none';
   if(!sc||!sc.engines||sc.failed){el.innerHTML='<span class="hint">Could not ask the server which scanners are installed.</span>';return;}
@@ -4213,7 +4215,7 @@ window.vtToggleScanner=async function(id,on){
   const res=await fetch(BASE+'?action=save-scanner',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},
     body:new URLSearchParams({scanner:id,enabled:on?'true':'false'})}).then(r=>r.json()).catch(()=>({error:'Network error'}));
   if(res.ok){vtApplyScanners(res.scanners);vtScMsg(true,'Saved');}
-  else{vtScMsg(false,res.error||'Could not save');const cfg=await vtFetch('?action=get-settings').catch(()=>({}));vtRenderScanners(cfg.scanners||[],cfg.role==='admin');}
+  else{vtScMsg(false,res.error||'Could not save');const cfg=await vtFetch('?action=get-settings').catch(()=>({}));vtRenderScanners(cfg.scanners||[],scIsAdmin);}
 };
 window.vtDetectScanners=async function(){
   const b=document.getElementById('vt-sc-detect');b.disabled=true;b.textContent='Detecting…';
@@ -5178,7 +5180,7 @@ function vtWhyRowHTML(domain,st){
     +'<div id="vtsh-'+rid(domain)+'">'+vtSiteHistHTML(domain)+'</div>'
     +'</details>';
   const rid2=rid(domain);
-  h+='<details class="vt-collapsible" ontoggle="vtLogSecToggle(this,\''+e+'\')">'
+  h+='<details class="vt-collapsible"'+(logSecOpen[domain]!==false?' open':'')+' ontoggle="vtLogSecToggle(this,\''+e+'\')">'
     +'<summary>Access log security scan'
     +' <span style="font-weight:400;color:var(--muted)" id="vtls-sum-'+rid2+'"></span>'
     +'</summary>'
@@ -5200,6 +5202,7 @@ window.vtWhyClick=function(domain){
   if(fsOpen[domain]==='vt'){vtFsClose(domain);return;}
   fsOpen[domain]='vt'; vtFsRefresh(domain); vtLoadSiteHist(domain); vtAvastLive(domain); vtGsbLive(domain); vtFaLoad(domain);
   if(scIsAdmin) vtWpUsersLoad(domain);
+  if(logSecOpen[domain]!==false) vtLogSecToggle({open:true},domain);
 };
 window.vtLoadSiteHist=async function(domain){
   const r=await vtFetch('?action=site-history&domain='+encodeURIComponent(domain)).catch(()=>null);
@@ -5212,12 +5215,13 @@ let avChecking={};
 /** Google Safe Browsing as its own vendor row in the details: official API, checked live and every night */
 let gsbChecking={};
 // ── Access log security stats (logsec) ───────────────────────────────────
-const logSecData={};
-function vtLsMeter(failed,total,gaugeLabel='failed logins / total',meterSub=null){
+const logSecData={}, logSecOpen={};
+function vtLsMeter(failed,total,gaugeLabel='failed logins / total',meterSub=null,alert=false){
+  failed=Number(failed)||0; total=Number(total)||0;
   const uid='mg'+(Math.random()*1e6|0);
   const rawPct=total>0?failed/total*100:0;
   const scale=25; // gauge max %
-  const pct=Math.min(rawPct,scale);
+  const pct=Math.min(Math.max(rawPct,alert?8:0),scale);
   const cx=100,cy=103,ro=78,ri=56;
   const f=n=>n.toFixed(2);
   // angle: 0%→180°, scale%→0°
@@ -5236,8 +5240,8 @@ function vtLsMeter(failed,total,gaugeLabel='failed logins / total',meterSub=null
   const[ntx,nty]=pt(69,needleAng);
   const[nb1x,nb1y]=pt(9,needleAng+90);
   const[nb2x,nb2y]=pt(9,needleAng-90);
-  const nCol=rawPct>=8?'#f87171':rawPct>=2?'#fbbf24':'#4ade80';
-  const nColDark=rawPct>=8?'#991b1b':rawPct>=2?'#92400e':'#166534';
+  const nCol=(rawPct>=8||alert)?'#f87171':rawPct>=2?'#fbbf24':'#4ade80';
+  const nColDark=(rawPct>=8||alert)?'#991b1b':rawPct>=2?'#92400e':'#166534';
   // ticks
   let ticks='';
   for(let p=0;p<=scale;p++){
@@ -5253,17 +5257,17 @@ function vtLsMeter(failed,total,gaugeLabel='failed logins / total',meterSub=null
   }
   const dispPct=rawPct.toFixed(2);
   const sub=meterSub!=null?meterSub:`${(failed).toLocaleString?failed.toLocaleString():failed} failed / ${(total).toLocaleString?total.toLocaleString():total} requests`;
-  return `<div class="vt-ls-meter-wrap"><svg viewBox="0 0 200 118" xmlns="http://www.w3.org/2000/svg">`
+  return `<div class="vt-ls-meter-wrap"><svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">`
     // face
     +`<defs><radialGradient id="${uid}bg" cx="50%" cy="80%" r="80%"><stop offset="0%" stop-color="#2e2e2e"/><stop offset="100%" stop-color="#161616"/></radialGradient>`
     +`<linearGradient id="${uid}bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#666"/><stop offset="100%" stop-color="#333"/></linearGradient>`
     +`<filter id="${uid}ns"><feDropShadow dx="0" dy="1" stdDeviation="2.5" flood-color="#000" flood-opacity="0.8"/></filter></defs>`
     // bezel ring
-    +`<rect x="0" y="0" width="200" height="118" rx="10" fill="url(#${uid}bezel)"/>`
+    +`<rect x="0" y="0" width="200" height="140" rx="10" fill="url(#${uid}bezel)"/>`
     // face inset
-    +`<rect x="2" y="2" width="196" height="114" rx="8" fill="url(#${uid}bg)" stroke="#222" stroke-width="1"/>`
+    +`<rect x="2" y="2" width="196" height="136" rx="8" fill="url(#${uid}bg)" stroke="#222" stroke-width="1"/>`
     // inner bevel highlight
-    +`<rect x="3" y="3" width="194" height="112" rx="7" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`
+    +`<rect x="3" y="3" width="194" height="134" rx="7" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1"/>`
     // arc zones
     +`<path d="${sector(ro,ri,a0,a2)}" fill="#15803d"/>`
     +`<path d="${sector(ro,ri,a2,a8)}" fill="#b45309"/>`
@@ -5298,7 +5302,7 @@ function vtLogSecHTML(domain){
   const d=logSecData[domain];
   if(!d) return '<span class="hint">Open to scan the access log for the last 24 hours…</span>';
   if(d==='loading') return '<span class="hint"><span class="vt-spin"></span> Scanning access logs…</span>';
-  if(d.error) return '<span style="color:var(--red)">'+vtEsc(d.error)+'</span>';
+  if(d.error) return '<span style="color:var(--red)">'+vtEsc(d.error)+'</span> · <a onclick="vtLogSecRetry(\''+vtEsca(domain)+'\')">Retry</a>';
   const badLogin=d.failed_logins>0;
   let h='<div class="vt-ls-grid">';
   h+='<div class="vt-ls-metric">'
@@ -5318,13 +5322,19 @@ function vtLogSecHTML(domain){
     +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')
     +'</div>';
   h+='<div class="vt-ls-meters">';
-  if(d.total_requests!=null) h+=vtLsMeter(d.failed_logins,d.total_requests);
+  if(d.total_requests!=null) h+=vtLsMeter(d.failed_logins,d.total_requests,'login attempts / traffic',null,!!d.botnet_possible);
   if(d.comment_attempts!=null) h+=vtLsMeter(
     d.comment_attempts,d.total_requests,
     'comment attempts / total',
-    ((d.comment_total!=null?(d.comment_total.toLocaleString?d.comment_total.toLocaleString():d.comment_total):0))+'\u00a0Total in retained logs');
+    d.comment_attempts.toLocaleString()+' attempts in 24 hours');
   h+='</div>';
+  h+='<div class="vt-ls-metric"><div class="vt-ls-val">'+(d.comments_total??'—')+'</div>'
+    +'<div class="vt-ls-label">Total WordPress comments</div>'
+    +'<div class="hint">'+(d.comments_added_24h??'—')+' added in the last 24 hours · all moderation statuses, including spam and trash. '
+    +'Submission attempts can be blocked or rejected and do not necessarily create comments.</div>'
+    +(d.comments_note?'<div class="hint">'+vtEsc(d.comments_note)+'</div>':'')+'</div>';
   h+='</div>';
+  h+='<div class="hint">Gauges: amber from 2%, red from 8% of requests; a possible botnet also moves the login needle into red. These are review signals, not proof of an attack.</div>';
   h+='<div class="hint" style="margin-top:4px">Access logs of '+vtEsc(domain)+' · past 24 h: '
     +d.success_logins+' successful login redirect'+(d.success_logins===1?'':'s')+', '
     +d.unique_ips+' unique IP'+(d.unique_ips===1?'':'s')+' on login paths</div>';
@@ -5358,9 +5368,12 @@ function vtLogSecHTML(domain){
   }
   return h;
 }
+window.vtLogSecRetry=function(domain){ delete logSecData[domain]; vtLogSecToggle({open:true},domain); };
 window.vtLogSecToggle=async function(det,domain){
-  if(!det.open) return;
-  if(logSecData[domain]&&logSecData[domain]!=='loading') return;
+  if(det.isConnected===false) return;
+  logSecOpen[domain]=det.open;
+  if(!det.open||logSecData[domain]==='loading') return;
+  if(logSecData[domain]) return;
   logSecData[domain]='loading';
   const rid2=rid(domain);
   const el=document.getElementById('vtls-'+rid2);
@@ -5390,7 +5403,12 @@ function vtTrustBadge(ip){
   return '<span class="vt-trust warn" title="Not in the trusted IP list">not trusted</span>';
 }
 const geoCache={};
-async function vtGeoIp(ip){
+const geoPending={};
+function vtGeoIp(ip){
+  if(geoPending[ip]) return geoPending[ip];
+  return geoPending[ip]=vtGeoIpLookup(ip).finally(()=>{delete geoPending[ip];});
+}
+async function vtGeoIpLookup(ip){
   if(!geoLookup||!ip) return null;
   if(/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)) return null;
   if(ip in geoCache) return geoCache[ip];
@@ -5414,6 +5432,8 @@ function vtGeoFlag(cc){
 }
 function vtGeoSpan(ip){
   if(!geoLookup||!ip) return '';
+  const geo=geoCache[ip];
+  if(geo) return '<span class="vt-geoip" title="'+vtEsc(geo.name)+'"> '+vtGeoFlag(geo.cc)+' '+vtEsc(geo.name)+'</span>';
   return '<span class="vt-geoip" data-geoip="'+vtEsc(ip)+'"></span>';
 }
 async function vtGeoFill(root){
@@ -5422,7 +5442,7 @@ async function vtGeoFill(root){
   for(const span of spans){
     span.dataset.geoDone='1';
     const geo=await vtGeoIp(span.dataset.geoip);
-    if(geo) span.textContent=' '+vtGeoFlag(geo.cc)+' '+geo.cc;
+    if(geo) { span.textContent=' '+vtGeoFlag(geo.cc)+' '+geo.name; span.title=geo.name; }
   }
 }
 function vtGsbRow(domain){
@@ -5892,6 +5912,7 @@ window.vtHistToggle=function(el,domain){histOpen[domain]=el.open;};
 window.vtStepsToggle=function(el,domain){stepsOpen[domain]=el.open;};
 window.vtFsScanCollToggle=function(el,domain){fsScanCollOpen[domain]=el.open;};
 window.vtWpUsersToggle=function(el,domain){
+  if(el.isConnected===false) return;
   wpUsersOpen[domain]=el.open;
   if(el.open) vtWpUsersLoad(domain);
 };
@@ -5900,12 +5921,12 @@ function vtWpUsersRefresh(domain){
   // Auto-open the collapsible when suspicious users are found (first time only)
   const data=wpUsersData[domain];
   if(data&&data!=='loading'&&!data.error&&wpUsersOpen[domain]===undefined){
-    const nSus=(data.users||[]).filter(u=>u.flags?.length).length;
+    const nSus=(data.users||[]).filter(u=>!u.watch?.trusted&&wuSuspect(u)).length;
     if(nSus) wpUsersOpen[domain]=true;
   }
   if(fsOpen[domain]==='vt'){
     updateRow(domain,results[domain]||null);
-    const row=document.getElementById('vtr-'+rid(domain));
+    const row=document.getElementById('vtfs-'+rid(domain));
     if(row) vtGeoFill(row);
   }
 }
@@ -5920,7 +5941,8 @@ window.vtAdminClick=function(domain){
 };
 async function vtWpUsersLoad(domain,force){
   if(!scIsAdmin||extSet.has(domain)) return;
-  if(!force&&wpUsersData[domain]&&wpUsersData[domain]!=='loading') return;
+  if(wpUsersData[domain]==='loading') return;
+  if(!force&&wpUsersData[domain]) return;
   wpUsersData[domain]='loading'; vtWpUsersRefresh(domain);
   const r=await vtFetch('?action=wp-users&domain='+encodeURIComponent(domain)).catch(()=>null);
   wpUsersData[domain]=r||{error:'Request failed',users:[]};
@@ -5986,8 +6008,9 @@ function vtWpUserActHTML(domain,userId){
       const label=vtEsc(e.summary||e.action+' '+e.context);
       return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">'+icon+' '+label+'</div></div>';
     }).join('');
-  } else {
-    // Fallback: logins from session tokens
+  }
+  {
+    // Session IPs remain visible alongside the audit plugin's entries.
     h+='<div style="font-weight:600;margin-bottom:4px">Login sessions <span class="hint" style="font-weight:400">(WordPress session tokens — top 10 IPs)</span></div>';
     if(!d.logins||!d.logins.length){
       h+='<div class="hint" style="padding:3px 0">No active sessions recorded.</div>';
@@ -6047,13 +6070,13 @@ function vtWpUsersHTML(domain){
   if(!scIsAdmin||extSet.has(domain)) return '';
   const data=wpUsersData[domain];
   const e=vtEsca(domain);
-  const isOpen=!!wpUsersOpen[domain];
+  const isOpen=wpUsersOpen[domain]!==false;
 
   // Build the summary label
   let tail='';
   if(data==='loading') tail=' <span class="vt-spin" style="margin-left:4px"></span>';
   else if(data&&!data.error){
-    const users=data.users||[];
+    const users=(data.users||[]).filter(u=>!u.watch?.trusted);
     const nSus=users.filter(wuSuspect).length;
     if(nSus) tail=' · <span style="color:var(--red);font-weight:700">'+nSus+' to review</span>';
     else if(users.length) tail=' <span class="hint">· '+users.length+' admin'+(users.length===1?'':'s')+', no flags</span>';
@@ -6068,10 +6091,10 @@ function vtWpUsersHTML(domain){
   }else if(data.error){
     inner='<div class="vt-fs-note"><span style="color:var(--red)">'+vtEsc(data.error)+'</span>'+(data.disabled?'':' · <a onclick="vtWpUsersLoad(\''+e+'\',true)">Retry</a>')+'</div>';
   }else{
-    const users=data.users||[];
+    const users=(data.users||[]).filter(u=>!u.watch?.trusted);
     const isCmsOnly=!!(data.cms_only);
     if(!users.length){
-      inner+='<div class="vt-fs-note">No admin accounts found.</div>';
+      inner+='<div class="vt-fs-note">No untrusted admin accounts found. Trusted accounts are excluded using Settings.</div>';
     }else{
       const nSus=users.filter(wuSuspect).length;
       if(nSus) inner+='<div class="vt-fs-note" style="color:var(--red);font-weight:600">'+nSus+' account'+(nSus===1?'':'s')+' to review — hover a badge for the reason. Red = a breach; grey = only a hint.</div>';
@@ -6091,7 +6114,7 @@ function vtWpUsersHTML(domain){
           : '<span style="color:var(--green);font-size:11px">✓ clean</span>')
           +(w.trusted?' <span class="vt-wu-pill hintpill" title="This address is on the Trusted admin addresses list in Settings">trusted</span>':'')
           +(sinceTxt?'<div class="hint" style="font-size:11px;margin-top:2px">'+vtEsc(sinceTxt)+(w.via&&w.via!=='role administrator'?' · '+vtEsc(w.via):'')+'</div>':'');
-        const otherAdmin=users.find(x=>x.id!==u.id);
+        const otherAdmin=(data.users||[]).find(x=>x.id!==u.id);
         const delTitle=otherAdmin?'Posts and pages are reassigned to '+otherAdmin.login:'No other admin — posts will be unassigned. Consider resetting the password instead.';
         const actKey=domain+'|'+u.id, actIsOpen=!!wpUserActOpen[actKey];
         const isWp=!isCmsOnly&&u.id!==0;

@@ -88,6 +88,7 @@ class IndexController extends pm_Controller_Action
     {
         // Browser tab title; Plesk's own page header is hidden by the view (branded header instead)
         $this->view->pageTitle = 'Stingy Scanner';
+        $this->view->isAdmin = $this->role() === 'admin';
         // The server name the administrator uses (for e-mails and links; the machine's own name can differ)
         if ($this->role() === 'admin') VtServerName::remember((string)($_SERVER['HTTP_HOST'] ?? ''));
         $this->view->baseUrl   = pm_Context::getBaseUrl();
@@ -1440,6 +1441,21 @@ class IndexController extends pm_Controller_Action
         try {
             $res = pm_ApiCli::callSbin('site-scan', ['logsec', $domain], pm_ApiCli::RESULT_FULL);
             $j   = json_decode(trim((string)($res['stdout'] ?? '')), true) ?: [];
+            // Actual stored WordPress comments are separate from attempted HTTP submissions.
+            $j['comments_total'] = null;
+            $j['comments_added_24h'] = null;
+            try {
+                ['pdo' => $pdo, 'db' => $db, 'prefix' => $prefix] = self::getWpInstall($domain);
+                $stmt = $pdo->prepare("SELECT COUNT(*) AS total,
+                    COALESCE(SUM(comment_date_gmt >= ? AND comment_date_gmt <= ?), 0) AS added
+                    FROM `$db`.`{$prefix}comments` WHERE comment_type IN ('', 'comment')");
+                $stmt->execute([gmdate('Y-m-d H:i:s', time() - 86400), gmdate('Y-m-d H:i:s')]);
+                $counts = $stmt->fetch(\PDO::FETCH_ASSOC);
+                $j['comments_total'] = (int)$counts['total'];
+                $j['comments_added_24h'] = (int)$counts['added'];
+            } catch (\Throwable $e) {
+                $j['comments_note'] = 'Stored WordPress comment counts unavailable';
+            }
             $this->respond($j);
         } catch (\Throwable $e) {
             $this->respond(['error' => 'Could not read the access logs']);
@@ -2194,6 +2210,11 @@ class IndexController extends pm_Controller_Action
             }
             unset($user);
         }
+
+        foreach ($users as &$user) {
+            $user['watch']['trusted'] = VtAdminWatch::isTrusted($user['email']);
+        }
+        unset($user);
 
         // XposedOrNot: check each admin email for data breaches (free, no key required)
         foreach ($users as &$user) {

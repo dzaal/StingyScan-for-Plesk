@@ -3,6 +3,13 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.10 — 2026-11-29
+- Restore WordPress admin accounts and external scanner settings (Google Safe Browsing, AVG and Avast) using the authenticated server role, independently of scanner detection and settings loading.
+- Open admin accounts and access-log security details with the site; preserve their state across refreshes and prevent duplicate in-flight requests. Exclude trusted admin addresses from the account list.
+- Keep login-session IPs visible alongside Stream activity and restore country names after details refreshes (when IP country lookup is enabled).
+- Show both classic needle gauges on the right without clipping their values; flag possible distributed login attacks even when the share of all traffic is small.
+- Show actual stored WordPress comment totals and comments added in the last 24 hours separately from attempted submissions in access logs. Include spam and trash; exclude pingbacks and trackbacks.
+
 ## 2.23.9 — 2026-11-29
 - **Dr.Web and Sophos scanners:** Revisium / AI-Bolit replaced with two new independent file scanners. Dr.Web (Plesk Premium Antivirus for Servers) and Sophos Anti-Virus are auto-detected, shown in Settings → File scanners with enable/disable toggles, and appear as scan buttons in every site's details when installed and enabled. Both run *alongside* ClamAV/Maldet.
 - **Fix scanner buttons:** clicking a file scanner button (ClamAV, Dr.Web, Sophos, Imunify) now correctly opens the scan result panel and shows the loading bar. The 2.23.6 "keep details open" change was reverted as it prevented the scanner panel from displaying.

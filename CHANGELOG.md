@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.3 — 2026-11-29
+- **Access log security scan — total requests:** a third metric card now shows the total number of requests in the past 24 hours alongside failed logins and botnet indicator. The card shows the percentage of requests that were a failed login attempt (e.g. "0.03% of requests were a failed login attempt (5 of 15,432)").
+
 ## 2.23.2 — 2026-11-29
 - **WordPress admin → Login sessions:** the "Recent logins (active sessions)" fallback (shown when the Stream plugin is not installed) now groups sessions by IP address and displays the top 10 most frequent source IPs as a table (IP + country flag + trust badge + last login time + session count). The backend session limit was raised from 5 to 50 so there is enough data to aggregate. Country flags are filled in after the row re-renders.
 

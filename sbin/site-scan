@@ -452,7 +452,7 @@ if ($mode === 'logsec') {
     $loginRe = '#^POST (?:/wp-login\.php|/wp-json/wp/v2/users|/xmlrpc\.php|/administrator(?:/index\.php)?|/user/login|/index\.php/user/login|/index\.php\?option=com_users|/admin/login(?:\.php)?|/login(?:\.php)?)(?:[?/ "]|$)#i';
     // Username query-param pattern — catches scripts that PUT the username in the URL
     $userRe  = '/[?&](?:log|username|user_login|user|email|j_username)=([^&\s"<>]{1,64})/i';
-    $failed401 = 0; $loginAttempts = 0; $successLogins = 0;
+    $failed401 = 0; $loginAttempts = 0; $successLogins = 0; $totalRequests = 0;
     $ipCounts = []; // IP → failed-attempt count
     $userCounts = []; // username → attempt count
     $addUser = function (string $raw) use (&$userCounts): void {
@@ -468,6 +468,7 @@ if ($mode === 'logsec') {
             $ts  = gmmktime((int)$m[6],(int)$m[7],(int)$m[8],$mon[$m[4]]??1,(int)$m[3],(int)$m[5]);
             $off = (int)substr($m[9],1,2)*3600+(int)substr($m[9],3,2)*60; $ts -= $m[9][0]==='-'?-$off:$off;
             if ($ts < $since) continue;
+            $totalRequests++;
             $status = (int)$m[11]; $req = $m[10]; $ip = $m[1]; $authUser = $m[2];
             if ($status === 401) {
                 $failed401++;
@@ -495,7 +496,7 @@ if ($mode === 'logsec') {
     arsort($userCounts);
     $topUsers = array_map(fn($u) => ['user' => $u, 'count' => $userCounts[$u]], array_slice(array_keys($userCounts), 0, 10));
     out(['failed_logins' => $totalFailed, 'failed_401' => $failed401, 'login_attempts' => $loginAttempts,
-         'success_logins' => $successLogins, 'unique_ips' => $uniqueIps,
+         'success_logins' => $successLogins, 'unique_ips' => $uniqueIps, 'total_requests' => $totalRequests,
          'botnet_possible' => $botnet, 'botnet_trigger' => $trigger, 'since' => $since,
          'top_ips' => $topIps, 'top_users' => $topUsers]);
 }

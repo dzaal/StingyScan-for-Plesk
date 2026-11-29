@@ -576,8 +576,9 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-why-steps li{margin-bottom:5px}
 .vt-why-tbl td:first-child{font-family:inherit;font-weight:600}
 /* Access log security stats */
-.vt-ls-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-@media(max-width:600px){.vt-ls-grid{grid-template-columns:1fr}}
+.vt-ls-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:700px){.vt-ls-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:450px){.vt-ls-grid{grid-template-columns:1fr}}
 .vt-ls-metric{background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
 .vt-ls-val{font-size:22px;font-weight:700;line-height:1;margin-bottom:4px}
 .vt-ls-val.bad{color:var(--red)}
@@ -5200,6 +5201,15 @@ function vtLogSecHTML(domain){
     +(d.botnet_possible?'<strong>What triggered this: '+vtEsc(d.botnet_trigger)+'.</strong>':'')+'</div>'
     +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')
     +'</div>';
+  if(d.total_requests!=null){
+    const pct=d.total_requests>0?(d.failed_logins/d.total_requests*100).toFixed(2):'0.00';
+    const totalBad=d.failed_logins>0&&d.total_requests>0&&parseFloat(pct)>1;
+    h+='<div class="vt-ls-metric">'
+      +'<div class="vt-ls-val'+(totalBad?' bad':'')+'">'+d.total_requests.toLocaleString()+'</div>'
+      +'<div class="vt-ls-label">Total requests in 24h</div>'
+      +'<div class="hint">'+pct+'% of requests '+(d.failed_logins===1?'was':'were')+' a failed login attempt'+(d.failed_logins>0?' ('+d.failed_logins+' of '+d.total_requests.toLocaleString()+')')+'.</div>'
+      +'</div>';
+  }
   h+='</div>';
   h+='<div class="hint" style="margin-top:4px">Access logs of '+vtEsc(domain)+' · past 24 h: '
     +d.success_logins+' successful login redirect'+(d.success_logins===1?'':'s')+', '

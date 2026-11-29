@@ -310,5 +310,11 @@
   "Attempted usernames · Wordfence": "Gebruikte gebruikersnamen · Wordfence",
   "Retained failed-login records from Wordfence, separate from access-log estimates.": "Bewaarde mislukte inlogpogingen uit Wordfence, apart van schattingen uit accesslogs.",
   "Wordfence has no retained failed-login usernames for the last 24 hours.": "Wordfence heeft geen gebruikersnamen van mislukte inlogpogingen bewaard voor de afgelopen 24 uur.",
-  "Latest 2,000 Wordfence failures sampled; displayed counts may be incomplete.": "De laatste 2.000 Wordfence-fouten zijn bekeken; getoonde aantallen kunnen onvolledig zijn."
+  "Latest 2,000 Wordfence failures sampled; displayed counts may be incomplete.": "De laatste 2.000 Wordfence-fouten zijn bekeken; getoonde aantallen kunnen onvolledig zijn.",
+  "Email activity": "E-mailactiviteit",
+  "Mail activity unavailable: no readable supported Postfix log records.": "E-mailactiviteit niet beschikbaar: geen leesbare ondersteunde Postfix-logregels.",
+  "Messages queued using this sender domain": "Berichten in de wachtrij met dit afzenderdomein",
+  "Messages with an SMTP handoff recorded": "Berichten met vastgelegde SMTP-overdracht",
+  "Sender-domain counts can include mailboxes, not just this website. SMTP handoff does not prove inbox delivery. External mail services may leave no local record.": "Aantallen per afzenderdomein kunnen ook mailboxen omvatten. SMTP-overdracht bewijst geen aflevering in de inbox. Externe maildiensten laten mogelijk geen lokaal spoor achter.",
+  "Partial log coverage: these are minimum observed counts.": "Onvolledige logdekking: dit zijn minimaal waargenomen aantallen."
 }

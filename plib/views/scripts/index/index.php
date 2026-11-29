@@ -5465,7 +5465,17 @@ function vtLogSecHTML(domain){
     +vtI18n.literal('<div><dt>Login requests that redirected</dt><dd>')+count(redirects)+'</dd></div>'
     +vtI18n.literal('<div><dt>IP addresses on login paths</dt><dd>')+count(loginIps)+'</dd></div>'
     +vtI18n.literal('<div><dt>Estimated visitor IP addresses</dt><dd>')+count(d.visitors_24h)+'</dd></div></dl>'
-    +vtI18n.literal('<p class="hint">A login redirect does not prove a successful login or identify an administrator.</p></section></div>');
+    +vtI18n.literal('<p class="hint">A login redirect does not prove a successful login or identify an administrator.</p></section>');
+  const mail=d.mail_activity;
+  h+='<section class="vt-ls-card"><h4>'+vtEsc(vtI18n.text('Email activity'))+' <span class="vt-ls-period">'+vtEsc(vtI18n.text('Last 24 hours'))+'</span></h4>';
+  if(!mail?.available)h+='<p class="hint">'+vtEsc(vtI18n.text('Mail activity unavailable: no readable supported Postfix log records.'))+'</p>';
+  else{
+    const mailCount=n=>(mail.limited?'≥ ':'')+count(n);
+    h+='<div class="vt-ls-traffic"><div><b>'+mailCount(mail.queued)+'</b><span>'+vtEsc(vtI18n.text('Messages queued using this sender domain'))+'</span></div><div><b>'+mailCount(mail.smtp_handoffs)+'</b><span>'+vtEsc(vtI18n.text('Messages with an SMTP handoff recorded'))+'</span></div></div>'
+      +'<p class="hint">'+vtEsc(vtI18n.text('Sender-domain counts can include mailboxes, not just this website. SMTP handoff does not prove inbox delivery. External mail services may leave no local record.'))+'</p>';
+    if(mail.limited)h+='<p class="hint">'+vtEsc(vtI18n.text('Partial log coverage: these are minimum observed counts.'))+'</p>';
+  }
+  h+='</section></div>';
   return h;
 }
 window.vtLogSecRetry=function(domain){ delete logSecData[domain]; vtLogSecToggle({open:true},domain); };

@@ -310,5 +310,11 @@
   "Attempted usernames · Wordfence": "Nombres de usuario intentados · Wordfence",
   "Retained failed-login records from Wordfence, separate from access-log estimates.": "Intentos fallidos conservados por Wordfence, separados de las estimaciones de los registros de acceso.",
   "Wordfence has no retained failed-login usernames for the last 24 hours.": "Wordfence no conserva nombres de usuario de intentos fallidos de las últimas 24 horas.",
-  "Latest 2,000 Wordfence failures sampled; displayed counts may be incomplete.": "Se revisan los últimos 2000 fallos de Wordfence; los recuentos mostrados pueden estar incompletos."
+  "Latest 2,000 Wordfence failures sampled; displayed counts may be incomplete.": "Se revisan los últimos 2000 fallos de Wordfence; los recuentos mostrados pueden estar incompletos.",
+  "Email activity": "Actividad de correo",
+  "Mail activity unavailable: no readable supported Postfix log records.": "Actividad no disponible: no hay registros Postfix compatibles y legibles.",
+  "Messages queued using this sender domain": "Mensajes en cola con este dominio remitente",
+  "Messages with an SMTP handoff recorded": "Mensajes con transferencia SMTP registrada",
+  "Sender-domain counts can include mailboxes, not just this website. SMTP handoff does not prove inbox delivery. External mail services may leave no local record.": "Los recuentos pueden incluir buzones. Una transferencia SMTP no prueba la entrega en la bandeja de entrada. Los servicios externos pueden no dejar registro local.",
+  "Partial log coverage: these are minimum observed counts.": "Cobertura parcial: estos son recuentos mínimos observados."
 }

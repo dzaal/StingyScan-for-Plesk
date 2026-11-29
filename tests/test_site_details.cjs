@@ -61,7 +61,7 @@ h=t.fsScanCollHTML('widgets.example');assert.match(h,/data-scanner="clamav"/);as
 t.logSecData['spam.example']={failed_logins:0,comment_spam:{marked_spam_24h:3,suspected:1,checked:20,findings:[{id:4,date:'2026-11-29',reasons:['Many links'],excerpt:'<script>bad</script>'}]}};
 h=t.vtLogSecHTML('spam.example');assert.match(h,/Stored comment spam check/);assert.match(h,/3<\/strong> comments were marked as spam/);assert.match(h,/&lt;script&gt;bad/);assert.doesNotMatch(h,/<script>bad/);
 
-assert.equal((t.vtLogSecHTML('site.example').match(/<section class="vt-ls-card/g)||[]).length,3,'At most four wrapping widgets');
+assert.equal((t.vtLogSecHTML('site.example').match(/<section class="vt-ls-card/g)||[]).length,4,'At most four wrapping widgets');
 assert.ok(source.indexOf('id="vt-grp-reputation"')<source.indexOf('id="vt-gsb-card"'),'Google belongs to external reputation subsection');
 assert.doesNotMatch(source,/Alert: red|Warning: orange|Information: green/);
 t.scanners.push({id:'drweb',name:'Dr.Web',disabled:true,can_enable:true,message:'Installed, but switched off in Settings'});
@@ -104,3 +104,5 @@ h=t.vtLsMeter(38,100,'Partial');assert.match(h,/--needle-animation:vtLsEaseOutEl
 h=t.vtLsMeter(101,100,'Overflow');assert.match(h,/--needle-animation:vtLsEaseOutBounce/);assert.match(h,/--needle-end:225deg/);
 h=t.vtLsMeter(0,100,'Zero');assert.match(h,/--needle-animation:vtLsEaseOutElastic/);assert.match(h,/--needle-start:225deg/);assert.match(h,/--needle-end:-45deg/);
 assert.match(source,/60%\{transform:rotate\(var\(--needle-end\)\)/);assert.match(source,/needle-end\) - 6\.666667deg/);
+t.logSecData['mail.example']={failed_logins:0,mail_activity:{available:true,queued:7,smtp_handoffs:5,limited:true}};
+h=t.vtLogSecHTML('mail.example');assert.match(h,/Email activity/);assert.match(h,/≥ 7/);assert.match(h,/≥ 5/);assert.match(h,/minimum observed counts/);assert.match(h,/not just this website/);

@@ -649,13 +649,17 @@ if ($mode === 'logsec') {
     // Top usernames by attempt count
     arsort($userCounts);
     $topUsers = array_map(fn($u) => ['user' => $u, 'count' => $userCounts[$u]], array_slice(array_keys($userCounts), 0, 10));
+    $mailFile='/usr/local/psa/admin/plib/modules/stingyscan/library/VtMailActivity.php';
+    if(!is_file($mailFile))$mailFile=dirname(__DIR__).'/plib/library/VtMailActivity.php';
+    $mailActivity=['available'=>false];
+    if(is_file($mailFile)){require_once $mailFile;try{$mailActivity=VtMailActivity::inspect($host);}catch(Throwable $e){}}
     out(['failed_logins' => $totalFailed, 'failed_401' => $failed401, 'login_attempts' => $loginAttempts,
          'visitors_24h' => count($visitorIps), 'login_redirects' => $successLogins, 'login_ips' => count($loginIps),
          'success_logins' => $successLogins, // Legacy field name: redirects are NOT verified logins.
          'unique_ips' => $uniqueIps, 'total_requests' => $totalRequests,
          'botnet_possible' => $botnet, 'botnet_trigger' => $trigger, 'since' => $since,
          'comment_attempts' => $comment24h, 'comment_total' => $commentAll,
-         'top_ips' => $topIps, 'top_users' => $topUsers, 'ban_status' => $banStatus]);
+         'top_ips' => $topIps, 'top_users' => $topUsers, 'ban_status' => $banStatus, 'mail_activity'=>$mailActivity]);
 }
 if ($mode === 'cmsconfigs') {
     // Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel installs: their folder and database (read-only; passwords are never returned)

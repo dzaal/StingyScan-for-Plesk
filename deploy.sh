@@ -14,8 +14,8 @@ ZIP_FILE="$SCRIPT_DIR/$(bash "$SCRIPT_DIR/build.sh")"
 echo "→ Uploaden naar $SERVER..."
 scp -q "$ZIP_FILE" "$SERVER:/tmp/${EXT_ID}.zip"
 
-echo "→ Installeren als Plesk extension..."
-ssh "$SERVER" "plesk bin extension --install /tmp/${EXT_ID}.zip && rm /tmp/${EXT_ID}.zip"
+echo "→ Installeren/upgraden als Plesk extension..."
+ssh "$SERVER" "plesk bin extension --upgrade /tmp/${EXT_ID}.zip || plesk bin extension --install /tmp/${EXT_ID}.zip && rm /tmp/${EXT_ID}.zip"
 
 echo ""
 echo "✓ Geïnstalleerd!"

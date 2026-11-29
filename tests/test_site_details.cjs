@@ -1,6 +1,6 @@
 const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
 const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
-const html=source.replace(/<\?= json_encode\(\(bool\)\$this->isAdmin\) \?>/g,'true').replace(/<\?=[\s\S]*?\?>/g,'""');
+const html=source.replace(/<\?= json_encode\(\(bool\)\$this->isAdmin\) \?>/g,'true').replace(/<\?php[\s\S]*?\?>/g,'').replace(/<\?=[\s\S]*?\?>/g,'""');
 let script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 script=script.slice(0,script.indexOf('// Update discovery must survive'))+'window.test={fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML};})();';
 
@@ -8,7 +8,7 @@ function node(){return {style:{setProperty(){},removeProperty(){}},dataset:{},ch
 const ids=new Set([...source.matchAll(/id="([\w-]+)"/g)].map(m=>m[1]));
 const nodes=Object.fromEntries([...ids].map(id=>[id,node()]));
 let requestCount=0, resolveRequest;
-const ctx={console,window:null,document:{getElementById:id=>nodes[id]||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},documentElement:node(),body:node()},location:{pathname:'/',origin:'https://panel.example'},localStorage:{getItem(){return null},setItem(){}},navigator:{},URLSearchParams,Set,Map,Date,Math,Promise,JSON,setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},addEventListener(){},getComputedStyle(){return {display:'block'}},fetch:()=>{requestCount++;return new Promise(r=>{resolveRequest=r})}};
+const ctx={StingyI18n:require('../htdocs/js/i18n.js'),console,window:null,document:{getElementById:id=>nodes[id]||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},documentElement:node(),body:node()},location:{pathname:'/',origin:'https://panel.example'},localStorage:{getItem(){return null},setItem(){}},navigator:{},URLSearchParams,Set,Map,Date,Math,Promise,JSON,setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},addEventListener(){},getComputedStyle(){return {display:'block'}},fetch:()=>{requestCount++;return new Promise(r=>{resolveRequest=r})}};
 ctx.window=ctx;vm.createContext(ctx);vm.runInContext(script,ctx);
 const t=ctx.test;
 const admin={id:1,login:'suspect',email:'suspect@example.com',flags:[{code:'new_account',label:'New account',detail:'Recently created'}]};
@@ -18,7 +18,7 @@ assert.match(h,/WordPress admin accounts/);assert.match(h,/ open/);assert.match(
 t.wpUserAct['site.example|1']={stream:[{ts:1,action:'login',summary:'Signed in',ip:'198.51.100.7'}],logins:[{ts:1,ip:'203.0.113.1'}]};
 h=t.vtWpUserActHTML('site.example',1);assert.match(h,/Signed in/);assert.match(h,/203.0.113.1/);assert.match(h,/Saved WordPress sessions/);assert.match(h,/198.51.100.7/);assert.match(h,/vt-act-ip/);
 t.logSecData['site.example']={failed_logins:20,total_requests:1000,visitors_24h:100,comment_attempts:90,comments_total:321,comments_added_24h:12,success_logins:2,unique_ips:5,botnet_possible:true,botnet_trigger:'5 IPs made 20 failed attempts'};
-h=t.vtLogSecHTML('site.example');assert.equal((h.match(/class="vt-ls-meter-wrap"/g)||[]).length,2);assert.match(h,/321/);assert.match(h,/>12<\/div><div class="vt-ls-label">New WordPress comments/);assert.match(h,/High activity · investigate/);assert.match(h,/vt-ls-metric warn/);assert.match(h,/20 failed \/ 100 visitors/);assert.match(h,/12 new \(24h\) \/ 321 total/);assert.match(h,/20.0%/);assert.match(h,/vt-ls-overview/);assert.doesNotMatch(h,/successful login|Gauges: amber/);
+h=t.vtLogSecHTML('site.example');assert.equal((h.match(/class="vt-ls-meter-wrap"/g)||[]).length,2);assert.match(h,/321/);assert.match(h,/>12<\/div><strong>New comments/);assert.match(h,/High activity · investigate/);assert.match(h,/vt-ls-card danger/);assert.match(h,/different IP addresses/);assert.match(h,/321 comments stored in total/);assert.match(h,/20.0%/);assert.match(h,/vt-ls-counts/);assert.doesNotMatch(h,/successful login redirects|Gauges: amber/);
 t.logSecData['site.example'].top_ips=[{ip:'2001:db8::1234',count:12}];h=t.vtLogSecHTML('site.example');assert.match(h,/Last 24h/);assert.match(h,/vt-ls-ipbox/);assert.match(h,/2001:db8::1234/);assert.match(h,/3.7%/);assert.match(h,/viewBox="0 0 220 220"/);assert.doesNotMatch(h,/NaN|undefined/);
 for(const [value,color,reading,rotation] of [[4,'#16a34a','4.0%',-34.2],[10,'#d97706','10.0%',-18],[25,'#dc2626','25.0%',22.5],[220,'#dc2626','220.0%',225]]){
  h=t.vtLsMeter(value,100,'login');assert.ok(h.includes('style="color:'+color+'"'));assert.ok(h.includes(reading));assert.ok(h.includes('rotate('+rotation.toFixed(2)+' 110 110)'));
@@ -50,4 +50,14 @@ t.scans['widgets.example']={clamav:{status:'done',infected:1,files:42,finished:1
 t.fsFull['widgets.example|clamav']={found:[{file:'bad<script>.php',signature:'Example.Test'}]};
 h=t.fsScanCollHTML('widgets.example');assert.match(h,/data-scanner="clamav"/);assert.match(h,/data-scanner="imunify"/);assert.match(h,/Example.Test/);assert.match(h,/bad&lt;script&gt;.php/);assert.match(h,/Provider unavailable/);assert.match(h,/Run all available scanners/);assert.doesNotMatch(h,/<tr class="vt-fs-row"/);
 t.logSecData['spam.example']={failed_logins:0,comment_spam:{marked_spam_24h:3,suspected:1,checked:20,findings:[{id:4,date:'2026-11-29',reasons:['Many links'],excerpt:'<script>bad</script>'}]}};
-h=t.vtLogSecHTML('spam.example');assert.match(h,/Stored comment spam check/);assert.match(h,/3<\/b>marked as spam/);assert.match(h,/&lt;script&gt;bad/);assert.doesNotMatch(h,/<script>bad/);
+h=t.vtLogSecHTML('spam.example');assert.match(h,/Stored comment spam check/);assert.match(h,/3<\/strong> comments were marked as spam/);assert.match(h,/&lt;script&gt;bad/);assert.doesNotMatch(h,/<script>bad/);
+
+assert.equal((t.vtLogSecHTML('site.example').match(/<section class="vt-ls-card/g)||[]).length,3,'At most four wrapping widgets');
+assert.ok(source.indexOf('id="vt-grp-reputation"')<source.indexOf('id="vt-gsb-card"'),'Google belongs to external reputation subsection');
+assert.doesNotMatch(source,/Alert: red|Warning: orange|Information: green/);
+t.scanners.push({id:'drweb',name:'Dr.Web',disabled:true,can_enable:true,message:'Installed, but switched off in Settings'});
+assert.match(t.fsScanCollHTML('widgets.example'),/Enable scanner/);
+if(process.env.STINGY_PREVIEW){
+ t.logSecData['preview.example']={failed_logins:166,unique_ips:150,login_ips:155,visitors_24h:900,comment_attempts:24,login_redirects:0,comments_added_24h:7,comments_total:112,botnet_possible:true,top_ips:[{ip:'2001:db8::1',count:30},{ip:'198.51.100.7',count:16}],comment_spam:{marked_spam_24h:3,suspected:2,checked:7,findings:[]}};
+ fs.writeFileSync('/private/tmp/stingy-final-preview.html','<!doctype html><html><meta charset="utf-8"><title>Security overview preview</title><style>'+source.match(/<style>([\s\S]*?)<\/style>/)[1]+'</style><body><div id="vt-wrap" style="padding:24px"><h2>Access log security scan</h2>'+t.vtLogSecHTML('preview.example')+'</div></body></html>');
+}

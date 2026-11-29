@@ -1,0 +1,277 @@
+# English|Dutch|German|French|Spanish
+Dashboard|Dashboard|Übersicht|Tableau de bord|Panel
+Tools|Hulpmiddelen|Werkzeuge|Outils|Herramientas
+Statistics|Statistieken|Statistik|Statistiques|Estadísticas
+Settings|Instellingen|Einstellungen|Paramètres|Configuración
+About|Over|Über|À propos|Acerca de
+Save settings|Instellingen opslaan|Einstellungen speichern|Enregistrer les paramètres|Guardar configuración
+Saved|Opgeslagen|Gespeichert|Enregistré|Guardado
+Save|Opslaan|Speichern|Enregistrer|Guardar
+Cancel|Annuleren|Abbrechen|Annuler|Cancelar
+Close|Sluiten|Schließen|Fermer|Cerrar
+Delete|Verwijderen|Löschen|Supprimer|Eliminar
+Remove|Verwijderen|Entfernen|Retirer|Quitar
+Add|Toevoegen|Hinzufügen|Ajouter|Añadir
+Edit|Bewerken|Bearbeiten|Modifier|Editar
+Refresh|Vernieuwen|Aktualisieren|Actualiser|Actualizar
+Retry|Opnieuw proberen|Erneut versuchen|Réessayer|Reintentar
+Try again|Opnieuw proberen|Erneut versuchen|Réessayer|Reintentar
+Search|Zoeken|Suchen|Rechercher|Buscar
+Reset|Herstellen|Zurücksetzen|Réinitialiser|Restablecer
+Clear|Wissen|Leeren|Effacer|Borrar
+Show|Tonen|Anzeigen|Afficher|Mostrar
+Hide|Verbergen|Ausblenden|Masquer|Ocultar
+Back|Terug|Zurück|Retour|Volver
+Next|Volgende|Weiter|Suivant|Siguiente
+Previous|Vorige|Zurück|Précédent|Anterior
+All|Alle|Alle|Tous|Todos
+None|Geen|Keine|Aucun|Ninguno
+Yes|Ja|Ja|Oui|Sí
+No|Nee|Nein|Non|No
+On|Aan|Ein|Activé|Activado
+Off|Uit|Aus|Désactivé|Desactivado
+Enabled|Ingeschakeld|Aktiviert|Activé|Activado
+Disabled|Uitgeschakeld|Deaktiviert|Désactivé|Desactivado
+Clean|Schoon|Unauffällig|Sain|Limpio
+Infected|Besmet|Infiziert|Infecté|Infectado
+Suspicious|Verdacht|Verdächtig|Suspect|Sospechoso
+Queued|In wachtrij|In Warteschlange|En attente|En cola
+Running|Bezig|Läuft|En cours|En ejecución
+Completed|Voltooid|Abgeschlossen|Terminé|Completado
+Failed|Mislukt|Fehlgeschlagen|Échec|Fallido
+Unchecked|Niet gecontroleerd|Nicht geprüft|Non vérifié|Sin comprobar
+Unknown|Onbekend|Unbekannt|Inconnu|Desconocido
+Error|Fout|Fehler|Erreur|Error
+Warning|Waarschuwing|Warnung|Avertissement|Advertencia
+Alert|Alarm|Alarm|Alerte|Alerta
+Information|Informatie|Information|Information|Información
+Test|Testen|Test|Tester|Probar
+Send|Verzenden|Senden|Envoyer|Enviar
+Details|Details|Details|Détails|Detalles
+Site|Website|Website|Site|Sitio
+Sites|Websites|Websites|Sites|Sitios
+Domain|Domein|Domain|Domaine|Dominio
+Customer|Klant|Kunde|Client|Cliente
+Status|Status|Status|État|Estado
+Score|Score|Bewertung|Score|Puntuación
+Last scan|Laatste scan|Letzter Scan|Dernière analyse|Último análisis
+Action|Actie|Aktion|Action|Acción
+Actions|Acties|Aktionen|Actions|Acciones
+Username|Gebruikersnaam|Benutzername|Identifiant|Usuario
+Email|E-mail|E-Mail|E-mail|Correo
+Since|Sinds|Seit|Depuis|Desde
+Flags (hover for detail)|Signalen (aanwijzen voor uitleg)|Hinweise (Details beim Zeigen)|Signaux (survoler pour les détails)|Señales (pase el cursor para ver detalles)
+IP address|IP-adres|IP-Adresse|Adresse IP|Dirección IP
+Country|Land|Land|Pays|País
+Date|Datum|Datum|Date|Fecha
+Time|Tijd|Zeit|Heure|Hora
+Attempts|Pogingen|Versuche|Tentatives|Intentos
+Logins|Aanmeldingen|Anmeldungen|Connexions|Accesos
+Sessions|Sessies|Sitzungen|Sessions|Sesiones
+Last recorded login|Laatst vastgelegde aanmelding|Letzte erfasste Anmeldung|Dernière connexion enregistrée|Último acceso registrado
+Saved WordPress sessions|Opgeslagen WordPress-sessies|Gespeicherte WordPress-Sitzungen|Sessions WordPress enregistrées|Sesiones de WordPress guardadas
+Recorded login history|Vastgelegde aanmeldgeschiedenis|Erfasster Anmeldeverlauf|Historique des connexions enregistré|Historial de accesos registrado
+Activity log|Activiteitenlog|Aktivitätsprotokoll|Journal d’activité|Registro de actividad
+Recent content activity|Recente inhoudsactiviteit|Letzte Inhaltsänderungen|Activité récente du contenu|Actividad reciente del contenido
+IP not recorded|IP-adres niet vastgelegd|IP-Adresse nicht erfasst|Adresse IP non enregistrée|IP no registrada
+Last 24 hours|Afgelopen 24 uur|Letzte 24 Stunden|Dernières 24 heures|Últimas 24 horas
+Last 24h|Afgelopen 24 uur|Letzte 24 Std.|Dernières 24 h|Últimas 24 h
+Past 24 hours|Afgelopen 24 uur|Letzte 24 Stunden|Dernières 24 heures|Últimas 24 horas
+Login activity|Aanmeldactiviteit|Anmeldeaktivität|Activité de connexion|Actividad de acceso
+WordPress comments|WordPress-reacties|WordPress-Kommentare|Commentaires WordPress|Comentarios de WordPress
+New comments|Nieuwe reacties|Neue Kommentare|Nouveaux commentaires|Comentarios nuevos
+Suspected failed login requests|Vermoedelijk mislukte aanmeldverzoeken|Vermutlich fehlgeschlagene Anmeldeanfragen|Demandes de connexion probablement échouées|Solicitudes de acceso posiblemente fallidas
+High activity · investigate|Veel activiteit · onderzoeken|Hohe Aktivität · untersuchen|Activité élevée · à examiner|Actividad alta · investigar
+Elevated activity · review|Verhoogde activiteit · controleren|Erhöhte Aktivität · prüfen|Activité accrue · à vérifier|Actividad elevada · revisar
+No elevated activity detected|Geen verhoogde activiteit vastgesteld|Keine erhöhte Aktivität erkannt|Aucune activité accrue détectée|No se detectó actividad elevada
+Activity comparison unavailable|Activiteit kan niet worden vergeleken|Aktivitätsvergleich nicht verfügbar|Comparaison d’activité indisponible|Comparación de actividad no disponible
+Review login requests, comment growth and the source IPs below. Activity alone does not confirm an attack.|Controleer de aanmeldverzoeken, de groei van reacties en de IP-adressen hieronder. Activiteit alleen bewijst geen aanval.|Prüfen Sie Anmeldeanfragen, neue Kommentare und die folgenden IP-Adressen. Aktivität allein bestätigt keinen Angriff.|Vérifiez les connexions, les nouveaux commentaires et les adresses IP ci-dessous. L’activité seule ne confirme pas une attaque.|Revise las solicitudes de acceso, los nuevos comentarios y las IP siguientes. La actividad por sí sola no confirma un ataque.
+Based on access-log signals and stored WordPress comments.|Gebaseerd op signalen in toegangslogs en opgeslagen WordPress-reacties.|Basierend auf Zugriffsprotokollen und gespeicherten WordPress-Kommentaren.|D’après les journaux d’accès et les commentaires WordPress enregistrés.|Basado en registros de acceso y comentarios de WordPress almacenados.
+These requests came from|Deze verzoeken kwamen van|Diese Anfragen kamen von|Ces demandes provenaient de|Estas solicitudes procedían de
+different IP addresses.|verschillende IP-adressen.|verschiedenen IP-Adressen.|adresses IP différentes.|direcciones IP diferentes.
+Access-log responses suggest a failed login. They do not confirm that a password was rejected.|De antwoorden in het toegangslog wijzen op een mislukte aanmelding. Ze bevestigen niet dat een wachtwoord is afgewezen.|Die Antworten im Zugriffsprotokoll deuten auf fehlgeschlagene Anmeldungen hin. Sie bestätigen keine Passwortablehnung.|Les réponses du journal suggèrent un échec de connexion, sans confirmer le rejet d’un mot de passe.|Las respuestas del registro sugieren accesos fallidos. No confirman que se haya rechazado una contraseña.
+Possible distributed login activity. Review the source IPs below.|Mogelijk verspreide aanmeldactiviteit. Controleer de IP-adressen hieronder.|Mögliche verteilte Anmeldeaktivität. Prüfen Sie die folgenden Quell-IP-Adressen.|Activité de connexion potentiellement distribuée. Vérifiez les IP ci-dessous.|Posible actividad de acceso distribuida. Revise las IP siguientes.
+No distributed login pattern was detected.|Geen verspreid aanmeldpatroon vastgesteld.|Kein verteiltes Anmeldemuster erkannt.|Aucun schéma de connexion distribué détecté.|No se detectó un patrón de acceso distribuido.
+comments stored in total|reacties in totaal opgeslagen|Kommentare insgesamt gespeichert|commentaires enregistrés au total|comentarios almacenados en total
+Stored comment spam check|Spamcontrole van opgeslagen reacties|Spamprüfung gespeicherter Kommentare|Vérification du spam dans les commentaires enregistrés|Revisión de spam en comentarios almacenados
+Stored comment spam check unavailable|Spamcontrole van opgeslagen reacties niet beschikbaar|Spamprüfung gespeicherter Kommentare nicht verfügbar|Vérification du spam indisponible|Revisión de spam no disponible
+comments were marked as spam by WordPress.|reacties zijn door WordPress als spam gemarkeerd.|Kommentare wurden von WordPress als Spam markiert.|commentaires ont été marqués comme spam par WordPress.|comentarios fueron marcados como spam por WordPress.
+other comments have content worth reviewing.|andere reacties bevatten inhoud die controle verdient.|weitere Kommentare sollten geprüft werden.|autres commentaires contiennent du contenu à vérifier.|otros comentarios contienen contenido que conviene revisar.
+Checked|Gecontroleerd|Geprüft|Vérifié|Comprobado
+recent comments|recente reacties|aktuelle Kommentare|commentaires récents|comentarios recientes
+(latest 500; more comments were not checked)|(laatste 500; overige reacties zijn niet gecontroleerd)|(die letzten 500; weitere Kommentare wurden nicht geprüft)|(les 500 derniers ; les autres n’ont pas été vérifiés)|(últimos 500; los demás no se comprobaron)
+Review signals are not a spam verdict. Nothing is changed.|Signalen voor controle zijn geen spamoordeel. Er wordt niets gewijzigd.|Prüfhinweise sind kein Spamurteil. Es wird nichts geändert.|Les signaux ne constituent pas un verdict de spam. Rien n’est modifié.|Las señales no son un veredicto de spam. No se modifica nada.
+Access log|Toegangslog|Zugriffsprotokoll|Journal d’accès|Registro de acceso
+Comment submission attempts|Pogingen om reacties te plaatsen|Versuche, Kommentare zu senden|Tentatives d’envoi de commentaires|Intentos de envío de comentarios
+Login requests that redirected|Aanmeldverzoeken met doorverwijzing|Anmeldeanfragen mit Weiterleitung|Demandes de connexion redirigées|Solicitudes de acceso redirigidas
+IP addresses on login paths|IP-adressen op aanmeldpaden|IP-Adressen auf Anmeldepfaden|Adresses IP sur les pages de connexion|Direcciones IP en rutas de acceso
+Estimated visitor IP addresses|Geschatte IP-adressen van bezoekers|Geschätzte Besucher-IP-Adressen|Adresses IP estimées des visiteurs|Direcciones IP estimadas de visitantes
+A login redirect does not prove a successful login or identify an administrator.|Een doorverwijzing bewijst geen geslaagde aanmelding en identificeert geen beheerder.|Eine Weiterleitung beweist keine erfolgreiche Anmeldung und identifiziert keinen Administrator.|Une redirection ne prouve pas une connexion réussie et n’identifie pas d’administrateur.|Una redirección no demuestra un acceso correcto ni identifica a un administrador.
+Failed logins / visitors|Mislukte aanmeldingen / bezoekers|Fehlgeschlagene Anmeldungen / Besucher|Échecs de connexion / visiteurs|Accesos fallidos / visitantes
+New comments / all comments|Nieuwe reacties / alle reacties|Neue Kommentare / alle Kommentare|Nouveaux commentaires / tous les commentaires|Comentarios nuevos / todos los comentarios
+No comparison data|Geen vergelijkingsgegevens|Keine Vergleichsdaten|Aucune donnée de comparaison|Sin datos para comparar
+High|Hoog|Hoch|Élevé|Alto
+Elevated|Verhoogd|Erhöht|Accru|Elevado
+Low|Laag|Niedrig|Faible|Bajo
+Attempted usernames|Geprobeerde gebruikersnamen|Versuchte Benutzernamen|Identifiants essayés|Nombres de usuario probados
+Check the files on the server|Bestanden op de server controleren|Dateien auf dem Server prüfen|Vérifier les fichiers du serveur|Comprobar archivos del servidor
+Run all available scanners|Alle beschikbare scanners uitvoeren|Alle verfügbaren Scanner ausführen|Exécuter tous les scanners disponibles|Ejecutar todos los escáneres disponibles
+Start scan|Scan starten|Scan starten|Lancer l’analyse|Iniciar análisis
+Scan again|Opnieuw scannen|Erneut scannen|Analyser à nouveau|Volver a analizar
+Refresh findings|Bevindingen vernieuwen|Ergebnisse aktualisieren|Actualiser les résultats|Actualizar resultados
+Enable scanner|Scanner inschakelen|Scanner aktivieren|Activer le scanner|Activar escáner
+Installed, but switched off in Settings|Geïnstalleerd, maar uitgeschakeld in Instellingen|Installiert, aber in den Einstellungen deaktiviert|Installé, mais désactivé dans les paramètres|Instalado, pero desactivado en Configuración
+Unavailable|Niet beschikbaar|Nicht verfügbar|Indisponible|No disponible
+No saved result.|Geen opgeslagen resultaat.|Kein gespeichertes Ergebnis.|Aucun résultat enregistré.|No hay resultados guardados.
+Start a scan to check this site’s files.|Start een scan om de bestanden van deze site te controleren.|Starten Sie einen Scan, um die Dateien dieser Website zu prüfen.|Lancez une analyse pour vérifier les fichiers de ce site.|Inicie un análisis para comprobar los archivos del sitio.
+Refresh to read this scanner’s existing findings.|Vernieuw om de bestaande bevindingen van deze scanner te lezen.|Aktualisieren Sie, um vorhandene Ergebnisse dieses Scanners zu lesen.|Actualisez pour lire les résultats existants de ce scanner.|Actualice para consultar los resultados existentes del escáner.
+You can leave this page; the scan keeps running.|U kunt deze pagina verlaten; de scan gaat door.|Sie können diese Seite verlassen; der Scan läuft weiter.|Vous pouvez quitter cette page ; l’analyse continue.|Puede salir de esta página; el análisis continúa.
+Loading the file list…|Bestandslijst laden…|Dateiliste wird geladen…|Chargement de la liste des fichiers…|Cargando la lista de archivos…
+no infected files|geen besmette bestanden|keine infizierten Dateien|aucun fichier infecté|ningún archivo infectado
+File|Bestand|Datei|Fichier|Archivo
+Signature|Signatuur|Signatur|Signature|Firma
+Quarantine|Quarantaine|Quarantäne|Quarantaine|Cuarentena
+Restore|Herstellen|Wiederherstellen|Restaurer|Restaurar
+Cleaned and quarantined files|Opgeschoonde bestanden en quarantaine|Bereinigte Dateien und Quarantäne|Fichiers nettoyés et mis en quarantaine|Archivos limpiados y en cuarentena
+Undo|Ongedaan maken|Rückgängig|Annuler|Deshacer
+Clean all with Imunify|Alles opschonen met Imunify|Alle mit Imunify bereinigen|Tout nettoyer avec Imunify|Limpiar todo con Imunify
+Quarantine all|Alles in quarantaine plaatsen|Alle in Quarantäne verschieben|Tout mettre en quarantaine|Poner todo en cuarentena
+WordPress admin accounts|WordPress-beheerdersaccounts|WordPress-Administratorkonten|Comptes administrateur WordPress|Cuentas de administrador de WordPress
+No untrusted admin accounts found. Trusted accounts are excluded using Settings.|Geen niet-vertrouwde beheerdersaccounts gevonden. Vertrouwde accounts zijn uitgesloten via Instellingen.|Keine nicht vertrauenswürdigen Administratorkonten gefunden. Vertrauenswürdige Konten sind in den Einstellungen ausgeschlossen.|Aucun compte administrateur non fiable trouvé. Les comptes de confiance sont exclus dans les paramètres.|No se encontraron cuentas de administrador no fiables. Las cuentas de confianza se excluyen en Configuración.
+Reset pwd|Wachtwoord herstellen|Passwort zurücksetzen|Réinitialiser le mot de passe|Restablecer contraseña
+Fix|Oplossen|Beheben|Corriger|Corregir
+Log|Logboek|Protokoll|Journal|Registro
+Loading activity…|Activiteit laden…|Aktivität wird geladen…|Chargement de l’activité…|Cargando actividad…
+Network error|Netwerkfout|Netzwerkfehler|Erreur réseau|Error de red
+Request failed|Verzoek mislukt|Anfrage fehlgeschlagen|Échec de la demande|Solicitud fallida
+Failed to load|Laden mislukt|Laden fehlgeschlagen|Échec du chargement|Error al cargar
+Could not save|Opslaan mislukt|Speichern fehlgeschlagen|Enregistrement impossible|No se pudo guardar
+Saved settings|Instellingen opgeslagen|Einstellungen gespeichert|Paramètres enregistrés|Configuración guardada
+Check for updates|Op updates controleren|Nach Updates suchen|Rechercher des mises à jour|Buscar actualizaciones
+Checking…|Controleren…|Wird geprüft…|Vérification…|Comprobando…
+Up to date|Actueel|Aktuell|À jour|Actualizado
+available|beschikbaar|verfügbar|disponible|disponible
+Install|Installeren|Installieren|Installer|Instalar
+release notes|versieopmerkingen|Versionshinweise|notes de version|notas de versión
+Scan Monitor|Scanmonitor|Scan-Monitor|Suivi des analyses|Monitor de análisis
+Rescan|Opnieuw scannen|Erneut scannen|Relancer l’analyse|Volver a analizar
+Rescan all|Alles opnieuw scannen|Alle erneut scannen|Tout réanalyser|Volver a analizar todo
+Scan|Scannen|Scannen|Analyser|Analizar
+Stop|Stoppen|Stoppen|Arrêter|Detener
+Pause|Pauzeren|Pausieren|Suspendre|Pausar
+Resume|Hervatten|Fortsetzen|Reprendre|Reanudar
+Clear finished|Voltooide wissen|Abgeschlossene entfernen|Effacer les analyses terminées|Borrar finalizados
+View log|Log bekijken|Protokoll anzeigen|Voir le journal|Ver registro
+Scan log|Scanlog|Scanprotokoll|Journal des analyses|Registro de análisis
+Search domain or customer|Zoek domein of klant|Domain oder Kunde suchen|Rechercher un domaine ou un client|Buscar dominio o cliente
+All loaded|Alles geladen|Alles geladen|Tout est chargé|Todo cargado
+Grouped|Gegroepeerd|Gruppiert|Groupé|Agrupado
+Sort|Sorteren|Sortieren|Trier|Ordenar
+Name|Naam|Name|Nom|Nombre
+Newest first|Nieuwste eerst|Neueste zuerst|Plus récent d’abord|Más recientes primero
+Oldest first|Oudste eerst|Älteste zuerst|Plus ancien d’abord|Más antiguos primero
+External|Extern|Extern|Externe|Externo
+External reputation services|Externe reputatiediensten|Externe Reputationsdienste|Services de réputation externes|Servicios externos de reputación
+AVG and Avast reputation checks|Reputatiecontroles van AVG en Avast|Reputationsprüfungen von AVG und Avast|Contrôles de réputation AVG et Avast|Comprobaciones de reputación de AVG y Avast
+Experimental|Experimenteel|Experimentell|Expérimental|Experimental
+Official Google API · optional|Officiële Google-API · optioneel|Offizielle Google-API · optional|API Google officielle · facultative|API oficial de Google · opcional
+API key|API-sleutel|API-Schlüssel|Clé API|Clave API
+no key stored|geen sleutel opgeslagen|kein Schlüssel gespeichert|aucune clé enregistrée|sin clave guardada
+calls today|aanroepen vandaag|Aufrufe heute|appels aujourd’hui|solicitudes hoy
+/ minute|/ minuut|/ Minute|/ minute|/ minuto
+How to get an API key|Een API-sleutel aanvragen|API-Schlüssel erhalten|Obtenir une clé API|Cómo obtener una clave API
+VirusTotal API settings|VirusTotal-API-instellingen|VirusTotal-API-Einstellungen|Paramètres de l’API VirusTotal|Configuración de la API de VirusTotal
+VirusTotal API calls today|VirusTotal-API-aanroepen vandaag|VirusTotal-API-Aufrufe heute|Appels à l’API VirusTotal aujourd’hui|Solicitudes a la API de VirusTotal hoy
+Daily request limit|Daglimiet voor verzoeken|Tägliches Anfragelimit|Limite quotidienne de requêtes|Límite diario de solicitudes
+Automatic scans|Automatische scans|Automatische Scans|Analyses automatiques|Análisis automáticos
+Manual rescans|Handmatige herscans|Manuelle erneute Scans|Nouvelles analyses manuelles|Nuevos análisis manuales
+Background scan|Achtergrondscan|Hintergrundscan|Analyse en arrière-plan|Análisis en segundo plano
+Cache clean sites (days)|Schone sites cachen (dagen)|Unauffällige Websites zwischenspeichern (Tage)|Cache des sites sains (jours)|Caché de sitios limpios (días)
+Cache infected sites (days)|Besmette sites cachen (dagen)|Infizierte Websites zwischenspeichern (Tage)|Cache des sites infectés (jours)|Caché de sitios infectados (días)
+Plesk notifications|Plesk-meldingen|Plesk-Benachrichtigungen|Notifications Plesk|Notificaciones de Plesk
+Shown in Plesk as|In Plesk getoond als|In Plesk angezeigt als|Affiché dans Plesk comme|Se muestra en Plesk como
+A site became infected|Een site is besmet geraakt|Eine Website wurde infiziert|Un site a été infecté|Un sitio se ha infectado
+A site became suspicious|Een site is verdacht geworden|Eine Website wurde verdächtig|Un site est devenu suspect|Un sitio se ha vuelto sospechoso
+A site is clean again|Een site is weer schoon|Eine Website ist wieder unauffällig|Un site est à nouveau sain|Un sitio vuelve a estar limpio
+Admin rights changed on a site|Beheerdersrechten op een site gewijzigd|Administratorrechte einer Website geändert|Droits d’administration d’un site modifiés|Derechos de administrador de un sitio modificados
+The bell at the top of Plesk, for the administrator|Het belpictogram bovenaan Plesk, voor de beheerder|Das Glockensymbol oben in Plesk, für den Administrator|La cloche en haut de Plesk, pour l’administrateur|La campana en la parte superior de Plesk, para el administrador
+Notifications|Meldingen|Benachrichtigungen|Notifications|Notificaciones
+E-mail notifications|E-mailmeldingen|E-Mail-Benachrichtigungen|Notifications par e-mail|Notificaciones por correo
+Send test e-mail|Testmail verzenden|Test-E-Mail senden|Envoyer un e-mail de test|Enviar correo de prueba
+E-mail sender|Afzender van e-mail|E-Mail-Absender|Expéditeur des e-mails|Remitente del correo
+E-mail address|E-mailadres|E-Mail-Adresse|Adresse e-mail|Dirección de correo
+Your name|Uw naam|Ihr Name|Votre nom|Su nombre
+Company|Bedrijf|Unternehmen|Entreprise|Empresa
+Review requests|Herbeoordelingsverzoeken|Überprüfungsanfragen|Demandes de réexamen|Solicitudes de revisión
+Review requests to vendors|Herbeoordelingsverzoeken aan leveranciers|Überprüfungsanfragen an Anbieter|Demandes de réexamen aux fournisseurs|Solicitudes de revisión a proveedores
+request a review ↗|herbeoordeling aanvragen ↗|Überprüfung anfordern ↗|demander un réexamen ↗|solicitar revisión ↗
+History of this site|Geschiedenis van deze site|Verlauf dieser Website|Historique de ce site|Historial del sitio
+(newest first)|(nieuwste eerst)|(neueste zuerst)|(plus récent d’abord)|(más recientes primero)
+Detection history|Detectiegeschiedenis|Erkennungsverlauf|Historique de détection|Historial de detecciones
+First flagged|Eerst gemarkeerd|Erstmals gemeldet|Premier signalement|Primera detección
+Access log security scan|Beveiligingsscan van toegangslogs|Sicherheitsprüfung der Zugriffsprotokolle|Analyse de sécurité du journal d’accès|Análisis de seguridad del registro de acceso
+On this server|Op deze server|Auf diesem Server|Sur ce serveur|En este servidor
+File scanners|Bestandsscanners|Dateiscanner|Scanners de fichiers|Escáneres de archivos
+Internal serverside file scanners|Interne bestandsscanners op de server|Interne Dateiscanner auf dem Server|Scanners de fichiers internes du serveur|Escáneres internos de archivos del servidor
+Scan engine|Scanengine|Scan-Engine|Moteur d’analyse|Motor de análisis
+Active engine|Actieve engine|Aktive Engine|Moteur actif|Motor activo
+Installed|Geïnstalleerd|Installiert|Installé|Instalado
+Not installed|Niet geïnstalleerd|Nicht installiert|Non installé|No instalado
+switched off|uitgeschakeld|deaktiviert|désactivé|desactivado
+Re-detect engines|Engines opnieuw detecteren|Engines neu erkennen|Détecter les moteurs à nouveau|Volver a detectar motores
+Other results|Andere resultaten|Weitere Ergebnisse|Autres résultats|Otros resultados
+Additional active file scanners|Extra actieve bestandsscanners|Weitere aktive Dateiscanner|Autres scanners de fichiers actifs|Otros escáneres de archivos activos
+Access for resellers and customers|Toegang voor resellers en klanten|Zugang für Reseller und Kunden|Accès des revendeurs et clients|Acceso para revendedores y clientes
+Trusted IP addresses|Vertrouwde IP-adressen|Vertrauenswürdige IP-Adressen|Adresses IP de confiance|Direcciones IP de confianza
+Trusted hostnames|Vertrouwde hostnamen|Vertrauenswürdige Hostnamen|Noms d’hôte de confiance|Nombres de host de confianza
+Trusted administrators|Vertrouwde beheerders|Vertrauenswürdige Administratoren|Administrateurs de confiance|Administradores de confianza
+Breached admin accounts|Beheerdersaccounts in datalekken|Administratorkonten in Datenlecks|Comptes administrateur compromis|Cuentas de administrador filtradas
+Log rotation|Logrotatie|Protokollrotation|Rotation des journaux|Rotación de registros
+Quarantined files|Bestanden in quarantaine|Dateien in Quarantäne|Fichiers en quarantaine|Archivos en cuarentena
+Installation statistics|Installatiestatistieken|Installationsstatistik|Statistiques d’installation|Estadísticas de instalación
+Open in Plesk|Openen in Plesk|In Plesk öffnen|Ouvrir dans Plesk|Abrir en Plesk
+Open the website|Website openen|Website öffnen|Ouvrir le site|Abrir el sitio
+Copy the domain name|Domeinnaam kopiëren|Domainnamen kopieren|Copier le nom de domaine|Copiar nombre de dominio
+Copied|Gekopieerd|Kopiert|Copié|Copiado
+Copy failed|Kopiëren mislukt|Kopieren fehlgeschlagen|Échec de la copie|Error al copiar
+Full report ↗|Volledig rapport ↗|Vollständiger Bericht ↗|Rapport complet ↗|Informe completo ↗
+Vendor|Leverancier|Anbieter|Fournisseur|Proveedor
+Verdict|Oordeel|Bewertung|Verdict|Veredicto
+Ask for a review|Herbeoordeling aanvragen|Überprüfung anfordern|Demander un réexamen|Solicitar revisión
+Not listed|Niet vermeld|Nicht gelistet|Non répertorié|No incluido
+check again|opnieuw controleren|erneut prüfen|vérifier à nouveau|volver a comprobar
+Last known|Laatst bekend|Zuletzt bekannt|Dernier résultat connu|Último resultado conocido
+No results|Geen resultaten|Keine Ergebnisse|Aucun résultat|Sin resultados
+Loading…|Laden…|Wird geladen…|Chargement…|Cargando…
+Scanning access logs…|Toegangslogs scannen…|Zugriffsprotokolle werden geprüft…|Analyse des journaux d’accès…|Analizando registros de acceso…
+Open to scan the access log for the last 24 hours…|Openen om het toegangslog van de afgelopen 24 uur te scannen…|Öffnen, um das Zugriffsprotokoll der letzten 24 Stunden zu prüfen…|Ouvrir pour analyser le journal des dernières 24 heures…|Abra para analizar el registro de las últimas 24 horas…
+No saved sessions or recorded login events found.|Geen opgeslagen sessies of vastgelegde aanmeldingen gevonden.|Keine gespeicherten Sitzungen oder erfassten Anmeldungen gefunden.|Aucune session ni connexion enregistrée trouvée.|No se encontraron sesiones ni accesos registrados.
+WordPress removes session tokens after logout or session cleanup; this does not mean the account has never logged in.|WordPress verwijdert sessietokens na afmelden of opschonen; dit betekent niet dat het account nooit is aangemeld.|WordPress entfernt Sitzungstoken nach Abmeldung oder Bereinigung. Das bedeutet nicht, dass das Konto nie angemeldet war.|WordPress supprime les jetons après déconnexion ou nettoyage ; cela ne signifie pas que le compte ne s’est jamais connecté.|WordPress elimina los tokens tras cerrar sesión o limpiarlas; esto no significa que la cuenta nunca haya accedido.
+No Stream audit log is available for this site. Past logins cannot be reconstructed from session tokens.|Voor deze site is geen Stream-auditlog beschikbaar. Oude aanmeldingen kunnen niet uit sessietokens worden gereconstrueerd.|Für diese Website ist kein Stream-Auditprotokoll verfügbar. Frühere Anmeldungen lassen sich nicht aus Sitzungstoken rekonstruieren.|Aucun journal Stream n’est disponible. Les anciennes connexions ne peuvent pas être reconstituées à partir des jetons.|No hay registro de auditoría Stream. Los accesos pasados no pueden reconstruirse a partir de los tokens.
+The Stream audit log could not be read.|Het Stream-auditlog kon niet worden gelezen.|Das Stream-Auditprotokoll konnte nicht gelesen werden.|Impossible de lire le journal Stream.|No se pudo leer el registro Stream.
+Retained session tokens only, not a permanent login history. Logout and session cleanup can remove these records.|Alleen bewaarde sessietokens, geen blijvende aanmeldgeschiedenis. Afmelden en opschonen kunnen deze gegevens verwijderen.|Nur gespeicherte Sitzungstoken, kein dauerhafter Anmeldeverlauf. Abmeldung und Bereinigung können diese Daten entfernen.|Jetons conservés uniquement, pas un historique permanent. La déconnexion et le nettoyage peuvent supprimer ces données.|Solo tokens conservados, no un historial permanente. Cerrar sesión y la limpieza pueden eliminar estos registros.
+Up to 50 recorded Stream login events; newest IPs first.|Maximaal 50 vastgelegde Stream-aanmeldingen; nieuwste IP-adressen eerst.|Bis zu 50 erfasste Stream-Anmeldungen; neueste IP-Adressen zuerst.|Jusqu’à 50 connexions Stream enregistrées ; IP les plus récentes en premier.|Hasta 50 accesos Stream registrados; IP más recientes primero.
+Language|Taal|Sprache|Langue|Idioma
+Automatic|Automatisch|Automatisch|Automatique|Automático
+Watches the reputation of every website on this server, finds malware, phishing and hacked admin accounts, and helps a site win its good name back after an attack|Bewaakt de reputatie van elke website op deze server, vindt malware, phishing en gehackte beheerdersaccounts en helpt een site na een aanval haar goede naam terug te krijgen|Überwacht den Ruf jeder Website auf diesem Server, findet Malware, Phishing und gehackte Administratorkonten und hilft Websites nach einem Angriff, ihren guten Ruf wiederherzustellen|Surveille la réputation de chaque site du serveur, détecte les logiciels malveillants, le phishing et les comptes administrateur piratés, et aide les sites à rétablir leur réputation après une attaque|Supervisa la reputación de cada sitio del servidor, detecta malware, phishing y cuentas de administrador pirateadas y ayuda a los sitios a recuperar su reputación tras un ataque
+Plesk lists notifications under the bell. Alerts are critical notifications; warnings and information have lower priority.|Plesk toont meldingen onder het belpictogram. Alarmen zijn kritieke meldingen; waarschuwingen en informatie hebben een lagere prioriteit.|Plesk zeigt Benachrichtigungen unter der Glocke an. Alarme sind kritisch; Warnungen und Informationen haben eine niedrigere Priorität.|Plesk affiche les notifications sous la cloche. Les alertes sont critiques ; les avertissements et informations sont moins prioritaires.|Plesk muestra las notificaciones bajo la campana. Las alertas son críticas; las advertencias y la información tienen menor prioridad.
+sends a notification using the selected type and saves that choice. Status changes are grouped within 5 minutes. Plesk also has notification controls under|verzendt een melding van het gekozen type en slaat die keuze op. Statuswijzigingen worden binnen 5 minuten gegroepeerd. Plesk heeft ook meldingsinstellingen onder|sendet eine Benachrichtigung des ausgewählten Typs und speichert diese Auswahl. Statusänderungen werden innerhalb von 5 Minuten gruppiert. Plesk bietet auch Benachrichtigungseinstellungen unter|envoie une notification du type choisi et enregistre ce choix. Les changements d’état sont regroupés sur 5 minutes. Plesk propose aussi des réglages sous|envía una notificación del tipo elegido y guarda esa opción. Los cambios de estado se agrupan durante 5 minutos. Plesk también permite configurar las notificaciones en
+Tools & Settings → Notifications → Panel|Hulpmiddelen en instellingen → Meldingen → Paneel|Tools & Einstellungen → Benachrichtigungen → Panel|Outils et paramètres → Notifications → Panneau|Herramientas y configuración → Notificaciones → Panel
+Many links ({count})|Veel links ({count})|Viele Links ({count})|Nombreux liens ({count})|Muchos enlaces ({count})
+Hidden or active HTML|Verborgen of actieve HTML|Verstecktes oder aktives HTML|HTML masqué ou actif|HTML oculto o activo
+Promotional wording with a link|Promotionele tekst met een link|Werbetext mit einem Link|Texte promotionnel avec un lien|Texto promocional con enlace
+Top {count} IP addresses · failed requests|Top {count} IP-adressen · mislukte verzoeken|Top {count} IP-Adressen · fehlgeschlagene Anfragen|{count} principales adresses IP · requêtes échouées|{count} direcciones IP principales · solicitudes fallidas
+Review flagged comments ({count} shown)|Gemarkeerde reacties controleren ({count} getoond)|Markierte Kommentare prüfen ({count} angezeigt)|Vérifier les commentaires signalés ({count} affichés)|Revisar comentarios señalados ({count} mostrados)
+Comment #{id}|Reactie #{id}|Kommentar Nr. {id}|Commentaire n° {id}|Comentario n.º {id}
+{count} requests|{count} verzoeken|{count} Anfragen|{count} requêtes|{count} solicitudes
+Open Stingy Scanner|Stingy Scanner openen|Stingy Scanner öffnen|Ouvrir Stingy Scanner|Abrir Stingy Scanner
+site became infected|site is besmet geraakt|Website wurde infiziert|site infecté|sitio infectado
+site became suspicious|site is verdacht geworden|Website wurde verdächtig|site devenu suspect|sitio sospechoso
+site is clean again|site is weer schoon|Website ist wieder unauffällig|site à nouveau sain|sitio limpio de nuevo
+admin rights changed on a site|beheerdersrechten op een site gewijzigd|Administratorrechte einer Website geändert|droits d’administration d’un site modifiés|derechos de administrador modificados en un sitio
+test notification|testmelding|Testbenachrichtigung|notification de test|notificación de prueba
+This scanner is switched off or not installed|Deze scanner is uitgeschakeld of niet geïnstalleerd|Dieser Scanner ist deaktiviert oder nicht installiert|Ce scanner est désactivé ou non installé|Este escáner está desactivado o no está instalado
+Only the administrator can change the scanners|Alleen de beheerder kan de scanners wijzigen|Nur der Administrator kann die Scanner ändern|Seul l’administrateur peut modifier les scanners|Solo el administrador puede cambiar los escáneres
+Each request limit must be a whole number from 1 to 5 per minute|Elke verzoeklimiet moet een geheel getal van 1 tot 5 per minuut zijn|Jedes Anfragelimit muss eine ganze Zahl von 1 bis 5 pro Minute sein|Chaque limite doit être un entier de 1 à 5 par minute|Cada límite debe ser un número entero de 1 a 5 por minuto
+Unknown scanner or provider in request limits|Onbekende scanner of dienst in de verzoeklimieten|Unbekannter Scanner oder Anbieter in den Anfragelimits|Scanner ou fournisseur inconnu dans les limites|Escáner o proveedor desconocido en los límites
+Settings saved|Instellingen opgeslagen|Einstellungen gespeichert|Paramètres enregistrés|Configuración guardada

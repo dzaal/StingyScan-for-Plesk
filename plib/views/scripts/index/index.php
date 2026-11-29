@@ -1,4 +1,9 @@
+<?php
+require_once dirname(__DIR__, 3) . '/library/VtI18n.php';
+$vtLanguage = VtI18n::supported((string)($_GET['language'] ?? '')) ?? VtI18n::detect();
+?>
 <style>
+.vt-language{display:inline-flex;align-items:center;gap:5px;font-size:11px;margin:3px 0}.vt-language select{font:inherit;border:1px solid #dde1e7;border-radius:4px;padding:2px;background:transparent}
 /* VirusTotal Dashboard — inline styles (Plesk wraps this in its layout) */
 #vt-wrap *{box-sizing:border-box}
 #vt-wrap{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;color:#1a1d23}
@@ -587,38 +592,11 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-why-steps li{margin-bottom:5px}
 .vt-why-tbl td:first-child{font-family:inherit;font-weight:600}
 /* Access log security stats */
-.vt-ls-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 180px;gap:12px;margin-top:8px}
-@media(max-width:700px){.vt-ls-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:450px){.vt-ls-grid{grid-template-columns:1fr}}
-.vt-ls-alert{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #b8c3cf;border-left:5px solid #667788;border-radius:6px;background:#f5f7fa;padding:12px 14px;margin:10px 0}
-.vt-ls-alert strong{font-size:17px;display:block}.vt-ls-alert small{display:block;margin-top:4px;font-size:12px}.vt-ls-alert.warn,.vt-ls-metric.warn{background:#fff8e6;border-color:#d99216}.vt-ls-alert.danger,.vt-ls-metric.danger{background:#fff1f0;border-color:#d33a35}.vt-ls-alert.danger strong,.vt-ls-metric.danger .vt-ls-val{color:#ad201d}.vt-ls-alert.warn strong,.vt-ls-metric.warn .vt-ls-val{color:#8a5900}.vt-ls-alert-period{white-space:nowrap;font-size:12px;font-weight:600}
-.vt-ls-overview{grid-column:1 / span 2;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;background:#fff;border:1px solid var(--border);border-radius:6px;padding:12px}.vt-ls-overview>strong{flex-basis:100%}
-.vt-ls-overview>strong{font-size:13px;margin-right:4px}
-.vt-ls-stat{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:5px;padding:4px 7px;background:#fff;font-size:12px;line-height:1.35}
-.vt-ls-stat b{font-size:14px;font-variant-numeric:tabular-nums}
-.vt-ls-ipbox{max-width:300px;min-width:0;overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px 10px;grid-column:1 / span 2;align-self:start}
-.vt-ls-ipbox td:first-child{overflow-wrap:normal}
-.vt-ls-ipbox summary{font-size:12px;font-weight:600;cursor:pointer}
-.vt-ls-ipbox table{width:max-content;min-width:100%;border-collapse:collapse;margin-top:5px}
-.vt-ls-ipbox th,.vt-ls-ipbox td{padding:3px 4px;font-size:11px;text-align:left;white-space:nowrap;word-break:normal;overflow-wrap:normal}
-.vt-ls-period{display:inline-block;white-space:nowrap;margin-left:4px;padding:1px 4px;border-radius:3px;background:var(--gray-bg);color:var(--muted);font-size:10px;font-weight:500}
-.vt-ls-ipbox th:last-child,.vt-ls-ipbox td:last-child{text-align:right}
-@media(max-width:450px){.vt-ls-ipbox{grid-column:1;max-width:100%}.vt-ls-overview{grid-column:1}.vt-ls-alert{align-items:flex-start;flex-direction:column}}
-.vt-ls-combined{grid-column:1 / span 2;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0!important;overflow:hidden}.vt-ls-combined>.vt-ls-metric{border:0;border-radius:0;background:transparent;padding:14px}.vt-ls-combined>.vt-ls-metric+div{border-left:1px solid var(--border)}
-@media(max-width:450px){.vt-ls-combined{grid-column:1;grid-template-columns:1fr}.vt-ls-combined>.vt-ls-metric+div{border-left:0;border-top:1px solid var(--border)}}
-.vt-ls-metric{background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
-.vt-ls-meter-wrap{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid var(--border);border-radius:6px;padding:6px 8px 4px}
-.vt-ls-meter-wrap svg{display:block;width:110px;max-width:100%;height:auto;overflow:visible}
-.vt-ls-meter-title{font-size:12px;font-weight:600;line-height:1.35;text-align:center;margin-top:5px}
-.vt-ls-meter-reading{font-size:18px;font-weight:700;line-height:1.3;text-align:center;margin-top:3px}
-.vt-ls-meter-reading small{font-size:11px;font-weight:500;margin-left:5px}
-.vt-ls-meter-sub{font-size:12px;line-height:1.4;color:var(--muted);margin-top:3px;text-align:center}
-.vt-ls-meters{display:flex;flex-direction:column;gap:8px;grid-column:3;grid-row:1 / span 2}
-@media(max-width:700px){.vt-ls-meters{grid-column:1 / -1;grid-row:auto;flex-direction:row}.vt-ls-meters>*{flex:1;min-width:0}}
-.vt-ls-val{font-size:30px;font-weight:700;line-height:1;margin-bottom:4px}
-.vt-ls-val.bad{color:var(--red)}
-.vt-ls-label{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px}
-.vt-ls-trigger{margin-top:4px;font-size:11px;font-weight:600;color:var(--red);background:var(--red-bg);border:1px solid var(--red-border);border-radius:4px;padding:3px 7px;display:inline-block}
+.vt-ls-cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:flex-start}.vt-ls-card{flex:1 1 280px;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:6px;padding:12px;background:transparent}.vt-ls-card h4{font-size:14px;margin:0 0 12px}.vt-ls-card p{font-size:12px;line-height:1.6;margin:8px 0}.vt-ls-key{display:flex;align-items:center;justify-content:space-between;gap:8px}.vt-ls-key>div:first-child{min-width:0}.vt-ls-key strong{font-size:13px}.vt-ls-val{font-size:30px;font-weight:700;line-height:1.25;margin-bottom:5px;font-variant-numeric:tabular-nums}.vt-ls-card.danger{border-top:3px solid #c1322c}.vt-ls-card.warn{border-top:3px solid #c68100}.vt-ls-card.danger .vt-ls-val{color:#ad201d}.vt-ls-card.warn .vt-ls-val{color:#8a5900}
+.vt-ls-alert{background:transparent;border:0;border-left:4px solid #667788;padding:6px 12px;margin:10px 0}.vt-ls-alert strong{font-size:16px;display:block}.vt-ls-alert small{display:block;font-size:12px;margin:5px 0;line-height:1.6}.vt-ls-alert.danger{border-color:#c1322c}.vt-ls-alert.warn{border-color:#c68100}.vt-ls-alert.danger strong{color:#ad201d}.vt-ls-alert.warn strong{color:#8a5900}.vt-ls-alert-period{font-size:11px}
+.vt-ls-period{display:inline-block;font-size:10px;font-weight:500;white-space:nowrap;margin-left:4px;color:var(--muted)}.vt-ls-ipbox{max-width:100%;overflow-x:auto;margin-top:12px}.vt-ls-ipbox summary,.vt-ls-users summary,.vt-ls-spam summary{cursor:pointer;font-size:12px;font-weight:600}.vt-ls-ipbox table{width:max-content;min-width:100%;border-collapse:collapse;margin-top:7px}.vt-ls-ipbox th,.vt-ls-ipbox td{padding:4px;font-size:11px;text-align:left;white-space:nowrap;word-break:normal;overflow-wrap:normal}.vt-ls-ipbox th:last-child,.vt-ls-ipbox td:last-child{text-align:right}.vt-ls-users{margin-top:10px;font-size:12px}.vt-ls-spam{border-top:1px solid var(--border);padding-top:10px;margin-top:10px;font-size:12px}.vt-ls-comment{padding:8px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.vt-ls-counts{margin:0}.vt-ls-counts>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--border);padding:8px 0}.vt-ls-counts dt{font-size:12px;line-height:1.5}.vt-ls-counts dd{margin:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.vt-ls-meter-wrap{flex:0 0 110px;min-width:0;display:flex;flex-direction:column;align-items:center;background:transparent;padding:0}.vt-ls-meter-wrap svg{display:block;width:110px;max-width:100%;height:auto;overflow:visible}.vt-ls-meter-title{font-size:11px;font-weight:600;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading{font-size:16px;font-weight:700;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading small{font-size:10px;font-weight:500;margin-left:4px}.vt-ls-meter-sub{font-size:11px;line-height:1.4;color:var(--muted);margin-top:3px;text-align:center}
+
 .vt-sh-row{display:flex;align-items:center;gap:12px;padding:6px 2px;border-bottom:1px solid var(--border);font-size:12.5px;flex-wrap:wrap}
 .vt-sh-row:last-child{border-bottom:none}
 .vt-act-ip{margin-left:auto;font-size:12px;white-space:nowrap}
@@ -659,10 +637,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-pn-grid{display:grid;grid-template-columns:max-content max-content max-content;gap:6px 14px;align-items:center;margin-top:6px}
 .vt-pn-grid .vt-check{margin:0}
 .vt-pn-h{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
-.vt-pn-style{font:inherit;font-size:13px;padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);border-left-width:4px}
-.vt-pn-style[data-v="Alert"]{border-left-color:#dc2626}
-.vt-pn-style[data-v="Warning"]{border-left-color:#d97706}
-.vt-pn-style[data-v="Information"]{border-left-color:#16a34a}
+.vt-pn-style{font:inherit;font-size:13px;padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)}
 .vt-pn-test{padding:3px 12px;font-size:12px}
 @media(max-width:700px){.vt-pn-grid{grid-template-columns:1fr auto}.vt-pn-grid .vt-check{grid-column:1/-1}.vt-pn-h{display:none}}
 #vt-n-opts.off{opacity:.45;pointer-events:none}
@@ -928,18 +903,26 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 }
 </style>
 
-<div id="vt-wrap" data-tab="dashboard">
+<div id="vt-wrap" lang="<?= htmlspecialchars($vtLanguage) ?>" data-tab="dashboard">
 
   <div class="vt-brand">
     <img class="vt-brand-logo" src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'images/logo-128.png') ?>" alt="" width="48" height="48">
     <div class="vt-brand-text">
       <div class="vt-brand-name">Stingy Reputation Scanner<?php if ($this->version): ?> <span class="vt-brand-ver">v<?= htmlspecialchars($this->version) ?></span><?php endif; ?></div>
       <?php if ($this->isAdmin && !VtEdition::CATALOG): ?>
-      <div class="vt-update-tools"><button type="button" class="vt-update-check" id="vt-update-check-btn" onclick="vtCheckUpdate(true)">Check for updates</button><span id="vt-update-check-state" role="status" aria-live="polite"></span></div>
+      <div class="vt-update-tools"><button type="button" class="vt-update-check" id="vt-update-check-btn" onclick="vtCheckUpdate(true)"><?= VtI18n::htmlText('Check for updates', $vtLanguage) ?></button><span id="vt-update-check-state" role="status" aria-live="polite"></span></div>
       <?php endif; ?>
-      <div class="vt-brand-tag">Watches the reputation of every website on this server, finds malware, phishing and hacked admin accounts, and helps a site win its good name back after an attack</div>
+      <label class="vt-language"><?= VtI18n::htmlText('Language', $vtLanguage) ?>
+        <select aria-label="<?= VtI18n::htmlText('Language', $vtLanguage) ?>" onchange="vtSetLanguage(this.value)">
+          <option value="" <?= empty($_GET['language']) ? 'selected' : '' ?>><?= VtI18n::htmlText('Automatic', $vtLanguage) ?></option>
+<?php foreach (['en'=>'English','nl'=>'Nederlands','de'=>'Deutsch','fr'=>'Français','es'=>'Español'] as $code=>$label): ?>
+          <option value="<?= $code ?>" <?= ($_GET['language'] ?? '') === $code ? 'selected' : '' ?>><?= $label ?></option>
+<?php endforeach; ?>
+        </select>
+      </label>
+      <div class="vt-brand-tag"><?= VtI18n::htmlText('Watches the reputation of every website on this server, finds malware, phishing and hacked admin accounts, and helps a site win its good name back after an attack', $vtLanguage) ?></div>
     </div>
-    <div class="vt-budget" title="VirusTotal API calls today">
+    <div class="vt-budget" title="<?= VtI18n::htmlText('VirusTotal API calls today', $vtLanguage) ?>">
       <div class="vt-bc-cell">
         <div class="vt-bc-wrap">
           <svg class="vt-bc-svg" viewBox="0 0 44 44"><circle class="vt-bc-track" cx="22" cy="22" r="15.9"/><circle class="vt-bc-arc auto" id="vt-auto-ring" cx="22" cy="22" r="15.9"/></svg>
@@ -973,7 +956,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <div class="vt-bc-sep"></div>
       <div class="vt-bc-meta">
         <div><span class="vt-bc-mlbl">Limit</span> <strong id="vt-daily-total">—</strong> req/day</div>
-        <div><span class="vt-bc-mlbl">Date</span> <strong id="vt-budget-date">—</strong></div>
+        <div><span class="vt-bc-mlbl"><?= VtI18n::htmlText('Date', $vtLanguage) ?></span> <strong id="vt-budget-date">—</strong></div>
         <div style="font-size:10px">resets at midnight UTC</div>
       </div>
     </div>
@@ -987,7 +970,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
   <!-- Scan Monitor: fixed right panel, starts below the app header -->
   <div class="vt-queue" id="vt-queue">
     <div class="vt-q-head" onclick="vtQueueToggle(event)">
-      <span class="vt-q-title">Scan Monitor</span>
+      <span class="vt-q-title"><?= VtI18n::htmlText('Scan Monitor', $vtLanguage) ?></span>
       <span class="vt-q-sum" id="vt-q-sum"></span>
       <div class="vt-spacer"></div>
       <button class="vt-row-btn" id="vt-q-cancel" onclick="vtCancelWaiting();event.stopPropagation()" style="display:none">Cancel waiting</button>
@@ -1005,16 +988,16 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
   </div>
 
   <div class="vt-tabs">
-    <div class="vt-tab active" id="vtab-dashboard" onclick="vtShowTab('dashboard')">Dashboard</div>
-    <div class="vt-tab" id="vtab-tools" onclick="vtShowTab('tools')">Tools<span class="vt-tab-badge" id="vt-tools-badge" style="display:none"></span></div>
-    <div class="vt-tab" id="vtab-trend" onclick="vtShowTab('trend');vtLoadTrend()">Statistics</div>
-    <div class="vt-tab" id="vtab-settings" onclick="vtShowTab('settings')">Settings</div>
+    <div class="vt-tab active" id="vtab-dashboard" onclick="vtShowTab('dashboard')"><?= VtI18n::htmlText('Dashboard', $vtLanguage) ?></div>
+    <div class="vt-tab" id="vtab-tools" onclick="vtShowTab('tools')"><?= VtI18n::htmlText('Tools', $vtLanguage) ?><span class="vt-tab-badge" id="vt-tools-badge" style="display:none"></span></div>
+    <div class="vt-tab" id="vtab-trend" onclick="vtShowTab('trend');vtLoadTrend()"><?= VtI18n::htmlText('Statistics', $vtLanguage) ?></div>
+    <div class="vt-tab" id="vtab-settings" onclick="vtShowTab('settings')"><?= VtI18n::htmlText('Settings', $vtLanguage) ?></div>
     <div style="flex:1"></div>
     <button class="vt-qopen-btn" id="vt-qopen-btn" onclick="vtQueueOpen()" title="Open Scan Monitor">
-      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><?= VtI18n::htmlText('
       Scan Monitor
-    </button>
-    <div class="vt-tab" id="vtab-about" onclick="vtShowTab('about')">About</div>
+    ', $vtLanguage) ?></button>
+    <div class="vt-tab" id="vtab-about" onclick="vtShowTab('about')"><?= VtI18n::htmlText('About', $vtLanguage) ?></div>
   </div>
 
   <!-- Dashboard -->
@@ -1037,47 +1020,47 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
     </div>
 
     <div class="vt-toolbar">
-      <input class="vt-search" type="search" id="vt-search" placeholder="Search domain or customer..." oninput="vtApplyFilter()" aria-label="Search domain or customer">
+      <input class="vt-search" type="search" id="vt-search" placeholder="Search domain or customer..." oninput="vtApplyFilter()" aria-label="<?= VtI18n::htmlText('Search domain or customer', $vtLanguage) ?>">
       <div class="vt-filters">
         <div class="vt-fgroup" data-f="all">
-          <button class="vt-fbtn active" data-f="all" onclick="vtSetFilter('all')">All <strong id="vt-cnt-all">—</strong></button>
+          <button class="vt-fbtn active" data-f="all" onclick="vtSetFilter('all')"><?= VtI18n::htmlText('All ', $vtLanguage) ?><strong id="vt-cnt-all">—</strong></button>
           <button class="vt-fcaret" onclick="vtToggleMenu(event,'all')" aria-label="All options">&#9662;</button>
           <div class="vt-fmenu" id="vt-fmenu-all">
-            <button onclick="vtMenuAction('rescan','all')">Rescan</button>
+            <button onclick="vtMenuAction('rescan','all')"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button>
             <button onclick="vtMenuAction('refresh')">Refresh site list</button>
           </div>
         </div>
         <div class="vt-fgroup" data-f="infected">
-          <button class="vt-fbtn" data-f="infected" onclick="vtSetFilter('infected')"><span class="vt-dot dot-r"></span> Infected <strong id="vt-cnt-infected">0</strong></button>
+          <button class="vt-fbtn" data-f="infected" onclick="vtSetFilter('infected')"><span class="vt-dot dot-r"></span><?= VtI18n::htmlText(' Infected ', $vtLanguage) ?><strong id="vt-cnt-infected">0</strong></button>
           <button class="vt-fcaret" onclick="vtToggleMenu(event,'infected')" aria-label="Infected options">&#9662;</button>
           <div class="vt-fmenu" id="vt-fmenu-infected">
-            <button onclick="vtMenuAction('rescan','infected')">Rescan</button>
+            <button onclick="vtMenuAction('rescan','infected')"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button>
           </div>
         </div>
         <div class="vt-fgroup" data-f="suspicious">
-          <button class="vt-fbtn" data-f="suspicious" onclick="vtSetFilter('suspicious')"><span class="vt-dot dot-y"></span> Suspicious <strong id="vt-cnt-suspicious">0</strong></button>
+          <button class="vt-fbtn" data-f="suspicious" onclick="vtSetFilter('suspicious')"><span class="vt-dot dot-y"></span><?= VtI18n::htmlText(' Suspicious ', $vtLanguage) ?><strong id="vt-cnt-suspicious">0</strong></button>
           <button class="vt-fcaret" onclick="vtToggleMenu(event,'suspicious')" aria-label="Suspicious options">&#9662;</button>
           <div class="vt-fmenu" id="vt-fmenu-suspicious">
-            <button onclick="vtMenuAction('rescan','suspicious')">Rescan</button>
+            <button onclick="vtMenuAction('rescan','suspicious')"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button>
           </div>
         </div>
         <div class="vt-fgroup" data-f="clean">
-          <button class="vt-fbtn" data-f="clean" onclick="vtSetFilter('clean')"><span class="vt-dot dot-g"></span> Clean <strong id="vt-cnt-clean">0</strong></button>
+          <button class="vt-fbtn" data-f="clean" onclick="vtSetFilter('clean')"><span class="vt-dot dot-g"></span><?= VtI18n::htmlText(' Clean ', $vtLanguage) ?><strong id="vt-cnt-clean">0</strong></button>
           <button class="vt-fcaret" onclick="vtToggleMenu(event,'clean')" aria-label="Clean options">&#9662;</button>
           <div class="vt-fmenu" id="vt-fmenu-clean">
-            <button onclick="vtMenuAction('rescan','clean')">Rescan</button>
+            <button onclick="vtMenuAction('rescan','clean')"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button>
           </div>
         </div>
         <div class="vt-fgroup" data-f="pending">
-          <button class="vt-fbtn" data-f="pending" onclick="vtSetFilter('pending')"><span class="vt-dot dot-b"></span> Queued <strong id="vt-cnt-pending">0</strong></button>
+          <button class="vt-fbtn" data-f="pending" onclick="vtSetFilter('pending')"><span class="vt-dot dot-b"></span><?= VtI18n::htmlText(' Queued ', $vtLanguage) ?><strong id="vt-cnt-pending">0</strong></button>
           <button class="vt-fcaret" onclick="vtToggleMenu(event,'pending')" aria-label="Queued options">&#9662;</button>
           <div class="vt-fmenu" id="vt-fmenu-pending">
-            <button onclick="vtMenuAction('rescan','pending')">Rescan</button>
+            <button onclick="vtMenuAction('rescan','pending')"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button>
           </div>
         </div>
       </div>
       <div class="vt-spacer"></div>
-      <div class="vt-seg" id="vt-view-seg" style="margin-right:4px"><button type="button" data-mode="group" onclick="vtSetViewMode('group')">Grouped</button><button type="button" data-mode="sort" onclick="vtSetViewMode('sort')">Sort</button></div>
+      <div class="vt-seg" id="vt-view-seg" style="margin-right:4px"><button type="button" data-mode="group" onclick="vtSetViewMode('group')"><?= VtI18n::htmlText('Grouped', $vtLanguage) ?></button><button type="button" data-mode="sort" onclick="vtSetViewMode('sort')"><?= VtI18n::htmlText('Sort', $vtLanguage) ?></button></div>
       <span id="vt-grp-opts"><label title="Every customer folded up; its header still shows how many sites are flagged. Click a customer to open or close it."><input type="checkbox" id="vt-grp-collapse" onchange="vtSetGrpCollapse(this.checked)"> Collapsed</label></span><!-- grouped view only: fold every customer up -->
       <span class="vt-status-txt" id="vt-scan-status"></span>
     </div>
@@ -1093,11 +1076,11 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <table>
         <thead id="vt-thead-main">
           <tr>
-            <th style="width:230px">Status</th>
-            <th data-col="domain">Domain</th>
-            <th style="width:155px" data-col="score">Score</th>
-            <th style="width:135px" data-col="lastscan">Last scan</th>
-            <th style="width:85px;text-align:right">Action</th>
+            <th style="width:230px"><?= VtI18n::htmlText('Status', $vtLanguage) ?></th>
+            <th data-col="domain"><?= VtI18n::htmlText('Domain', $vtLanguage) ?></th>
+            <th style="width:155px" data-col="score"><?= VtI18n::htmlText('Score', $vtLanguage) ?></th>
+            <th style="width:135px" data-col="lastscan"><?= VtI18n::htmlText('Last scan', $vtLanguage) ?></th>
+            <th style="width:85px;text-align:right"><?= VtI18n::htmlText('Action', $vtLanguage) ?></th>
           </tr>
         </thead>
         <tbody id="vt-tbody"><tr class="vt-empty"><td colspan="5">Loading...</td></tr></tbody>
@@ -1128,14 +1111,14 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
           <details class="vt-tr-table"><summary>Show as table</summary><div id="vt-tr-table"></div></details>
           <div class="vt-ev-wrap">
             <div class="vt-tr-title">Recent status changes <span class="hint">(per site, newest first)</span></div>
-            <div id="vt-ev-list"><span class="hint">Loading…</span></div>
+            <div id="vt-ev-list"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
           </div>
         </div>
       </div>
       <div class="vt-tr-side">
         <div class="vt-card vt-usage" style="max-width:100%">
           <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">API usage <span class="hint" style="font-weight:400" id="vt-us-sub"></span></h3>
-          <div class="vt-us-row" id="vt-us-row"><span class="hint">Loading…</span></div>
+          <div class="vt-us-row" id="vt-us-row"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
         </div>
       </div>
     </div>
@@ -1151,7 +1134,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <a class="vt-tools-nav-item" id="vtnav-pwned" onclick="vtToolSelect('pwned')"<?= $this->pwnedOn === false ? ' style="display:none"' : '' ?>>Pwned Admins <span class="vt-tools-nav-badge red" id="vtnb-pwned" style="display:none"></span></a>
       <a class="vt-tools-nav-item" id="vtnav-adminwatch" onclick="vtToolSelect('adminwatch')">Admin changes <span class="vt-tools-nav-badge orange" id="vtnb-adminwatch" style="display:none"></span></a>
       <a class="vt-tools-nav-item" id="vtnav-orphan" onclick="vtToolSelect('orphan')">Orphan DBs <span class="vt-tools-nav-badge gray" id="vtnb-orphan" style="display:none"></span></a>
-      <a class="vt-tools-nav-item" id="vtnav-log" onclick="vtToolSelect('log')">Scan log</a>
+      <a class="vt-tools-nav-item" id="vtnav-log" onclick="vtToolSelect('log')"><?= VtI18n::htmlText('Scan log', $vtLanguage) ?></a>
     </nav>
 
     <!-- Tool launcher: grid of cards, hidden when a tool is open -->
@@ -1221,7 +1204,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
               <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8,4 H21 Q24,4 24,7 V12 Q24,15 19,16 Q15,17 15,20 Q15,23 23,23 Q28,23 28,27 Q28,30 24,30 H13 Q9,30 9,27 V24 Q9,21 13,20 M8,4 Q4,4 4,8 Q4,11 8,11 H11 V8 Q11,4 8,4 M14,8 H20 M14,12 H19 M19,26 H24"/></svg>
             </div>
             <div class="vt-tool-info">
-              <div class="vt-tool-title">Scan log</div>
+              <div class="vt-tool-title"><?= VtI18n::htmlText('Scan log', $vtLanguage) ?></div>
               <div class="vt-tool-desc">Background scan history, errors and event log</div>
             </div>
           </div>
@@ -1246,15 +1229,15 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
         <div class="vt-toolbar" style="margin-top:6px">
           <input class="vt-search" type="text" id="vt-pw-search" placeholder="Search site, customer, login, e-mail or breach..." oninput="vtRenderPwned()" style="width:300px">
           <div class="vt-filters">
-            <button class="vt-fbtn active" data-pwf="all" onclick="vtPwFilter('all')">All <strong id="vt-pw-cnt-all">0</strong></button>
+            <button class="vt-fbtn active" data-pwf="all" onclick="vtPwFilter('all')"><?= VtI18n::htmlText('All ', $vtLanguage) ?><strong id="vt-pw-cnt-all">0</strong></button>
             <button class="vt-fbtn" data-pwf="bad" onclick="vtPwFilter('bad')"><span class="vt-dot dot-r"></span> Pwned <strong id="vt-pw-cnt-bad">0</strong></button>
             <button class="vt-fbtn" data-pwf="ok" onclick="vtPwFilter('ok')"><span class="vt-dot dot-g"></span> Not pwned <strong id="vt-pw-cnt-ok">0</strong></button>
             <button class="vt-fbtn" data-pwf="new" onclick="vtPwFilter('new')"><span class="vt-dot dot-gr"></span> Not tested <strong id="vt-pw-cnt-new">0</strong></button>
           </div>
           <div class="vt-spacer"></div>
-          <div class="vt-seg" id="vt-pw-view"><button data-v="group" onclick="vtPwView('group')" title="One block per site">Group</button><button data-v="sort" onclick="vtPwView('sort')" title="One row per e-mail address, with the sites it administers; click a column to sort">Sort</button></div>
+          <div class="vt-seg" id="vt-pw-view"><button data-v="group" onclick="vtPwView('group')" title="One block per site">Group</button><button data-v="sort" onclick="vtPwView('sort')" title="One row per e-mail address, with the sites it administers; click a column to sort"><?= VtI18n::htmlText('Sort', $vtLanguage) ?></button></div>
         </div>
-        <div id="vt-pw-list"><span class="hint">Loading…</span></div>
+        <div id="vt-pw-list"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
         <div class="vt-tr-title">Other e-mail addresses <span class="hint">(added by hand, for example your own or a customer's)</span></div>
         <div class="vt-pw-add"><input type="email" id="vt-pw-new" placeholder="name@example.com" autocomplete="off" onkeydown="if(event.key==='Enter')vtPwAdd()"><button type="button" class="vt-btn primary" onclick="vtPwAdd()">Add address</button><span id="vt-pw-addmsg" class="hint"></span></div>
         <div id="vt-pw-custom"></div>
@@ -1284,13 +1267,13 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
           <table class="vt-orph-tbl">
             <thead>
               <tr id="vt-orph-head">
-                <th data-ocol="domain">Domain</th>
+                <th data-ocol="domain"><?= VtI18n::htmlText('Domain', $vtLanguage) ?></th>
                 <th data-ocol="db">Database</th>
                 <th data-ocol="tables" class="num">Tables</th>
                 <th data-ocol="size" class="num">Size</th>
                 <th data-ocol="kind">Why orphan</th>
                 <th data-ocol="clam">ClamAV</th>
-                <th class="vt-orph-act">Actions</th>
+                <th class="vt-orph-act"><?= VtI18n::htmlText('Actions', $vtLanguage) ?></th>
               </tr>
             </thead>
             <tbody id="vt-tbody-rel"></tbody>
@@ -1304,12 +1287,12 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
         <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           Vendor requests <span class="hint" style="font-weight:400" id="vt-vnd-sub"></span>
           <span style="flex:1"></span>
-          <button class="vt-btn ghost" onclick="vtVendorsRender()">Refresh</button>
+          <button class="vt-btn ghost" onclick="vtVendorsRender()"><?= VtI18n::htmlText('Refresh', $vtLanguage) ?></button>
         </h3>
         <div class="hint" style="margin-bottom:12px">Every security vendor that flags one or more of your sites. Click a site name to open its detail panel.
           Use <strong>Copy URLs</strong> to copy all flagged site addresses to the clipboard at once — handy for vendors whose form accepts multiple URLs (like <a href="https://threatcenter.crdf.fr/false_positive.html" target="_blank" rel="noopener">CRDF / Fortinet ↗</a>).</div>
         <div class="vt-tool-find"><input type="search" id="vt-vnd-q" placeholder="Search vendor or domain&hellip;" oninput="vtVendorsRender()" aria-label="Search vendors and domains"><span class="hint" id="vt-vnd-shown"></span></div>
-        <div id="vt-vnd-box"><span class="hint">Loading…</span></div>
+        <div id="vt-vnd-box"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
       </div>
     </div>
 
@@ -1319,7 +1302,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
           Scan Log
           <span style="font-size:11px;font-weight:400;color:var(--muted)" id="vt-log-meta"></span>
           <div style="flex:1"></div>
-          <button class="vt-btn ghost" onclick="vtLoadLog()">Refresh</button>
+          <button class="vt-btn ghost" onclick="vtLoadLog()"><?= VtI18n::htmlText('Refresh', $vtLanguage) ?></button>
           <button class="vt-btn danger" onclick="vtClearLog()" style="margin-left:4px">Clear log</button>
         </h3>
         <div class="vt-tool-find"><input type="search" id="vt-log-q" placeholder="Find in the log (domain, [db], error&hellip;)" oninput="vtLogFilter()" aria-label="Find in the scan log"><span class="hint" id="vt-log-shown"></span></div>
@@ -1332,7 +1315,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
   <!-- Settings -->
   <div class="vt-panel" id="vtpanel-settings">
     <nav class="vt-card vt-toc" id="vt-toc" aria-label="Settings sections">
-      <div class="vt-toc-title">Settings</div>
+      <div class="vt-toc-title"><?= VtI18n::htmlText('Settings', $vtLanguage) ?></div>
       <div class="vt-toc-cols" id="vt-toc-cols"></div>
     </nav>
     <div class="vt-set-group" id="vt-grp-rep" data-toc-group="Reputation services"><h2>Reputation services</h2><span>Who checks the reputation of the sites</span></div>
@@ -1367,7 +1350,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
         <div class="vt-sl" id="vt-sl-split">
           <div class="vt-sl-track" id="vt-sl-split-track">
             <div class="vt-sl-part auto" id="vt-sl-auto"><div class="vt-sl-used" id="vt-sl-auto-used" title="Background calls made today"></div>
-              <div class="vt-sl-name"><span>Background scan</span><strong id="vt-sl-auto-val">—</strong></div></div>
+              <div class="vt-sl-name"><span><?= VtI18n::htmlText('Background scan', $vtLanguage) ?></span><strong id="vt-sl-auto-val">—</strong></div></div>
             <div class="vt-sl-part manual" id="vt-sl-manual"><div class="vt-sl-used" id="vt-sl-manual-used" title="Manual rescans made today"></div>
               <div class="vt-sl-name" title="Reserved for manual scans (%)"><span>Reserved for manual scans</span><strong id="vt-sl-manual-val">—</strong></div></div>
           </div>
@@ -1383,89 +1366,90 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       </section>
       <div class="vt-settings-numbers">
         <div class="vt-field">
-          <label for="vt-s-clean-ttl">Cache clean sites (days)</label>
+          <label for="vt-s-clean-ttl"><?= VtI18n::htmlText('Cache clean sites (days)', $vtLanguage) ?></label>
           <input type="number" id="vt-s-clean-ttl" min="1" max="365" value="30">
         </div>
         <div class="vt-field">
-          <label for="vt-s-inf-ttl">Cache infected sites (days)</label>
+          <label for="vt-s-inf-ttl"><?= VtI18n::htmlText('Cache infected sites (days)', $vtLanguage) ?></label>
           <input type="number" id="vt-s-inf-ttl" min="1" max="30" value="1">
         </div>
       </div>
       <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
         <span class="vt-smsg" id="vt-smsg"></span>
       </div>
     </div>
 
+    <div class="vt-set-group" id="vt-grp-reputation" data-toc-group="<?= VtI18n::htmlText('External reputation services', $vtLanguage) ?>"><h2><?= VtI18n::htmlText('External reputation services', $vtLanguage) ?></h2><span>Google Safe Browsing, AVG and Avast</span></div>
     <div class="vt-card" id="vt-gsb-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="Google Safe Browsing">
-      <div class="vt-settings-title"><h3>Google Safe Browsing</h3><span class="hint">Official Google API &middot; optional</span></div>
+      <div class="vt-settings-title"><h3>Google Safe Browsing</h3><span class="hint"><?= VtI18n::htmlText('Official Google API &middot; optional', $vtLanguage) ?></span></div>
       <div class="vt-provider-list" style="margin-top:0">
         <div class="vt-provider vt-svc google" style="margin-top:0">
           <label class="vt-radio"><input type="checkbox" id="vt-gsb-on"><span class="vt-av-title"><strong><img class="vt-brand-ico lg" src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'images/brands/google.png') ?>" alt="" width="32" height="32">Google Safe Browsing <span class="vt-key-state" id="vt-gsb-keystate"></span></strong><small>Google's list of unsafe sites, used by Chrome, Firefox and Safari to warn visitors</small></span></label>
-          <span class="vt-av-calls"><strong id="vt-gsb-calls">0</strong>calls today</span>
-          <label class="vt-rate" for="vt-rate-google"><input type="number" id="vt-rate-google" min="1" max="5" step="1" value="2" data-check-rate="google" aria-label="Google requests per minute"> / minute</label>
-          <div class="vt-gsb-key"><label for="vt-gsb-key">API key</label><input type="password" id="vt-gsb-key" placeholder="Paste a new Google API key to replace the stored one" autocomplete="off" spellcheck="false"><span id="vt-gsb-stored">no key stored</span></div>
+          <span class="vt-av-calls"><strong id="vt-gsb-calls">0</strong><?= VtI18n::htmlText('calls today', $vtLanguage) ?></span>
+          <label class="vt-rate" for="vt-rate-google"><input type="number" id="vt-rate-google" min="1" max="5" step="1" value="2" data-check-rate="google" aria-label="Google requests per minute"><?= VtI18n::htmlText(' / minute', $vtLanguage) ?></label>
+          <div class="vt-gsb-key"><label for="vt-gsb-key"><?= VtI18n::htmlText('API key', $vtLanguage) ?></label><input type="password" id="vt-gsb-key" placeholder="Paste a new Google API key to replace the stored one" autocomplete="off" spellcheck="false"><span id="vt-gsb-stored"><?= VtI18n::htmlText('no key stored', $vtLanguage) ?></span></div>
           <span class="hint">Every site is checked each night (up to 250 per request), and live when you open its details or rescan it. Adds no VirusTotal API usage.</span>
         </div>
       </div>
       <details class="vt-gsb-help" style="margin-top:12px">
-        <summary><strong>How to get an API key</strong> (Google Cloud Console, free)</summary>
+        <summary><strong><?= VtI18n::htmlText('How to get an API key', $vtLanguage) ?></strong> (Google Cloud Console, free)</summary>
         <ol class="vt-why-steps">
           <li>Open or create a project in the <a href="https://console.cloud.google.com/projectselector2/home/dashboard" target="_blank" rel="noopener">Google Cloud Console &#8599;</a>.</li>
           <li>Enable the API: <a href="https://console.cloud.google.com/apis/library/safebrowsing.googleapis.com" target="_blank" rel="noopener">Safe Browsing API &rarr; Enable &#8599;</a>.</li>
-          <li>Create the key: <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">APIs &amp; Services &rarr; Credentials &#8599;</a> &rarr; <em>+ Create credentials</em> &rarr; <em>API key</em>.</li>
+          <li>Create the key: <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">APIs &amp; Services &rarr; Credentials &#8599;</a> &rarr; <em>+ Create credentials</em> &rarr; <em><?= VtI18n::htmlText('API key', $vtLanguage) ?></em>.</li>
           <li>Restrict it (Edit API key): <em>API restrictions</em> &rarr; only <strong>Safe Browsing API</strong>; <em>Application restrictions</em> &rarr; <strong>IP addresses</strong> &rarr; this server's outgoing IP address.</li>
-          <li>Paste the key above and click <strong>Save settings</strong>. It is tested with Google's own test page first; the green check shows it works.</li>
+          <li>Paste the key above and click <strong><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></strong>. It is tested with Google's own test page first; the green check shows it works.</li>
           <li>Usage and limits: <a href="https://console.cloud.google.com/apis/api/safebrowsing.googleapis.com/quotas" target="_blank" rel="noopener">Quotas &#8599;</a> and <a href="https://console.cloud.google.com/apis/api/safebrowsing.googleapis.com/metrics" target="_blank" rel="noopener">Metrics &#8599;</a> of the Safe Browsing API.</li>
         </ol>
         <div class="hint">Google allows the Safe Browsing API for <strong>non-commercial use only</strong>. Only the site addresses are sent; Google may use them to improve its services. A result is used for 30 minutes at most, then shown as <em>last known</em> and checked again.</div>
       </details>
       <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
       </div>
     </div>
 
     <div class="vt-card vt-settings-experimental" id="vt-av-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="AVG &amp; Avast">
-      <div class="vt-settings-title"><h3>External reputation checks</h3><span class="vt-experimental-tag">Experimental</span></div>
+      <div class="vt-settings-title"><h3><?= VtI18n::htmlText('AVG and Avast reputation checks', $vtLanguage) ?></h3><span class="vt-experimental-tag"><?= VtI18n::htmlText('Experimental', $vtLanguage) ?></span></div>
       <p class="hint">Optional direct checks with AVG and Avast. Checks run when opening site details and after a rescan. Off by default.</p>
       <div class="vt-why-note" style="margin-top:6px"><strong>Experimental, undocumented endpoints.</strong> AVG and Avast do not offer a public API for these checks: Stingy Scanner asks the same reputation service their browser protection uses. That service is not documented or supported by Gen Digital, so it may change, give different answers, limit requests or stop working at any time, without notice. Use the results as a hint, not as proof; VirusTotal (which also includes AVG and Avast) stays the main source.</div>
       <div class="vt-provider-list">
         <div class="vt-provider vt-svc avg">
           <label class="vt-radio"><input type="checkbox" name="vt-av" value="147"><span class="vt-av-title"><strong><img class="vt-brand-ico lg" src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'images/brands/avg.png') ?>" alt="" width="32" height="32">AVG Web Shield</strong><small>URL reputation of AVG AntiVirus and the AVG Online Security browser extension</small></span></label>
-          <span class="vt-av-calls"><strong id="vt-av-calls-147">0</strong>calls today</span>
-          <label class="vt-rate" for="vt-rate-avg"><input type="number" id="vt-rate-avg" min="1" max="5" step="1" value="2" data-check-rate="avg" aria-label="AVG requests per minute"> / minute</label>
+          <span class="vt-av-calls"><strong id="vt-av-calls-147">0</strong><?= VtI18n::htmlText('calls today', $vtLanguage) ?></span>
+          <label class="vt-rate" for="vt-rate-avg"><input type="number" id="vt-rate-avg" min="1" max="5" step="1" value="2" data-check-rate="avg" aria-label="AVG requests per minute"><?= VtI18n::htmlText(' / minute', $vtLanguage) ?></label>
           <span class="hint">The verdict an AVG user gets when opening the site, asked directly from AVG's reputation service. Adds no VirusTotal API usage.</span>
         </div>
         <div class="vt-provider vt-svc avast">
           <label class="vt-radio"><input type="checkbox" name="vt-av" value="146"><span class="vt-av-title"><strong><img class="vt-brand-ico lg" src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'images/brands/avast.png') ?>" alt="" width="32" height="32">Avast Web Shield</strong><small>URL reputation of Avast Antivirus and the Avast Online Security &amp; Privacy browser extension</small></span></label>
-          <span class="vt-av-calls"><strong id="vt-av-calls-146">0</strong>calls today</span>
-          <label class="vt-rate" for="vt-rate-avast"><input type="number" id="vt-rate-avast" min="1" max="5" step="1" value="2" data-check-rate="avast" aria-label="Avast requests per minute"> / minute</label>
+          <span class="vt-av-calls"><strong id="vt-av-calls-146">0</strong><?= VtI18n::htmlText('calls today', $vtLanguage) ?></span>
+          <label class="vt-rate" for="vt-rate-avast"><input type="number" id="vt-rate-avast" min="1" max="5" step="1" value="2" data-check-rate="avast" aria-label="Avast requests per minute"><?= VtI18n::htmlText(' / minute', $vtLanguage) ?></label>
           <span class="hint">The verdict an Avast user gets when opening the site, asked directly from Avast's reputation service. Can be switched on separately from AVG.</span>
         </div>
       </div>
       <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
       </div>
     </div>
 
-    <div class="vt-card" id="vt-set-review" data-toc="Review requests">
-      <h3>Review requests to vendors</h3>
+    <div class="vt-card" id="vt-set-review" data-toc="<?= VtI18n::htmlText('Review requests', $vtLanguage) ?>">
+      <h3><?= VtI18n::htmlText('Review requests to vendors', $vtLanguage) ?></h3>
       <div class="hint" style="margin-bottom:10px">Who signs a review request. Filled in on the vendor forms that allow it (AVG, Fortinet) and used in the ready-made texts behind <strong>📋 text</strong> next to every <em>request a review</em>. Only sent when you open a vendor's form and send it yourself.</div>
       <div class="vt-settings-numbers">
-        <div class="vt-field"><label for="vt-rv-name">Your name</label><input type="text" id="vt-rv-name" maxlength="100" placeholder="First and last name"></div>
-        <div class="vt-field"><label for="vt-rv-company">Company</label><input type="text" id="vt-rv-company" maxlength="100" placeholder="Your hosting company or agency"></div>
-        <div class="vt-field"><label for="vt-rv-email">E-mail address</label><input type="email" id="vt-rv-email" maxlength="200" placeholder="the notification address"></div>
+        <div class="vt-field"><label for="vt-rv-name"><?= VtI18n::htmlText('Your name', $vtLanguage) ?></label><input type="text" id="vt-rv-name" maxlength="100" placeholder="First and last name"></div>
+        <div class="vt-field"><label for="vt-rv-company"><?= VtI18n::htmlText('Company', $vtLanguage) ?></label><input type="text" id="vt-rv-company" maxlength="100" placeholder="Your hosting company or agency"></div>
+        <div class="vt-field"><label for="vt-rv-email"><?= VtI18n::htmlText('E-mail address', $vtLanguage) ?></label><input type="email" id="vt-rv-email" maxlength="200" placeholder="the notification address"></div>
       </div>
-      <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button></div>
+      <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button></div>
     </div>
 
-    <div class="vt-set-group" id="vt-grp-sites" data-toc-group="Sites"><h2>Sites</h2><span>Which sites are watched, and their admin accounts</span></div>
-    <div class="vt-card" id="vt-set-access" style="display:none" data-toc="Access for resellers and customers">
-      <h3>Access for resellers and customers</h3>
+    <div class="vt-set-group" id="vt-grp-sites" data-toc-group="<?= VtI18n::htmlText('Sites', $vtLanguage) ?>"><h2><?= VtI18n::htmlText('Sites', $vtLanguage) ?></h2><span>Which sites are watched, and their admin accounts</span></div>
+    <div class="vt-card" id="vt-set-access" style="display:none" data-toc="<?= VtI18n::htmlText('Access for resellers and customers', $vtLanguage) ?>">
+      <h3><?= VtI18n::htmlText('Access for resellers and customers', $vtLanguage) ?></h3>
       <label class="vt-radio"><input type="checkbox" id="vt-acc-res"> <span><strong>Resellers can use Stingy Scanner</strong><br><span class="hint">For their own sites and their customers' sites: the entry in their Plesk menu, the page and the e-mails</span></span></label>
       <label class="vt-radio"><input type="checkbox" id="vt-acc-cl"> <span><strong>Customers can use Stingy Scanner</strong><br><span class="hint">For their own sites only: the entry in their Plesk menu (and the tab on their subscription), the page and the e-mails</span></span></label>
       <div class="hint" style="margin-top:6px">When switched off, the entry disappears from their menu and the page refuses them. The sites are still scanned; only you see the results. Plesk may need a page reload before the menu changes.</div>
-      <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button></div>
+      <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button></div>
     </div>
 
     <div class="vt-card" id="vt-set-scope" data-toc="Sites to scan">
@@ -1479,19 +1463,19 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
     <div class="vt-card" id="vt-ext-card" data-toc="Add custom not hosted domains">
       <div class="vt-settings-title"><h3>Add custom not hosted domains</h3><span class="hint">Sites hosted elsewhere, watched like the others</span></div>
       <div class="hint">Watch the reputation of a site hosted somewhere else. It is checked like the other sites by VirusTotal, Google Safe Browsing and Avast / AVG,
-        and listed under Infected, Suspicious or Clean, marked <span class="vt-ext">External</span>. ClamAV, Maldet, Imunify and Pwned? do not apply: its files and accounts are not on this server.</div>
+        and listed under Infected, Suspicious or Clean, marked <span class="vt-ext"><?= VtI18n::htmlText('External', $vtLanguage) ?></span>. ClamAV, Maldet, Imunify and Pwned? do not apply: its files and accounts are not on this server.</div>
       <div class="vt-pw-add"><input type="text" id="vt-ext-new" placeholder="example.com" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter')vtExtAdd()"><button type="button" class="vt-btn primary" onclick="vtExtAdd()">Add site</button><span id="vt-ext-msg" class="hint"></span></div>
       <div id="vt-ext-list"></div>
     </div>
 
-    <div class="vt-card" id="vt-set-wp" data-toc="WordPress admin accounts">
-      <h3>WordPress admin accounts</h3>
+    <div class="vt-card" id="vt-set-wp" data-toc="<?= VtI18n::htmlText('WordPress admin accounts', $vtLanguage) ?>">
+      <h3><?= VtI18n::htmlText('WordPress admin accounts', $vtLanguage) ?></h3>
       <label class="vt-radio"><input type="checkbox" id="vt-s-rogue-scan">
         <span><strong>Scan for rogue WordPress admin accounts</strong><br>
         <span class="hint">Shows every account with admin rights in a site's details and flags suspicious ones. Only visible to the server administrator.</span></span></label>
       <label class="vt-radio"><input type="checkbox" id="vt-s-wp-delete">
         <span><strong>Show a Delete button for admin accounts</strong><br>
-        <span class="hint">Off by default. When on, each account in a site's details gets a <em>Delete</em> button (click it twice to confirm); its posts and pages go to another admin of that site. Deleting cannot be undone: <em>Reset pwd</em> or <em>🛠 Fix</em> locks an account out without losing anything.</span></span></label>
+        <span class="hint">Off by default. When on, each account in a site's details gets a <em><?= VtI18n::htmlText('Delete', $vtLanguage) ?></em> button (click it twice to confirm); its posts and pages go to another admin of that site. Deleting cannot be undone: <em><?= VtI18n::htmlText('Reset pwd', $vtLanguage) ?></em> or <em>🛠 Fix</em> locks an account out without losing anything.</span></span></label>
       <div class="hint" style="margin-top:10px;font-size:12px;line-height:1.6">
         <strong>What makes an account suspected.</strong> Only a <strong>strong signal</strong> (red) marks an account <em>to review</em>:
         <ul style="margin:4px 0 0;padding-left:18px">
@@ -1509,9 +1493,9 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       </div>
       <label class="vt-radio" style="margin-top:6px"><input type="checkbox" id="vt-aw-mail">
         <span><strong>E-mail me when admin rights change</strong><br><span class="hint">Once per change, to the notification address (or your Plesk address). Checked every hour.</span></span></label>
-      <div class="hint" style="margin-top:8px;font-size:12px"><strong>Data breach check:</strong> each admin e-mail address is checked once against the breach service chosen under <a href="#vt-pwcfg-card" onclick="vtTocGo(event,'vt-pwcfg-card')">Breached admin accounts</a> (XposedOrNot, free, by default; or Have I Been Pwned with your own key). A red badge appears when an address was found in known breach data, with the breach names in the tooltip. The Pwned Admins tab lists every site's administrators at once.</div>
+      <div class="hint" style="margin-top:8px;font-size:12px"><strong>Data breach check:</strong> each admin e-mail address is checked once against the breach service chosen under <a href="#vt-pwcfg-card" onclick="vtTocGo(event,'vt-pwcfg-card')"><?= VtI18n::htmlText('Breached admin accounts', $vtLanguage) ?></a> (XposedOrNot, free, by default; or Have I Been Pwned with your own key). A red badge appears when an address was found in known breach data, with the breach names in the tooltip. The Pwned Admins tab lists every site's administrators at once.</div>
       <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
       </div>
     </div>
 
@@ -1522,7 +1506,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
         <span class="hint">Looks up the country of each IP address in admin logins, access logs and history (via ipwho.is — HTTPS, free, no API key). Shown as a flag and two-letter code next to each IP.</span></span></label>
       <div class="vt-settings-numbers" style="margin-top:10px" id="vt-trusted-wrap">
         <div class="vt-field wide">
-          <label for="vt-trusted-ips">Trusted IP addresses</label>
+          <label for="vt-trusted-ips"><?= VtI18n::htmlText('Trusted IP addresses', $vtLanguage) ?></label>
           <textarea id="vt-trusted-ips" rows="4" style="width:100%;font-family:monospace;font-size:12px;padding:6px 8px;border:1px solid var(--border);border-radius:5px" placeholder="203.0.113.1&#10;2001:db8::1"></textarea>
           <div class="hint">One IPv4 or IPv6 address per line. Logins from these IPs are shown with a green <em>trusted</em> badge; from any other IP with an amber <em>not trusted</em> badge (only when this list is not empty).</div>
         </div>
@@ -1535,42 +1519,42 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
         </div>
       </div>
       <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
       </div>
     </div>
 
-    <div class="vt-card" id="vt-pwcfg-card" style="display:none" data-toc="Breached admin accounts">
-      <div class="vt-settings-title"><h3>Breached admin accounts</h3><span class="hint">The Pwned Admins tab &middot; optional</span></div>
+    <div class="vt-card" id="vt-pwcfg-card" style="display:none" data-toc="<?= VtI18n::htmlText('Breached admin accounts', $vtLanguage) ?>">
+      <div class="vt-settings-title"><h3><?= VtI18n::htmlText('Breached admin accounts', $vtLanguage) ?></h3><span class="hint">The Pwned Admins tab &middot; optional</span></div>
       <div class="hint">Which service tests whether the e-mail addresses of the site administrators appear in a known data breach. Only the e-mail address is sent.
         Each address is tested once; addresses that were never tested are also tested in the background and each night.</div>
       <div class="vt-pwcfg-opts">
-        <label class="vt-radio"><input type="radio" name="vt-pw-src" value=""><span><strong>Off</strong><br><span class="hint">Nothing is sent, and the Pwned Admins tab is hidden</span></span></label>
+        <label class="vt-radio"><input type="radio" name="vt-pw-src" value=""><span><strong><?= VtI18n::htmlText('Off', $vtLanguage) ?></strong><br><span class="hint">Nothing is sent, and the Pwned Admins tab is hidden</span></span></label>
         <label class="vt-radio"><input type="radio" name="vt-pw-src" value="xon"><span><strong>XposedOrNot</strong> <span class="vt-pwcfg-tag">free</span><br><span class="hint">No key needed. About 25 addresses an hour and 90 a day; the rest is tested in the background.</span></span></label>
         <label class="vt-radio"><input type="radio" name="vt-pw-src" value="hibp"><span><strong>Have I Been Pwned</strong> <span class="vt-pwcfg-tag paid">own API key</span><br><span class="hint">Paid subscription; faster, with the full breach details. Get a key at <a href="https://haveibeenpwned.com/API/Key" target="_blank" rel="noopener">haveibeenpwned.com/API/Key &#8599;</a>.</span></span></label>
       </div>
       <div class="vt-settings-numbers" style="margin-top:6px">
-        <div class="vt-field wide"><label for="vt-pw-key">Have I Been Pwned API key</label><input type="password" id="vt-pw-key" placeholder="Paste a key to replace the stored one" autocomplete="off" spellcheck="false" style="width:100%"><div class="hint" id="vt-pw-keyinfo">no key stored</div></div>
+        <div class="vt-field wide"><label for="vt-pw-key">Have I Been Pwned API key</label><input type="password" id="vt-pw-key" placeholder="Paste a key to replace the stored one" autocomplete="off" spellcheck="false" style="width:100%"><div class="hint" id="vt-pw-keyinfo"><?= VtI18n::htmlText('no key stored', $vtLanguage) ?></div></div>
       </div>
       <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtPwSaveSrc()">Save</button>
+        <button class="vt-btn primary" onclick="vtPwSaveSrc()"><?= VtI18n::htmlText('Save', $vtLanguage) ?></button>
         <span class="hint" id="vt-pw-srcmsg"></span>
       </div>
     </div>
 
-    <div class="vt-set-group" id="vt-grp-server" data-toc-group="On this server"><h2>On this server</h2><span>File scanners and what they found</span></div>
-    <div class="vt-card" id="vt-set-scanners" data-toc="File scanners">
-      <h3 style="display:flex;align-items:center;gap:10px">Internal serverside file scanners
-        <div style="flex:1"></div>
-        <button class="vt-btn ghost" type="button" onclick="vtDetectScanners()" id="vt-sc-detect">Re-detect engines</button></h3>
+    <div class="vt-set-group" id="vt-grp-server" data-toc-group="<?= VtI18n::htmlText('On this server', $vtLanguage) ?>"><h2><?= VtI18n::htmlText('On this server', $vtLanguage) ?></h2><span>File scanners and what they found</span></div>
+    <div class="vt-card" id="vt-set-scanners" data-toc="<?= VtI18n::htmlText('File scanners', $vtLanguage) ?>">
+      <h3 style="display:flex;align-items:center;gap:10px"><?= VtI18n::htmlText('Internal serverside file scanners
+        ', $vtLanguage) ?><div style="flex:1"></div>
+        <button class="vt-btn ghost" type="button" onclick="vtDetectScanners()" id="vt-sc-detect"><?= VtI18n::htmlText('Re-detect engines', $vtLanguage) ?></button></h3>
       <div class="hint" style="margin-bottom:10px">A file scan uses one engine, chosen automatically: ClamAV when it is installed (with Maldet installed too, ClamAV already uses the Maldet signatures), otherwise Maldet if you enable it. File scans run one at a time and only when you click the button in a site's details. The rate limits how often a scan can start. Imunify only reads existing results.</div>
-      <div id="vt-sc-list"><span class="hint">Loading…</span></div>
+      <div id="vt-sc-list"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
       <span class="vt-smsg" id="vt-sc-msg"></span>
-      <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button><span class="hint">Scanner switches save immediately. Save settings to apply request limits.</span></div>
+      <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button><span class="hint">Scanner switches save immediately. Save settings to apply request limits.</span></div>
     </div>
 
-    <div class="vt-card" id="vt-q-card" style="display:none" data-toc="Quarantine">
-      <h3>Quarantine</h3>
-      <div class="hint">Files you move to quarantine from a site's file scan are kept in <code>/var/lib/stingyscan/quarantine</code>, a folder only root can open. <strong>Restore</strong> in the site's details puts a file back; deleted files are gone for good.</div>
+    <div class="vt-card" id="vt-q-card" style="display:none" data-toc="<?= VtI18n::htmlText('Quarantine', $vtLanguage) ?>">
+      <h3><?= VtI18n::htmlText('Quarantine', $vtLanguage) ?></h3>
+      <div class="hint">Files you move to quarantine from a site's file scan are kept in <code>/var/lib/stingyscan/quarantine</code>, a folder only root can open. <strong><?= VtI18n::htmlText('Restore', $vtLanguage) ?></strong> in the site's details puts a file back; deleted files are gone for good.</div>
       <div id="vt-q-info" style="margin:12px 0;font-size:13px"></div>
       <div class="vt-settings-numbers">
         <div class="vt-field">
@@ -1581,20 +1565,20 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <div class="hint">0 = keep them until you delete them. Checked every night.</div>
       <div id="vt-q-del" style="margin-top:14px"></div>
       <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
       </div>
     </div>
 
-    <div class="vt-set-group" id="vt-grp-mail" data-toc-group="Notifications"><h2>Notifications</h2><span>E-mail and Plesk notifications, and the address e-mail is sent from</span></div>
-    <div class="vt-card" id="vt-set-notify" data-toc="E-mail notifications">
-      <h3>E-mail notifications</h3>
+    <div class="vt-set-group" id="vt-grp-mail" data-toc-group="<?= VtI18n::htmlText('Notifications', $vtLanguage) ?>"><h2><?= VtI18n::htmlText('Notifications', $vtLanguage) ?></h2><span>E-mail and Plesk notifications, and the address e-mail is sent from</span></div>
+    <div class="vt-card" id="vt-set-notify" data-toc="<?= VtI18n::htmlText('E-mail notifications', $vtLanguage) ?>">
+      <h3><?= VtI18n::htmlText('E-mail notifications', $vtLanguage) ?></h3>
       <label class="vt-radio"><input type="checkbox" id="vt-n-enabled" onchange="vtNotifyUi()">
         <span><strong>E-mail me when a site's status changes</strong><br><span class="hint">One summary with the changes and all infected sites</span></span></label>
       <div id="vt-n-opts">
         <div class="vt-n-group">
           <div class="vt-n-label">When a site becomes</div>
-          <label class="vt-check"><input type="checkbox" name="vt-n-ev" value="infected"> <span class="vt-dot dot-r"></span> Infected</label>
-          <label class="vt-check"><input type="checkbox" name="vt-n-ev" value="suspicious"> <span class="vt-dot dot-y"></span> Suspicious</label>
+          <label class="vt-check"><input type="checkbox" name="vt-n-ev" value="infected"> <span class="vt-dot dot-r"></span><?= VtI18n::htmlText(' Infected', $vtLanguage) ?></label>
+          <label class="vt-check"><input type="checkbox" name="vt-n-ev" value="suspicious"> <span class="vt-dot dot-y"></span><?= VtI18n::htmlText(' Suspicious', $vtLanguage) ?></label>
           <label class="vt-check"><input type="checkbox" name="vt-n-ev" value="clean"> <span class="vt-dot dot-g"></span> Clean again <span class="hint">(after being infected or suspicious)</span></label>
         </div>
         <div class="vt-n-group">
@@ -1606,33 +1590,33 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
           You get <strong>one summary e-mail</strong> with the status changes and the full list of your infected sites:
           after the nightly scan, and during the day 10 minutes after a change (so several changes share one e-mail).
         </div>
-        <button class="vt-btn ghost" type="button" onclick="vtTestNotify()">Send test e-mail</button>
+        <button class="vt-btn ghost" type="button" onclick="vtTestNotify()"><?= VtI18n::htmlText('Send test e-mail', $vtLanguage) ?></button>
         <span class="vt-smsg" id="vt-n-msg"></span>
       </div>
       <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
         <span class="vt-smsg" id="vt-smsg2"></span>
       </div>
     </div>
 
-    <div class="vt-card" id="vt-pn-box" style="display:none" data-toc="Plesk notifications">
-      <div class="vt-settings-title"><h3>Plesk notifications</h3><span class="hint">The bell at the top of Plesk, for the administrator</span></div>
+    <div class="vt-card" id="vt-pn-box" style="display:none" data-toc="<?= VtI18n::htmlText('Plesk notifications', $vtLanguage) ?>">
+      <div class="vt-settings-title"><h3><?= VtI18n::htmlText('Plesk notifications', $vtLanguage) ?></h3><span class="hint"><?= VtI18n::htmlText('The bell at the top of Plesk, for the administrator', $vtLanguage) ?></span></div>
         <div class="vt-pn-grid">
-          <span class="vt-pn-h">Send</span><span class="vt-pn-h">Shown in Plesk as</span><span></span>
+          <span class="vt-pn-h"><?= VtI18n::htmlText('Send', $vtLanguage) ?></span><span class="vt-pn-h"><?= VtI18n::htmlText('Shown in Plesk as', $vtLanguage) ?></span><span></span>
 <?php foreach (['infected' => ['A site became infected', 'dot-r'], 'suspicious' => ['A site became suspicious', 'dot-y'], 'clean' => ['A site is clean again', 'dot-g'], 'admin_change' => ['Admin rights changed on a site', '']] as $pk => [$pl, $pd]): ?>
-          <label class="vt-check"><input type="checkbox" name="vt-pn" value="<?= $pk ?>"> <?= $pd ? '<span class="vt-dot ' . $pd . '"></span> ' : '' ?><?= $pl ?></label>
-          <select class="vt-pn-style" data-k="<?= $pk ?>" aria-label="How &quot;<?= $pl ?>&quot; shows in Plesk" onchange="vtPnStyleUi(this)">
-            <option value="Alert">Alert: red, stays until closed</option><option value="Warning">Warning: orange, closes by itself</option><option value="Information">Information: green, closes by itself</option>
+          <label class="vt-check"><input type="checkbox" name="vt-pn" value="<?= $pk ?>"> <?= $pd ? '<span class="vt-dot ' . $pd . '"></span> ' : '' ?><?= VtI18n::htmlText($pl, $vtLanguage) ?></label>
+          <select class="vt-pn-style" data-k="<?= $pk ?>" aria-label="How &quot;<?= VtI18n::htmlText($pl, $vtLanguage) ?>&quot; shows in Plesk" onchange="vtPnStyleUi(this)">
+            <option value="Alert"><?= VtI18n::htmlText('Alert', $vtLanguage) ?></option><option value="Warning"><?= VtI18n::htmlText('Warning', $vtLanguage) ?></option><option value="Information"><?= VtI18n::htmlText('Information', $vtLanguage) ?></option>
           </select>
-          <button class="vt-btn ghost vt-pn-test" type="button" onclick="vtPanelTest(this,'<?= $pk ?>')" title="Send a test of this kind, in the style chosen here (the style is saved)">Test</button>
+          <button class="vt-btn ghost vt-pn-test" type="button" onclick="vtPanelTest(this,'<?= $pk ?>')" title="Send a test of this kind, in the style chosen here (the style is saved)"><?= VtI18n::htmlText('Test', $vtLanguage) ?></button>
 <?php endforeach; ?>
         </div>
-        <div class="hint" style="margin:8px 0 0">Plesk shows each notification as a pop-up at the bottom and keeps it under the bell. An <strong>Alert</strong> (red) stays on screen until you close it; a <strong>Warning</strong> (orange) and <strong>Information</strong> (green) close by themselves. <strong>Test</strong> sends one notification of that kind in the chosen style and saves the style. Several status changes are combined into one notification, within 5 minutes. Plesk can also switch each kind off: <em>Tools &amp; Settings → Notifications → Panel</em>.</div>
-      <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button></div>
+        <div class="hint" style="margin:8px 0 0"><?= VtI18n::htmlText('Plesk lists notifications under the bell. Alerts are critical notifications; warnings and information have lower priority. ', $vtLanguage) ?><strong><?= VtI18n::htmlText('Test', $vtLanguage) ?></strong><?= VtI18n::htmlText(' sends a notification using the selected type and saves that choice. Status changes are grouped within 5 minutes. Plesk also has notification controls under ', $vtLanguage) ?><em><?= VtI18n::htmlText('Tools &amp; Settings → Notifications → Panel', $vtLanguage) ?></em>.</div>
+      <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button></div>
     </div>
 
-    <div class="vt-card" id="vt-ms-card" style="display:none" data-toc="E-mail sender">
-      <h3>E-mail sender</h3>
+    <div class="vt-card" id="vt-ms-card" style="display:none" data-toc="<?= VtI18n::htmlText('E-mail sender', $vtLanguage) ?>">
+      <h3><?= VtI18n::htmlText('E-mail sender', $vtLanguage) ?></h3>
       <div class="hint">The address every e-mail of Stingy Scanner is sent from: the Pwned? warnings to site administrators and the status notifications.
         It is also used as the envelope sender, so receiving mail servers check SPF, DKIM and DMARC against this address. Empty = your Plesk administrator address<span id="vt-ms-default"></span>.</div>
       <div class="vt-settings-numbers" style="margin-top:10px">
@@ -1644,13 +1628,13 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
         <span class="hint">check and test use the saved address; save first</span></div>
       <div id="vt-ms-result"></div>
       <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
       </div>
     </div>
 
     <div class="vt-set-group" id="vt-grp-maint" data-toc-group="Maintenance"><h2>Maintenance</h2><span>Housekeeping</span></div>
     <div class="vt-card" id="vt-stats-card" style="display:none" data-toc="Talk to mama (statistics)">
-      <h3>Installation statistics</h3>
+      <h3><?= VtI18n::htmlText('Installation statistics', $vtLanguage) ?></h3>
       <label class="vt-radio"><input type="checkbox" id="vt-stats-share">
         <span><strong>Talk to mama: Share installation statistics</strong><br>
         <span class="hint">Off by default; nothing is sent until you tick this and save. When on, StingyScan sends your server’s hostname, StingyScan version, number of hosted websites, and a random installation ID
@@ -1658,12 +1642,12 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
           Individual server details are visible to Digizaal. You can turn sharing off again at any time: untick this and save. StingyScan does not send hosted domain names, customer information, API keys, or scan results.</span></span></label>
       <div class="vt-stats-info" id="vt-stats-info"></div>
       <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
       </div>
     </div>
 
-    <div class="vt-card" id="vt-lr-card" style="display:none" data-toc="Log rotation">
-      <h3>Log rotation</h3>
+    <div class="vt-card" id="vt-lr-card" style="display:none" data-toc="<?= VtI18n::htmlText('Log rotation', $vtLanguage) ?>">
+      <h3><?= VtI18n::htmlText('Log rotation', $vtLanguage) ?></h3>
       <div class="hint">Keeps the scan logs small. A log larger than the limit is compressed to an old copy and a new log is started. Server-wide; checked every 5 minutes.</div>
       <div class="vt-settings-numbers">
         <div class="vt-field">
@@ -1681,7 +1665,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       </div>
       <div class="hint" id="vt-lr-info" style="margin-top:10px"></div>
       <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtSaveSettings()">Save settings</button>
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
       </div>
     </div>
 
@@ -1780,10 +1764,14 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 
 
 <script>
+<?php readfile(dirname(__DIR__, 4) . '/htdocs/js/i18n.js'); ?>
+const vtI18n = StingyI18n.create(<?= json_encode($vtLanguage) ?>, <?= json_encode(VtI18n::catalog($vtLanguage), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+
 // Opened inside a Plesk frame (e.g. a custom button with "Open URL in Plesk"):
 // that nests a second Plesk UI, so notifications appear twice. Break out.
 try{ if(window.top!==window && top.location.origin===location.origin) top.location.replace(location.href); }catch(e){}
 (function(){
+window.vtSetLanguage=function(language){const u=new URL(location.href);if(['en','nl','de','fr','es'].includes(language))u.searchParams.set('language',language);else u.searchParams.delete('language');location.assign(u.href);};
 const BASE = <?= json_encode($this->baseUrl ?: '') ?> || location.pathname;
 const BRAND_IMG = <?= json_encode(($this->baseUrl ?: '') . 'images/brands/') ?>;
 const BRAND_ICO = {clamav:1,maldet:1,imunify:1,virustotal:1,avast:1,avg:1,google:1,drweb:'drweb.svg',sophos:'sophos.svg',146:'avast',147:'avg'};
@@ -1816,8 +1804,8 @@ const MAX_C=1;          // one at a time to stay within VT rate limits
 const PUMP_DELAY=15500; // 15.5s between requests = safe for 4 req/min free tier
 const MAX_PUMP=10;      // max domains to auto-scan per page load (cron handles bulk)
 const LABELS={
-  infected:'Infected',suspicious:'Suspicious',clean:'Clean',
-  loading:'Loading',pending:'Queued',error:'Error',
+  infected:vtI18n.literal('Infected'),suspicious:vtI18n.literal('Suspicious'),clean:vtI18n.literal('Clean'),
+  loading:'Loading',pending:vtI18n.literal('Queued'),error:vtI18n.literal('Error'),
   ratelimit:'Rate limit',quota_exceeded:'Quota exceeded',budget_exceeded:'Daily limit',
   scanning:'Scanning...',waiting:'VT processing...',nokey:'Needs API key',unchecked:'Not checked'
 };
@@ -1931,9 +1919,9 @@ async function vtCheckUpdate(fresh=false){
     const r=await vtFetch('?action=check-update'+(fresh?'&fresh=1':''));
     if(r.error) throw new Error(r.error);
     if(r.catalog){if(btn) btn.hidden=true;return;}
-    if(state) state.textContent=r.update_available?'v'+r.latest+' available':'Up to date · v'+r.current;
+    if(state) state.textContent=r.update_available?'v'+r.latest+vtI18n.literal(' available'):'Up to date · v'+r.current;
     if(!r.update_available){document.getElementById('vt-update-banner').style.display='none';vtSyncHeaderH();return;}
-    const releaseLink='<a href="'+vtEsc(r.url)+'" target="_blank" rel="noopener">release notes</a>';
+    const releaseLink='<a href="'+vtEsc(r.url)+vtI18n.literal('" target="_blank" rel="noopener">release notes</a>');
     let installBtn='';
     if(r.zip&&scIsAdmin) installBtn='<button class="vt-update-btn" id="vt-update-install-btn" data-zip="'+vtEsc(r.zip)+'" data-ver="'+vtEsc(r.latest)+'" onclick="vtInstallUpdate(this.dataset.zip,this.dataset.ver)">Install v'+vtEsc(r.latest)+'</button>';
     document.getElementById('vt-update-msg').innerHTML=
@@ -2108,7 +2096,7 @@ function vtVendorsRender(){
     // How to ask this vendor for a review: the steps, the vendor's own requirements, and what to do afterwards
     h+=vtVndHowTo(vendor,sites,tip);
     // Sites table — same columns as the Why? panel
-    h+='<table class="vt-fs-tbl vt-why-tbl"><thead><tr><th style="width:200px">Site</th><th style="width:120px">Verdict</th><th>Ask for a review</th></tr></thead><tbody>';
+    h+=vtI18n.literal('<table class="vt-fs-tbl vt-why-tbl"><thead><tr><th style="width:200px">Site</th><th style="width:120px">Verdict</th><th>Ask for a review</th></tr></thead><tbody>');
     for(const {domain,verdict,status} of sites){
       const rev=reviews[domain]?.[vendor];
       const rowCls=rev?' class="asked'+(rev.confirmed_at?' confirmed':'')+'\"':'';
@@ -2130,12 +2118,12 @@ function vtVndHowTo(vendor,sites,tip){
   const asked=sites.filter(x=>reviews[x.domain]?.[vendor]).length, done=sites.filter(x=>reviews[x.domain]?.[vendor]?.confirmed_at).length;
   let how;
   if(!c) how='<li>No review form is known for this vendor. Look on the vendor\'s website for a <em>false positive</em> or <em>dispute</em> form, or wait: some vendors clear a site by themselves.</li>';
-  else if(mail) how='<li>Click <em>request a review ↗</em> next to a site: an e-mail to <strong>'+vtEsc(String(c).replace(/^mailto:/,'').split('?')[0])+'</strong> opens, already filled in with the site and the VirusTotal link. Check it and send it.</li>';
-  else if(v.method==='prefill') how='<li>Click <em>request a review ↗</em> next to a site: the vendor\'s form opens <strong>already filled in</strong>'
+  else if(mail) how=vtI18n.literal('<li>Click <em>request a review ↗</em> next to a site: an e-mail to <strong>')+vtEsc(String(c).replace(/^mailto:/,'').split('?')[0])+'</strong> opens, already filled in with the site and the VirusTotal link. Check it and send it.</li>';
+  else if(v.method==='prefill') how=vtI18n.literal('<li>Click <em>request a review ↗</em> next to a site: the vendor\'s form opens <strong>already filled in</strong>')
     +(v.copy==='text'?', and the text for the description box is <strong>copied</strong>: paste it there':'')+'. Check it, '+(v.captcha?'pass the '+vtEsc(v.captcha)+' check ':'')+'and send it.</li>';
-  else if(v.copy==='text') how='<li>Click <em>request a review ↗</em> next to a site: the vendor\'s form opens and the <strong>text for the description</strong> is copied: paste it there'
+  else if(v.copy==='text') how=vtI18n.literal('<li>Click <em>request a review ↗</em> next to a site: the vendor\'s form opens and the <strong>text for the description</strong> is copied: paste it there')
     +(v.account?' (log in or sign up first)':'')+'.</li>';
-  else how='<li>Click <em>request a review ↗</em> next to a site: the vendor\'s form opens in a new tab and the site address is <strong>copied to your clipboard</strong>. Paste it into the form'
+  else how=vtI18n.literal('<li>Click <em>request a review ↗</em> next to a site: the vendor\'s form opens in a new tab and the site address is <strong>copied to your clipboard</strong>. Paste it into the form')
     +(n>1?' (or use <strong>Copy '+n+' URLs</strong> above if the form takes several addresses at once)':'')+'.</li>';
   return '<div class="vt-vnd-how"><div class="vt-vnd-how-h">How to ask '+vtEsc(vendor)+' for a review'
     +'<span class="vt-vnd-prog">'+asked+' of '+n+' requested'+(done?' · '+done+' delisting confirmed':'')+'</span></div><ol>'
@@ -2215,7 +2203,7 @@ function updateProgress(){
   const remaining=scanQueue.length+inFlight;
   const loaded=domains.filter(d=>results[d]&&!['loading','scanning','waiting'].includes(results[d].status)).length;
   document.getElementById('vt-prog').style.width=(domains.length?loaded/domains.length*100:0)+'%';
-  document.getElementById('vt-scan-status').textContent=remaining>0?('Loading: '+remaining+' remaining...'):(domains.length?'All loaded':'');
+  document.getElementById('vt-scan-status').textContent=remaining>0?('Loading: '+remaining+' remaining...'):(domains.length?vtI18n.literal('All loaded'):'');
   renderQueue();
 }
 
@@ -2418,7 +2406,7 @@ const vtSecs=n=>{n=Math.max(0,Math.round(+n||0));return n<60?n+' s':Math.floor(n
 function dbScanStats(st){
   const p=[];
   if(st.tables) p.push(st.tables+' table'+(st.tables===1?'':'s'));
-  if(st.rows) p.push('≈'+(+st.rows).toLocaleString()+' rows');
+  if(st.rows) p.push('≈'+(+st.rows).toLocaleString(vtI18n.language)+' rows');
   if(st.db_bytes) p.push(vtBytes(st.db_bytes)+' in the database');
   if(st.size) p.push(vtBytes(st.size)+' dump'+(st.dump_secs!=null?' in '+vtSecs(st.dump_secs):''));
   if(st.scan_secs!=null) p.push('scanned by '+(st.engine||'ClamAV')+' in '+vtSecs(st.scan_secs));
@@ -2474,7 +2462,7 @@ window.vtScanDb=async function(domain,db,btn){
   for(const o of orphans[domain]||[]) if(o.db===db) o.scanning=true;
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   const res=await fetch(BASE+'?action=scan-db',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body:new URLSearchParams({domain,db})})
-    .then(r=>r.json()).catch(()=>({error:'Network error'}));
+    .then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
   if(!res.started){
     for(const o of orphans[domain]||[]) if(o.db===db) o.scanning=false;
     btn.disabled=false; btn.textContent='Scan with ClamAV';
@@ -2486,7 +2474,7 @@ window.vtDumpDb=async function(domain,db,btn){
   btn.disabled=true; btn.innerHTML='<span class="vt-spin"></span> Backing up';
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   const res=await fetch(BASE+'?action=dump-db',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body:new URLSearchParams({domain,db})})
-    .then(r=>r.json()).catch(()=>({error:'Network error'}));
+    .then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
   btn.disabled=false; btn.textContent='Back up';
   if(res.ok) vtToast('Backup saved: '+res.file+' ('+vtBytes(res.size)+')','ok');
   else vtToast(res.error||'The backup failed','err');
@@ -2629,8 +2617,8 @@ function updateRow(domain,data){
 
 function rid(d){return d.replace(/[^a-z0-9]/gi,'_');}
 // Date formatters — always use the browser's own locale (never a hardcoded one)
-const fmtDT=ts=>ts?new Date(ts*1000).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
-const fmtD=ts=>ts?new Date(ts*1000).toLocaleDateString():'—';
+const fmtDT=ts=>ts?new Date(ts*1000).toLocaleString(vtI18n.language,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const fmtD=ts=>ts?new Date(ts*1000).toLocaleDateString(vtI18n.language):'—';
 function vtAgo(ts){
   if(!ts) return null;
   const s=Math.floor(Date.now()/1000-ts);
@@ -2719,7 +2707,7 @@ function rowHTML(domain,data){
   // IP address
   const ipHtml=data?.ip?'<div class="vt-domain-ip">'+vtEsc(data.ip)+'</div>':'';
   const vtId=btoa('https://'+domain).replace(/=/g,'');
-  const extHtml=extSet.has(domain)?'<span class="vt-ext" title="Not hosted on this server: only the online reputation services check it">External</span>':'';
+  const extHtml=extSet.has(domain)?vtI18n.literal('<span class="vt-ext" title="Not hosted on this server: only the online reputation services check it">External</span>'):'';
   let domainCell='<span class="vt-domain-name">'+vtEsc(domain)+'</span>'+extHtml+ageHtml+'<span class="vt-dlinks">'
     +'<a href="https://'+vtEsc(domain)+'" target="_blank" rel="noopener" title="Open the website" aria-label="Open the website">'+ICO.site+'</a>'
     +'<a href="https://www.virustotal.com/gui/domain/'+vtEsc(domain)+'/detection" target="_blank" rel="noopener" title="VirusTotal report" aria-label="VirusTotal report"><img src="'+BRAND_IMG+'virustotal.png" alt="" width="14" height="14"></a>'
@@ -2759,7 +2747,7 @@ function rowHTML(domain,data){
     const flagged=data.malicious>0||st==='suspicious'||(data.flagged_by||[]).length||avFlag;
     const fsOn=scanners.length&&!relSet.has(domain)&&!extSet.has(domain);
     if(flagged||histSites.has(domain)||avast.products?.length||gsb.enabled||fsOn||extSet.has(domain)){
-      score='<button type="button" class="vt-why-btn'+(fsOpen[domain]==='vt'?' open':'')+'" title="'+(flagged?'Which vendors flag this site, how to get it reviewed after cleaning, and its history':'History of this site')+'" onclick="vtWhyClick(\''+vtEsca(domain)+'\')">'+score+'<span class="vt-why-lbl">'+(flagged?'Why?':histSites.has(domain)?'History':'Details')+fsMarkHTML(domain)+' ▾</span></button>';
+      score='<button type="button" class="vt-why-btn'+(fsOpen[domain]==='vt'?' open':'')+'" title="'+(flagged?'Which vendors flag this site, how to get it reviewed after cleaning, and its history':vtI18n.literal('History of this site'))+'" onclick="vtWhyClick(\''+vtEsca(domain)+'\')">'+score+'<span class="vt-why-lbl">'+(flagged?'Why?':histSites.has(domain)?'History':vtI18n.literal('Details'))+fsMarkHTML(domain)+' ▾</span></button>';
     }
   }else if(isScanning){score='<span class="vt-spin"></span>';}
   else if(st==='loading'){score='<span class="vt-spin"></span>';}
@@ -2780,14 +2768,14 @@ function rowHTML(domain,data){
   // Rescan button: show spinner while scanning/waiting
   let actionBtn;
   if(job){
-    actionBtn='<button class="vt-row-btn" disabled>'+(job.state==='queued'?'Queued':'<span class="vt-spin"></span> Busy')+'</button>';
+    actionBtn='<button class="vt-row-btn" disabled>'+(job.state==='queued'?vtI18n.literal('Queued'):'<span class="vt-spin"></span> Busy')+'</button>';
   }else if(serverQueue.includes(domain)){
-    actionBtn='<button class="vt-row-btn" disabled>'+(srvBusy(domain)?'<span class="vt-spin"></span> Busy':'Queued')+'</button>';
+    actionBtn='<button class="vt-row-btn" disabled>'+(srvBusy(domain)?'<span class="vt-spin"></span> Busy':vtI18n.literal('Queued'))+'</button>';
   }else if(isScanning){
     const lbl=st==='waiting'?'VT processing...':'Scanning...';
     actionBtn='<button class="vt-row-btn" disabled><span class="vt-spin"></span> '+lbl+'</button>';
   }else{
-    actionBtn='<button class="vt-row-btn" id="vrb-'+rid(domain)+'" onclick="vtReanalyzeSingle(\''+vtEsca(domain)+'\')">Rescan</button>';
+    actionBtn='<button class="vt-row-btn" id="vrb-'+rid(domain)+'" onclick="vtReanalyzeSingle(\''+vtEsca(domain)+vtI18n.literal('\')">Rescan</button>');
   }
   // File scanners are for further investigation: their buttons are in the details (click the site), never started by a scan or rescan
   if(relSet.has(domain)) actionBtn=orphanBtns(domain)+actionBtn; // orphan databases have no files to scan
@@ -2807,7 +2795,7 @@ function rowHTML(domain,data){
 const TR_COL={infected:'#d03b3b',suspicious:'#d08a00',clean:'#2f8f5b',cleaned:'#0ca30c',grid:'#e1e0d9',axis:'#c3c2b7',muted:'#898781',surface:'#fcfcfb'};
 let trDays=[], trRange=+localStorage.getItem('vt_tr_range')||61, trPin=null; // 2 months by default
 // Lines in the chart: click one in the legend to hide or show it; the scale follows the visible lines
-const TR_SERIES=[['infected','Infected'],['suspicious','Suspicious'],['clean','Clean sites']];
+const TR_SERIES=[['infected',vtI18n.literal('Infected')],['suspicious',vtI18n.literal('Suspicious')],['clean','Clean sites']];
 let trShow={infected:true,suspicious:true,clean:true};
 let trLog=localStorage.getItem('vt_tr_log')!=='0'; // logarithmic scale by default: the small red line stays readable next to the clean sites
 window.vtTrendLog=function(on){
@@ -2919,7 +2907,7 @@ function vtRenderEvents(events){
     el.innerHTML='<span class="hint">No status changes recorded yet. The list fills as sites are scanned.</span>';
     return;
   }
-  const LBL={infected:'Infected',suspicious:'Suspicious',clean:'Clean',gone:'Left the list'};
+  const LBL={infected:vtI18n.literal('Infected'),suspicious:vtI18n.literal('Suspicious'),clean:vtI18n.literal('Clean'),gone:'Left the list'};
   const RANK={clean:0,suspicious:1,infected:2};
   const badge=st=>'<span class="vt-badge '+(LBL[st]?st:'unchecked')+'">'
     +(st==='gone'?'':'<span class="vt-dot" style="background:currentColor"></span>')+vtEsc(LBL[st]||st||'unknown')+'</span>';
@@ -3028,9 +3016,9 @@ function vtTrendDraw(onlyLines){
   // Lines: infected, suspicious and clean sites, one scale. Hidden lines (legend) don't count for the scale.
   const vis=TR_SERIES.filter(([k])=>trShow[k]).map(([k])=>k);
   document.getElementById('vt-tr-legend').innerHTML=TR_SERIES.map(([k,name])=>
-    '<button type="button" class="'+(trShow[k]?'':'off')+'" aria-pressed="'+trShow[k]+'" onclick="vtTrendToggle(\''+k+'\')" title="'+(trShow[k]?'Hide':'Show')+' this line">'
+    '<button type="button" class="'+(trShow[k]?'':'off')+'" aria-pressed="'+trShow[k]+'" onclick="vtTrendToggle(\''+k+'\')" title="'+(trShow[k]?vtI18n.literal('Hide'):vtI18n.literal('Show'))+' this line">'
     +'<i class="'+(k==='clean'?'dash':'')+'" style="border-color:'+TR_COL[k]+'"></i>'+name+'</button>').join('')
-    +'<span class="vt-seg" style="margin-left:6px"><button type="button" class="'+(trLog?'on':'')+'" onclick="vtTrendLog(1)" title="Logarithmic scale: small numbers stay readable next to large ones">Log</button><button type="button" class="'+(trLog?'':'on')+'" onclick="vtTrendLog(0)">Linear</button></span>'
+    +'<span class="vt-seg" style="margin-left:6px"><button type="button" class="'+(trLog?'on':'')+vtI18n.literal('" onclick="vtTrendLog(1)" title="Logarithmic scale: small numbers stay readable next to large ones">Log</button><button type="button" class="')+(trLog?'':'on')+'" onclick="vtTrendLog(0)">Linear</button></span>'
     +'<span class="hint">Click a line name to hide or show it. Click the chart to pin a day.</span>';
   const H1=260, B1=H1-24, max1=Math.max(5,...days.map(d=>Math.max(0,...vis.map(k=>+d[k]||0))));
   let ya, y1;
@@ -3061,7 +3049,7 @@ function vtTrendDraw(onlyLines){
     +shade(B1)+ya.h+xticks(B1)
     +(trShow.infected?'<path d="'+area('infected')+'" fill="'+TR_COL.infected+'" opacity=".1"/>':'')
     +line('clean',true)+line('suspicious')+line('infected')
-    +endLbl('clean','Clean')+endLbl('suspicious','Suspicious')+endLbl('infected','Infected')
+    +endLbl('clean',vtI18n.literal('Clean'))+endLbl('suspicious',vtI18n.literal('Suspicious'))+endLbl('infected',vtI18n.literal('Infected'))
     +'<g id="vt-tr-dots"></g>'
     +'<line id="vt-tr-x1" y1="'+T+'" y2="'+B1+'" stroke="#9ca3af" stroke-width="1" style="display:none"/>'
     +'<rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B1-T)+'" fill="transparent"/></svg>';
@@ -3194,8 +3182,8 @@ function vtTrendDraw(onlyLines){
     g.innerHTML=vis.map(k=>'<circle cx="'+x(i)+'" cy="'+y1(+days[i][k]||0)+'" r="4.5" fill="'+TR_COL[k]+'" stroke="'+TR_COL.surface+'" stroke-width="2"/>').join('');};
   const mavgDots=i=>{const g=document.getElementById(mavgDotsId); if(!g) return;
     g.innerHTML=chgShow.mavg?'<circle cx="'+x(i)+'" cy="'+(mid2-ysc(mavg7[i])).toFixed(1)+'" r="4" fill="#1e3a5f" stroke="'+TR_COL.surface+'" stroke-width="2"/>':'';};
-  const domEvLine=e=>{const f=e.from==='infected'?'Infected':e.from==='suspicious'?'Suspicious':'Clean';
-    const t=e.to==='infected'?'Infected':e.to==='suspicious'?'Suspicious':'Clean';
+  const domEvLine=e=>{const f=e.from==='infected'?vtI18n.literal('Infected'):e.from==='suspicious'?vtI18n.literal('Suspicious'):vtI18n.literal('Clean');
+    const t=e.to==='infected'?vtI18n.literal('Infected'):e.to==='suspicious'?vtI18n.literal('Suspicious'):vtI18n.literal('Clean');
     return '<div class="hint" style="font-size:11px;padding-left:10px">'+vtEsc(e.domain)+': '+f+' → '+t+'</div>';};
   document.querySelectorAll('#vt-tr-lines svg,#vt-tr-bars svg').forEach(svg=>{
     svg.style.cursor='crosshair';
@@ -3237,7 +3225,7 @@ function vtTrendDraw(onlyLines){
   document.getElementById('vt-tr-bars').onmouseleave=
   document.getElementById('vt-tr-lines').onmouseleave=hideHover;
 
-  if(!onlyLines) document.getElementById('vt-tr-table').innerHTML='<table><thead><tr><th>Date</th><th>Infected</th><th>Suspicious</th><th>Clean (not flagged)</th><th>Clean recorded</th><th>Sites counted</th><th>Cleaned</th></tr></thead><tbody>'
+  if(!onlyLines) document.getElementById('vt-tr-table').innerHTML=vtI18n.literal('<table><thead><tr><th>Date</th><th>Infected</th><th>Suspicious</th><th>Clean (not flagged)</th><th>Clean recorded</th><th>Sites counted</th><th>Cleaned</th></tr></thead><tbody>')
     +days.slice().reverse().map(d=>'<tr><td>'+trDate(d.date,1)+(d.demo?' (demo)':'')+'</td><td>'+d.infected+'</td><td>'+d.suspicious+'</td><td>'+d.clean+'</td><td>'+d.clean_rec+'</td><td>'+(d.total||0)+'</td><td>'+(d.cleaned||0)+'</td></tr>').join('')+'</tbody></table>';
 }
 window.addEventListener('resize',()=>{if(document.getElementById('vtpanel-trend')?.classList.contains('active'))vtTrendDraw();});
@@ -3292,7 +3280,7 @@ function updateCounts(){
 let jobs=[], jobSeq=0, vtLock=Promise.resolve(), qTicker=null;
 const ACTIVE=new Set(['queued','submit','ratewait','processing','fetch']);
 const JOB_SHORT={submit:'Submitting...',ratewait:'Rate limit wait',processing:'VT processing...',fetch:'Fetching...'};
-const STEPS=['Queued','Submit','VT analysis','Report','Done'];
+const STEPS=[vtI18n.literal('Queued'),'Submit','VT analysis','Report','Done'];
 const POLL_MAX=12, POLL_MS=5000;
 
 function inQueue(d){return !!activeJob(d)||d===pumpCurrent||scanQueue.includes(d);}
@@ -3318,7 +3306,7 @@ function finishJob(j,state,msg){
     const cur=results[j.domain];
     if(!cur||['loading','scanning','waiting'].includes(cur.status)){
       const prev=j.prev&&!['loading','scanning','waiting'].includes(j.prev?.status)
-        ?j.prev:{status:'error',domain:j.domain,message:msg||'Failed'};
+        ?j.prev:{status:'error',domain:j.domain,message:msg||vtI18n.literal('Failed')};
       results[j.domain]=prev;
     }
   }
@@ -3330,7 +3318,7 @@ async function vtCallRetry(j,url,stepState){
   for(let attempt=0;attempt<6;attempt++){
     if(j.cancelled) return {status:'cancelled'};
     setJob(j,{state:stepState,step:stepState});
-    const data=await vtFetch(url).catch(()=>({status:'error',message:'Network error'}));
+    const data=await vtFetch(url).catch(()=>({status:'error',message:vtI18n.literal('Network error')}));
     if(data.status!=='ratelimit') return data;
     const wait=Math.max(5,Number(data.wait||data.retry_after||60));
     setJob(j,{state:'ratewait',waitFrom:Date.now(),until:Date.now()+wait*1000});
@@ -3524,7 +3512,7 @@ function jobMsg(j){
         ?'New to VirusTotal — submitted for a first scan, result follows later'
         :'Report fetched at '+new Date(j.endedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
       return 'Finished at '+new Date(j.endedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+' in '+fmtSecs(j.endedAt-(j.startedAt||j.createdAt));
-    case 'failed':     return j.msg||'Failed';
+    case 'failed':     return j.msg||vtI18n.literal('Failed');
   }
   return '';
 }
@@ -3543,10 +3531,10 @@ function jobHTML(j){
     if(i<si||(i===4&&j.state==='done')) c='done';
     else if(i===si&&!fin) c='on';
     else if((i===4||(i===si&&si<4))&&j.state==='failed') c='bad';
-    return '<span class="'+c+'">'+(i===4&&j.state==='failed'?'Failed':s)+'</span>';
+    return '<span class="'+c+'">'+(i===4&&j.state==='failed'?vtI18n.literal('Failed'):s)+'</span>';
   }).join('')+'</div>';
   const auto=j.kind==='auto', cron=j.kind==='cron';
-  const kindLabel=cron?'Cron':auto?'Auto':'Rescan';
+  const kindLabel=cron?'Cron':auto?'Auto':vtI18n.literal('Rescan');
   const pbar=j.state==='processing'?'<div class="vt-q-pbar"><div style="width:'+Math.round((j.polls||0)/POLL_MAX*100)+'%"></div></div>':'';
 
   let right;
@@ -3743,7 +3731,7 @@ function geoJobHTML(){
     return '<div class="vt-q-item vt-q-geo running">'
       +'<div class="vt-q-icon"><span class="vt-spin"></span></div>'
       +'<div class="vt-q-main"><div class="vt-q-dom">IP-to-country lookups<span class="vt-q-kind geo">Geo IP</span></div>'
-      +'<div class="vt-q-msg">Resolving '+n+' IP address'+(n===1?'':'es')+' via ipwho.is'
+      +'<div class="vt-q-msg">Resolving '+n+vtI18n.literal(' IP address')+(n===1?'':'es')+' via ipwho.is'
       +(active[0]?' — '+vtEsc(active[0].ip):'')+'</div></div>'
       +'<div class="vt-q-right">'+(done.length?done.length+' done':'')+'</div></div>';
   }
@@ -3751,7 +3739,7 @@ function geoJobHTML(){
   return '<div class="vt-q-item vt-q-geo done">'
     +'<div class="vt-q-icon ok">✓</div>'
     +'<div class="vt-q-main"><div class="vt-q-dom">IP-to-country lookups<span class="vt-q-kind geo">Geo IP</span></div>'
-    +'<div class="vt-q-msg">'+resolved+' IP address'+(resolved===1?'':'es')+' resolved'+(failed?' · '+failed+' failed':'')+'</div></div>'
+    +'<div class="vt-q-msg">'+resolved+vtI18n.literal(' IP address')+(resolved===1?'':'es')+' resolved'+(failed?' · '+failed+' failed':'')+'</div></div>'
     +'<div class="vt-q-right"></div></div>';
 }
 
@@ -3764,7 +3752,7 @@ function logSecJobHTML(j){
   else                        icon='<div class="vt-q-icon"><span class="vt-spin"></span></div>';
   let msg=j.msg;
   if(!msg){
-    if(j.state==='running') msg='Scanning access logs…';
+    if(j.state==='running') msg=vtI18n.literal('Scanning access logs…');
     else if(j.state==='done'&&j.result){
       const r=j.result;
       msg=r.failed_logins+' failed login'+(r.failed_logins===1?'':'s')
@@ -3778,7 +3766,7 @@ function logSecJobHTML(j){
     const r=j.result;
     right+=(r.failed_logins>0
       ?'<span class="vt-badge infected"><span class="vt-dot dot-r"></span>'+r.failed_logins+' failed</span>'
-      :'<span class="vt-badge clean"><span class="vt-dot dot-g"></span>Clean</span>');
+      :vtI18n.literal('<span class="vt-badge clean"><span class="vt-dot dot-g"></span>Clean</span>'));
   }
   return '<div class="vt-q-item vt-q-fs '+j.state+'">'+icon
     +'<div class="vt-q-main"><div class="vt-q-dom">'+vtEsc(j.domain)
@@ -3822,7 +3810,7 @@ function fsJobHTML(j){
       }
     }
     else if(j.state==='queued')  msg='Waiting — another scan is running on the server';
-    else if(j.state==='done')    msg=j.result?(j.result.infected?j.result.infected+' infected file(s) found in '+(j.result.files||0).toLocaleString()+' files':'No infected files in '+(j.result.files||0).toLocaleString()+' files'):'Scan complete';
+    else if(j.state==='done')    msg=j.result?(j.result.infected?j.result.infected+' infected file(s) found in '+(j.result.files||0).toLocaleString(vtI18n.language)+' files':'No infected files in '+(j.result.files||0).toLocaleString(vtI18n.language)+' files'):'Scan complete';
     else                         msg='Scan failed';
   }
 
@@ -3843,7 +3831,7 @@ function fsJobHTML(j){
     const dur=(j.endedAt&&j.startedAt)?'<div>'+fmtSecs(j.endedAt-j.startedAt)+'</div>':'';
     right=dur+(j.result.infected
       ?'<span class="vt-badge infected"><span class="vt-dot dot-r"></span>'+j.result.infected+(j.label?' found':' infected')+'</span>'
-      :'<span class="vt-badge clean"><span class="vt-dot dot-g"></span>Clean</span>');
+      :vtI18n.literal('<span class="vt-badge clean"><span class="vt-dot dot-g"></span>Clean</span>'));
   }else if(j.state==='running'){
     right='<div>'+fmtSecs(Date.now()-j.startedAt)+'</div>';
   }
@@ -3932,7 +3920,7 @@ function renderQueue(){
   lsActive.forEach(j=>{ html+=logSecJobHTML(j); });
   waiting.slice(0,5).forEach(j=>{ html+=jobHTML(j); });
   srvItems.forEach(d=>{ html+=serverJobHTML(d); });
-  if(allFinished.length&&hasActive) html+='<div class="vt-q-divider">Completed</div>';
+  if(allFinished.length&&hasActive) html+=vtI18n.literal('<div class="vt-q-divider">Completed</div>');
   allFinished.forEach(j=>{ html+=(j.logsec?logSecJobHTML(j):j.pw?pwJobHTML(j):j.scanner?fsJobHTML(j):jobHTML(j)); });
   document.getElementById('vt-q-list').innerHTML=html;
 
@@ -3989,7 +3977,7 @@ window.vtTestNotify=async function(){
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   const msg=document.getElementById('vt-n-msg'); msg.style.display='inline'; msg.className='vt-smsg'; msg.textContent='Sending...';
   const body=new URLSearchParams({email:document.getElementById('vt-n-email').value.trim()});
-  const res=await fetch(BASE+'?action=test-notify',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body}).then(r=>r.json()).catch(()=>({error:'Network error'}));
+  const res=await fetch(BASE+'?action=test-notify',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body}).then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
   msg.className='vt-smsg '+(res.ok?'ok':'err');
   msg.textContent=res.ok?'Test e-mail sent to '+res.email:(res.error||'Could not send');
   setTimeout(()=>{msg.style.display='none';},6000);
@@ -4062,10 +4050,10 @@ function loadSettingsForm(cfg){
     if(!g.key) ks('vt-gsb-keystate','off','no API key');
     else if(last.ok===false) ks('vt-gsb-keystate','bad','API key problem',last.error||'');
     else if(!g.enabled) ks('vt-gsb-keystate','off','key stored, switched off');
-    else ks('vt-gsb-keystate','ok','API key active',last.at?'Last answer from Google: '+new Date(last.at*1000).toLocaleString():'Key tested when it was saved');
+    else ks('vt-gsb-keystate','ok','API key active',last.at?'Last answer from Google: '+new Date(last.at*1000).toLocaleString(vtI18n.language):'Key tested when it was saved');
     document.getElementById('vt-gsb-on').checked=!!cfg.gsb.enabled;
     vtSet('vt-gsb-calls',cfg.gsb.calls??0);
-    vtSet('vt-gsb-stored',cfg.gsb.key?'stored key '+cfg.gsb.key:'no key stored');
+    vtSet('vt-gsb-stored',cfg.gsb.key?'stored key '+cfg.gsb.key:vtI18n.literal('no key stored'));
     document.getElementById('vt-gsb-key').value='';
   }
   vtRenderQuarantine(cfg.quarantine||null);
@@ -4127,7 +4115,7 @@ window.vtGoSetting=function(ev,id){ if(ev) ev.preventDefault(); vtShowTab('setti
 function vtRenderStats(st){
   const card=document.getElementById('vt-stats-card'); card.style.display=st?'':'none'; if(!st) return;
   document.getElementById('vt-stats-share').checked=!!st.enabled;
-  const d=ts=>ts?new Date(ts*1000).toLocaleString():'—';
+  const d=ts=>ts?new Date(ts*1000).toLocaleString(vtI18n.language):'—';
   const row=(k,v)=>'<tr><td>'+k+'</td><td>'+v+'</td></tr>';
   let last=st.enabled?(st.last_ok?'last sent '+d(st.last_ok):'not sent yet')
     +(st.last_status==='failed'?' · last try failed ('+vtEsc(st.last_error||'no answer')+'), next try '+d(st.next_try)
@@ -4137,13 +4125,13 @@ function vtRenderStats(st){
     +row('Hosted websites',st.hosted_sites===null?'<span class="hint">could not be counted (nothing would be sent)</span>':st.hosted_sites)
     +row('Version',vtEsc(st.version||'—'))
     +row('Installation ID',st.has_id?'<span class="hint">random, stored on this server</span>':'<span class="hint">made when you switch sharing on</span>')
-    +row('Status',vtEsc(last))+'</tbody></table>';
+    +row(vtI18n.literal('Status'),vtEsc(last))+'</tbody></table>';
 }
 
 // ── E-mail sender (Settings, administrator) ───────────────────
 window.vtMsCheck=async function(){
   const el=document.getElementById('vt-ms-result'); el.innerHTML='<span class="vt-spin"></span> Checking the DNS records of the sender domain…';
-  const r=await vtFetch('?action=mail-check').catch(()=>({error:'Network error'}));
+  const r=await vtFetch('?action=mail-check').catch(()=>({error:vtI18n.literal('Network error')}));
   if(r.error){el.innerHTML='<div class="vt-fa-q err">'+vtEsc(r.error)+'</div>'; return;}
   const ic={ok:'<span style="color:var(--green,#16a34a)">✓</span>',warn:'<span style="color:#d97706">!</span>',bad:'<span style="color:var(--red)">✕</span>'};
   el.innerHTML='<table class="vt-fs-tbl vt-ms-tbl"><thead><tr><th colspan="2">'+vtEsc(r.address)+'</th></tr></thead><tbody>'
@@ -4152,7 +4140,7 @@ window.vtMsCheck=async function(){
 window.vtMsTest=async function(){
   const to=document.getElementById('vt-ms-testto').value.trim(), el=document.getElementById('vt-ms-result'); if(!to) return;
   const r=await vtPostAct('mail-test',{to});
-  el.innerHTML='<div class="vt-fa-q '+(r.ok?'ok':'err')+'">'+(r.ok?'Test sent from '+vtEsc(r.from)+' to '+vtEsc(r.to)+'. In the message source, <em>Authentication-Results</em> shows whether SPF, DKIM and DMARC passed.':vtEsc(r.error||'Failed'))+'</div>';
+  el.innerHTML='<div class="vt-fa-q '+(r.ok?'ok':'err')+'">'+(r.ok?'Test sent from '+vtEsc(r.from)+' to '+vtEsc(r.to)+'. In the message source, <em>Authentication-Results</em> shows whether SPF, DKIM and DMARC passed.':vtEsc(r.error||vtI18n.literal('Failed')))+'</div>';
 };
 
 // ── Quarantine (Settings, administrator) ──────────────────────
@@ -4166,7 +4154,7 @@ function vtRenderQuarantine(q){
   const info=document.getElementById('vt-q-info'), del=document.getElementById('vt-q-del');
   if(q.error){info.innerHTML='<span style="color:var(--red)">'+vtEsc(q.error)+'</span>'; del.innerHTML=''; return;}
   info.innerHTML='<strong>'+q.count+' file'+(q.count===1?'':'s')+'</strong> in quarantine'
-    +(q.count?' · '+vtQSize(q.bytes||0)+' · oldest from '+new Date(q.oldest*1000).toLocaleDateString():'');
+    +(q.count?' · '+vtQSize(q.bytes||0)+' · oldest from '+new Date(q.oldest*1000).toLocaleDateString(vtI18n.language):'');
   del.innerHTML=q.count?'<button type="button" class="vt-btn danger" onclick="vtQAsk()">Delete all quarantined files</button>':'';
 }
 window.vtQAsk=function(){
@@ -4174,15 +4162,15 @@ window.vtQAsk=function(){
   document.getElementById('vt-q-del').innerHTML='<div class="vt-fa-q err"><strong>Delete all '+n+' quarantined file'+(n===1?'':'s')+' permanently?</strong> '
     +'They cannot be restored afterwards, not even by Stingy Scanner.</div>'
     +'<button type="button" class="vt-btn danger" onclick="vtQDeleteAll()">Delete permanently</button> '
-    +'<button type="button" class="vt-btn ghost" onclick="vtQuarantineCancel()">Cancel</button>';
+    +vtI18n.literal('<button type="button" class="vt-btn ghost" onclick="vtQuarantineCancel()">Cancel</button>');
 };
 window.vtQDeleteAll=async function(){
   const el=document.getElementById('vt-q-del'); el.innerHTML='<span class="vt-spin"></span> Deleting…';
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
-  const r=await fetch(BASE+'?action=quarantine-delete-all',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken}}).then(x=>x.json()).catch(()=>({error:'Network error'}));
+  const r=await fetch(BASE+'?action=quarantine-delete-all',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken}}).then(x=>x.json()).catch(()=>({error:vtI18n.literal('Network error')}));
   if(r.quarantine) vtRenderQuarantine(r.quarantine);
   handled={}; // the per-site lists are loaded again when a site is opened
-  el.insertAdjacentHTML('beforeend','<div class="vt-fa-q '+(r.ok?'ok':'err')+'">'+(r.ok?r.deleted+' file'+(r.deleted===1?'':'s')+' deleted for good.':vtEsc(r.error||'Failed'))+'</div>');
+  el.insertAdjacentHTML('beforeend','<div class="vt-fa-q '+(r.ok?'ok':'err')+'">'+(r.ok?r.deleted+' file'+(r.deleted===1?'':'s')+' deleted for good.':vtEsc(r.error||vtI18n.literal('Failed')))+'</div>');
 };
 
 // ── File scanners on/off (server-wide, administrator) ─────────
@@ -4194,7 +4182,7 @@ function vtRenderScanners(sc,isAdmin){
   document.getElementById('vt-sc-detect').style.display=isAdmin?'':'none';
   if(!sc||!sc.engines||sc.failed){el.innerHTML='<span class="hint">Could not ask the server which scanners are installed.</span>';return;}
   const c=sc.engines.clamav||{}, m=sc.engines.maldet||{}, a=sc.active||{}, i=sc.imunify||{}, dw=sc.drweb||{}, so=sc.sophos||{};
-  const rate=(id,name)=>'<label class="vt-rate" for="vt-rate-'+id+'"><input type="number" id="vt-rate-'+id+'" data-check-rate="'+id+'" min="1" max="5" step="1" value="'+(checkRates[id]||2)+'" '+(!isAdmin?'disabled ':'')+'aria-label="'+name+' scans per minute"> / minute</label>';
+  const rate=(id,name)=>'<label class="vt-rate" for="vt-rate-'+id+'"><input type="number" id="vt-rate-'+id+'" data-check-rate="'+id+'" min="1" max="5" step="1" value="'+(checkRates[id]||2)+'" '+(!isAdmin?'disabled ':'')+'aria-label="'+name+vtI18n.literal(' scans per minute"> / minute</label>');
   const sw=(id,on,can,title)=>'<label class="vt-sw" title="'+title+'"><input type="checkbox" '+(on?'checked ':'')+(can&&isAdmin?'':'disabled ')+'onchange="vtToggleScanner(\''+id+'\',this.checked)"><span></span></label>';
   // How recent the newest signatures (definitions) are: orange after 3 days, red after 7, with how to update them
   const sig=(ts,fix)=>{
@@ -4204,14 +4192,14 @@ function vtRenderScanners(sc,isAdmin){
     return '<br>Latest definitions: <strong style="color:'+col+'" title="'+full+'">'+vtAgo(ts)+'</strong> <span class="hint">('+full+')</span>'
       +(days>3&&fix?' · <span style="color:'+col+'">'+fix+'</span>':'');
   };
-  let h='<div class="vt-sc-sub">Scan engine</div>';
+  let h=vtI18n.literal('<div class="vt-sc-sub">Scan engine</div>');
   h+='<div class="vt-sc-row'+(c.installed?'':' missing')+'"><span class="vt-sc-name">'+vtBrandIco('clamav')+'ClamAV</span><span class="vt-sc-info">'
-    +(c.installed?'<strong>Installed</strong>'+(c.version?' · version '+vtEsc(c.version):'')+' · daemon running: <strong>'+(c.daemon?'yes':'no')+'</strong>'+(sc.clamav_detail?' · '+vtEsc(sc.clamav_detail):'')
+    +(c.installed?vtI18n.literal('<strong>Installed</strong>')+(c.version?' · version '+vtEsc(c.version):'')+' · daemon running: <strong>'+(c.daemon?'yes':'no')+'</strong>'+(sc.clamav_detail?' · '+vtEsc(sc.clamav_detail):'')
       +sig(c.sigdate,'check that <code>freshclam</code> runs (e.g. <code>systemctl status clamav-freshclam</code>)')
-                 :'Not installed')+'</span>'+(c.installed?rate('clamav','ClamAV'):'')+'</div>';
+                 :vtI18n.literal('Not installed'))+'</span>'+(c.installed?rate('clamav','ClamAV'):'')+'</div>';
   h+='<div class="vt-sc-row'+(m.installed?'':' missing')+'">'+sw('maldet',sc.maldet_enabled,m.installed,'Maldet enabled')
     +'<span class="vt-sc-name">'+vtBrandIco('maldet')+'Maldet</span><span class="vt-sc-info">'
-    +(m.installed?'<strong>Installed</strong>'+(m.version?' · version '+vtEsc(m.version):'')+sig(m.sigdate,'run <code>maldet -u</code> on the server'):'Not installed')
+    +(m.installed?vtI18n.literal('<strong>Installed</strong>')+(m.version?' · version '+vtEsc(m.version):'')+sig(m.sigdate,'run <code>maldet -u</code> on the server'):vtI18n.literal('Not installed'))
     +' · Maldet enabled: <strong>'+(sc.maldet_enabled?'on':'off')+'</strong>'
     +(c.installed?'<br>Ignored while ClamAV is installed: ClamAV already scans with the Maldet signatures, so Maldet never runs.':'<br>Used only when ClamAV is not installed.')
     +'</span>'+(m.installed&&!c.installed?rate('maldet','Maldet'):'')+'</div>';
@@ -4221,19 +4209,19 @@ function vtRenderScanners(sc,isAdmin){
       +Object.keys(r).map(k=>'<code>'+vtEsc(k)+'</code> '+(r[k]?'<span style="color:var(--green,#16a34a)">✓</span>':'<span style="color:var(--red)">missing</span>')).join(' · ')
       +(miss.length?'<br><span style="color:var(--red)">Run <code>maldet -u</code> on the server: it copies the Maldet signatures into ClamAV.</span>':'')+'</span></div>';
   }
-  h+='<div class="vt-sc-row"><span class="vt-sc-name">Active engine</span><span class="vt-sc-info">'
-    +(a.id?'<strong>'+vtEsc(a.name)+'</strong> · button in the site details: <strong>'+vtEsc(a.label)+'</strong>':'<strong style="color:var(--red)">None</strong> · '+vtEsc(a.message||''))+'</span></div>';
+  h+=vtI18n.literal('<div class="vt-sc-row"><span class="vt-sc-name">Active engine</span><span class="vt-sc-info">')
+    +(a.id?'<strong>'+vtEsc(a.name)+'</strong> · button in the site details: <strong>'+vtEsc(a.label)+'</strong>':vtI18n.literal('<strong style="color:var(--red)">None</strong> · ')+vtEsc(a.message||''))+'</span></div>';
   if(i.installed){
-    h+='<div class="vt-sc-sub">Other results</div><div class="vt-sc-row">'+sw('imunify',i.enabled,true,isAdmin?'Switch on or off':'Set by the administrator')
-      +'<span class="vt-sc-name">'+vtBrandIco('imunify')+'Imunify</span><span class="vt-sc-info">Installed: '+vtEsc(i.detail||'')+' · shows the results of Imunify\'s own scans, starts no scan'+(i.enabled?'':' · <strong>switched off</strong>')+sig(i.sigdate,'Imunify updates itself: check its service')+'</span>'
+    h+=vtI18n.literal('<div class="vt-sc-sub">Other results</div><div class="vt-sc-row">')+sw('imunify',i.enabled,true,isAdmin?'Switch on or off':'Set by the administrator')
+      +'<span class="vt-sc-name">'+vtBrandIco('imunify')+'Imunify</span><span class="vt-sc-info">Installed: '+vtEsc(i.detail||'')+' · shows the results of Imunify\'s own scans, starts no scan'+(i.enabled?'':vtI18n.literal(' · <strong>switched off</strong>'))+sig(i.sigdate,'Imunify updates itself: check its service')+'</span>'
       +rate('imunify','Imunify')+'</div>';
   }
-  h+='<div class="vt-sc-sub">Additional active file scanners</div>';
+  h+=vtI18n.literal('<div class="vt-sc-sub">Additional active file scanners</div>');
   h+='<div class="vt-sc-row'+(dw.installed?'':' missing')+'">'+sw('drweb',dw.enabled,dw.installed,isAdmin?'Switch Dr.Web on or off':'Set by the administrator')
     +'<span class="vt-sc-name">'+vtBrandIco('drweb')+'Dr.Web</span>'
     +'<span class="vt-sc-info">'
     +(dw.installed
-      ?'<strong>Installed</strong>'+(dw.detail?' · '+vtEsc(dw.detail):'')+' · Scans <em>alongside</em> ClamAV/Maldet'+(dw.enabled?'':' · <strong>switched off</strong>')
+      ?vtI18n.literal('<strong>Installed</strong>')+(dw.detail?' · '+vtEsc(dw.detail):'')+' · Scans <em>alongside</em> ClamAV/Maldet'+(dw.enabled?'':vtI18n.literal(' · <strong>switched off</strong>'))
       :'Not installed — install <strong>Premium Antivirus for Servers</strong> from the Plesk Extension Catalog')
     +'</span>'
     +(dw.installed&&isAdmin?rate('drweb','Dr.Web'):'')
@@ -4242,7 +4230,7 @@ function vtRenderScanners(sc,isAdmin){
     +'<span class="vt-sc-name">'+vtBrandIco('sophos')+'Sophos</span>'
     +'<span class="vt-sc-info">'
     +(so.installed
-      ?'<strong>Installed</strong>'+(so.detail?' · '+vtEsc(so.detail):'')+' · Scans <em>alongside</em> ClamAV/Maldet'+(so.enabled?'':' · <strong>switched off</strong>')
+      ?vtI18n.literal('<strong>Installed</strong>')+(so.detail?' · '+vtEsc(so.detail):'')+' · Scans <em>alongside</em> ClamAV/Maldet'+(so.enabled?'':vtI18n.literal(' · <strong>switched off</strong>'))
       :'Not installed — install <strong>Sophos Anti-Virus</strong> (<code>savscan</code> or <code>sweep</code>)')
     +'</span>'
     +(so.installed&&isAdmin?rate('sophos','Sophos'):'')
@@ -4263,15 +4251,15 @@ function vtApplyScanners(sc){
 window.vtToggleScanner=async function(id,on){
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   const res=await fetch(BASE+'?action=save-scanner',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},
-    body:new URLSearchParams({scanner:id,enabled:on?'true':'false'})}).then(r=>r.json()).catch(()=>({error:'Network error'}));
-  if(res.ok){vtApplyScanners(res.scanners);vtScMsg(true,'Saved');}
-  else{vtScMsg(false,res.error||'Could not save');const cfg=await vtFetch('?action=get-settings').catch(()=>({}));vtRenderScanners(cfg.scanners||[],scIsAdmin);}
+    body:new URLSearchParams({scanner:id,enabled:on?'true':'false'})}).then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
+  if(res.ok){vtApplyScanners(res.scanners);vtScMsg(true,vtI18n.literal('Saved'));}
+  else{vtScMsg(false,res.error||vtI18n.literal('Could not save'));const cfg=await vtFetch('?action=get-settings').catch(()=>({}));vtRenderScanners(cfg.scanners||[],scIsAdmin);}
 };
 window.vtDetectScanners=async function(){
   const b=document.getElementById('vt-sc-detect');b.disabled=true;b.textContent='Detecting…';
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
-  const res=await fetch(BASE+'?action=detect-scanners',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken}}).then(r=>r.json()).catch(()=>({error:'Network error'}));
-  b.disabled=false;b.textContent='Re-detect engines';
+  const res=await fetch(BASE+'?action=detect-scanners',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken}}).then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
+  b.disabled=false;b.textContent=vtI18n.literal('Re-detect engines');
   if(res.scanners&&!res.scanners.failed){vtApplyScanners(res.scanners);const a=res.scanners.active||{};vtScMsg(!!a.id,a.id?'Active engine: '+a.name:a.message);}
   else vtScMsg(false,res.error||'Could not detect');
 };
@@ -4348,8 +4336,8 @@ window.vtSaveSettings=async function(){
   const body=new URLSearchParams(payload);
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   vtSaveBtns('busy');
-  const res=await fetch(BASE+'?action=save-settings',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body}).then(r=>r.json()).catch(()=>({error:'Network error'}));
-  if(res.ok){vtSaveBtns('ok','✓ Saved'); vtToast('Settings saved'+(res.gsb_message?': '+res.gsb_message:''),'ok');}
+  const res=await fetch(BASE+'?action=save-settings',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body}).then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
+  if(res.ok){vtSaveBtns('ok','✓ Saved'); vtToast(vtI18n.literal('Settings saved')+(res.gsb_message?': '+res.gsb_message:''),'ok');}
   else{vtSaveBtns('err','✕ Not saved'); vtToast(res.error??'Error saving','err');}
   // Two save buttons (top and bottom of Settings): show the message next to both
   const msgs=['vt-smsg','vt-smsg2'].map(id=>document.getElementById(id)).filter(Boolean);
@@ -4373,25 +4361,25 @@ window.vtSaveSettings=async function(){
 function vtPostAct(action,params){
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   return fetch(BASE+'?action='+action,{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body:new URLSearchParams(params)})
-    .then(r=>r.json()).catch(()=>({error:'Network error'}));
+    .then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
 }
 function extNoteHTML(domain){
   if(!extSet.has(domain)) return '';
   const e=vtEsca(domain), x=external.find(x=>x.domain===domain)||{};
   return '<div class="vt-why-note"><strong>External site.</strong> Not hosted on this server'+(x.by?' · added by '+vtEsc(x.by):'')
-    +(x.added?' on '+new Date(x.added*1000).toLocaleDateString():'')+'. Only the online reputation services check it; its files and accounts are not here. '
-    +(extAsk===domain?'<strong>Remove it from the list?</strong> <a onclick="vtExtRemove(\''+e+'\')">Yes, remove</a> · <a onclick="vtExtAskRm(null,\''+e+'\')">No</a>'
+    +(x.added?' on '+new Date(x.added*1000).toLocaleDateString(vtI18n.language):'')+'. Only the online reputation services check it; its files and accounts are not here. '
+    +(extAsk===domain?'<strong>Remove it from the list?</strong> <a onclick="vtExtRemove(\''+e+'\')">Yes, remove</a> · <a onclick="vtExtAskRm(null,\''+e+vtI18n.literal('\')">No</a>')
                      :'<a onclick="vtExtAskRm(\''+e+'\',\''+e+'\')">Remove from the list</a>')+'</div>';
 }
 window.vtExtAskRm=function(d,domain){extAsk=d; if(fsOpen[domain]==='vt') vtFsRefresh(domain); vtRenderExternal();};
 function vtRenderExternal(){
   const el=document.getElementById('vt-ext-list'); if(!el) return;
   if(!external.length){el.innerHTML='<div class="hint">No external sites yet.</div>'; return;}
-  el.innerHTML='<table class="vt-fs-tbl"><thead><tr><th>Site</th><th>Reputation</th><th>Added</th><th></th></tr></thead><tbody>'
+  el.innerHTML=vtI18n.literal('<table class="vt-fs-tbl"><thead><tr><th>Site</th><th>Reputation</th><th>Added</th><th></th></tr></thead><tbody>')
     +external.map(x=>{const e=vtEsca(x.domain), st=results[x.domain]?.status;
-      return '<tr><td>'+vtEsc(x.domain)+'</td><td>'+vtEsc(st?(LABELS[st]??st):'not checked yet')+'</td><td>'+(x.added?new Date(x.added*1000).toLocaleDateString():'')+(x.by?' · '+vtEsc(x.by):'')+'</td><td class="vt-fa-cell">'
-        +(extAsk===x.domain?'<strong>Remove?</strong> <a class="vt-fa-del" onclick="vtExtRemove(\''+e+'\')">Yes</a> · <a onclick="vtExtAskRm(null,\''+e+'\')">No</a>'
-                           :'<a class="vt-fa-del" onclick="vtExtAskRm(\''+e+'\',\''+e+'\')">Remove</a>')+'</td></tr>';}).join('')+'</tbody></table>';
+      return '<tr><td>'+vtEsc(x.domain)+'</td><td>'+vtEsc(st?(LABELS[st]??st):'not checked yet')+'</td><td>'+(x.added?new Date(x.added*1000).toLocaleDateString(vtI18n.language):'')+(x.by?' · '+vtEsc(x.by):'')+'</td><td class="vt-fa-cell">'
+        +(extAsk===x.domain?'<strong>Remove?</strong> <a class="vt-fa-del" onclick="vtExtRemove(\''+e+vtI18n.literal('\')">Yes</a> · <a onclick="vtExtAskRm(null,\'')+e+vtI18n.literal('\')">No</a>')
+                           :'<a class="vt-fa-del" onclick="vtExtAskRm(\''+e+'\',\''+e+vtI18n.literal('\')">Remove</a>'))+'</td></tr>';}).join('')+'</tbody></table>';
 }
 /** The site list again after adding or removing an external site; new sites are looked up */
 async function vtReloadSites(){
@@ -4408,7 +4396,7 @@ window.vtExtAdd=async function(){
   if(!v) return;
   msg.textContent='Adding…';
   const r=await vtPostAct('external',{op:'add',domain:v});
-  if(!r.ok){msg.innerHTML='<span style="color:var(--red)">'+vtEsc(r.error||'Failed')+'</span>'; return;}
+  if(!r.ok){msg.innerHTML='<span style="color:var(--red)">'+vtEsc(r.error||vtI18n.literal('Failed'))+'</span>'; return;}
   inp.value=''; msg.textContent=r.domain+' added. VirusTotal looks it up now.';
   external=r.external||external; extSet=new Set(external.map(x=>x.domain));
   await vtReloadSites();
@@ -4463,7 +4451,7 @@ function pwStatusHTML(email){
   if(!r.breaches?.length) return '<span class="vt-pw-ok">✓ not in a known breach</span>';
   const n=r.breaches.length, fx=pw.fixed?.[email];
   const fix=!pw.config.admin||!pwIsAdminAddr(email)?''
-    :fx?' · <span class="vt-pw-fixed" title="'+vtEsc((fx.kind==='reset'?'Password reset on ':'Warned about ')+fx.sites.join(', ')+(fx.failed?.length?'; failed on '+fx.failed.join(', '):'')+(fx.by?' · by '+fx.by:''))+'">✓ '+(fx.kind==='reset'?'reset':'warned')+' '+new Date(fx.at*1000).toLocaleDateString()+'</span> · <a onclick="vtPwFixOpen(\''+e+'\')">again…</a>'
+    :fx?' · <span class="vt-pw-fixed" title="'+vtEsc((fx.kind==='reset'?'Password reset on ':'Warned about ')+fx.sites.join(', ')+(fx.failed?.length?'; failed on '+fx.failed.join(', '):'')+(fx.by?' · by '+fx.by:''))+'">✓ '+(fx.kind==='reset'?'reset':'warned')+' '+new Date(fx.at*1000).toLocaleDateString(vtI18n.language)+'</span> · <a onclick="vtPwFixOpen(\''+e+'\')">again…</a>'
     :' <a class="vt-pw-fixbtn" onclick="vtPwFixOpen(\''+e+'\')" title="Warn this administrator by e-mail, or reset the password in an emergency">🛠 Fix</a>';
   return '<span class="vt-pw-bad">Pwned: '+n+' breach'+(n===1?'':'es')+'</span>'+fix+'<div class="vt-pw-br">'
     +r.breaches.slice(0,8).map(b=>'<span title="'+vtEsc((b.data||[]).join(', '))+'">'+vtEsc(b.title||b.name)+(b.date?' ('+vtEsc(b.date.slice(0,4))+')':'')+'</span>').join(', ')
@@ -4480,7 +4468,7 @@ function vtRenderPwned(){
     +' · '+bad+' pwned address'+(bad===1?'':'es')+(left?' · '+left+' not tested yet':''));
   // Actions
   let act='';
-  if(c.source&&(left||pwRun)) act+='<button type="button" class="vt-btn'+(pwRun?' ghost':' primary')+'" onclick="vtPwRun()">'+(pwRun?'Stop':'Check '+left+' address'+(left===1?'':'es'))+'</button> ';
+  if(c.source&&(left||pwRun)) act+='<button type="button" class="vt-btn'+(pwRun?' ghost':' primary')+'" onclick="vtPwRun()">'+(pwRun?vtI18n.literal('Stop'):'Check '+left+' address'+(left===1?'':'es'))+'</button> ';
   if(c.admin) act+='<button type="button" class="vt-btn ghost" onclick="vtLoadPwned(1)" title="Read the administrator accounts from the WordPress databases again (they are read every 6 hours)">Read accounts again</button> ';
   document.getElementById('vt-pw-actions').innerHTML=act;
   // Source
@@ -4516,7 +4504,7 @@ function vtRenderPwned(){
     const nB=em=>pw.results?.[em]?.state==='ok'?(pw.results[em].breaches?.length||0):-1, dir=pwSortDir==='asc'?1:-1;
     list.sort((a,b)=>(pwSortCol==='sites'?(a.sites.length-b.sites.length):pwSortCol==='breaches'?(nB(a.email)-nB(b.email)):0)*dir||(pwSortCol==='email'?dir:1)*a.email.localeCompare(b.email));
     const th=(col,label)=>'<th class="vt-sortable'+(pwSortCol===col?' vt-sort-'+pwSortDir:'')+'" onclick="vtPwSort(\''+col+'\')">'+label+'</th>';
-    html=list.length?'<table class="vt-fs-tbl vt-pw-tbl"><thead><tr>'+th('email','E-mail address')+th('sites','Administrator of')+th('breaches','Data breaches')+'</tr></thead><tbody>'
+    html=list.length?'<table class="vt-fs-tbl vt-pw-tbl"><thead><tr>'+th('email',vtI18n.literal('E-mail address'))+th('sites','Administrator of')+th('breaches','Data breaches')+'</tr></thead><tbody>'
       +list.map(x=>'<tr><td>'+pwEmailHTML(x.email)+'</td><td>'
         +x.sites.map(s=>'<div><strong>'+vtEsc(s.h+(s.base||''))+'</strong>'+pwCmsHTML(s.cms)+' <span class="vt-pw-br">as '+vtEsc(s.login)+(who(s.h)?' · '+vtEsc(who(s.h)):'')+'</span></div>').join('')
         +(x.custom?'<div class="vt-pw-br">added by hand'+(x.custom.by?' by '+vtEsc(x.custom.by):'')+'</div>':'')
@@ -4530,19 +4518,19 @@ function vtRenderPwned(){
       const list=sites[h].filter(a=>stOk(a.email)&&(siteHit||a.login.toLowerCase().includes(q)||(a.cms||'').toLowerCase().includes(q)||(a.base||'').toLowerCase().includes(q)||(a.email||'').includes(q)||breachText(a.email).includes(q)));
       if(!list.length) continue;
       rows+=list.map((a,i)=>'<tr>'+(i===0?'<td class="site" rowspan="'+list.length+'">'+vtEsc(h)+(who(h)?'<small>'+vtEsc(who(h))+'</small>':'')+'</td>':'')
-        +'<td>'+vtEsc(a.login)+pwCmsHTML(a.cms,a.base)+(a.registered?'<div class="vt-pw-br">since '+new Date(a.registered*1000).toLocaleDateString()+'</div>':'')+'</td><td>'+pwEmailHTML(a.email)+'</td><td>'+(a.email?pwStatusHTML(a.email):'')+'</td></tr>').join('');
+        +'<td>'+vtEsc(a.login)+pwCmsHTML(a.cms,a.base)+(a.registered?'<div class="vt-pw-br">since '+new Date(a.registered*1000).toLocaleDateString(vtI18n.language)+'</div>':'')+'</td><td>'+pwEmailHTML(a.email)+'</td><td>'+(a.email?pwStatusHTML(a.email):'')+'</td></tr>').join('');
     }
-    html=rows?'<table class="vt-fs-tbl vt-pw-tbl"><thead><tr><th>Site</th><th>Administrator</th><th>E-mail address</th><th>Data breaches</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    html=rows?vtI18n.literal('<table class="vt-fs-tbl vt-pw-tbl"><thead><tr><th>Site</th><th>Administrator</th><th>E-mail address</th><th>Data breaches</th></tr></thead><tbody>')+rows+'</tbody></table>'
       :'<div class="hint">'+(q?'No account matches this search.':hosts.length?filterNote+' among the site administrators.':'No sites with administrator accounts found.')+'</div>';
   }
   document.getElementById('vt-pw-list').innerHTML=html;
   // Addresses added by hand (same filter and search)
   const all=Object.entries(pw.custom||{}).sort((a,b)=>a[0].localeCompare(b[0]));
   const cl=all.filter(([em])=>stOk(em)&&(!q||em.includes(q)||breachText(em).includes(q)));
-  document.getElementById('vt-pw-custom').innerHTML=cl.length?'<table class="vt-fs-tbl vt-pw-tbl"><thead><tr><th>E-mail address</th><th>Added</th><th>Data breaches</th><th></th></tr></thead><tbody>'
-    +cl.map(([em,x])=>{const e=vtEsca(em); return '<tr><td>'+pwEmailHTML(em)+'</td><td>'+(x.added?new Date(x.added*1000).toLocaleDateString():'')+(x.by?' · '+vtEsc(x.by):'')+'</td><td>'+pwStatusHTML(em)+'</td><td class="vt-fa-cell">'
-      +(pwAsk===em?'<strong>Remove?</strong> <a class="vt-fa-del" onclick="vtPwRemove(\''+e+'\')">Yes</a> · <a onclick="vtPwAskRm(null)">No</a>'
-                  :'<a class="vt-fa-del" onclick="vtPwAskRm(\''+e+'\')">Remove</a>')+'</td></tr>';}).join('')+'</tbody></table>'
+  document.getElementById('vt-pw-custom').innerHTML=cl.length?vtI18n.literal('<table class="vt-fs-tbl vt-pw-tbl"><thead><tr><th>E-mail address</th><th>Added</th><th>Data breaches</th><th></th></tr></thead><tbody>')
+    +cl.map(([em,x])=>{const e=vtEsca(em); return '<tr><td>'+pwEmailHTML(em)+'</td><td>'+(x.added?new Date(x.added*1000).toLocaleDateString(vtI18n.language):'')+(x.by?' · '+vtEsc(x.by):'')+'</td><td>'+pwStatusHTML(em)+'</td><td class="vt-fa-cell">'
+      +(pwAsk===em?'<strong>Remove?</strong> <a class="vt-fa-del" onclick="vtPwRemove(\''+e+vtI18n.literal('\')">Yes</a> · <a onclick="vtPwAskRm(null)">No</a>')
+                  :'<a class="vt-fa-del" onclick="vtPwAskRm(\''+e+vtI18n.literal('\')">Remove</a>'))+'</td></tr>';}).join('')+'</tbody></table>'
     :'<div class="hint">'+(all.length?'None of the added addresses matches.':'No addresses added.')+'</div>';
   document.getElementById('vt-pw-attr').innerHTML=c.source==='hibp'?'Breach data: <a href="https://haveibeenpwned.com" target="_blank" rel="noopener">Have I Been Pwned ↗</a> (CC BY 4.0)'
     :c.source==='xon'?'Breach data: <a href="https://xposedornot.com" target="_blank" rel="noopener">XposedOrNot ↗</a>':'';
@@ -4572,7 +4560,7 @@ window.vtPwFixClose=function(){pwFix=null; vtPwFixRender();};
 window.vtPwFixAsk=function(v){if(pwFix){pwFix.step=v?'ask':''; vtPwFixRender();}};
 function pwActTxt(a){
   if(!a) return '';
-  const d=ts=>new Date(ts*1000).toLocaleString([], {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const d=ts=>new Date(ts*1000).toLocaleString(vtI18n.language, {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const p=[];
   p.push(a.last_login?'last login '+d(a.last_login)+(a.last_ip?' from '+a.last_ip+vtGeoSpan(a.last_ip)+vtTrustBadge(a.last_ip):''):'last login not recorded');
   if(a.sessions!==undefined) p.push(a.sessions+' active session'+(a.sessions===1?'':'s'));
@@ -4583,12 +4571,12 @@ function vtPwFixRender(){
   const el=document.getElementById('vt-pw-fix'); if(!el) return;
   if(!pwFix){el.innerHTML=''; return;}
   const f=pwFix, d=f.data, fx=pw?.fixed?.[f.email], reset=f.kind==='reset';
-  let h='<div class="vt-pw-fixbox"><div class="vt-pw-fixhead"><strong>Fix pwned address '+PW_SHIELD+vtEsc(f.email)+'</strong><span class="sp"></span><a onclick="vtPwFixClose()">Close</a></div>'
+  let h='<div class="vt-pw-fixbox"><div class="vt-pw-fixhead"><strong>Fix pwned address '+PW_SHIELD+vtEsc(f.email)+vtI18n.literal('</strong><span class="sp"></span><a onclick="vtPwFixClose()">Close</a></div>')
     +'<div class="vt-pw-kinds">'
     +'<label class="'+(reset?'':'on')+'"><input type="radio" name="vt-pw-kind" '+(reset?'':'checked ')+'onchange="vtPwFixKind(\'warn\')"> <strong>Warn</strong> <span class="hint">(recommended) — e-mail only, nothing is changed: check the account and change the password</span></label>'
     +'<label class="'+(reset?'on danger':'')+'"><input type="radio" name="vt-pw-kind" '+(reset?'checked ':'')+'onchange="vtPwFixKind(\'reset\')"> <strong>Emergency: reset and warn</strong> <span class="hint">— reset the WordPress password now, log out everywhere, and an e-mail that explains why</span></label>'
     +'</div>'
-    +(fx?'<div class="vt-fs-note">Already '+(fx.kind==='reset'?'reset':'warned')+' on '+new Date(fx.at*1000).toLocaleString()+(fx.by?' by '+vtEsc(fx.by):'')+'.</div>':'');
+    +(fx?'<div class="vt-fs-note">Already '+(fx.kind==='reset'?'reset':'warned')+' on '+new Date(fx.at*1000).toLocaleString(vtI18n.language)+(fx.by?' by '+vtEsc(fx.by):'')+'.</div>':'');
   if(!d&&!f.msg){el.innerHTML=h+'<span class="vt-spin"></span> Preparing the e-mail…</div>'; return;}
   if(d){
     const ready=d.sites.filter(s=>s.resettable);
@@ -4607,9 +4595,9 @@ function vtPwFixRender(){
       if(f.step==='ask') h+=reset
         ?'<div class="vt-fa-q err"><strong>Emergency: reset the password of '+vtEsc(f.email)+' on '+ready.length+' WordPress site'+(ready.length===1?'':'s')+' and send the e-mail?</strong> '
           +'They are logged out right away and can only log in again after choosing a new password via the link in the e-mail.</div>'
-          +'<button type="button" class="vt-btn danger" onclick="vtPwFixGo()">Yes, reset and send</button> <button type="button" class="vt-btn ghost" onclick="vtPwFixAsk(0)">Cancel</button>'
+          +vtI18n.literal('<button type="button" class="vt-btn danger" onclick="vtPwFixGo()">Yes, reset and send</button> <button type="button" class="vt-btn ghost" onclick="vtPwFixAsk(0)">Cancel</button>')
         :'<div class="vt-fa-q"><strong>Send the warning to '+vtEsc(f.email)+'?</strong> Nothing is changed on the sites.</div>'
-          +'<button type="button" class="vt-btn primary" onclick="vtPwFixGo()">Yes, send the warning</button> <button type="button" class="vt-btn ghost" onclick="vtPwFixAsk(0)">Cancel</button>';
+          +vtI18n.literal('<button type="button" class="vt-btn primary" onclick="vtPwFixGo()">Yes, send the warning</button> <button type="button" class="vt-btn ghost" onclick="vtPwFixAsk(0)">Cancel</button>');
       else if(f.step==='busy') h+='<div><span class="vt-spin"></span> '+(reset?'Resetting passwords and sending the e-mail…':'Sending the warning…')+'</div>';
       else h+=reset
         ?'<button type="button" class="vt-btn danger" onclick="vtPwFixAsk(1)"'+(ready.length?'':' disabled')+'>Reset password'+(ready.length===1?'':'s')+' and send e-mail…</button>'
@@ -4627,7 +4615,7 @@ window.vtPwFixTest=async function(){
   const to=document.getElementById('vt-pw-testto').value.trim(); if(!to) return;
   pwFix.testTo=to; pwFix.msg='Sending the test…'; pwFix.ok=true; vtPwFixRender();
   const r=await vtPostAct('pwned-fix',{email:pwFix.email,kind:pwFix.kind,mode:'test',to});
-  pwFix.msg=r.ok?'Test sent to '+vtEsc(r.sent_to)+'. Nothing was changed.':vtEsc(r.error||'Failed'); pwFix.ok=!!r.ok; vtPwFixRender();
+  pwFix.msg=r.ok?'Test sent to '+vtEsc(r.sent_to)+'. Nothing was changed.':vtEsc(r.error||vtI18n.literal('Failed')); pwFix.ok=!!r.ok; vtPwFixRender();
 };
 window.vtPwFixGo=async function(){
   const f=pwFix, email=f.email, kind=f.kind; f.step='busy'; f.msg=''; vtPwFixRender();
@@ -4638,9 +4626,9 @@ window.vtPwFixGo=async function(){
     pw.fixed=pw.fixed||{}; pw.fixed[email]=r.fixed;
     f.ok=r.mailed&&!(r.failed||[]).length;
     f.msg=(kind==='reset'?'Password reset on '+r.sites.map(vtEsc).join(', ')+'. ':'')
-      +(r.mailed?(kind==='reset'?'E-mail':'Warning')+' sent to '+vtEsc(email)+'.':'<strong>The e-mail could not be sent</strong>; tell them yourself.')
+      +(r.mailed?(kind==='reset'?'E-mail':vtI18n.literal('Warning'))+' sent to '+vtEsc(email)+'.':'<strong>The e-mail could not be sent</strong>; tell them yourself.')
       +(fails?'<br>Not reset:<br>'+fails:'');
-  }else{f.ok=false; f.msg=vtEsc(r.error||'Failed')+(fails?'<br>'+fails:'');}
+  }else{f.ok=false; f.msg=vtEsc(r.error||vtI18n.literal('Failed'))+(fails?'<br>'+fails:'');}
   vtRenderPwned(); vtPwFixRender();
 };
 window.vtRenderPwned=vtRenderPwned; // the search box redraws the list on every key
@@ -4656,7 +4644,7 @@ window.vtPwSaveSrc=async function(){
   const src=document.querySelector('input[name=vt-pw-src]:checked')?.value||'', key=document.getElementById('vt-pw-key').value.trim();
   const m=document.getElementById('vt-pw-srcmsg'); m.textContent=key?'Testing the key…':'Saving…';
   const r=await vtPostAct('pwned-settings',{source:src,key});
-  if(!r.ok){m.innerHTML='<span style="color:var(--red)">'+vtEsc(r.error||'Failed')+'</span>'; return;}
+  if(!r.ok){m.innerHTML='<span style="color:var(--red)">'+vtEsc(r.error||vtI18n.literal('Failed'))+'</span>'; return;}
   vtRenderPwCfg(r.config);
   if(r.message) m.textContent+=' · '+r.message;
   if(pw){pw.config=r.config; vtRenderPwned();}
@@ -4717,7 +4705,7 @@ window.vtPwAdd=async function(){
   const inp=document.getElementById('vt-pw-new'), m=document.getElementById('vt-pw-addmsg'), v=inp.value.trim();
   if(!v) return;
   const r=await vtPostAct('pwned-email',{op:'add',email:v});
-  if(!r.ok){m.innerHTML='<span style="color:var(--red)">'+vtEsc(r.error||'Failed')+'</span>'; return;}
+  if(!r.ok){m.innerHTML='<span style="color:var(--red)">'+vtEsc(r.error||vtI18n.literal('Failed'))+'</span>'; return;}
   inp.value=''; m.textContent=''; pw.custom=r.custom||pw.custom; vtRenderPwned();
   if(pw.config.source&&!pwRun) vtPwCheck(r.email);
 };
@@ -4780,7 +4768,7 @@ function vtAgo(ts){
   if(s<90) return 'just now';
   if(s<3600) return Math.round(s/60)+' min ago';
   if(s<86400) return Math.round(s/3600)+' h ago';
-  return new Date(ts*1000).toLocaleDateString();
+  return new Date(ts*1000).toLocaleDateString(vtI18n.language);
 }
 let panelUrl={}; // site → its page in Plesk
 const svgI=d=>'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
@@ -4795,9 +4783,9 @@ const ICO={
 };
 // Copy within the click itself (works without window focus); the Clipboard API only as a fallback
 window.vtCopyDomain=function(el){
-  const name=el.dataset.copy, done=()=>{el.innerHTML=ICO.ok; el.classList.add('done'); el.title='Copied'; setTimeout(()=>{el.innerHTML=ICO.copy; el.classList.remove('done'); el.title='Copy the domain name';},1500);};
+  const name=el.dataset.copy, done=()=>{el.innerHTML=ICO.ok; el.classList.add('done'); el.title=vtI18n.literal('Copied'); setTimeout(()=>{el.innerHTML=ICO.copy; el.classList.remove('done'); el.title=vtI18n.literal('Copy the domain name');},1500);};
   if(vtCopyNow(name)) done();
-  else navigator.clipboard?.writeText(name).then(done,()=>{el.title='Copy failed';});
+  else navigator.clipboard?.writeText(name).then(done,()=>{el.title=vtI18n.literal('Copy failed');});
   return false;
 };
 function vtCopyNow(text){
@@ -4817,18 +4805,18 @@ function fsMarkHTML(domain){
 function fsToolsHTML(domain){
   if(!scanners.length||relSet.has(domain)||extSet.has(domain)) return '';
   const off=scanners.find(sc=>sc.disabled);
-  return '<div class="vt-fs-tools"><span>Check the files on the server <span class="hint">(for further investigation; starts only when you click)</span></span>'+fsBarHTML(domain)
+  return vtI18n.literal('<div class="vt-fs-tools"><span>Check the files on the server <span class="hint">(for further investigation; starts only when you click)</span></span>')+fsBarHTML(domain)
     +(off?'<span class="hint">'+vtEsc(off.message||'')+'</span>':'')+'</div>';
 }
 function fsScanCollHTML(domain){
   if(!scanners.length||relSet.has(domain)||extSet.has(domain)) return '';
   const e=vtEsca(domain), isOpen=!!fsScanCollOpen[domain];
   return '<details class="vt-collapsible"'+(isOpen?' open':'')+' ontoggle="vtFsScanCollToggle(this,\''+e+'\')">'
-    +'<summary>Check the files on the server</summary>'
-    +'<div style="margin-top:10px"><button type="button" class="vt-btn sm" onclick="vtFsScanAll(\''+e+'\')">Run all available scanners</button></div>'
+    +vtI18n.literal('<summary>Check the files on the server</summary>')
+    +'<div style="margin-top:10px"><button type="button" class="vt-btn sm" onclick="vtFsScanAll(\''+e+vtI18n.literal('\')">Run all available scanners</button></div>')
     +'<div class="vt-sc-widgets">'+scanners.map(sc=>{
       const id=sc.id, r=fsGet(domain,id);
-      const control=sc.disabled?'<span class="hint">'+vtEsc(sc.message||'Unavailable')+'</span>':'<button type="button" class="vt-btn sm" '+(fsBusy(domain,id)?'disabled ':'')+'onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(sc.instant?'Refresh findings':r?'Scan again':'Start scan')+'</button>';
+      const control=sc.disabled?'<span class="hint">'+vtEsc(sc.message||vtI18n.literal('Unavailable'))+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+vtI18n.literal('\')">Enable scanner</button>'):''):'<button type="button" class="vt-btn sm" '+(fsBusy(domain,id)?'disabled ':'')+'onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(sc.instant?vtI18n.literal('Refresh findings'):r?vtI18n.literal('Scan again'):vtI18n.literal('Start scan'))+'</button>';
       return '<section class="vt-sc-widget" data-scanner="'+vtEsc(id)+'"><h4>'+vtBrandIco(id)+vtEsc(sc.label||sc.name||'File scanner')+'</h4><div class="vt-sc-widget-controls">'+control+'</div>'
         +(sc.disabled?'':fsResultHTML(domain,id,true))+'</section>';
     }).join('')+'</div></details>';
@@ -4838,7 +4826,7 @@ function fsBarHTML(domain){
   if(!scanners.length) return '';
   const e=vtEsca(domain);
   return '<span class="vt-scanbar">'+scanners.map(sc=>{
-    if(sc.disabled) return '<button type="button" class="vt-sbtn" disabled title="'+vtEsc(sc.message||'')+'">'+vtEsc(sc.label||'Scan')+'</button>';
+    if(sc.disabled) return '<button type="button" class="vt-sbtn" disabled title="'+vtEsc(sc.message||'')+'">'+vtEsc(sc.label||vtI18n.literal('Scan'))+'</button>';
     const r=fsGet(domain,sc.id);
     let mark='';
     if(fsBusy(domain,sc.id)) mark='<span class="vt-spin"></span>';
@@ -4951,13 +4939,13 @@ window.vtReviewConfirm=async function(domain,vendor,undo){
   try{
     const r=await vtPostAct('review-confirm',{domain,vendor,remove:undo?'1':''});
     if(r&&r.ok){reviews[domain]=r.reviews; vtFsRefresh(domain); vtLoadSiteHist(domain); if(currentTool==='vendors') vtVendorsRender();}
-    else vtToast(r?.error||'Could not save','error');
-  }catch(e){vtToast('Could not save','error');}
+    else vtToast(r?.error||vtI18n.literal('Could not save'),'error');
+  }catch(e){vtToast(vtI18n.literal('Could not save'),'error');}
 };
 window.vtReviewDeny=function(a,domain,vendor){
   const box=a.closest('.vt-rev-done');
   box.outerHTML='<div class="vt-rev-deny"><input type="text" maxlength="300" placeholder="Reason (optional), e.g. added less than a day ago">'
-    +'<button class="vt-btn sm" onclick="vtReviewMark(\''+vtEsca(domain)+'\',\''+vtEsca(vendor)+'\',1,\'\',\'\',this.previousElementSibling.value)">Save</button>'
+    +'<button class="vt-btn sm" onclick="vtReviewMark(\''+vtEsca(domain)+'\',\''+vtEsca(vendor)+vtI18n.literal('\',1,\'\',\'\',this.previousElementSibling.value)">Save</button>')
     +'<a onclick="vtFsRefresh(\''+vtEsca(domain)+'\')">cancel</a></div>';
   const inp=document.querySelector('.vt-rev-deny input'); if(inp){inp.focus(); inp.onkeydown=ev=>{if(ev.key==='Enter')inp.nextElementSibling.click(); if(ev.key==='Escape')vtFsRefresh(domain);};}
 };
@@ -5060,10 +5048,10 @@ window.vtCopyReviewText=function(domain,vendor){
 window.vtReviewTextPanel=function(domain,vendor){
   document.getElementById('vt-rt-panel')?.remove();
   const d=document.createElement('div'); d.id='vt-rt-panel'; d.className='vt-rt-panel'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Text for the review request');
-  d.innerHTML='<div class="vt-rt-box"><div class="vt-rt-head"><strong>Text for '+vtEsc(vendor)+'</strong> <span class="hint">'+vtEsc(domain)+'</span><span style="flex:1"></span><a class="vt-rt-x" title="Close" aria-label="Close">✕</a></div>'
+  d.innerHTML='<div class="vt-rt-box"><div class="vt-rt-head"><strong>Text for '+vtEsc(vendor)+'</strong> <span class="hint">'+vtEsc(domain)+vtI18n.literal('</span><span style="flex:1"></span><a class="vt-rt-x" title="Close" aria-label="Close">✕</a></div>')
     +'<div class="hint" style="margin:4px 0 8px">Paste this into the form\'s description or comment box. Check it first: it says the site was checked and cleaned. You can edit it here.</div>'
     +'<textarea class="vt-rt-txt" rows="12"></textarea>'
-    +'<div class="vt-rt-acts"><button type="button" class="vt-btn primary vt-rt-copy">Copy text</button> <button type="button" class="vt-btn ghost vt-rt-new">Another wording</button> <span class="vt-rt-msg hint"></span><span style="flex:1"></span><button type="button" class="vt-btn ghost vt-rt-close">Close</button></div></div>';
+    +vtI18n.literal('<div class="vt-rt-acts"><button type="button" class="vt-btn primary vt-rt-copy">Copy text</button> <button type="button" class="vt-btn ghost vt-rt-new">Another wording</button> <span class="vt-rt-msg hint"></span><span style="flex:1"></span><button type="button" class="vt-btn ghost vt-rt-close">Close</button></div></div>');
   (document.getElementById('vt-wrap')||document.body).appendChild(d); // inside #vt-wrap: its colours and button styles apply
   const ta=d.querySelector('textarea'), msg=d.querySelector('.vt-rt-msg');
   ta.value=vtReviewText(domain,vendor);
@@ -5118,7 +5106,7 @@ window.vtPanelTest=async function(btn,kind){
   btn.disabled=true;
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   const category=document.querySelector('.vt-pn-style[data-k="'+kind+'"]')?.value||'';
-  const r=await fetch(BASE+'?action=panel-notify-test',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body:new URLSearchParams({kind:kind||'test',category})}).then(x=>x.json()).catch(()=>({error:'Network error'}));
+  const r=await fetch(BASE+'?action=panel-notify-test',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body:new URLSearchParams({kind:kind||'test',category})}).then(x=>x.json()).catch(()=>({error:vtI18n.literal('Network error')}));
   btn.disabled=false;
   vtToast(r.ok?'Test sent as '+(r.category||category)+': look at the bell at the top of Plesk (reload the page if it does not show yet)':(r.error||'Not sent'),r.ok?'ok':'err');
 };
@@ -5126,7 +5114,7 @@ window.vtSetAlertId=async function(domain,inp){
   const v=inp.value.trim();
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   const r=await fetch(BASE+'?action=alert-id',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body:new URLSearchParams({domain,vendor:'avg',alert_id:v})})
-    .then(x=>x.json()).catch(()=>({error:'Network error'}));
+    .then(x=>x.json()).catch(()=>({error:vtI18n.literal('Network error')}));
   if(!r.ok){ vtToast(r.error||'Could not save the alert ID','err'); return; }
   alertIds[domain]=r.alert_ids||{}; if(!Object.keys(alertIds[domain]).length) delete alertIds[domain];
   vtToast(v?'Alert ID saved: the AVG form opens with it filled in':'Alert ID removed','ok');
@@ -5144,13 +5132,13 @@ function vtFpLink(vendor,domain,showTip=true){
   const copyText=v.copy==='text'?';setTimeout(()=>vtCopyReviewText(\''+vtEsca(domain)+'\',\''+vtEsca(vendor)+'\'),80)':'';
   const title=v.method==='prefill'?'Opens the form with your details filled in'+(v.copy==='text'?'; the text for the description is copied':'')
     :v.copy==='text'?'Opens the vendor\'s form; the text for the description is copied':'Opens the vendor\'s form; the site address is copied';
-  return '<a onclick="'+mark('form',v.form)+copyText+'" href="'+vtEsc(vtVendorUrl(v,domain,vendor))+'" target="_blank" rel="noopener" title="'+vtEsc(title)+'">request a review ↗</a>'
+  return '<a onclick="'+mark('form',v.form)+copyText+'" href="'+vtEsc(vtVendorUrl(v,domain,vendor))+'" target="_blank" rel="noopener" title="'+vtEsc(title)+vtI18n.literal('">request a review ↗</a>')
     +done+vtTextBtn(domain,vendor)+(v.alert_id?' '+vtAlertIdHTML(domain):'')+tip;
 }
 function vtWhyRowHTML(domain,st){
   const d=results[domain]||{}, e=vtEsca(domain);
   const list=(d.flagged_by||[]).map(s=>{const i=String(s).indexOf(': ');return i>0?[s.slice(0,i),s.slice(i+2)]:[s,''];});
-  const close='<a onclick="vtFsClose(\''+e+'\')">Close</a>';
+  const close='<a onclick="vtFsClose(\''+e+vtI18n.literal('\')">Close</a>');
   // Build vendor-since map from site history (detected + flag entries, oldest first)
   const hist=siteHist[domain]||[];
   const vendorSince={};
@@ -5168,7 +5156,7 @@ function vtWhyRowHTML(domain,st){
   const calWidget=(ts,lbl,foot,extra,note)=>{const dt=new Date(ts*1000);return '<div class="vt-cal-wrap'+extra+'">'+'<div class="vt-cal-head">'+lbl+'</div>'+'<div class="vt-cal-body">'+'<div class="vt-cal-lbl">'+foot+'</div>'+'<div class="vt-cal-day">'+dt.getDate()+'</div>'+'<div class="vt-cal-mon">'+MN[dt.getMonth()]+' '+dt.getFullYear()+'</div>'+'</div>'+'<div class="vt-cal-foot">'+fmtAgo(ts)+'</div>'+(note?'<div class="vt-cal-note">'+note+'</div>':'')+'</div>';};
   let detCol='';
   if(detTs||vtFirstSeen){
-    const redCal=detTs?calWidget(detTs,'Detection history','First flagged'+(detectedEnt?.partial?' *':''),'',detectedEnt?.partial?'* From scan logs; actual date may be earlier':''):'';
+    const redCal=detTs?calWidget(detTs,vtI18n.literal('Detection history'),vtI18n.literal('First flagged')+(detectedEnt?.partial?' *':''),'',detectedEnt?.partial?'* From scan logs; actual date may be earlier':''):'';
     const blueCal=vtFirstSeen?calWidget(vtFirstSeen,'VirusTotal','Known to VT since',' vt-cal-blue',''):'';
     detCol='<div class="vt-cal-outer">'+redCal+blueCal+'</div>';
   }
@@ -5176,7 +5164,7 @@ function vtWhyRowHTML(domain,st){
     +(list.length?'<span class="bad">flagged by '+list.length+' vendor'+(list.length===1?'':'s')+'</span>':'<span>'+vtEsc(LABELS[st]||st)+'</span>')
     +(d.last_scan_ts?'<span>last checked '+fmtDT(d.last_scan_ts)+'</span>':'')
     +(list.length?'<span>review requested at '+list.filter(([v])=>reviews[domain]?.[v]).length+' of '+list.length+'</span>':'')
-    +'<span class="sp"></span><a href="https://www.virustotal.com/gui/domain/'+vtEsc(domain)+'/detection" target="_blank" rel="noopener">Full report ↗</a> · '+close+'</div>';
+    +'<span class="sp"></span><a href="https://www.virustotal.com/gui/domain/'+vtEsc(domain)+vtI18n.literal('/detection" target="_blank" rel="noopener">Full report ↗</a> · ')+close+'</div>';
   h+=extNoteHTML(domain)+faHandledHTML(domain);
   // Only for a red or orange site: for a clean one the explanation is not needed
   if(['infected','suspicious'].includes(st)||list.length) h+='<div class="vt-why-notes-wrap">'
@@ -5212,14 +5200,14 @@ function vtWhyRowHTML(domain,st){
         +'</details>';
     }
     if(anyFlagged){
-      h+='<div class="vt-why-howto"><strong>How asking for a review works:</strong> click <em>request a review ↗</em>. The vendor\'s form opens in a new tab '
+      h+=vtI18n.literal('<div class="vt-why-howto"><strong>How asking for a review works:</strong> click <em>request a review ↗</em>. The vendor\'s form opens in a new tab ')
         +'and the site address (<code>https://'+vtEsc(domain)+'/</code>) is <strong>copied to your clipboard</strong>: paste it into the form. '
         +'Stingy Scanner <strong>remembers every request</strong>: the vendor gets <em>✓ Requested</em> with the date and who asked, the count at the top goes up, '
         +'and it is added to the site\'s history, for everyone who manages this site. '
         +'When the vendor confirms the delisting (by e-mail or in their portal), click <em>✓ delisting confirmed</em> to record it — it turns green and is added to the history. '
         +'Turned down? Click <em>denied</em> (with the reason). Clicked by mistake? <em>undo</em>.</div>';
     }
-    h+='<table class="vt-fs-tbl vt-why-tbl"><thead><tr><th>Vendor</th><th>Verdict</th><th>Ask for a review</th></tr></thead><tbody>'
+    h+=vtI18n.literal('<table class="vt-fs-tbl vt-why-tbl"><thead><tr><th>Vendor</th><th>Verdict</th><th>Ask for a review</th></tr></thead><tbody>')
       +'<tr class="vt-why-grp"><td colspan="3">VirusTotal vendors <span>'+(list.length?list.length+tot+' flag this site':'none'+tot+' flags this site')+'</span></td></tr>'
       +(list.length?list.map(([v,r])=>{const sinceTs=vendorSince[v];const sinceHtml=sinceTs?'<span class="vt-vsince">since '+fmtDet(sinceTs)+'</span>':'';return '<tr'+(reviews[domain]?.[v]?' class="asked'+(reviews[domain][v].confirmed_at?' confirmed':'')+'\"':'')+'><td>'+vtEsc(v)+'</td><td><span class="vt-vnd-pill">'+ICO.shieldx+vtEsc(r)+'</span>'+sinceHtml+'</td><td>'+vtFpLink(v,domain)+'</td></tr>';}).join('')
         :'<tr><td colspan="3" class="hint">No VirusTotal vendor flags this site'+(d.last_scan?' (report of '+vtEsc(d.last_scan)+')':'')+'.</td></tr>')
@@ -5228,12 +5216,12 @@ function vtWhyRowHTML(domain,st){
   }
   h+=fsScanCollHTML(domain);
   h+='<details class="vt-collapsible"'+(histOpen[domain]?' open':'')+' ontoggle="vtHistToggle(this,\''+e+'\')">'
-    +'<summary>History of this site <span style="font-weight:400;color:var(--muted)">(newest first)</span></summary>'
+    +vtI18n.literal('<summary>History of this site <span style="font-weight:400;color:var(--muted)">(newest first)</span></summary>')
     +'<div id="vtsh-'+rid(domain)+'">'+vtSiteHistHTML(domain)+'</div>'
     +'</details>';
   const rid2=rid(domain);
   h+='<details class="vt-collapsible"'+(logSecOpen[domain]!==false?' open':'')+' ontoggle="vtLogSecToggle(this,\''+e+'\')">'
-    +'<summary>Access log security scan'
+    +vtI18n.literal('<summary>Access log security scan')
     +' <span style="font-weight:400;color:var(--muted)" id="vtls-sum-'+rid2+'"></span>'
     +'</summary>'
     +'<div id="vtls-'+rid2+'">'+vtLogSecHTML(domain)+'</div>'
@@ -5290,7 +5278,7 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null){
     if(p%50===0){const[x,y]=point(92,angle(p));ticks+=`<text x="${f(x)}" y="${f(y+5)}" text-anchor="middle" font-size="16" fill="#4b5563">${p}%</text>`;}
   }
   const reading=available?rawPct.toFixed(1)+'%':'—';
-  const state=!available?'No comparison data':rawPct>=25?'High':rawPct>=10?'Elevated':'Low';
+  const state=!available?vtI18n.literal('No comparison data'):rawPct>=25?vtI18n.literal('High'):rawPct>=10?vtI18n.literal('Elevated'):vtI18n.literal('Low');
   return `<div class="vt-ls-meter-wrap"><svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${vtEsc(gaugeLabel+': '+reading+' — '+state)}">`
     +`<defs><linearGradient id="${uid}rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b7280"/><stop offset="0.2" stop-color="#ffffff"/><stop offset="0.48" stop-color="#c6cbd0"/><stop offset="0.7" stop-color="#ffffff"/><stop offset="1" stop-color="#6b7280"/></linearGradient></defs>`
     +`<circle cx="110" cy="110" r="106" fill="url(#${uid}rim)" stroke="#9ca3af" stroke-width="1"/><circle cx="110" cy="110" r="101" fill="#292d32"/><circle cx="110" cy="110" r="98" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>`
@@ -5308,10 +5296,10 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null){
 }
 function vtLogSecHTML(domain){
   const d=logSecData[domain];
-  if(!d) return '<span class="hint">Open to scan the access log for the last 24 hours…</span>';
-  if(d==='loading') return '<span class="hint"><span class="vt-spin"></span> Scanning access logs…</span>';
-  if(d.error) return '<span style="color:var(--red)">'+vtEsc(d.error)+'</span> · <a onclick="vtLogSecRetry(\''+vtEsca(domain)+'\')">Retry</a>';
-  const count=n=>n==null?'—':Number(n).toLocaleString();
+  if(!d) return vtI18n.literal('<span class="hint">Open to scan the access log for the last 24 hours…</span>');
+  if(d==='loading') return vtI18n.literal('<span class="hint"><span class="vt-spin"></span> Scanning access logs…</span>');
+  if(d.error) return '<span style="color:var(--red)">'+vtEsc(d.error)+'</span> · <a onclick="vtLogSecRetry(\''+vtEsca(domain)+vtI18n.literal('\')">Retry</a>');
+  const count=n=>n==null?'—':Number(n).toLocaleString(vtI18n.language);
   const redirects=d.login_redirects??d.success_logins??0, loginIps=d.login_ips??d.unique_ips??0;
   const badge=(n,label,tip='')=>'<span class="vt-ls-stat"'+(tip?' title="'+vtEsc(tip)+'"':'')+'><b>'+count(n)+'</b>'+label+'</span>';
   const level=(n,total)=>n!=null&&total>0?(n/total>=.25?2:n/total>=.1?1:0):0;
@@ -5319,62 +5307,46 @@ function vtLogSecHTML(domain){
   const risk=Math.max(loginLevel,commentLevel,d.botnet_possible?2:0);
   const tone=n=>n===2?' danger':n===1?' warn':'';
   const comparable=d.visitors_24h>0||d.comments_total>0;
-  const status=risk===2?'High activity · investigate':risk===1?'Elevated activity · review':comparable?'No elevated activity detected':'Activity comparison unavailable';
+  const status=risk===2?vtI18n.literal('High activity · investigate'):risk===1?vtI18n.literal('Elevated activity · review'):comparable?vtI18n.literal('No elevated activity detected'):vtI18n.literal('Activity comparison unavailable');
   let h='<div class="vt-ls-alert'+tone(risk)+'" role="status"><div><strong>'+status+'</strong><small>'
-    +(risk?'Review login requests, comment growth and the source IPs below. Activity alone does not confirm an attack.':'Based on access-log signals and stored WordPress comments.')
-    +'</small></div><span class="vt-ls-alert-period">Last 24 hours</span></div>';
-  const metric=(n,label,detail,severity)=>'<div class="vt-ls-metric'+tone(severity)+'"><div class="vt-ls-val">'+count(n)+'</div><div class="vt-ls-label">'+label+'</div><div class="hint">'+detail+'</div></div>';
-  h+='<div class="vt-ls-grid"><div class="vt-ls-metric vt-ls-combined'+tone(Math.max(loginLevel,commentLevel))+'">'
-    +metric(d.failed_logins,'Suspected failed login requests · 24h','HTTP response signals; not confirmed password failures.',loginLevel)
-    +metric(d.comments_added_24h,'New WordPress comments · 24h',count(d.comments_total)+' stored comments in total',commentLevel)+'</div>';
-  h+='<div class="vt-ls-metric'+tone(d.botnet_possible?2:0)+'"><div class="vt-ls-val" style="font-size:20px">'
-    +(d.botnet_possible?'Possible distributed activity':'No distributed pattern detected')+'</div><div class="vt-ls-label">Login request sources · 24h</div>'
-    +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')+'</div>';
-  h+='<div class="vt-ls-overview"><strong>Access log <span class="vt-ls-period">Last 24 hours</span></strong>'
-    +badge(d.comment_attempts??0,'comment attempts')
-    +badge(redirects,'login redirects','POST requests to login endpoints that redirected. These are not confirmed logins and cannot be assigned to a WordPress account from the access log.')
-    +badge(loginIps,'login IPs')
-    +badge(d.visitors_24h,'visitor IPs','Distinct IPs making successful GET requests; includes bots and shared IPs.')+'</div>';
-  const spam=d.comment_spam;
-  h+='<section class="vt-ls-metric" style="grid-column:1 / span 2"><div class="vt-ls-label">Stored comment spam check · Last 24 hours</div>';
-  if(!spam||spam.error) h+='<div class="hint">'+vtEsc(spam?.error||'Stored comment spam check unavailable')+'</div>';
-  else{
-    h+='<div class="vt-ls-overview" style="border:0;padding:0;margin-top:8px">'+badge(spam.marked_spam_24h,'marked as spam by WordPress')+badge(spam.suspected,'other comments to review')+'</div>'
-      +'<div class="hint" style="margin-top:7px">Checked '+count(spam.checked)+' recent non-spam comments'+(spam.limited?' (latest 500; more comments were not checked)':'')+'. Content signals are suggestions for review; nothing is changed.</div>';
-    if(spam.findings?.length) h+='<details style="margin-top:8px"><summary>Review flagged comments ('+Math.min(spam.findings.length,20)+' shown)</summary>'
-      +spam.findings.map(c=>'<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>Comment #'+count(c.id)+'</strong> · '+vtEsc(c.date)+' UTC<div>'+vtEsc(c.reasons.join(' · '))+'</div><div class="hint">'+vtEsc(c.excerpt)+'</div></div>').join('')+'</details>';
-  }
-  h+='</section>';
-  h+='<div class="vt-ls-meters">';
-  h+=vtLsMeter(d.failed_logins,d.visitors_24h,'Failed logins / visitors',
-    d.visitors_24h!=null?d.failed_logins.toLocaleString()+' failed / '+d.visitors_24h.toLocaleString()+' visitors (24h)':'Visitor estimate unavailable');
-  h+=vtLsMeter(d.comments_added_24h,d.comments_total,'New comments / all comments',
-    d.comments_total!=null?d.comments_added_24h.toLocaleString()+' new (24h) / '+d.comments_total.toLocaleString()+' total':'WordPress comment counts unavailable');
-  h+='</div>';
-  if(d.top_ips&&d.top_ips.length){
-    h+='<details class="vt-ls-ipbox" open><summary>Top '+Math.min(d.top_ips.length,10)+' IPs · failed requests <span class="vt-ls-period">Last 24h</span></summary>'
-      +'<table><thead><tr><th>IP address</th><th>Attempts</th></tr></thead><tbody>';
-    d.top_ips.slice(0,10).forEach(({ip,count})=>{
-      h+='<tr><td>'+vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip)+'</td><td>'+Number(count).toLocaleString()+'</td></tr>';
-    });
+    +(risk?vtI18n.literal('Review login requests, comment growth and the source IPs below. Activity alone does not confirm an attack.'):vtI18n.literal('Based on access-log signals and stored WordPress comments.'))
+    +vtI18n.literal('</small></div><span class="vt-ls-alert-period">Last 24 hours</span></div>');
+  h+='<div class="vt-ls-cards">';
+  h+='<section class="vt-ls-card'+tone(Math.max(loginLevel,d.botnet_possible?2:0))+vtI18n.literal('"><h4>Login activity <span class="vt-ls-period">Last 24 hours</span></h4>')
+    +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.failed_logins)+vtI18n.literal('</div><strong>Suspected failed login requests</strong></div>')
+    +vtLsMeter(d.failed_logins,d.visitors_24h,vtI18n.literal('Failed logins / visitors'))+'</div>'
+    +vtI18n.literal('<p>These requests came from <strong>')+count(d.unique_ips)+vtI18n.literal('</strong> different IP addresses.</p>')
+    +vtI18n.literal('<p class="hint">Access-log responses suggest a failed login. They do not confirm that a password was rejected.</p>')
+    +'<p class="vt-ls-risk-text">'+(d.botnet_possible?vtI18n.literal('Possible distributed login activity. Review the source IPs below.'):vtI18n.literal('No distributed login pattern was detected.'))+'</p>';
+  if(d.top_ips?.length){
+    h+='<details class="vt-ls-ipbox" open><summary>Top '+Math.min(d.top_ips.length,10)+vtI18n.literal(' IPs · failed requests <span class="vt-ls-period">Last 24h</span></summary>')
+      +vtI18n.literal('<table><thead><tr><th>IP address</th><th>Attempts</th></tr></thead><tbody>');
+    d.top_ips.slice(0,10).forEach(({ip,count})=>{h+='<tr><td>'+vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip)+'</td><td>'+Number(count).toLocaleString(vtI18n.language)+'</td></tr>';});
     h+='</tbody></table></details>';
   }
-  h+='</div>';
-  if(d.top_users&&d.top_users.length){
-    const thStyle='text-align:left;padding:4px 8px;font-size:12px;border-bottom:1px solid var(--border)';
-    const tdStyle='padding:4px 8px;font-size:12px';
-    h+='<div style="margin-top:12px"><strong style="font-size:13px">Top attempted usernames</strong>'
-      +'<table style="margin-top:6px;width:100%;border-collapse:collapse">'
-      +'<thead><tr><th style="'+thStyle+'">Username</th>'
-      +'<th style="'+thStyle+';text-align:right">Attempts</th></tr></thead><tbody>';
-    d.top_users.forEach(({user,count})=>{
-      h+='<tr><td style="'+tdStyle+';font-family:monospace">'+vtEsc(user)+'</td>'
-        +'<td style="'+tdStyle+';text-align:right">'+count+'</td></tr>';
-    });
-    h+='</tbody></table>'
-      +'<div class="hint" style="margin-top:4px">Usernames from HTTP Basic Auth and URL query parameters only — POST body credentials are not visible in Apache/Nginx access logs.</div>'
-      +'</div>';
+  if(d.top_users?.length) h+=vtI18n.literal('<details class="vt-ls-users"><summary>Attempted usernames</summary>')
+    +d.top_users.map(u=>'<div>'+vtEsc(u.user)+' · '+count(u.count)+' requests</div>').join('')
+    +'<p class="hint">Only usernames exposed by HTTP Basic Auth or URL parameters are available. Submitted passwords are never shown.</p></details>';
+  h+='</section>';
+  h+='<section class="vt-ls-card'+tone(commentLevel)+vtI18n.literal('"><h4>WordPress comments <span class="vt-ls-period">Last 24 hours</span></h4>')
+    +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.comments_added_24h)+vtI18n.literal('</div><strong>New comments</strong><p>')+count(d.comments_total)+vtI18n.literal(' comments stored in total</p></div>')
+    +vtLsMeter(d.comments_added_24h,d.comments_total,vtI18n.literal('New comments / all comments'))+'</div>';
+  const spam=d.comment_spam;
+  h+=vtI18n.literal('<div class="vt-ls-spam"><strong>Stored comment spam check</strong>');
+  if(!spam||spam.error) h+='<p class="hint">'+vtEsc(spam?.error||vtI18n.literal('Stored comment spam check unavailable'))+'</p>';
+  else{
+    h+='<p><strong>'+count(spam.marked_spam_24h)+vtI18n.literal('</strong> comments were marked as spam by WordPress.</p><p><strong>')+count(spam.suspected)+vtI18n.literal('</strong> other comments have content worth reviewing.</p>')
+      +vtI18n.literal('<p class="hint">Checked ')+count(spam.checked)+vtI18n.literal(' recent comments')+(spam.limited?vtI18n.literal(' (latest 500; more comments were not checked)'):'')+'. '+vtI18n.literal('Review signals are not a spam verdict. Nothing is changed.')+'</p>';
+    if(spam.findings?.length) h+='<details><summary>'+vtEsc(vtI18n.format('Review flagged comments ({count} shown)',{count:Math.min(spam.findings.length,20)}))+'</summary>'
+      +spam.findings.map(c=>'<div class="vt-ls-comment"><strong>'+vtEsc(vtI18n.format('Comment #{id}',{id:count(c.id)}))+'</strong> · '+vtEsc(c.date)+' UTC<div>'+vtEsc(c.reasons.map(reason=>{const m=reason.match(/^Many links \((\d+)\)$/);return m?vtI18n.format('Many links ({count})',{count:m[1]}):vtI18n.text(reason);}).join(' · '))+'</div><div class="hint">'+vtEsc(c.excerpt)+'</div></div>').join('')+'</details>';
   }
+  h+='</div></section>';
+  h+=vtI18n.literal('<section class="vt-ls-card"><h4>Access log <span class="vt-ls-period">Last 24 hours</span></h4><dl class="vt-ls-counts">')
+    +vtI18n.literal('<div><dt>Comment submission attempts</dt><dd>')+count(d.comment_attempts??0)+'</dd></div>'
+    +vtI18n.literal('<div><dt>Login requests that redirected</dt><dd>')+count(redirects)+'</dd></div>'
+    +vtI18n.literal('<div><dt>IP addresses on login paths</dt><dd>')+count(loginIps)+'</dd></div>'
+    +vtI18n.literal('<div><dt>Estimated visitor IP addresses</dt><dd>')+count(d.visitors_24h)+'</dd></div></dl>'
+    +vtI18n.literal('<p class="hint">A login redirect does not prove a successful login or identify an administrator.</p></section></div>');
   return h;
 }
 window.vtLogSecRetry=function(domain){ delete logSecData[domain]; vtLogSecToggle({open:true},domain); };
@@ -5391,7 +5363,7 @@ window.vtLogSecToggle=async function(det,domain){
   const lsj={id:'ls-'+(++jobSeq),logsec:true,domain,state:'running',startedAt:Date.now(),endedAt:null,result:null,msg:''};
   logSecJobs=logSecJobs.filter(x=>x.domain!==domain||x.endedAt);
   logSecJobs.push(lsj); startQTicker(); renderQueue();
-  const r=await vtFetch('?action=site-log-sec&domain='+encodeURIComponent(domain)).catch(()=>({error:'Request failed'}));
+  const r=await vtFetch('?action=site-log-sec&domain='+encodeURIComponent(domain)).catch(()=>({error:vtI18n.literal('Request failed')}));
   logSecData[domain]=r;
   lsj.state=r&&!r.error?'done':'failed';
   lsj.result=r&&!r.error?r:null;
@@ -5463,9 +5435,9 @@ function vtGsbRow(domain){
   else{
     const d=new Date(r.checked_at*1000), stale=Date.now()/1000-r.checked_at>(gsb.fresh||1800);
     const meta='<div class="vt-why-tip">'+(stale?'<strong>last known</strong> · ':'')+p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+' ('+p(d.getHours())+':'+p(d.getMinutes())+')'
-      +' · <a onclick="vtGsbLive(\''+vtEsca(domain)+'\',1)">check again</a></div>';
+      +' · <a onclick="vtGsbLive(\''+vtEsca(domain)+vtI18n.literal('\',1)">check again</a></div>');
     if(r.state!=='ok') verdict='<span class="vt-sh-pill warn">Check failed</span> '+vtEsc(r.error||'')+meta;
-    else if(!r.threats?.length) verdict='<span class="vt-sh-pill good">'+ICO.thumbup+'Not listed</span>'+meta;
+    else if(!r.threats?.length) verdict='<span class="vt-sh-pill good">'+ICO.thumbup+vtI18n.literal('Not listed</span>')+meta;
     else{
       verdict=r.threats.map(t=>'<span class="vt-sh-pill bad">'+ICO.shieldx+vtEsc(t)+'</span>').join(' ')+meta;
       const url=gsb.review||'https://search.google.com/search-console/security-issues';
@@ -5491,7 +5463,7 @@ window.vtGsbLive=async function(domain,force){
   delete gsbChecking[domain];
   gsb.results=gsb.results||{};
   if(r?.result) gsb.results[domain]=r.result;
-  else gsb.results[domain]={checked_at:Math.floor(Date.now()/1000),state:'failed',threats:[],error:r?.error||'Network error'};
+  else gsb.results[domain]={checked_at:Math.floor(Date.now()/1000),state:'failed',threats:[],error:r?.error||vtI18n.literal('Network error')};
   vtFsRefresh(domain); if(typeof updateRow==='function'&&results[domain]) updateRow(domain,results[domain]);
   if(fsOpen[domain]==='vt') vtLoadSiteHist(domain);
 };
@@ -5507,7 +5479,7 @@ function vtAvastRow1(domain,pr){
   else{
     const d=new Date(r.checked_at*1000);
     const meta='<div class="vt-why-tip">'+vtEsc(r.url)+' · '+p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+' ('+p(d.getHours())+':'+p(d.getMinutes())+') · HTTP '+(r.http||'–')
-      +' · <a onclick="vtAvastLive(\''+vtEsca(domain)+'\',1)">check again</a></div>';
+      +' · <a onclick="vtAvastLive(\''+vtEsca(domain)+vtI18n.literal('\',1)">check again</a></div>');
     if(r.state!=='ok') verdict='<span class="vt-sh-pill warn">Check failed</span> '+vtEsc(r.error||'')+meta;
     else if(!r.findings?.length) verdict='<span class="vt-sh-pill good">'+ICO.thumbup+'No classification received</span>'+meta;
     else{
@@ -5516,7 +5488,7 @@ function vtAvastRow1(domain,pr){
         ?'<a onclick="vtReviewMark(\''+vtEsca(domain)+'\',\''+vtEsca(pr.name)+'\',0,\'form\',\''+vtEsca(pr.form)+'\')" href="'+vtEsc(vtAvgFormUrl(domain))+'" target="_blank" rel="noopener" title="Opens AVG\'s form filled in; tick the reCAPTCHA and click Send">report a false positive ↗</a>'
           +vtRevDone(domain,pr.name)+' '+vtAlertIdHTML(domain)
           +'<div class="vt-why-tip">Opens AVG\'s form <strong>already filled in</strong>: Website, the site address, your e-mail address, the detection name'
-          +(alertIds[domain]?.avg?', the alert ID':'')+' and a description. Only tick the reCAPTCHA and click <strong>Send</strong>. '
+          +(alertIds[domain]?.avg?', the alert ID':'')+vtI18n.literal(' and a description. Only tick the reCAPTCHA and click <strong>Send</strong>. ')
           +(alertIds[domain]?.avg?'':'Enter the <strong>Alert ID</strong> first: it is on AVG Web Shield\'s block page when you open the site on a computer with AVG (blocked, so safe). ')+'</div>'
         :'<a onclick="vtReviewMark(\''+vtEsca(domain)+'\',\''+vtEsca(pr.name)+'\',0,\'form\',\''+vtEsca(pr.form)+'\')" href="'+vtEsc(pr.form)+'" target="_blank" rel="noopener">report a false positive ↗</a>'
         +vtRevDone(domain,pr.name)+'<div class="vt-why-tip">Official '+n+' form; choose <strong>URL</strong> and enter the site address. '
@@ -5545,7 +5517,7 @@ window.vtAvastLive=async function(domain,force){
     delete avChecking[k];
     const res=avast.results=avast.results||{}; res[domain]=res[domain]||{};
     if(r?.result){res[domain][pr.id]=r.result; if(r.result.state==='ok') histSites.add(domain);}
-    else res[domain][pr.id]={url:'https://'+domain+'/',checked_at:Math.floor(Date.now()/1000),http:0,state:'failed',findings:[],error:r?.error||'Network error'};
+    else res[domain][pr.id]={url:'https://'+domain+'/',checked_at:Math.floor(Date.now()/1000),http:0,state:'failed',findings:[],error:r?.error||vtI18n.literal('Network error')};
     vtFsRefresh(domain);
   }
   if(fsOpen[domain]==='vt') vtLoadSiteHist(domain);
@@ -5556,7 +5528,7 @@ function vtSiteHistHTML(domain){
   if(!list) return '<span class="hint">Loading history…</span>';
   if(!list.length) return '<span class="hint">Nothing recorded yet for this site.</span>';
   const p=n=>String(n).padStart(2,'0');
-  const LBL={infected:'Infected',suspicious:'Suspicious',clean:'Clean',gone:'Left the list'};
+  const LBL={infected:vtI18n.literal('Infected'),suspicious:vtI18n.literal('Suspicious'),clean:vtI18n.literal('Clean'),gone:'Left the list'};
   const badge=st=>'<span class="vt-badge '+(LBL[st]?st:'unchecked')+'">'+vtEsc(LBL[st]||st||'unknown')+'</span>';
   const pill=(cls,t)=>'<span class="vt-sh-pill '+cls+'">'+t+'</span>';
   return list.map(e=>{
@@ -5594,7 +5566,7 @@ function faHandledOf(domain,file){return (handled[domain]||[]).find(h=>h.file===
 async function faPost(params){
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   return fetch(BASE+'?action=file-act',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body:new URLSearchParams(params)})
-    .then(r=>r.json()).catch(()=>({error:'Network error'}));
+    .then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
 }
 window.vtFaLoad=async function(domain){
   if(!fileact.admin) return;
@@ -5608,9 +5580,9 @@ function faCellHTML(domain,id,i,f){
   if(!hd&&f.action==='deleted') return '<span class="vt-fa-done">Deleted from quarantine</span>';
   if(!hd&&f.action) return '<span class="vt-fa-done">'+(f.action==='cleaned'?'Cleaned':'In quarantine')+'</span>';
   if(hd){const j=handled[domain].indexOf(hd);
-    return hd.action==='cleaned'?'<span class="vt-fa-done">Cleaned by Imunify</span> · <a onclick="vtFaAskH(\''+e+'\','+j+')">Undo</a>'
-                                :'<span class="vt-fa-done">In quarantine</span> · <a onclick="vtFaAskH(\''+e+'\','+j+')">Restore</a>';}
-  return (fileact.imunify?a('vtFaClean','Clean')+' · ':'')+a('vtFaQuar','Quarantine');
+    return hd.action==='cleaned'?'<span class="vt-fa-done">Cleaned by Imunify</span> · <a onclick="vtFaAskH(\''+e+'\','+j+vtI18n.literal(')">Undo</a>')
+                                :'<span class="vt-fa-done">In quarantine</span> · <a onclick="vtFaAskH(\''+e+'\','+j+vtI18n.literal(')">Restore</a>');}
+  return (fileact.imunify?a('vtFaClean',vtI18n.literal('Clean'))+' · ':'')+a('vtFaQuar',vtI18n.literal('Quarantine'));
 }
 function faDiffHTML(diff){
   return '<pre class="vt-fa-diff">'+diff.split('\n').filter(l=>!/^(---|\+\+\+) ?$/.test(l)).map(l=>{
@@ -5629,12 +5601,12 @@ function faPanelHTML(domain,id,i,f){
   if(st.stage==='diff'){
     h='<strong>What Imunify will change</strong>'+(st.type?' <span class="hint">('+vtEsc(st.type)+')</span>':'')+faDiffHTML(st.diff||'')
      +'<div class="vt-fa-q">Lines marked <span class="del">−</span> are removed'+(faWhole(st.diff)?' (here: everything, so the file will be empty)':'')
-     +'. Imunify keeps the original, so <strong>Undo</strong> puts it back. Check the site afterwards.</div>'
-     +b('vtFaCleanGo','Clean this file','primary')+' '+b('vtFaCancel','Cancel');
+     +vtI18n.literal('. Imunify keeps the original, so <strong>Undo</strong> puts it back. Check the site afterwards.</div>')
+     +b('vtFaCleanGo','Clean this file','primary')+' '+b('vtFaCancel',vtI18n.literal('Cancel'));
   }else if(st.stage==='confirmQ'){
     h='<div class="vt-fa-q"><strong>Move this file to quarantine?</strong> It is removed from the site and kept in a folder only root can open. '
-     +'<strong>Restore</strong> puts it back exactly (same place, permissions and date). If the site needs this file, the site may break until you restore it.</div>'
-     +b('vtFaQuarGo','Move to quarantine','primary')+' '+b('vtFaCancel','Cancel');
+     +vtI18n.literal('<strong>Restore</strong> puts it back exactly (same place, permissions and date). If the site needs this file, the site may break until you restore it.</div>')
+     +b('vtFaQuarGo','Move to quarantine','primary')+' '+b('vtFaCancel',vtI18n.literal('Cancel'));
   }else{
     h='<div class="vt-fa-q'+(st.ok?' ok':' err')+'">'+vtEsc(st.msg||'')+'</div>'+b('vtFaCancel','OK');
   }
@@ -5679,7 +5651,7 @@ window.vtFaGoH=async function(domain,j,del){
   const r=await faPost(del?{op:'qdelete',domain,qid:hd.qid}:hd.action==='cleaned'?{op:'restore',domain,file:hd.file}:{op:'unquarantine',domain,qid:hd.qid});
   if(r.handled) handled[domain]=r.handled;
   delete faState[faKey(domain,hd.file)];
-  faNote[domain]=r.ok?{ok:true,msg:hd.file+(del?': deleted for good.':hd.action==='cleaned'?': Imunify put the original back.':': the file is back in place.')+(r.note?' '+r.note:'')}:{msg:r.error||'Failed'};
+  faNote[domain]=r.ok?{ok:true,msg:hd.file+(del?': deleted for good.':hd.action==='cleaned'?': Imunify put the original back.':': the file is back in place.')+(r.note?' '+r.note:'')}:{msg:r.error||vtI18n.literal('Failed')};
   vtFsRefresh(domain); faReloadResults(domain);
 };
 /** After cleaning, quarantine or restore: fetch the stored scan results again, so the infected counts follow */
@@ -5695,12 +5667,12 @@ function faNoteHTML(domain){
   const n=faNote[domain]; if(!n) return '';
   const e=vtEsca(domain);
   if(n.busy) return '<div class="vt-fa-q"><span class="vt-spin"></span> '+vtEsc(n.busy)+'</div>';
-  if(n.ask!==undefined&&n.action==='qdelete') return '<div class="vt-fa-q err"><strong>Delete <code>'+vtEsc(n.file)+'</code> from quarantine for good?</strong> '
+  if(n.ask!==undefined&&n.action==='qdelete') return vtI18n.literal('<div class="vt-fa-q err"><strong>Delete <code>')+vtEsc(n.file)+'</code> from quarantine for good?</strong> '
     +'It cannot be restored afterwards.</div><button type="button" class="vt-btn danger" onclick="vtFaGoH(\''+e+'\','+n.ask+',1)">Delete permanently</button> '
-    +'<button type="button" class="vt-btn ghost" onclick="vtFaNoteClose(\''+e+'\')">Cancel</button>';
-  if(n.ask!==undefined) return '<div class="vt-fa-q"><strong>'+(n.action==='cleaned'?'Undo the cleanup of':'Restore')+' <code>'+vtEsc(n.file)+'</code>?</strong> '
+    +'<button type="button" class="vt-btn ghost" onclick="vtFaNoteClose(\''+e+vtI18n.literal('\')">Cancel</button>');
+  if(n.ask!==undefined) return '<div class="vt-fa-q"><strong>'+(n.action==='cleaned'?'Undo the cleanup of':vtI18n.literal('Restore'))+' <code>'+vtEsc(n.file)+'</code>?</strong> '
     +'This puts the infected file back on the site.</div><button type="button" class="vt-btn primary" onclick="vtFaGoH(\''+e+'\','+n.ask+')">'+(n.action==='cleaned'?'Undo cleanup':'Restore file')+'</button> '
-    +'<button type="button" class="vt-btn ghost" onclick="vtFaNoteClose(\''+e+'\')">Cancel</button>';
+    +'<button type="button" class="vt-btn ghost" onclick="vtFaNoteClose(\''+e+vtI18n.literal('\')">Cancel</button>');
   return '<div class="vt-fa-q '+(n.ok?'ok':'err')+'">'+vtEsc(n.msg||'')+' <a onclick="vtFaNoteClose(\''+e+'\')">OK</a></div>';
 }
 /** Cleaned and quarantined files of a site, with Undo / Restore */
@@ -5708,13 +5680,13 @@ function faHandledHTML(domain){
   if(!fileact.admin) return '';
   const list=handled[domain]||[], e=vtEsca(domain);
   if(!list.length&&!faNote[domain]) return '';
-  let h='<div class="vt-fa-handled"><div class="vt-tr-title" style="margin-top:12px">Cleaned and quarantined files</div>'+faNoteHTML(domain);
-  if(list.length) h+='<table class="vt-fs-tbl"><thead><tr><th>File</th><th>What happened</th><th></th></tr></thead><tbody>'
+  let h=vtI18n.literal('<div class="vt-fa-handled"><div class="vt-tr-title" style="margin-top:12px">Cleaned and quarantined files</div>')+faNoteHTML(domain);
+  if(list.length) h+=vtI18n.literal('<table class="vt-fs-tbl"><thead><tr><th>File</th><th>What happened</th><th></th></tr></thead><tbody>')
     +list.map((hd,j)=>'<tr><td>'+vtEsc(hd.file)+'</td><td class="vt-fa-cell">'+(hd.action==='cleaned'?'Cleaned by Imunify':'In quarantine')
       +' · '+vtAgo(hd.at)+(hd.by?' · by '+vtEsc(hd.by):'')
-      +(hd.action==='quarantined'&&fileact.qdays>0?' · <span class="hint">deleted automatically on '+new Date((hd.at+fileact.qdays*86400)*1000).toLocaleDateString()+'</span>':'')
-      +'</td><td class="vt-fa-cell"><a onclick="vtFaAskH(\''+e+'\','+j+')">'+(hd.action==='cleaned'?'Undo':'Restore')+'</a>'
-      +(hd.action==='quarantined'?' · <a class="vt-fa-del" onclick="vtFaAskD(\''+e+'\','+j+')">Delete</a>':'')+'</td></tr>').join('')+'</tbody></table>';
+      +(hd.action==='quarantined'&&fileact.qdays>0?' · <span class="hint">deleted automatically on '+new Date((hd.at+fileact.qdays*86400)*1000).toLocaleDateString(vtI18n.language)+'</span>':'')
+      +'</td><td class="vt-fa-cell"><a onclick="vtFaAskH(\''+e+'\','+j+')">'+(hd.action==='cleaned'?vtI18n.literal('Undo'):vtI18n.literal('Restore'))+'</a>'
+      +(hd.action==='quarantined'?' · <a class="vt-fa-del" onclick="vtFaAskD(\''+e+'\','+j+vtI18n.literal(')">Delete</a>'):'')+'</td></tr>').join('')+'</tbody></table>';
   return h+'</div>';
 }
 // Clean all / quarantine all files in a result, one by one
@@ -5726,11 +5698,11 @@ function faBulkHTML(domain,id,found){
   if(b?.msg) return '<div class="vt-fa-bulk"><span class="vt-fa-q '+(b.ok?'ok':'err')+'">'+vtEsc(b.msg)+'</span> <a onclick="vtFaBulkClose(\''+e+'\')">OK</a></div>';
   if(b?.ask) return '<div class="vt-fa-bulk"><span class="vt-fa-q"><strong>'+(b.ask==='clean'?'Let Imunify clean':'Move to quarantine')+' all '+open+' file'+(open===1?'':'s')+'?</strong> '
     +(b.ask==='clean'?'Files Imunify does not recognise are skipped. Imunify keeps every original (Undo).':'Each file can be restored (Restore).')+' Check the site afterwards.</span> '
-    +'<button type="button" class="vt-btn primary" onclick="vtFaBulkGo(\''+e+'\',\''+id+'\')">'+(b.ask==='clean'?'Clean all':'Quarantine all')+'</button> '
-    +'<button type="button" class="vt-btn ghost" onclick="vtFaBulkClose(\''+e+'\')">Cancel</button></div>';
+    +'<button type="button" class="vt-btn primary" onclick="vtFaBulkGo(\''+e+'\',\''+id+'\')">'+(b.ask==='clean'?'Clean all':vtI18n.literal('Quarantine all'))+'</button> '
+    +'<button type="button" class="vt-btn ghost" onclick="vtFaBulkClose(\''+e+vtI18n.literal('\')">Cancel</button></div>');
   if(open<2) return '';
-  return '<div class="vt-fa-bulk">'+(fileact.imunify?'<a onclick="vtFaBulkAsk(\''+e+'\',\'clean\')">Clean all with Imunify</a> · ':'')
-    +'<a onclick="vtFaBulkAsk(\''+e+'\',\'quar\')">Quarantine all</a></div>';
+  return '<div class="vt-fa-bulk">'+(fileact.imunify?'<a onclick="vtFaBulkAsk(\''+e+vtI18n.literal('\',\'clean\')">Clean all with Imunify</a> · '):'')
+    +'<a onclick="vtFaBulkAsk(\''+e+vtI18n.literal('\',\'quar\')">Quarantine all</a></div>');
 }
 window.vtFaBulkAsk=function(domain,what){faBulk[domain]={ask:what}; vtFsRefresh(domain);};
 window.vtFaBulkClose=function(domain){delete faBulk[domain]; vtFsRefresh(domain);};
@@ -5763,9 +5735,9 @@ function fsRowHTML(domain,st){
 }
 function fsResultHTML(domain,id,inline=false){
   const r=fsGet(domain,id), full=fsFull[domain+'|'+id], name=vtEsc(fsGet(domain,id)?.name||fsName(id)), e=vtEsca(domain);
-  const close=inline?'':'<a onclick="vtWhyClick(\''+e+'\')">&larr; Details</a> · <a onclick="vtFsClose(\''+e+'\')">Close</a>';
+  const close=inline?'':'<a onclick="vtWhyClick(\''+e+'\')">&larr; Details</a> · <a onclick="vtFsClose(\''+e+vtI18n.literal('\')">Close</a>');
   let h;
-  if(!r&&inline) return '<div class="hint">No saved result. '+(scanners.find(sc=>sc.id===id)?.instant?'Refresh to read this scanner’s existing findings.':'Start a scan to check this site’s files.')+'</div>';
+  if(!r&&inline) return vtI18n.literal('<div class="hint">No saved result. ')+(scanners.find(sc=>sc.id===id)?.instant?vtI18n.literal('Refresh to read this scanner’s existing findings.'):vtI18n.literal('Start a scan to check this site’s files.'))+'</div>';
   if(!r){
     h='<div class="vt-fs-head"><span class="vt-spin"></span> <strong>'+name+'</strong> starting…<span class="sp"></span>'+close+'</div><div class="vt-fs-bar"></div>';
   }else if(r.status==='queued'){
@@ -5779,24 +5751,24 @@ function fsResultHTML(domain,id,inline=false){
      +'<div class="vt-fs-note">You can leave this page; the scan keeps running.</div>';
   }else if(r.status==='done'){
     const inst=scanners.find(x=>x.id===id)?.instant;
-    const again='<a onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(inst?'Refresh':'Scan again')+'</a>';
+    const again='<a onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(inst?vtI18n.literal('Refresh'):vtI18n.literal('Scan again'))+'</a>';
     h='<div class="vt-fs-head"><strong>'+name+'</strong>'
-     +(r.infected?'<span class="bad">'+r.infected+' infected file'+(r.infected===1?'':'s')+'</span>':'<span class="good">no infected files</span>')
-     +'<span>in '+(r.files||0).toLocaleString()+' files · '+vtAgo(r.finished)+(r.errors?' · '+r.errors+' file(s) could not be read':'')+'</span>'
+     +(r.infected?'<span class="bad">'+r.infected+' infected file'+(r.infected===1?'':'s')+'</span>':vtI18n.literal('<span class="good">no infected files</span>'))
+     +'<span>in '+(r.files||0).toLocaleString(vtI18n.language)+' files · '+vtAgo(r.finished)+(r.errors?' · '+r.errors+' file(s) could not be read':'')+'</span>'
      +'<span class="sp"></span>'+again+' · '+close+'</div>';
     const found=full?.found;
     if(r.note) h+='<div class="vt-fs-note">'+vtEsc(r.note)+'</div>';
-    if((r.infected||r.listed)&&!found) h+='<div class="vt-fs-note"><span class="vt-spin"></span> Loading the file list…</div>';
+    if((r.infected||r.listed)&&!found) h+=vtI18n.literal('<div class="vt-fs-note"><span class="vt-spin"></span> Loading the file list…</div>');
     if(found&&found.length){
       const act=fileact.admin;
       h+=faBulkHTML(domain,id,found)
-        +'<table class="vt-fs-tbl"><thead><tr><th>File (in <code>'+vtEsc(r.root||'')+'</code>)</th><th>Signature</th>'+(act?'<th>Action</th>':'')+'</tr></thead><tbody>'
+        +'<table class="vt-fs-tbl"><thead><tr><th>File (in <code>'+vtEsc(r.root||'')+vtI18n.literal('</code>)</th><th>Signature</th>')+(act?vtI18n.literal('<th>Action</th>'):'')+'</tr></thead><tbody>'
         +found.map((f,i)=>'<tr'+(f.handled||f.action||(act&&faHandledOf(domain,f.file))?' class="handled"':'')+'><td>'+vtEsc(f.file)+'</td><td class="vt-fa-sig">'+vtEsc(f.signature)+'</td>'
           +(act?'<td class="vt-fa-cell">'+(f.handled?'':faCellHTML(domain,id,i,f))+'</td></tr>'+faPanelHTML(domain,id,i,f):'</tr>')).join('')+'</tbody></table>';
       if((r.listed||r.infected)>found.length) h+='<div class="vt-fs-note">Showing the first '+found.length+' of '+(r.listed||r.infected)+'.</div>';
       h+='<div class="vt-fs-note">'+(act
-          ?'<strong>Clean</strong> lets Imunify remove the malicious code; it keeps the original, so <strong>Undo</strong> puts it back. '
-           +'<strong>Quarantine</strong> moves the file to a folder only root can open; <strong>Restore</strong> puts it back. Nothing happens without your click. '
+          ?vtI18n.literal('<strong>Clean</strong> lets Imunify remove the malicious code; it keeps the original, so <strong>Undo</strong> puts it back. ')
+           +vtI18n.literal('<strong>Quarantine</strong> moves the file to a folder only root can open; <strong>Restore</strong> puts it back. Nothing happens without your click. ')
            +'Check each file first, check the site afterwards, then scan again. '
           :(inst?'':'Nothing was changed or removed. ')+'Check each file, clean or delete it (or restore a backup), then scan again. ')
         +'Signatures starting with <code>PUA.</code> or <code>Heuristics.</code> are often false alarms.</div>';
@@ -5804,7 +5776,7 @@ function fsResultHTML(domain,id,inline=false){
     h+=faHandledHTML(domain);
   }else{
     h='<div class="vt-fs-head"><strong>'+name+'</strong><span class="bad">'+vtEsc(r.message||r.status)+'</span><span class="sp"></span>'
-     +'<a onclick="vtFsScan(\''+e+'\',\''+id+'\')">Try again</a> · '+close+'</div>';
+     +'<a onclick="vtFsScan(\''+e+'\',\''+id+vtI18n.literal('\')">Try again</a> · ')+close+'</div>';
   }
   return h;
 }
@@ -5814,7 +5786,7 @@ function fsProgress(r){
   if(!total) return null;
   const pct=Math.min(99,Math.floor(done/total*100));
   const imu=String(r.phase||'').startsWith('Imunify');   // Imunify reports a percentage, not files
-  const files=imu?'':done.toLocaleString()+' of '+total.toLocaleString()+' files';
+  const files=imu?'':done.toLocaleString(vtI18n.language)+' of '+total.toLocaleString(vtI18n.language)+' files';
   // Time left from the speed so far, once there is enough to go on
   const el=Date.now()/1000-(+r.started||0);
   let left='';
@@ -5845,7 +5817,7 @@ window.vtFsScan=async function(domain,id){
   vtFsRefresh(domain);
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   const res=await fetch(BASE+'?action=file-scan',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body:new URLSearchParams({domain,scanner:id})})
-    .then(r=>r.json()).catch(()=>({error:'Network error'}));
+    .then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
   if(res.error){
     vtToast(res.error,'error');
     updateFsJob(domain,id,'failed',null,res.error);
@@ -5873,11 +5845,11 @@ async function vtFsPoll(domain,id){
       if(r.result.status==='running') updateFsJob(domain,id,'running',null,'',r.result);
       else if(r.result.status==='queued') updateFsJob(domain,id,'queued',null,'',null);
       else if(r.result.status==='done') updateFsJob(domain,id,'done',r.result,'',null);
-      else updateFsJob(domain,id,'failed',null,r.result.message||r.result.status||'Error',null);
+      else updateFsJob(domain,id,'failed',null,r.result.message||r.result.status||vtI18n.literal('Error'),null);
       if(['running','queued'].includes(r.result.status)){ if(prev!==r.result.status||prevDone!==r.result.done) vtFsRefresh(domain); continue; }
       fsFull[key]=r.result; vtFsRefresh(domain);
       if(fsOpen[domain]!==id){ // panel closed meanwhile: tell the user
-        if(r.result.status==='done') vtToast(fsName(id)+' '+domain+': '+(r.result.infected?r.result.infected+' infected file(s) found':'no infected files'),r.result.infected?'error':'success');
+        if(r.result.status==='done') vtToast(fsName(id)+' '+domain+': '+(r.result.infected?r.result.infected+' infected file(s) found':vtI18n.literal('no infected files')),r.result.infected?'error':'success');
         else vtToast(fsName(id)+' '+domain+': '+(r.result.message||r.result.status),'error');
       }
       break;
@@ -5929,6 +5901,7 @@ async function vtFsLoadWidgets(domain){
     if(fsBusy(domain,sc.id)) vtFsPoll(domain,sc.id);
   }));}finally{fsWidgetsLoading.delete(domain);}
 }
+window.vtEnableSiteScanner=async function(domain,id){await vtToggleScanner(id,true);vtFsRefresh(domain);};
 window.vtFsScanAll=async function(domain){
   for(const sc of scanners.filter(sc=>sc.id&&!sc.disabled)){
     if(!fsBusy(domain,sc.id)) await vtFsScan(domain,sc.id);
@@ -5973,7 +5946,7 @@ async function vtWpUsersLoad(domain,force){
   if(!force&&wpUsersData[domain]) return;
   wpUsersData[domain]='loading'; vtWpUsersRefresh(domain);
   const r=await vtFetch('?action=wp-users&domain='+encodeURIComponent(domain)).catch(()=>null);
-  wpUsersData[domain]=r||{error:'Request failed',users:[]};
+  wpUsersData[domain]=r||{error:vtI18n.literal('Request failed'),users:[]};
   vtWpUsersRefresh(domain);
 }
 
@@ -5983,7 +5956,7 @@ window.vtWpUserAction=async function(domain,userId,act){
     const k=domain+'|'+userId, b=document.querySelector('[data-wu-act="delete-'+userId+'"]');
     if(!wpUserDelArm[k]){
       if(b) b.textContent='Click again to delete';
-      wpUserDelArm[k]=setTimeout(()=>{delete wpUserDelArm[k];if(b&&b.isConnected) b.textContent='Delete';},4000);
+      wpUserDelArm[k]=setTimeout(()=>{delete wpUserDelArm[k];if(b&&b.isConnected) b.textContent=vtI18n.literal('Delete');},4000);
       return;
     }
     clearTimeout(wpUserDelArm[k]); delete wpUserDelArm[k];
@@ -5995,12 +5968,12 @@ window.vtWpUserAction=async function(domain,userId,act){
   const btn=document.querySelector('[data-wu-act="'+act+'-'+userId+'"]');
   if(btn) btn.textContent=act==='delete'?'Deleting…':'Resetting…';
   const r=await fetch(BASE+'?action=wp-user-action',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},
-    body:new URLSearchParams({domain,user_id:userId,act})}).then(x=>x.json()).catch(()=>({error:'Network error'}));
+    body:new URLSearchParams({domain,user_id:userId,act})}).then(x=>x.json()).catch(()=>({error:vtI18n.literal('Network error')}));
   if(r.error){
     vtToast(r.error,'error');
     document.querySelectorAll('[data-wu-act^="delete-'+userId+'"],[data-wu-act^="reset-'+userId+'"]')
       .forEach(b=>{b.disabled=false;});
-    if(btn) btn.textContent=act==='delete'?'Delete':'Reset pwd';
+    if(btn) btn.textContent=act==='delete'?vtI18n.literal('Delete'):vtI18n.literal('Reset pwd');
     return;
   }
   if(r.new_password) wpUsersPwd[domain+'|'+userId]=r.new_password;
@@ -6016,7 +5989,7 @@ window.vtWpUserActToggle=async function(domain,userId){
     wpUserAct[key]='loading';
     vtWpUsersRefresh(domain);
     const r=await vtFetch('?action=wp-user-activity&domain='+encodeURIComponent(domain)+'&user_id='+userId).catch(()=>null);
-    wpUserAct[key]=r&&r.ok?r:{error:(r&&r.error)||'Failed to load'};
+    wpUserAct[key]=r&&r.ok?r:{error:(r&&r.error)||vtI18n.literal('Failed to load')};
   }
   vtWpUsersRefresh(domain);
 };
@@ -6024,28 +5997,28 @@ window.vtWpUserActToggle=async function(domain,userId){
 function vtWpUserActHTML(domain,userId){
   const key=domain+'|'+userId, d=wpUserAct[key];
   let h='<div style="padding:6px 8px 10px;font-size:12px">';
-  if(!d||d==='loading'){return h+'<span class="vt-spin"></span> Loading activity…</div>';}
+  if(!d||d==='loading'){return h+vtI18n.literal('<span class="vt-spin"></span> Loading activity…</div>');}
   if(d.error){return h+'<span style="color:var(--red)">'+vtEsc(d.error)+'</span></div>';}
 
   // Stream plugin entries (most detailed — covers logins, edits, password changes)
   if(d.stream&&d.stream.length){
-    h+='<div style="font-weight:600;margin-bottom:4px">Activity log <span class="hint" style="font-weight:400">(Stream plugin)</span></div>';
+    h+=vtI18n.literal('<div style="font-weight:600;margin-bottom:4px">Activity log <span class="hint" style="font-weight:400">(Stream plugin)</span></div>');
     h+=d.stream.map(e=>{
-      const dt=new Date(e.ts*1000).toLocaleString();
+      const dt=new Date(e.ts*1000).toLocaleString(vtI18n.language);
       const icon=e.action==='login'?'🔑':e.action==='password_reset'||e.action==='updated'&&e.type==='users'?'🔒':e.action==='created'?'➕':e.action==='deleted'?'🗑️':'✏️';
       const label=vtEsc(e.summary||e.action+' '+e.context);
-      const ip=e.ip?vtEsc(e.ip)+vtGeoSpan(e.ip)+vtTrustBadge(e.ip):'<span class="hint">IP not recorded</span>';
+      const ip=e.ip?vtEsc(e.ip)+vtGeoSpan(e.ip)+vtTrustBadge(e.ip):vtI18n.literal('<span class="hint">IP not recorded</span>');
       return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">'+icon+' '+label+'</div><div class="vt-act-ip">'+ip+'</div></div>';
     }).join('');
   }
   {
     const history=d.login_history||[], entries=history.length?history:(d.logins||[]);
-    h+='<div style="font-weight:600;margin:8px 0 4px">'+(history.length?'Recorded login history':'Saved WordPress sessions')+'</div>';
+    h+='<div style="font-weight:600;margin:8px 0 4px">'+(history.length?vtI18n.literal('Recorded login history'):vtI18n.literal('Saved WordPress sessions'))+'</div>';
     if(!entries.length){
-      h+='<div class="hint" style="padding:3px 0">No saved sessions or recorded login events found. '
+      h+=vtI18n.literal('<div class="hint" style="padding:3px 0">No saved sessions or recorded login events found. ')
         +'WordPress removes session tokens after logout or session cleanup; this does not mean the account has never logged in.</div>';
-      if(d.stream_status==='missing') h+='<div class="hint">No Stream audit log is available for this site. Past logins cannot be reconstructed from session tokens.</div>';
-      if(d.stream_status==='unavailable') h+='<div class="hint">The Stream audit log could not be read.</div>';
+      if(d.stream_status==='missing') h+=vtI18n.literal('<div class="hint">No Stream audit log is available for this site. Past logins cannot be reconstructed from session tokens.</div>');
+      if(d.stream_status==='unavailable') h+=vtI18n.literal('<div class="hint">The Stream audit log could not be read.</div>');
     }else{
       const ipMap={};
       entries.forEach(l=>{
@@ -6058,24 +6031,24 @@ function vtWpUserActHTML(domain,userId){
       const thS='text-align:left;padding:4px 8px;font-size:12px;border-bottom:1px solid var(--border)';
       const tdS='padding:4px 8px;font-size:12px';
       h+='<table style="margin-top:4px;width:100%;border-collapse:collapse">'
-        +'<thead><tr><th style="'+thS+'">IP address</th><th style="'+thS+'">Last recorded login</th>'
-        +'<th style="'+thS+';text-align:right">'+(history.length?'Logins':'Sessions')+'</th></tr></thead><tbody>';
+        +'<thead><tr><th style="'+thS+vtI18n.literal('">Last recorded login</th><th style="')+thS+vtI18n.literal('">IP address</th>')
+        +'<th style="'+thS+';text-align:right">'+(history.length?vtI18n.literal('Logins'):vtI18n.literal('Sessions'))+'</th></tr></thead><tbody>';
       topIps.forEach(({ip,count,last})=>{
-        const dt=last?new Date(last*1000).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
-        h+='<tr><td style="'+tdS+'">'+(ip?vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip):'<span class="hint">IP not recorded</span>')+'</td>'
-          +'<td style="'+tdS+';color:var(--muted)">'+vtEsc(dt)+'</td><td style="'+tdS+';text-align:right">'+count+'</td></tr>';
+        const dt=last?new Date(last*1000).toLocaleString(vtI18n.language,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+        h+='<tr><td style="'+tdS+';color:var(--muted)">'+vtEsc(dt)+'</td>'
+          +'<td style="'+tdS+'">'+(ip?vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip):vtI18n.literal('<span class="hint">IP not recorded</span>'))+'</td><td style="'+tdS+';text-align:right">'+count+'</td></tr>';
       });
-      h+='</tbody></table><div class="hint" style="margin-top:4px">'+(history.length?'Up to 50 recorded Stream login events; newest IPs first.':'Retained session tokens only, not a permanent login history. Logout and session cleanup can remove these records.')+'</div>';
+      h+='</tbody></table><div class="hint" style="margin-top:4px">'+(history.length?'Up to 50 recorded Stream login events; newest IPs first.':vtI18n.literal('Retained session tokens only, not a permanent login history. Logout and session cleanup can remove these records.'))+'</div>';
     }
   }
 
   // Posts/pages
   if(d.posts&&d.posts.length){
-    h+='<div style="font-weight:600;margin:8px 0 4px">Recent content activity</div>';
+    h+=vtI18n.literal('<div style="font-weight:600;margin:8px 0 4px">Recent content activity</div>');
     h+=d.posts.map(p=>{
       const isEdited=p.created!==p.modified;
       const dt=p.modified.substring(0,16).replace('T',' ');
-      return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">'+(isEdited?'✏️ Edited':'📝 Created')+' <strong>'+vtEsc(p.title||'(no title)')+'</strong> <span class="hint">'+vtEsc(p.type)+' · '+vtEsc(p.status)+'</span></div><div class="vt-act-ip hint">IP not recorded</div></div>';
+      return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">'+(isEdited?'✏️ Edited':'📝 Created')+' <strong>'+vtEsc(p.title||'(no title)')+'</strong> <span class="hint">'+vtEsc(p.type)+' · '+vtEsc(p.status)+vtI18n.literal('</span></div><div class="vt-act-ip hint">IP not recorded</div></div>');
     }).join('');
   } else if(!d.stream||!d.stream.length){
     h+='<div class="hint" style="margin-top:6px">No post or page activity found for this user.</div>';
@@ -6117,16 +6090,16 @@ function vtWpUsersHTML(domain){
   }else if(data==='loading'){
     inner='<div class="vt-fs-note"><span class="vt-spin"></span> Checking admin accounts…</div>';
   }else if(data.error){
-    inner='<div class="vt-fs-note"><span style="color:var(--red)">'+vtEsc(data.error)+'</span>'+(data.disabled?'':' · <a onclick="vtWpUsersLoad(\''+e+'\',true)">Retry</a>')+'</div>';
+    inner='<div class="vt-fs-note"><span style="color:var(--red)">'+vtEsc(data.error)+'</span>'+(data.disabled?'':' · <a onclick="vtWpUsersLoad(\''+e+vtI18n.literal('\',true)">Retry</a>'))+'</div>';
   }else{
     const users=(data.users||[]).filter(u=>!u.watch?.trusted);
     const isCmsOnly=!!(data.cms_only);
     if(!users.length){
-      inner+='<div class="vt-fs-note">No untrusted admin accounts found. Trusted accounts are excluded using Settings.</div>';
+      inner+=vtI18n.literal('<div class="vt-fs-note">No untrusted admin accounts found. Trusted accounts are excluded using Settings.</div>');
     }else{
       const nSus=users.filter(wuSuspect).length;
       if(nSus) inner+='<div class="vt-fs-note" style="color:var(--red);font-weight:600">'+nSus+' account'+(nSus===1?'':'s')+' to review — hover a badge for the reason. Red = a breach; grey = only a hint.</div>';
-      inner+='<table class="vt-wu-tbl"><thead><tr><th>Username</th><th>Email</th>'+(isCmsOnly?'<th>CMS</th>':'<th>Since</th>')+'<th>Flags <span class="hint" style="text-transform:none;font-weight:400">(hover for detail)</span></th><th style="text-align:right">Actions</th></tr></thead><tbody>';
+      inner+=vtI18n.literal('<table class="vt-wu-tbl"><thead><tr><th>Username</th><th>Email</th>')+(isCmsOnly?'<th>CMS</th>':vtI18n.literal('<th>Since</th>'))+vtI18n.literal('<th>Flags <span class="hint" style="text-transform:none;font-weight:400">(hover for detail)</span></th><th style="text-align:right">Actions</th></tr></thead><tbody>');
       const shieldSVG='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-6px;margin-right:4px"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>';
       const canDelete=!!(wpUsersData[domain]&&wpUsersData[domain].can_delete);
       for(const u of users){
@@ -6135,7 +6108,7 @@ function vtWpUsersHTML(domain){
         const hasBreach=flags.some(f=>f.code==='hibp_breach');
         const pwd=wpUsersPwd[domain+'|'+u.id];
         const w=u.watch||{};
-        const sinceTxt=w.since?'admin since '+new Date(w.since*1000).toLocaleDateString():w.baseline?'admin since before '+new Date(w.baseline*1000).toLocaleDateString()+' (first scan)':'';
+        const sinceTxt=w.since?'admin since '+new Date(w.since*1000).toLocaleDateString(vtI18n.language):w.baseline?'admin since before '+new Date(w.baseline*1000).toLocaleDateString(vtI18n.language)+' (first scan)':'';
         const flagsHTML=(flags.length
           ? flags.map(f=>'<span class="vt-wu-pill '+wuPillCls(f)+'" title="'+vtEsc(f.detail)+'">'+(f.code==='hibp_breach'?shieldSVG:'')+vtEsc(f.label)+'</span>'
               +(f.event&&f.strong?' <a class="vt-wu-approve" onclick="vtAwApprove(\''+vtEsca(f.event)+'\')" title="You or the site owner made this change">Approve</a>':'')).join('')
@@ -6147,18 +6120,18 @@ function vtWpUsersHTML(domain){
         const actKey=domain+'|'+u.id, actIsOpen=!!wpUserActOpen[actKey];
         const isWp=!isCmsOnly&&u.id!==0;
         const actHTML='<div class="vt-wu-actions">'
-          +(isWp?'<button type="button" class="vt-btn ghost" style="font-size:11px;padding:2px 8px" title="Show login and content activity for this user" onclick="vtWpUserActToggle(\''+e+'\','+u.id+')">'+(actIsOpen?'▼':'▶')+' Log</button>':'')
-          +(isWp&&canDelete?'<button type="button" class="vt-btn danger" style="font-size:11px;padding:2px 8px" title="'+vtEsc(delTitle)+' Click twice to confirm." data-wu-act="delete-'+u.id+'" onclick="vtWpUserAction(\''+e+'\','+u.id+',\'delete\')">Delete</button>':'')
+          +(isWp?'<button type="button" class="vt-btn ghost" style="font-size:11px;padding:2px 8px" title="Show login and content activity for this user" onclick="vtWpUserActToggle(\''+e+'\','+u.id+')">'+(actIsOpen?'▼':'▶')+vtI18n.literal(' Log</button>'):'')
+          +(isWp&&canDelete?'<button type="button" class="vt-btn danger" style="font-size:11px;padding:2px 8px" title="'+vtEsc(delTitle)+' Click twice to confirm." data-wu-act="delete-'+u.id+'" onclick="vtWpUserAction(\''+e+'\','+u.id+vtI18n.literal(',\'delete\')">Delete</button>'):'')
           +(hasBreach&&u.email
             ?'<button type="button" class="vt-btn danger" style="font-size:11px;padding:2px 8px" title="Pwned address: warn this administrator by e-mail, or reset the password in an emergency (opens the Fix panel)" onclick="vtWpFix(\''+vtEsca(u.email)+'\')">🛠 Fix</button>'
-            :(isWp?'<button type="button" class="vt-btn ghost" style="font-size:11px;padding:2px 8px" title="Generates a strong random password — copy it immediately" data-wu-act="reset-'+u.id+'" onclick="vtWpUserAction(\''+e+'\','+u.id+',\'reset\')">Reset pwd</button>':''))
+            :(isWp?'<button type="button" class="vt-btn ghost" style="font-size:11px;padding:2px 8px" title="Generates a strong random password — copy it immediately" data-wu-act="reset-'+u.id+'" onclick="vtWpUserAction(\''+e+'\','+u.id+vtI18n.literal(',\'reset\')">Reset pwd</button>'):''))
           +'</div>';
         const login=vtEsc(u.login)+(u.display&&u.display!==u.login?' <span class="hint">'+vtEsc(u.display)+'</span>':'');
         const regDate=u.registered?u.registered.substring(0,10):'—';
         inner+='<tr'+(isSus?' style="background:rgba(239,68,68,.04)"':'')+'>'
           +'<td><strong>'+(hasBreach?'<span style="color:#dc2626;vertical-align:middle">'+shieldSVG+'</span> ':'')+login+'</strong></td>'
           +'<td style="color:'+(hasBreach?'#dc2626':'var(--muted)')+'">'+vtEsc(u.email)+'</td>'
-          +(isCmsOnly?'<td><span class="vt-pw-cms">'+vtEsc(u.cms||'Unknown')+'</span></td>':'<td>'+vtEsc(regDate)+'</td>')
+          +(isCmsOnly?'<td><span class="vt-pw-cms">'+vtEsc(u.cms||vtI18n.literal('Unknown'))+'</span></td>':'<td>'+vtEsc(regDate)+'</td>')
           +'<td class="wrap">'+flagsHTML+'</td>'
           +'<td>'+actHTML+'</td>'
           +'</tr>';
@@ -6170,12 +6143,12 @@ function vtWpUsersHTML(domain){
         inner+='<div class="vt-fs-note" style="margin-top:6px">Admin accounts from CMS databases (Joomla, Drupal, etc.). <strong>Red</strong> shield = email found in a known data breach — use 🛠 Fix to warn or assist the admin.</div>';
       }else{
         inner+='<div class="vt-fs-note" style="margin-top:6px">Hover a badge for the full reason. <strong>Red</strong> badges are strong signals: admin rights that appeared or changed since the scan before, or a breached address. '
-          +'<strong>Grey</strong> badges are only hints (a generic name, a free or unrelated e-mail domain): many real admins have them. '+(canDelete?'Hover <strong>Delete</strong> to see where posts are reassigned. ':'The <strong>Delete</strong> button can be switched on in Settings → WordPress admin accounts. ')
-          +'<strong>🛠 Fix</strong> (pwned address) warns the administrator or resets the password in an emergency; <strong>Reset pwd</strong> generates a strong random password — copy it immediately.</div>';
+          +'<strong>Grey</strong> badges are only hints (a generic name, a free or unrelated e-mail domain): many real admins have them. '+(canDelete?vtI18n.literal('Hover <strong>Delete</strong> to see where posts are reassigned. '):vtI18n.literal('The <strong>Delete</strong> button can be switched on in Settings → WordPress admin accounts. '))
+          +vtI18n.literal('<strong>🛠 Fix</strong> (pwned address) warns the administrator or resets the password in an emergency; <strong>Reset pwd</strong> generates a strong random password — copy it immediately.</div>');
       }
     }
   }
-  const panelTitle=(data?.cms_only)?'Admin accounts':'WordPress admin accounts';
+  const panelTitle=(data?.cms_only)?'Admin accounts':vtI18n.literal('WordPress admin accounts');
   return '<details class="vt-wu-collapsible" id="vtwu-'+rid(domain)+'"'+(isOpen?' open':'')+' ontoggle="vtWpUsersToggle(this,\''+e+'\')">'
     +'<summary>'+panelTitle+tail+' <a onclick="event.stopPropagation();vtWpUsersLoad(\''+e+'\',true)" title="Reload" style="margin-left:auto;font-weight:400;font-size:11px;color:var(--blue)">↺</a></summary>'
     +inner
@@ -6190,7 +6163,7 @@ async function vtAwLoad(){
   if(!r||r.error) return;
   aw=r; vtAwRender();
 }
-function awTime(ts){return ts?new Date(ts*1000).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';}
+function awTime(ts){return ts?new Date(ts*1000).toLocaleString(vtI18n.language,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';}
 function awEventHTML(ev,grouped){
   const id=vtEsca(ev.id),open=ev.approved?'':' open';
   const ex=awExplain[ev.id];
@@ -6215,12 +6188,12 @@ function awEventHTML(ev,grouped){
 function awExplainHTML(x,ev){
   if(x==='loading') return '<span class="vt-spin"></span> Reading the access logs and the audit log…';
   if(x.error) return '<span style="color:var(--red)">'+vtEsc(x.error)+'</span>';
-  const t=ts=>new Date(ts*1000).toLocaleString();
+  const t=ts=>new Date(ts*1000).toLocaleString(vtI18n.language);
   let h='<div class="hint">Everything between '+t(x.from-300)+' and '+t(x.to+60)+' (the change happened in this period).</div>';
   h+='<div class="vt-aw-sub">Requests that can change accounts <span class="hint">(access logs of '+vtEsc(ev.host)+')</span></div>';
   if(x.log_error) h+='<div class="hint">'+vtEsc(x.log_error)+'</div>';
   else if(!x.log.length) h+='<div class="hint">None found. The change may have been made directly in the database, through FTP/SSH (a script), or the logs of that period are already rotated.</div>';
-  else h+='<table class="vt-fs-tbl vt-aw-tbl"><thead><tr><th>Time</th><th>IP address</th><th>Request</th><th>Status</th></tr></thead><tbody>'
+  else h+=vtI18n.literal('<table class="vt-fs-tbl vt-aw-tbl"><thead><tr><th>Time</th><th>IP address</th><th>Request</th><th>Status</th></tr></thead><tbody>')
     +x.log.map(l=>'<tr><td>'+vtEsc(t(l.t))+'</td><td>'+vtEsc(l.ip)+vtGeoSpan(l.ip)+vtTrustBadge(l.ip)+'</td><td title="'+vtEsc(l.ua)+'">'+vtEsc(l.req)+'</td><td>'+l.status+'</td></tr>').join('')+'</tbody></table>';
   if(!String(ev.key||'').startsWith('cms:')){
     h+='<div class="vt-aw-sub">WordPress audit log <span class="hint">(Stream plugin)</span></div>';
@@ -6290,7 +6263,7 @@ function vtAwRender(){
   if(open.length) h+='<div class="vt-aw-summary"><strong>'+open.length+' change'+(open.length===1?' needs':'s need')+' review</strong> on '
     +[...new Set(open.map(e=>e.host))].length+' site'+([...new Set(open.map(e=>e.host))].length===1?'':'s')
     +'. Approve what you or the site owner did; investigate anything unexpected.</div>';
-  else if(evs.length) h+='<div class="vt-aw-summary" style="color:var(--green,#16a34a)">All '+evs.length+' recorded change'+(evs.length===1?'':'s')+' approved \u2014 no pending issues.</div>';
+  else if(evs.length) h+=vtI18n.literal('<div class="vt-aw-summary" style="color:var(--green,#16a34a)">All ')+evs.length+' recorded change'+(evs.length===1?'':'s')+' approved \u2014 no pending issues.</div>';
   // Domain groups
   if(sorted.length){
     sorted.forEach(g=>{
@@ -6322,20 +6295,20 @@ window.vtAwSite=function(host){
 };
 window.vtAwApprove=async function(id){
   const r=await vtPostAct('admin-watch-approve',{id});
-  if(!r.ok){vtToast(r.error||'Failed','error'); return;}
+  if(!r.ok){vtToast(r.error||vtI18n.literal('Failed'),'error'); return;}
   vtToast('Change approved','ok'); await vtAwLoad();
   for(const d in wpUsersData) if(wpUsersData[d]&&wpUsersData[d]!=='loading') vtWpUsersLoad(d,true);
 };
 window.vtAwExplain=async function(id){
   if(awExplain[id]){delete awExplain[id]; vtAwRender(); return;}
   awExplain[id]='loading'; vtAwRender();
-  const r=await vtFetch('?action=admin-watch-explain&id='+encodeURIComponent(id)).catch(()=>({error:'Request failed'}));
+  const r=await vtFetch('?action=admin-watch-explain&id='+encodeURIComponent(id)).catch(()=>({error:vtI18n.literal('Request failed')}));
   awExplain[id]=r; vtAwRender();
 };
 window.vtAwScan=async function(btn){
   btn.disabled=true; btn.textContent='Scanning…';
   const r=await vtPostAct('admin-watch-scan',{});
-  vtToast(r.ok?(r.new?r.new+' change'+(r.new===1?'':'s')+' found':'No changes since the last scan'):(r.error||'Failed'),r.ok?'info':'error');
+  vtToast(r.ok?(r.new?r.new+' change'+(r.new===1?'':'s')+' found':'No changes since the last scan'):(r.error||vtI18n.literal('Failed')),r.ok?'info':'error');
   await vtAwLoad();
 };
 // Fix a pwned admin address from a site's admin list: the same panel as in Pwned Admins

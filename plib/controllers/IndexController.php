@@ -17,6 +17,7 @@ require_once $_vtLib . '/VtManualQueue.php';
 require_once $_vtLib . '/VtEvents.php';
 require_once $_vtLib . '/VtScanEngine.php';
 require_once $_vtLib . '/VtCommentSpam.php';
+require_once $_vtLib . '/VtI18n.php';
 require_once $_vtLib . '/VtReviews.php';
 require_once $_vtLib . '/VtSiteLog.php';
 require_once $_vtLib . '/VtAvastStore.php';
@@ -261,7 +262,7 @@ class IndexController extends pm_Controller_Action
             'results' => $results,
             'budget'  => $budgetInfo,
             'scans'    => self::scanResults($domains),
-            'scanners' => self::enabledScanners(),
+            'scanners' => self::enabledScanners(true),
             'dbscan'   => $this->role() === 'admin' && (self::detection()['engines']['clamav']['mode'] ?? 'none') !== 'none', // ClamAV scan of orphan databases
             'fileact'  => ['admin' => $this->role() === 'admin', 'qdays' => (int)(new VtSettings('admin'))->get('quarantine_days', 30),
                            'imunify' => (bool)array_filter(self::scanners(), fn($s) => $s['id'] === 'imunify' && !empty($s['installed']) && !empty($s['cleanup']))],
@@ -482,9 +483,14 @@ class IndexController extends pm_Controller_Action
      * The buttons in a site's details: ONE scan engine (VtScanEngine decides which), or a disabled
      * button with the reason, plus Dr.Web/Sophos when on, plus Imunify's results when switched on.
      */
-    private static function enabledScanners(): array
+    private static function enabledScanners(bool $showDisabled = false): array
     {
-        return VtScanEngine::buttons(self::detection()['engines'], self::maldetEnabled(), self::imunifyOn(), self::drwebOn(), self::sophosOn());
+        $out = VtScanEngine::buttons(self::detection()['engines'], self::maldetEnabled(), self::imunifyOn(), self::drwebOn(), self::sophosOn());
+        if ($showDisabled) foreach (self::scanners() as $s) {
+            if (!in_array($s['id'], ['drweb','sophos','imunify'], true) || empty($s['installed']) || in_array($s['id'], array_column($out,'id'), true)) continue;
+            $out[] = ['id'=>$s['id'],'name'=>$s['name'],'label'=>$s['name'],'disabled'=>true,'message'=>'Installed, but switched off in Settings','can_enable'=>true];
+        }
+        return $out;
     }
 
     /** Engine status and switches, for the settings page */
@@ -506,9 +512,9 @@ class IndexController extends pm_Controller_Action
             'clamav_detail'  => self::detailOf($d['scanners'], 'clamav'),
             'imunify'        => ['installed' => !empty($imu['installed']), 'detail' => (string)($imu['detail'] ?? ''), 'sigdate' => (int)($imu['sigdate'] ?? 0),
                                  'enabled' => !in_array('imunify', $disabled, true)],
-            'drweb'          => ['installed' => !empty($drweb),  'detail' => (string)($drweb['detail']  ?? ''), 'enabled' => !in_array('drweb',  $disabled, true)],
-            'sophos'         => ['installed' => !empty($sophos), 'detail' => (string)($sophos['detail'] ?? ''), 'enabled' => !in_array('sophos', $disabled, true)],
-            'buttons'        => VtScanEngine::buttons($d['engines'], self::maldetEnabled(), self::imunifyOn(), self::drwebOn(), self::sophosOn()),
+            'drweb'          => ['installed' => !empty($drweb['installed']),  'detail' => (string)($drweb['detail']  ?? ''), 'enabled' => !in_array('drweb',  $disabled, true)],
+            'sophos'         => ['installed' => !empty($sophos['installed']), 'detail' => (string)($sophos['detail'] ?? ''), 'enabled' => !in_array('sophos', $disabled, true)],
+            'buttons'        => self::enabledScanners(true),
         ];
     }
 
@@ -2402,6 +2408,9 @@ class IndexController extends pm_Controller_Action
 
     private function respond(array $data): void
     {
+        foreach (['error','message','note'] as $field) {
+            if (isset($data[$field]) && is_string($data[$field])) $data[$field] = VtI18n::text($data[$field]);
+        }
         // Disable layout and view rendering, then emit JSON directly
         // Note: use property access (->layout, ->viewRenderer) not method calls
         $this->_helper->layout->disableLayout();

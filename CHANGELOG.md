@@ -3,6 +3,14 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.0 — 2026-11-29
+- Group Google Safe Browsing with the external reputation services.
+- Compact access-log security results into three wrapping widgets with transparent backgrounds: login activity, WordPress comments including the database spam review, and access-log totals. Keep the small ring dials and explain suspicious request sources in readable sentences.
+- Show the date before the IP address in saved-session and recorded-login tables.
+- Fix Dr.Web/Sophos installation status, keep installed but disabled scanners visible with an administrator enable control, and detect the legacy Dr.Web scanner as well as drweb-ctl. Legacy scans explicitly disable cure, deletion, quarantine and symlink traversal.
+- Register fixed-category Plesk notification IDs so changing the selected priority cannot reuse an earlier Information registration. Remove unsupported color and popup-duration promises from Settings.
+- Prepare English, Dutch, German, French and Spanish localization with Plesk/browser language detection, a page language selector, local catalogs and localized dates/numbers. Translate the core interface; unreviewed long help text and email bodies retain an explicit English fallback. See TRANSLATIONS.md.
+
 ## 2.23.24 — 2026-11-29
 - Fix settings save rejection when Dr.Web or Sophos is installed: accept both configured scanner rate fields and enforce their saved limits when scans run. Distinguish unknown scanner IDs from invalid numeric limits.
 

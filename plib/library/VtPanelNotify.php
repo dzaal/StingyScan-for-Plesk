@@ -19,7 +19,7 @@ class VtPanelNotify
         'test'         => ['title' => 'test notification',             'category' => 'Alert',       'area' => 'Security'], // an Alert, like an infected site, so it shows the same way
     ];
     const DEFAULT = ['infected', 'suspicious', 'admin_change'];
-    /** How a kind shows in Plesk, chosen per kind in Settings: Alert (red pop-up that stays until closed), Warning (orange) and Information (green), which close by themselves */
+    /** Notification priority; Plesk controls its presentation. */
     const STYLES = ['Alert', 'Warning', 'Information'];
     private const QUEUE = 'vt_panel_queue.json';
 
@@ -59,6 +59,12 @@ class VtPanelNotify
     public static function setStyles(array $styles): void
     {
         (new VtSettings('admin'))->set('panel_style', self::mergedStyles($styles));
+    }
+
+    /** Category is part of the ID so Plesk cannot reuse a category cached for an earlier setting. */
+    public static function notificationId(string $kind): string
+    {
+        return self::CODE_PREFIX . $kind . '_' . strtolower(self::category($kind));
     }
 
     public static function available(): bool
@@ -128,7 +134,7 @@ class VtPanelNotify
         if (!self::available()) return false;
         try {
             $link = class_exists('pm_Context') ? pm_Context::getActionUrl('index') : '';
-            (new pm_Notification())->send(self::CODE_PREFIX . $kind, ['subject' => mb_substr($subject, 0, 250), 'message' => $message, 'link' => $link]);
+            (new pm_Notification())->send(self::notificationId($kind), ['subject' => mb_substr($subject, 0, 250), 'message' => $message, 'link' => $link]);
             return true;
         } catch (\Throwable $e) {
             @error_log('Stingy Scanner panel notification failed: ' . $e->getMessage());

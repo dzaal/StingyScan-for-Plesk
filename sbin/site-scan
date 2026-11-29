@@ -255,13 +255,19 @@ function drweb_detect(): ?array
         if (is_executable($b)) { $bin = $b; break; }
     }
     if (!$bin) $bin = bin_path('drweb-ctl');
+    $legacy = false;
+    if (!$bin) {
+        foreach (['/opt/drweb/drweb', '/usr/bin/drweb', '/usr/local/bin/drweb'] as $b) {
+            if (is_executable($b)) { $bin = $b; $legacy = true; break; }
+        }
+    }
     if (!$bin) return null;
 
     $version = trim((string)shell_exec('timeout 10 ' . escapeshellarg($bin) . ' --version 2>/dev/null'));
     if (preg_match('/(?:Dr\.Web|drweb)[^\d]*(\d[\d.]+)/i', $version, $m)) $version = $m[1];
     else $version = '';
 
-    return ['id' => 'drweb', 'name' => 'Dr.Web', 'bin' => $bin, 'version' => $version];
+    return ['id' => 'drweb', 'name' => 'Dr.Web', 'bin' => $bin, 'version' => $version, 'legacy' => $legacy];
 }
 
 function drweb_scan(array $s, string $root): array
@@ -270,16 +276,18 @@ function drweb_scan(array $s, string $root): array
     progress(0, $total);
 
     $cmd = 'timeout ' . TIMEOUT . ' nice -n 19 ionice -c3 '
-         . escapeshellarg($s['bin']) . ' scan '
-         . escapeshellarg($root)
-         . ' --ScanMode=all --Heuristic=on --MaxInfectedCount=0 2>&1';
+         . escapeshellarg($s['bin'])
+         . (!empty($s['legacy'])
+            ? ' ' . escapeshellarg($root) . ' -ni -sd -al -ha -ar -ml -fl- -cu- -ic- -sp- -ot 2>&1'
+            : ' scan ' . escapeshellarg($root) . ' --ScanMode=all --Heuristic=on --MaxInfectedCount=0 2>&1');
     exec($cmd, $lines, $code);
 
     $found = [];
     foreach ($lines as $line) {
         $line = trim($line);
         // "  /path/file.php - infected with PHP.BackDoor.Generic"
-        if (preg_match('/^(.+?) - (?:infected with|probably infected with|virus)\s+(.+)$/i', $line, $m)) {
+        if (preg_match('/^(.+?) - (?:infected with|probably infected with|virus)\s+(.+)$/i', $line, $m)
+            || preg_match('/^(.+?)\s+(?:infected|suspicious)(?:\s+by)?\s+(?:\[virus\]\s*)?(.+)$/i', $line, $m)) {
             $file = trim($m[1]);
             if (strpos($file . '/', $root . '/') === 0 || $file === $root)
                 $found[] = ['file' => $file, 'signature' => trim($m[2])];
@@ -287,7 +295,7 @@ function drweb_scan(array $s, string $root): array
     }
 
     // exit 0 = clean, exit 1 = infected, exit >1 = error
-    $failed = $code > 1 && $code !== 124;
+    $failed = $code !== 124 && ($code !== 0 && (!$found || !in_array($code, [1, 32, 33], true)));
     return ['found' => $found, 'errors' => $failed ? 1 : 0, 'timeout' => $code === 124, 'files' => $total,
             'message' => $failed ? 'Dr.Web scan error (exit ' . $code . ')' : ''];
 }

@@ -69,3 +69,5 @@ for(const data of [null,{status:'loading'},{status:'error'},{status:'pending'},{
 t.logSecData['list.example']={failed_logins:1,top_ips:[{ip:'198.51.100.9',count:1}],comment_spam:{checked:1,suspected:0,marked_spam_24h:0,recent_comments:[{id:9,date:'2026-11-29',status:'spam',author:'<img src=x>',excerpt:'<script>unsafe</script>'}]}};
 h=t.vtLogSecHTML('list.example');assert.match(h,/View comments/);assert.match(h,/&lt;img src=x&gt;/);assert.match(h,/&lt;script&gt;unsafe/);assert.match(h,/Spam/);assert.doesNotMatch(h,/<details class="vt-ls-(?:ipbox|comments)" open/);
 ctx.vtLogSecListToggle({open:true},'list.example','comments');h=t.vtLogSecHTML('list.example');assert.match(h,/<details class="vt-ls-comments" open/);assert.doesNotMatch(h,/<details class="vt-ls-ipbox" open/);
+
+module.exports=t;

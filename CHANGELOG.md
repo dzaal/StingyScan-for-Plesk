@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.19 — 2026-11-29
+- Make the security overview easier to assess with a prominent activity status, large failed-request and new-comment figures, and amber/red emphasis matching the gauges. Keep login redirects clearly separate from confirmed authentication.
+
 ## 2.23.18 — 2026-11-29
 - Keep each failed-request IP row on one line in the compact widget; long rows scroll horizontally instead of wrapping. Explicitly label its time window Last 24h.
 - Shrink the gauges' center color sectors to less than half their previous area and add a fine light edge to the pointer, making the needle easier to distinguish.

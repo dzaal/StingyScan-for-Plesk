@@ -588,7 +588,9 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 180px;gap:12px;margin-top:8px}
 @media(max-width:700px){.vt-ls-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:450px){.vt-ls-grid{grid-template-columns:1fr}}
-.vt-ls-overview{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:9px 0 12px}
+.vt-ls-alert{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #b8c3cf;border-left:5px solid #667788;border-radius:6px;background:#f5f7fa;padding:12px 14px;margin:10px 0}
+.vt-ls-alert strong{font-size:17px;display:block}.vt-ls-alert small{display:block;margin-top:4px;font-size:12px}.vt-ls-alert.warn,.vt-ls-metric.warn{background:#fff8e6;border-color:#d99216}.vt-ls-alert.danger,.vt-ls-metric.danger{background:#fff1f0;border-color:#d33a35}.vt-ls-alert.danger strong,.vt-ls-metric.danger .vt-ls-val{color:#ad201d}.vt-ls-alert.warn strong,.vt-ls-metric.warn .vt-ls-val{color:#8a5900}.vt-ls-alert-period{white-space:nowrap;font-size:12px;font-weight:600}
+.vt-ls-overview{grid-column:1 / span 2;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:9px 0 12px}
 .vt-ls-overview>strong{font-size:13px;margin-right:4px}
 .vt-ls-stat{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:5px;padding:4px 7px;background:#fff;font-size:12px;line-height:1.35}
 .vt-ls-stat b{font-size:14px;font-variant-numeric:tabular-nums}
@@ -599,7 +601,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-ipbox th,.vt-ls-ipbox td{padding:3px 4px;font-size:11px;text-align:left;white-space:nowrap;word-break:normal;overflow-wrap:normal}
 .vt-ls-period{display:inline-block;white-space:nowrap;margin-left:4px;padding:1px 4px;border-radius:3px;background:var(--gray-bg);color:var(--muted);font-size:10px;font-weight:500}
 .vt-ls-ipbox th:last-child,.vt-ls-ipbox td:last-child{text-align:right}
-@media(max-width:450px){.vt-ls-ipbox{grid-column:1;max-width:100%}}
+@media(max-width:450px){.vt-ls-ipbox{grid-column:1;max-width:100%}.vt-ls-overview{grid-column:1}.vt-ls-alert{align-items:flex-start;flex-direction:column}}
 .vt-ls-metric{background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
 .vt-ls-meter-wrap{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid var(--border);border-radius:6px;padding:6px 8px 4px}
 .vt-ls-meter-wrap svg{display:block;width:110px;max-width:100%;height:auto;overflow:visible}
@@ -609,7 +611,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-meter-sub{font-size:12px;line-height:1.4;color:var(--muted);margin-top:3px;text-align:center}
 .vt-ls-meters{display:flex;flex-direction:column;gap:8px;grid-column:3;grid-row:1 / span 2}
 @media(max-width:700px){.vt-ls-meters{grid-column:1 / -1;grid-row:auto;flex-direction:row}.vt-ls-meters>*{flex:1;min-width:0}}
-.vt-ls-val{font-size:22px;font-weight:700;line-height:1;margin-bottom:4px}
+.vt-ls-val{font-size:30px;font-weight:700;line-height:1;margin-bottom:4px}
 .vt-ls-val.bad{color:var(--red)}
 .vt-ls-label{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px}
 .vt-ls-trigger{margin-top:4px;font-size:11px;font-weight:600;color:var(--red);background:var(--red-bg);border:1px solid var(--red-border);border-radius:4px;padding:3px 7px;display:inline-block}
@@ -5305,19 +5307,27 @@ function vtLogSecHTML(domain){
   const count=n=>n==null?'—':Number(n).toLocaleString();
   const redirects=d.login_redirects??d.success_logins??0, loginIps=d.login_ips??d.unique_ips??0;
   const badge=(n,label,tip='')=>'<span class="vt-ls-stat"'+(tip?' title="'+vtEsc(tip)+'"':'')+'><b>'+count(n)+'</b>'+label+'</span>';
-  let h='<div class="vt-ls-overview"><strong>Past 24 hours</strong>'
+  const level=(n,total)=>n!=null&&total>0?(n/total>=.25?2:n/total>=.1?1:0):0;
+  const loginLevel=level(d.failed_logins,d.visitors_24h), commentLevel=level(d.comments_added_24h,d.comments_total);
+  const risk=Math.max(loginLevel,commentLevel,d.botnet_possible?2:0);
+  const tone=n=>n===2?' danger':n===1?' warn':'';
+  const comparable=d.visitors_24h>0||d.comments_total>0;
+  const status=risk===2?'High activity · investigate':risk===1?'Elevated activity · review':comparable?'No elevated activity detected':'Activity comparison unavailable';
+  let h='<div class="vt-ls-alert'+tone(risk)+'" role="status"><div><strong>'+status+'</strong><small>'
+    +(risk?'Review login requests, comment growth and the source IPs below. Activity alone does not confirm an attack.':'Based on access-log signals and stored WordPress comments.')
+    +'</small></div><span class="vt-ls-alert-period">Last 24 hours</span></div>';
+  const metric=(n,label,detail,severity)=>'<div class="vt-ls-metric'+tone(severity)+'"><div class="vt-ls-val">'+count(n)+'</div><div class="vt-ls-label">'+label+'</div><div class="hint">'+detail+'</div></div>';
+  h+='<div class="vt-ls-grid">'
+    +metric(d.failed_logins,'Suspected failed login requests · 24h','HTTP response signals; not confirmed password failures.',loginLevel)
+    +metric(d.comments_added_24h,'New WordPress comments · 24h',count(d.comments_total)+' stored comments in total',commentLevel);
+  h+='<div class="vt-ls-metric'+tone(d.botnet_possible?2:0)+'"><div class="vt-ls-val" style="font-size:20px">'
+    +(d.botnet_possible?'Possible distributed activity':'No distributed pattern detected')+'</div><div class="vt-ls-label">Login request sources · 24h</div>'
+    +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')+'</div>';
+  h+='<div class="vt-ls-overview"><strong>Access log · 24h</strong>'
     +badge(d.comment_attempts??0,'comment attempts')
     +badge(redirects,'login redirects','POST requests to login endpoints that redirected. These are not confirmed logins and cannot be assigned to a WordPress account from the access log.')
     +badge(loginIps,'login IPs')
-    +badge(d.visitors_24h,'visitor IPs','Distinct IPs making successful GET requests; includes bots and shared IPs.')
-    +badge(d.comments_added_24h,'new comments')+badge(d.comments_total,'comments total')+'</div>';
-  h+='<div class="vt-ls-grid"><div class="vt-ls-metric">'
-    +'<div class="vt-ls-val'+(d.failed_logins>0?' bad':'')+'">'+count(d.failed_logins)+'</div>'
-    +'<div class="vt-ls-label">Suspected failed login requests · 24h</div>'
-    +'<div class="hint">Based on HTTP responses, not confirmed password failures.</div></div>';
-  h+='<div class="vt-ls-metric"><div class="vt-ls-val'+(d.botnet_possible?' bad':'')+'">'
-    +(d.botnet_possible?'Possible':'None detected')+'</div><div class="vt-ls-label">Distributed login activity</div>'
-    +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')+'</div>';
+    +badge(d.visitors_24h,'visitor IPs','Distinct IPs making successful GET requests; includes bots and shared IPs.')+'</div>';
   h+='<div class="vt-ls-meters">';
   h+=vtLsMeter(d.failed_logins,d.visitors_24h,'Failed logins / visitors',
     d.visitors_24h!=null?d.failed_logins.toLocaleString()+' failed / '+d.visitors_24h.toLocaleString()+' visitors (24h)':'Visitor estimate unavailable');

@@ -297,3 +297,7 @@ Current exact-IP iptables rules only. Other firewall methods may also block an I
 Estimated visitors|Geschatte bezoekers|Geschätzte Besucher|Visiteurs estimés|Visitantes estimados
 Total requests|Totaal verzoeken|Anfragen insgesamt|Requêtes au total|Solicitudes totales
 Visitors are counted by distinct IP addresses; requests include bots and repeat visits.|Bezoekers worden geteld op basis van unieke IP-adressen; verzoeken omvatten bots en herhaalbezoeken.|Besucher werden anhand eindeutiger IP-Adressen gezählt; Anfragen umfassen Bots und wiederholte Besuche.|Les visiteurs sont comptés par adresse IP distincte ; les requêtes incluent les robots et les visites répétées.|Los visitantes se cuentan por direcciones IP distintas; las solicitudes incluyen bots y visitas repetidas.
+New comments in the last 24 hours|Nieuwe reacties in de afgelopen 24 uur|Neue Kommentare in den letzten 24 Stunden|Nouveaux commentaires des dernières 24 heures|Comentarios nuevos en las últimas 24 horas
+All-time comment totals|Reactietotalen over alle tijd|Kommentarzahlen insgesamt|Totaux des commentaires depuis le début|Totales históricos de comentarios
+Total comments|Totaal reacties|Kommentare insgesamt|Total des commentaires|Total de comentarios
+Total includes comments in the trash and other statuses.|Het totaal omvat ook reacties in de prullenbak en andere statussen.|Die Gesamtzahl umfasst auch Kommentare im Papierkorb und andere Status.|Le total inclut les commentaires dans la corbeille et les autres statuts.|El total incluye comentarios en la papelera y otros estados.

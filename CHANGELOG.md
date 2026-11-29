@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.14 — 2026-11-29
+- Clearly label new WordPress comments as the last 24 hours. Add separate all-time total, approved, awaiting-moderation and spam figures from the database. Keep unavailable counts unknown and explain that the overall total also includes trash and other statuses.
+
 ## 2.24.13 — 2026-11-29
 - Animate both security gauge pointers from zero to their reading with a small, damped bounce. Keep the pointer rigid, constrain the motion to the dial scale, and honor reduced-motion preferences. Unknown and zero readings stay still.
 

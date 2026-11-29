@@ -296,5 +296,9 @@
   "Current exact-IP iptables rules only. Other firewall methods may also block an IP.": "Alleen huidige iptables-regels voor dit exacte IP-adres. Andere firewallmethoden kunnen het IP-adres ook blokkeren.",
   "Estimated visitors": "Geschatte bezoekers",
   "Total requests": "Totaal verzoeken",
-  "Visitors are counted by distinct IP addresses; requests include bots and repeat visits.": "Bezoekers worden geteld op basis van unieke IP-adressen; verzoeken omvatten bots en herhaalbezoeken."
+  "Visitors are counted by distinct IP addresses; requests include bots and repeat visits.": "Bezoekers worden geteld op basis van unieke IP-adressen; verzoeken omvatten bots en herhaalbezoeken.",
+  "New comments in the last 24 hours": "Nieuwe reacties in de afgelopen 24 uur",
+  "All-time comment totals": "Reactietotalen over alle tijd",
+  "Total comments": "Totaal reacties",
+  "Total includes comments in the trash and other statuses.": "Het totaal omvat ook reacties in de prullenbak en andere statussen."
 }

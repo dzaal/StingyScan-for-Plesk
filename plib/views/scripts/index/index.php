@@ -5357,8 +5357,11 @@ function vtLogSecHTML(domain){
     +'<p class="hint">Only usernames exposed by HTTP Basic Auth or URL parameters are available. Submitted passwords are never shown.</p></details>';
   h+='</section>';
   h+='<section class="vt-ls-card'+tone(commentLevel)+vtI18n.literal('"><h4>WordPress comments <span class="vt-ls-period">Last 24 hours</span></h4>')
-    +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.comments_added_24h)+vtI18n.literal('</div><strong>New comments</strong><p>')+count(d.comments_total)+vtI18n.literal(' comments stored in total</p></div>')
+    +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.comments_added_24h)+'</div><strong>'+vtEsc(vtI18n.text('New comments in the last 24 hours'))+'</strong></div>'
     +vtLsMeter(d.comments_added_24h,d.comments_total,vtI18n.literal('New comments / all comments'))+'</div>';
+  h+='<p><strong>'+vtEsc(vtI18n.text('All-time comment totals'))+'</strong></p><div class="vt-ls-traffic">'
+    +[[d.comments_total,'Total comments'],[d.comments_by_status?.approved,'Approved'],[d.comments_by_status?.pending,'Awaiting moderation'],[d.comments_by_status?.spam,'Spam']].map(([n,label])=>'<div><b>'+count(n)+'</b><span>'+vtEsc(vtI18n.text(label))+'</span></div>').join('')+'</div>'
+    +'<p class="hint">'+vtEsc(vtI18n.text('Total includes comments in the trash and other statuses.'))+'</p>';
   const spam=d.comment_spam;
   h+='<details class="vt-ls-comments"'+(logSecListOpen[domain]?.comments?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'comments\')"><summary>'+vtEsc(vtI18n.text('View comments'))+vtI18n.literal(' <span class="vt-ls-period">Last 24 hours</span>')+'</summary>';
   if(!spam||spam.error||!Array.isArray(spam.recent_comments)) h+='<p class="hint">'+vtEsc(vtI18n.text('Recent comments unavailable'))+'</p>';

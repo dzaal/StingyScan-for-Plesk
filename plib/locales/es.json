@@ -296,5 +296,9 @@
   "Current exact-IP iptables rules only. Other firewall methods may also block an IP.": "Solo reglas actuales de iptables para la IP exacta. Otros métodos también pueden bloquearla.",
   "Estimated visitors": "Visitantes estimados",
   "Total requests": "Solicitudes totales",
-  "Visitors are counted by distinct IP addresses; requests include bots and repeat visits.": "Los visitantes se cuentan por direcciones IP distintas; las solicitudes incluyen bots y visitas repetidas."
+  "Visitors are counted by distinct IP addresses; requests include bots and repeat visits.": "Los visitantes se cuentan por direcciones IP distintas; las solicitudes incluyen bots y visitas repetidas.",
+  "New comments in the last 24 hours": "Comentarios nuevos en las últimas 24 horas",
+  "All-time comment totals": "Totales históricos de comentarios",
+  "Total comments": "Total de comentarios",
+  "Total includes comments in the trash and other statuses.": "El total incluye comentarios en la papelera y otros estados."
 }

@@ -1461,15 +1461,20 @@ class IndexController extends pm_Controller_Action
             // Actual stored WordPress comments are separate from attempted HTTP submissions.
             $j['comments_total'] = null;
             $j['comments_added_24h'] = null;
+            $j['comments_by_status'] = null;
             try {
                 ['pdo' => $pdo, 'db' => $db, 'prefix' => $prefix] = self::getWpInstall($domain);
                 $stmt = $pdo->prepare("SELECT COUNT(*) AS total,
-                    COALESCE(SUM(comment_date_gmt >= ? AND comment_date_gmt <= ?), 0) AS added
+                    COALESCE(SUM(comment_date_gmt >= ? AND comment_date_gmt <= ?), 0) AS added,
+                    COALESCE(SUM(comment_approved='1'),0) AS approved,
+                    COALESCE(SUM(comment_approved='0'),0) AS pending,
+                    COALESCE(SUM(comment_approved='spam'),0) AS spam
                     FROM `$db`.`{$prefix}comments` WHERE comment_type IN ('', 'comment')");
                 $stmt->execute([gmdate('Y-m-d H:i:s', time() - 86400), gmdate('Y-m-d H:i:s')]);
                 $counts = $stmt->fetch(\PDO::FETCH_ASSOC);
                 $j['comments_total'] = (int)$counts['total'];
                 $j['comments_added_24h'] = (int)$counts['added'];
+                $j['comments_by_status'] = ['approved'=>(int)$counts['approved'], 'pending'=>(int)$counts['pending'], 'spam'=>(int)$counts['spam']];
                 try { $j['comment_spam'] = VtCommentSpam::inspect($pdo, $db, $prefix); }
                 catch (\Throwable $e) { $j['comment_spam'] = ['error' => 'Stored comment spam check unavailable']; }
             } catch (\Throwable $e) {

@@ -582,13 +582,16 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-why-steps li{margin-bottom:5px}
 .vt-why-tbl td:first-child{font-family:inherit;font-weight:600}
 /* Access log security stats */
-.vt-ls-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:8px}
+.vt-ls-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 180px;gap:12px;margin-top:8px}
 @media(max-width:700px){.vt-ls-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:450px){.vt-ls-grid{grid-template-columns:1fr}}
 .vt-ls-metric{background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
 .vt-ls-meter-wrap{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid var(--border);border-radius:6px;padding:6px 8px 4px}
-.vt-ls-meter-wrap svg{display:block;width:100%;max-width:220px;overflow:visible}
-.vt-ls-meter-sub{font-size:10px;color:var(--muted);margin-top:2px;text-align:center}
+.vt-ls-meter-wrap svg{display:block;width:110px;max-width:100%;height:auto;overflow:visible}
+.vt-ls-meter-title{font-size:12px;font-weight:600;line-height:1.35;text-align:center;margin-top:5px}
+.vt-ls-meter-reading{font-size:18px;font-weight:700;line-height:1.3;text-align:center;margin-top:3px}
+.vt-ls-meter-reading small{font-size:11px;font-weight:500;margin-left:5px}
+.vt-ls-meter-sub{font-size:12px;line-height:1.4;color:var(--muted);margin-top:3px;text-align:center}
 .vt-ls-meters{display:flex;flex-direction:column;gap:8px;grid-column:3;grid-row:1 / span 2}
 @media(max-width:700px){.vt-ls-meters{grid-column:1 / -1;grid-row:auto;flex-direction:row}.vt-ls-meters>*{flex:1;min-width:0}}
 .vt-ls-val{font-size:22px;font-weight:700;line-height:1;margin-bottom:4px}
@@ -5243,7 +5246,7 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null){
   for(let p=0;p<=100;p+=5){
     const major=p%25===0,[x1,y1]=point(ro+3,angle(p)),[x2,y2]=point(ro+(major?9:6),angle(p));
     ticks+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#6b7280" stroke-width="${major?1.4:0.7}"/>`;
-    if(major){const[x,y]=point(ro+20,angle(p));ticks+=`<text x="${f(x)}" y="${f(y+3)}" text-anchor="middle" font-size="9" fill="#4b5563">${p}%</text>`;}
+    if(p%50===0){const[x,y]=point(ro+18,angle(p));ticks+=`<text x="${f(x)}" y="${f(y+5)}" text-anchor="middle" font-size="16" fill="#4b5563">${p}%</text>`;}
   }
   const reading=available?rawPct.toFixed(1)+'%':'—';
   const state=!available?'No comparison data':rawPct>=25?'High':rawPct>=10?'Elevated':'Low';
@@ -5257,9 +5260,8 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null){
     +`<path class="vt-ls-counterweight" d="M${cx},${cy-4} L${cx+16},${cy-12} Q${cx+21},${cy-14} ${cx+25},${cy-8} L${cx+29},${cy-3} Q${cx+31},${cy} ${cx+29},${cy+3} L${cx+25},${cy+8} Q${cx+21},${cy+14} ${cx+16},${cy+12} L${cx},${cy+4} Z"/></g>`
     +`<circle cx="${cx}" cy="${cy}" r="7" fill="#f4f1e8" stroke="#55534c" stroke-width="1.5"/>`
     +`<circle cx="${cx}" cy="${cy}" r="2" fill="#a48c58"/>`
-    +`<text x="${cx}" y="168" text-anchor="middle" font-size="17" font-weight="700" fill="${color}">${reading}</text>`
-    +`<text x="${cx}" y="185" text-anchor="middle" font-size="9" fill="#4b5563">${vtEsc(gaugeLabel)}</text></svg>`
-    +`<div class="vt-ls-meter-sub" style="color:${color}">${state}</div>`
+    +`</svg><div class="vt-ls-meter-title">${vtEsc(gaugeLabel)}</div>`
+    +`<div class="vt-ls-meter-reading" style="color:${color}">${reading}<small>${state}</small></div>`
     +(meterSub?'<div class="vt-ls-meter-sub">'+vtEsc(meterSub)+'</div>':'')+'</div>';
 }
 function vtLogSecHTML(domain){
@@ -5287,9 +5289,9 @@ function vtLogSecHTML(domain){
     +'</div>';
   h+='<div class="vt-ls-meters">';
   h+=vtLsMeter(d.failed_logins,d.visitors_24h,'Failed logins / visitors',
-    d.visitors_24h!=null?d.failed_logins.toLocaleString()+' failed attempts / '+d.visitors_24h.toLocaleString()+' estimated visitors (24h)':'Visitor estimate unavailable');
+    d.visitors_24h!=null?d.failed_logins.toLocaleString()+' failed / '+d.visitors_24h.toLocaleString()+' visitors (24h)':'Visitor estimate unavailable');
   h+=vtLsMeter(d.comments_added_24h,d.comments_total,'New comments / all comments',
-    d.comments_total!=null?d.comments_added_24h.toLocaleString()+' added in 24 hours / '+d.comments_total.toLocaleString()+' total comments':'WordPress comment counts unavailable');
+    d.comments_total!=null?d.comments_added_24h.toLocaleString()+' new (24h) / '+d.comments_total.toLocaleString()+' total':'WordPress comment counts unavailable');
   h+='</div>';
   h+='<div class="vt-ls-metric"><div class="vt-ls-val">'+(d.comments_total??'—')+'</div>'
     +'<div class="vt-ls-label">Total WordPress comments</div>'

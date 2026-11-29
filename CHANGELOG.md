@@ -3,6 +3,11 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.14 — 2026-11-29
+- Make the round gauges half the diameter (110 px), with a compact right-hand column.
+- Move titles, percentages and counts outside the SVG so text stays readable at the smaller size; simplify dial labels and enlarge supporting text.
+- Includes the trusted-host settings crash and independent update-discovery fix from 2.23.13, plus the requested visitor/comment ratios and reference-style needles.
+
 ## 2.23.13 — 2026-11-29
 - Fix Juno's observed `ips.forEach is not a function` settings error: normalize resolved trusted-host IP lists before displaying or using them, including arrays, individual IP strings and indexed objects.
 - Start the GitHub update check independently of dashboard initialization. A slow or broken settings load can no longer prevent an available release from being announced.

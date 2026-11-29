@@ -1438,9 +1438,6 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <label class="vt-radio"><input type="checkbox" id="vt-s-rogue-scan">
         <span><strong>Scan for rogue WordPress admin accounts</strong><br>
         <span class="hint">Shows every account with admin rights in a site's details and flags suspicious ones. Only visible to the server administrator.</span></span></label>
-      <label class="vt-radio"><input type="checkbox" id="vt-s-ip-geo">
-        <span><strong>Show country for admin IP addresses</strong><br>
-        <span class="hint">Looks up the country of each IP address in admin logins, access logs and history (via ipwho.is — one HTTPS request per unique IP, no API key required).</span></span></label>
       <label class="vt-radio"><input type="checkbox" id="vt-s-wp-delete">
         <span><strong>Show a Delete button for admin accounts</strong><br>
         <span class="hint">Off by default. When on, each account in a site's details gets a <em>Delete</em> button (click it twice to confirm); its posts and pages go to another admin of that site. Deleting cannot be undone: <em>Reset pwd</em> or <em>🛠 Fix</em> locks an account out without losing anything.</span></span></label>
@@ -2541,6 +2538,9 @@ function updateRow(domain,data){
 }
 
 function rid(d){return d.replace(/[^a-z0-9]/gi,'_');}
+// Date formatters — always use the browser's own locale (never a hardcoded one)
+const fmtDT=ts=>ts?new Date(ts*1000).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const fmtD=ts=>ts?new Date(ts*1000).toLocaleDateString():'—';
 function vtAgo(ts){
   if(!ts) return null;
   const s=Math.floor(Date.now()/1000-ts);
@@ -2585,15 +2585,11 @@ function rowHTML(domain,data){
         badge+='<div class="vt-status-age warn" title="StingyScan first recorded this status on '+sinceStr+'">Since '+sinceStr+' ('+sinceAgo+')</div>';
       }
       // VT's own analysis date — only show if older than 1 day (it's usually today for active scans)
-      if(data?.last_scan){
-        const m=data.last_scan.match(/^(\d{2})-(\d{2})-(\d{4})/);
-        if(m){
-          const vtTs=Date.UTC(+m[3],+m[2]-1,+m[1])/1000;
-          const ageDays=Math.floor((Date.now()/1000-vtTs)/86400);
-          if(ageDays>1){
-            const cls=ageDays>30?'old':'warn';
-            badge+='<div class="vt-status-age '+cls+'" title="VirusTotal last analyzed this URL '+ageDays+' days ago — the verdict may be from an earlier infection">VT last analyzed: '+vtEsc(data.last_scan.slice(0,10))+' ('+ageDays+'d ago)</div>';
-          }
+      if(data?.last_scan_ts){
+        const ageDays=Math.floor((Date.now()/1000-data.last_scan_ts)/86400);
+        if(ageDays>1){
+          const cls=ageDays>30?'old':'warn';
+          badge+='<div class="vt-status-age '+cls+'" title="VirusTotal last analyzed this URL '+ageDays+' days ago — the verdict may be from an earlier infection">VT last analyzed: '+fmtD(data.last_scan_ts)+' ('+ageDays+'d ago)</div>';
         }
       }
     }
@@ -2682,12 +2678,12 @@ function rowHTML(domain,data){
   let scanDate='—';
   if(data?.cached_at){
     const _ago=vtAgo(data.cached_at);
-    const _full=new Date(data.cached_at*1000).toLocaleString('nl-NL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const _full=fmtDT(data.cached_at);
     scanDate='<span title="Checked: '+_full+'" style="cursor:default">'+_ago+'</span>';
     if(data?.stale) scanDate+=' <span class="vt-stale">stale</span>';
-    if(data?.last_scan) scanDate+='<div style="font-size:10px;color:var(--muted);margin-top:2px">VT: '+vtEsc(data.last_scan)+'</div>';
-  }else if(data?.last_scan){
-    scanDate=vtEsc(data.last_scan)+(data?.stale?'<span class="vt-stale">stale</span>':'');
+    if(data?.last_scan_ts) scanDate+='<div style="font-size:10px;color:var(--muted);margin-top:2px">VT: '+fmtD(data.last_scan_ts)+'</div>';
+  }else if(data?.last_scan_ts){
+    scanDate=fmtDT(data.last_scan_ts)+(data?.stale?'<span class="vt-stale">stale</span>':'');
   }else if(st==='loading'||isScanning) scanDate='<span class="vt-spin"></span>';
   else if(st==='pending') scanDate='Queued...';
 
@@ -3826,8 +3822,6 @@ function loadSettingsForm(cfg){
   document.getElementById(cfg.wordpress_only?'vt-s-scope-wp':'vt-s-scope-all').checked=true;
   savedWpOnly=!!cfg.wordpress_only;
   document.getElementById('vt-s-rogue-scan').checked=cfg.wp_rogue_scan!==false;
-  document.getElementById('vt-s-ip-geo').checked=!!cfg.ip_geo_lookup;
-  geoLookup=!!cfg.ip_geo_lookup;
   document.getElementById('vt-s-wp-delete').checked=!!cfg.wp_user_delete;
   if(cfg.role==='admin'){
   }
@@ -4011,7 +4005,7 @@ function vtRenderScanners(sc,isAdmin){
   const sig=(ts,fix)=>{
     if(!ts) return '<br>Latest definitions: <span class="hint">unknown</span>';
     const days=(Date.now()/1000-ts)/86400, col=days>7?'var(--red)':days>3?'var(--orange,#d97706)':'var(--green,#16a34a)';
-    const full=new Date(ts*1000).toLocaleString('nl-NL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const full=fmtDT(ts);
     return '<br>Latest definitions: <strong style="color:'+col+'" title="'+full+'">'+vtAgo(ts)+'</strong> <span class="hint">('+full+')</span>'
       +(days>3&&fix?' · <span style="color:'+col+'">'+fix+'</span>':'');
   };
@@ -4088,9 +4082,7 @@ window.vtSaveSettings=async function(){
   const wpOnly=document.getElementById('vt-s-scope-wp').checked;
   const rogueScan=document.getElementById('vt-s-rogue-scan').checked;
   const checked=n=>[...document.querySelectorAll('input[name='+n+']:checked')].map(c=>c.value).join(',');
-  geoLookup=document.getElementById('vt-s-ip-geo').checked;
   const payload={wordpress_only:wpOnly?'true':'false',wp_rogue_scan:rogueScan?'true':'false',
-    ip_geo_lookup:geoLookup?'true':'false',
     wp_user_delete:document.getElementById('vt-s-wp-delete').checked?'true':'false',
     notify_enabled:document.getElementById('vt-n-enabled').checked?'true':'false',
     notify_events:checked('vt-n-ev'),notify_email:document.getElementById('vt-n-email').value.trim(),
@@ -4962,7 +4954,7 @@ function vtWhyRowHTML(domain,st){
   }
   let h='<div class="vt-fs-head"><strong>VirusTotal</strong>'
     +(list.length?'<span class="bad">flagged by '+list.length+' vendor'+(list.length===1?'':'s')+'</span>':'<span>'+vtEsc(LABELS[st]||st)+'</span>')
-    +(d.last_scan?'<span>last checked '+vtEsc(d.last_scan)+'</span>':'')
+    +(d.last_scan_ts?'<span>last checked '+fmtDT(d.last_scan_ts)+'</span>':'')
     +(list.length?'<span>review requested at '+list.filter(([v])=>reviews[domain]?.[v]).length+' of '+list.length+'</span>':'')
     +'<span class="sp"></span><a href="https://www.virustotal.com/gui/domain/'+vtEsc(domain)+'/detection" target="_blank" rel="noopener">Full report ↗</a> · '+close+'</div>';
   h+=extNoteHTML(domain)+faHandledHTML(domain);
@@ -5099,7 +5091,7 @@ window.vtLogSecToggle=async function(det,domain){
   if(sum&&r&&!r.error) sum.textContent=r.failed_logins+' failed login'+(r.failed_logins===1?'':'s')+(r.botnet_possible?' · possible botnet activity':'');
 };
 // ── IP-to-country (ipwho.is, HTTPS, free, no key) ────────────────────────
-let geoLookup=false; // enabled via Settings → WordPress admin accounts
+const geoLookup=true; // always on; one HTTPS request per unique IP, no API key required
 const geoCache={};
 async function vtGeoIp(ip){
   if(!geoLookup||!ip) return null;

@@ -151,6 +151,7 @@ class VtApi
             'undetected'    => (int)($stats['undetected'] ?? 0),
             'total'         => $total,
             'last_scan'       => $date ? date('d-m-Y H:i', $date) : null,
+            'last_scan_ts'    => $date ?: null,
             'creation_date'   => $creationDate,
             'vt_first_seen'   => $firstSeenDate,
             'registrar'     => $registrar,

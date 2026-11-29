@@ -18,7 +18,7 @@ assert.match(h,/WordPress admin accounts/);assert.match(h,/ open/);assert.match(
 t.wpUserAct['site.example|1']={stream:[{ts:1,action:'login',summary:'Signed in',ip:'198.51.100.7'}],logins:[{ts:1,ip:'203.0.113.1'}]};
 h=t.vtWpUserActHTML('site.example',1);assert.match(h,/Signed in/);assert.match(h,/203.0.113.1/);assert.match(h,/Saved WordPress sessions/);assert.match(h,/198.51.100.7/);assert.match(h,/vt-act-ip/);
 t.logSecData['site.example']={failed_logins:20,total_requests:1000,visitors_24h:100,comment_attempts:90,comments_total:321,comments_added_24h:12,success_logins:2,unique_ips:5,botnet_possible:true,botnet_trigger:'5 IPs made 20 failed attempts'};
-h=t.vtLogSecHTML('site.example');assert.equal((h.match(/class="vt-ls-meter-wrap"/g)||[]).length,2);assert.match(h,/321/);assert.match(h,/>12<\/div><strong>New comments/);assert.match(h,/High activity · investigate/);assert.match(h,/vt-ls-card danger/);assert.match(h,/different IP addresses/);assert.match(h,/vt-ls-secondary">321<\/div><strong>Total comments<\/strong>/);assert.match(h,/20.0%/);assert.match(h,/vt-ls-counts/);assert.doesNotMatch(h,/successful login redirects|Gauges: amber/);
+h=t.vtLogSecHTML('site.example');assert.equal((h.match(/class="vt-ls-meter-wrap"/g)||[]).length,2);assert.match(h,/321/);assert.match(h,/>12<\/div><strong>New comments/);assert.match(h,/High activity · investigate/);assert.match(h,/vt-ls-card danger/);assert.match(h,/different IP addresses/);assert.match(h,/vt-ls-secondary">321<\/div><strong>Total comments<\/strong>/);assert.match(h,/Failed login requests per day: 20/);assert.match(h,/vt-ls-counts/);assert.doesNotMatch(h,/successful login redirects|Gauges: amber/);
 t.logSecData['site.example'].top_ips=[{ip:'2001:db8::1234',count:12}];h=t.vtLogSecHTML('site.example');assert.match(h,/Last 24h/);assert.match(h,/vt-ls-ipbox/);assert.match(h,/2001:db8::1234/);assert.match(h,/3.7%/);assert.match(h,/viewBox="0 0 220 220"/);assert.doesNotMatch(h,/NaN|undefined/);
 for(const [value,color,reading,rotation] of [[4,'#16a34a','4.0%',-34.2],[10,'#d97706','10.0%',-18],[25,'#dc2626','25.0%',22.5],[220,'#dc2626','220.0%',225]]){
  h=t.vtLsMeter(value,100,'login');assert.ok(h.includes('style="color:'+color+'"'));assert.ok(h.includes(reading));assert.ok(h.includes('rotate('+rotation.toFixed(2)+' 110 110)'));
@@ -27,6 +27,11 @@ for(const [value,color,reading,rotation] of [[4,'#16a34a','4.0%',-34.2],[10,'#d9
 h=t.vtLsMeter(null,null,'comments');assert.match(h,/No comparison data/);assert.doesNotMatch(h,/NaN|Infinity/);
 h=t.vtLsMeter(0,0,'comments');assert.match(h,/No comparison data/);
 
+for(const [n,color] of [[0,'#16a34a'],[1,'#d97706'],[10,'#d97706'],[11,'#dc2626'],[38,'#dc2626']]){
+ h=t.vtLsMeter(n,null,'Daily logins',null,true);assert.ok(h.includes('style="color:'+color+'"'));
+}
+t.logSecData['threshold.example']={failed_logins:38,visitors_24h:100000,comments_total:100,comments_added_24h:0};
+h=t.vtLogSecHTML('threshold.example');assert.match(h,/High activity · investigate/);assert.match(h,/Failed login requests per day: 38 — High/);
 const resolved={'array.example':['203.0.113.1'],'single.example':'203.0.113.2','indexed.example':{'0':'203.0.113.3'},'wrapped.example':{ips:['2001:db8::1']},'invalid.example':false};
 assert.equal(JSON.stringify(t.vtNormalizeTrustedResolved(resolved)),JSON.stringify({'array.example':['203.0.113.1'],'single.example':['203.0.113.2'],'indexed.example':['203.0.113.3'],'wrapped.example':['2001:db8::1'],'invalid.example':[]}));
 t.wpUserAct['empty.example|1']={logins:[],stream:[],posts:[],stream_status:'missing'};

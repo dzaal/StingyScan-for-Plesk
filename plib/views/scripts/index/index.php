@@ -5301,7 +5301,8 @@ document.addEventListener('keydown',event=>{
   const gauge=event.target.closest?.('.vt-ls-meter-wrap');
   if(gauge){event.preventDefault();vtGaugeWiggle(gauge);}
 });
-function vtLsMeter(value,total,gaugeLabel,meterSub=null){
+function vtLsMeter(value,total,gaugeLabel,meterSub=null,dailyLogins=false){
+  if(dailyLogins) total=44;
   const available=value!=null&&total!=null&&Number.isFinite(Number(value))&&Number.isFinite(Number(total))&&Number(total)>0;
   const rawPct=available?Math.max(0,Number(value)/Number(total)*100):0;
   const pct=Math.min(rawPct,100), cx=110,cy=110,ro=73,ri=64;
@@ -5310,7 +5311,9 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null){
   // At zero, approach from mid-scale, rebound inward, then settle against the stop.
   const needleStyle=available?` class="vt-ls-needle vt-ls-needle-motion" style="--needle-duration:${zero||pct===100?.65:1.15}s;--needle-start:${zero?90:-45}deg;--needle-end:${needleEnd}deg;--needle-over:${zero?-45:Math.min(225,needleEnd+bounce)}deg;--needle-under:${zero?-45+bounce:Math.max(-45,needleEnd-bounce*.5)}deg;--needle-settle:${zero?-45:Math.min(225,needleEnd+bounce*.2)}deg"`:' class="vt-ls-needle"';
   const uid='ls'+Math.random().toString(36).slice(2);
-  const color=!available?'#6b7280':rawPct>=25?'#dc2626':rawPct>=10?'#d97706':'#16a34a';
+  const high=dailyLogins?Number(value)>10:rawPct>=25, elevated=dailyLogins?Number(value)>0:rawPct>=10;
+  const amberAt=dailyLogins?100/44:10, redAt=25;
+  const color=!available?'#6b7280':high?'#dc2626':elevated?'#d97706':'#16a34a';
   const angle=p=>225-p/100*270;
   const point=(r,a)=>{const rad=a*Math.PI/180;return[cx+r*Math.cos(rad),cy-r*Math.sin(rad)];};
   const f=n=>n.toFixed(2);
@@ -5324,14 +5327,14 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null){
   for(let p=0;p<=100;p+=2){
     const major=p%10===0,[x1,y1]=point(76,angle(p)),[x2,y2]=point(major?85:81,angle(p));
     ticks+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#1a1d23" stroke-width="${major?1.8:0.8}"/>`;
-    if(p%50===0){const[x,y]=point(92,angle(p));ticks+=`<text x="${f(x)}" y="${f(y+5)}" text-anchor="middle" font-size="16" fill="#4b5563">${p}%</text>`;}
+    if(p%50===0){const[x,y]=point(92,angle(p));ticks+=`<text x="${f(x)}" y="${f(y+5)}" text-anchor="middle" font-size="16" fill="#4b5563">${dailyLogins?(p===100?'44+':p*44/100):p+'%'}</text>`;}
   }
-  const reading=available?rawPct.toFixed(1)+'%':'—';
-  const state=!available?vtI18n.literal('No comparison data'):rawPct>=25?vtI18n.literal('High'):rawPct>=10?vtI18n.literal('Elevated'):vtI18n.literal('Low');
+  const reading=available?(dailyLogins?Number(value).toLocaleString(vtI18n.language):rawPct.toFixed(1)+'%'):'—';
+  const state=!available?vtI18n.literal('No comparison data'):high?vtI18n.literal('High'):elevated?vtI18n.literal('Elevated'):vtI18n.literal('Low');
   return `<div class="vt-ls-meter-wrap" role="button" tabindex="0" aria-label="${vtEsc(gaugeLabel)}"><svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${vtEsc(gaugeLabel+': '+reading+' — '+state)}">`
     +`<defs><linearGradient id="${uid}rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b7280"/><stop offset="0.2" stop-color="#ffffff"/><stop offset="0.48" stop-color="#c6cbd0"/><stop offset="0.7" stop-color="#ffffff"/><stop offset="1" stop-color="#6b7280"/></linearGradient></defs>`
     +`<circle cx="110" cy="110" r="106" fill="url(#${uid}rim)" stroke="#9ca3af" stroke-width="1"/><circle cx="110" cy="110" r="101" fill="#292d32"/><circle cx="110" cy="110" r="98" fill="#ffffff" stroke="#d1d5db" stroke-width="1"/>`
-    +`<path d="${sector(0,10)}" fill="#16a34a"/><path d="${sector(10,25)}" fill="#eab308"/><path d="${sector(25,100)}" fill="#dc2626"/>`
+    +`<path d="${sector(0,amberAt)}" fill="#16a34a"/><path d="${sector(amberAt,redAt)}" fill="#eab308"/><path d="${sector(redAt,100)}" fill="#dc2626"/>`
     +ticks
     // One rigid pointer: a long tapered needle and the rounded counterweight from the reference gauge.
     +`<g${needleStyle} transform="rotate(${f(-45+pct*2.7)} ${cx} ${cy})" fill="#1a1d23" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round">`
@@ -5352,10 +5355,10 @@ function vtLogSecHTML(domain){
   const redirects=d.login_redirects??d.success_logins??0, loginIps=d.login_ips??d.unique_ips??0;
   const badge=(n,label,tip='')=>'<span class="vt-ls-stat"'+(tip?' title="'+vtEsc(tip)+'"':'')+'><b>'+count(n)+'</b>'+label+'</span>';
   const level=(n,total)=>n!=null&&total>0?(n/total>=.25?2:n/total>=.1?1:0):0;
-  const loginLevel=level(d.failed_logins,d.visitors_24h), commentLevel=level(d.comments_added_24h,d.comments_total);
+  const loginLevel=d.failed_logins>10?2:d.failed_logins>0?1:0, commentLevel=level(d.comments_added_24h,d.comments_total);
   const risk=Math.max(loginLevel,commentLevel,d.botnet_possible?2:0);
   const tone=n=>n===2?' danger':n===1?' warn':'';
-  const comparable=d.visitors_24h>0||d.comments_total>0;
+  const comparable=d.failed_logins!=null||d.comments_total>0;
   const status=risk===2?vtI18n.literal('High activity · investigate'):risk===1?vtI18n.literal('Elevated activity · review'):comparable?vtI18n.literal('No elevated activity detected'):vtI18n.literal('Activity comparison unavailable');
   let h='<div class="vt-ls-alert'+tone(risk)+'" role="status"><div><strong>'+status+'</strong><small>'
     +(risk?vtI18n.literal('Review login requests, comment growth and the source IPs below. Activity alone does not confirm an attack.'):vtI18n.literal('Based on access-log signals and stored WordPress comments.'))
@@ -5363,7 +5366,7 @@ function vtLogSecHTML(domain){
   h+='<div class="vt-ls-cards">';
   h+='<section class="vt-ls-card'+tone(Math.max(loginLevel,d.botnet_possible?2:0))+vtI18n.literal('"><h4>Login activity <span class="vt-ls-period">Last 24 hours</span></h4>')
     +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.failed_logins)+vtI18n.literal('</div><strong>Suspected failed login requests</strong>')+'<div class="vt-ls-val vt-ls-secondary">'+count(d.visitors_24h)+'</div><strong>'+vtEsc(vtI18n.text('Estimated visitors'))+'</strong></div>'
-    +vtLsMeter(d.failed_logins,d.visitors_24h,vtI18n.literal('Failed logins / visitors'))+'</div>'
+    +vtLsMeter(d.failed_logins,null,vtI18n.text('Failed login requests per day'),null,true)+'</div>'
     +'<div class="vt-ls-traffic"><div><b>'+count(d.total_requests)+'</b><span>'+vtEsc(vtI18n.text('Total requests'))+'</span></div></div>'
     +'<p class="hint">'+vtEsc(vtI18n.text('Visitors are counted by distinct IP addresses; requests include bots and repeat visits.'))+'</p>'
     +vtI18n.literal('<p>These requests came from <strong>')+count(d.unique_ips)+vtI18n.literal('</strong> different IP addresses.</p>')

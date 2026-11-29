@@ -300,5 +300,6 @@
   "New comments in the last 24 hours": "Comentarios nuevos en las últimas 24 horas",
   "All-time comment totals": "Totales históricos de comentarios",
   "Total comments": "Total de comentarios",
-  "Total includes comments in the trash and other statuses.": "El total incluye comentarios en la papelera y otros estados."
+  "Total includes comments in the trash and other statuses.": "El total incluye comentarios en la papelera y otros estados.",
+  "Failed login requests per day": "Solicitudes de inicio de sesión fallidas por día"
 }

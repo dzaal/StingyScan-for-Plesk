@@ -300,5 +300,6 @@
   "New comments in the last 24 hours": "Neue Kommentare in den letzten 24 Stunden",
   "All-time comment totals": "Kommentarzahlen insgesamt",
   "Total comments": "Kommentare insgesamt",
-  "Total includes comments in the trash and other statuses.": "Die Gesamtzahl umfasst auch Kommentare im Papierkorb und andere Status."
+  "Total includes comments in the trash and other statuses.": "Die Gesamtzahl umfasst auch Kommentare im Papierkorb und andere Status.",
+  "Failed login requests per day": "Fehlgeschlagene Anmeldeanfragen pro Tag"
 }

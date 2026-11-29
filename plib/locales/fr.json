@@ -300,5 +300,6 @@
   "New comments in the last 24 hours": "Nouveaux commentaires des dernières 24 heures",
   "All-time comment totals": "Totaux des commentaires depuis le début",
   "Total comments": "Total des commentaires",
-  "Total includes comments in the trash and other statuses.": "Le total inclut les commentaires dans la corbeille et les autres statuts."
+  "Total includes comments in the trash and other statuses.": "Le total inclut les commentaires dans la corbeille et les autres statuts.",
+  "Failed login requests per day": "Requêtes de connexion échouées par jour"
 }

@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.22 — 2026-11-29
+- Use daily counts for login danger: zero green, 1–10 amber, more than 10 red, regardless of visitor traffic. Match the gauge pointer, colored ring and activity status to these thresholds. Display actual attempt counts on the login dial; retain the comment-growth ratio.
+
 ## 2.24.21 — 2026-11-29
 - Preserve valid JSON responses when stored accounts or log text contains malformed UTF-8. Replace invalid bytes instead of returning an empty response.
 - Show HTTP, timeout, network or invalid-response details for log and admin scans instead of hiding every failure behind Request failed. Live Juno error diagnosis remains pending.

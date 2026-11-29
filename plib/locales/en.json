@@ -300,5 +300,6 @@
   "New comments in the last 24 hours": "New comments in the last 24 hours",
   "All-time comment totals": "All-time comment totals",
   "Total comments": "Total comments",
-  "Total includes comments in the trash and other statuses.": "Total includes comments in the trash and other statuses."
+  "Total includes comments in the trash and other statuses.": "Total includes comments in the trash and other statuses.",
+  "Failed login requests per day": "Failed login requests per day"
 }

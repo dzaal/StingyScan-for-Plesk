@@ -300,5 +300,6 @@
   "New comments in the last 24 hours": "Nieuwe reacties in de afgelopen 24 uur",
   "All-time comment totals": "Reactietotalen over alle tijd",
   "Total comments": "Totaal reacties",
-  "Total includes comments in the trash and other statuses.": "Het totaal omvat ook reacties in de prullenbak en andere statussen."
+  "Total includes comments in the trash and other statuses.": "Het totaal omvat ook reacties in de prullenbak en andere statussen.",
+  "Failed login requests per day": "Mislukte inlogverzoeken per dag"
 }

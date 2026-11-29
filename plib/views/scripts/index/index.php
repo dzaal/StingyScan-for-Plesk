@@ -5392,10 +5392,20 @@ function vtLogSecHTML(domain){
     });
     h+='</tbody></table><p class="hint vt-ls-ban-note">'+vtEsc(vtI18n.text(!bans||bans.iptables_present===null?'Ban status unavailable':!bans.iptables_present?'iptables not detected; any displayed bans come from Fail2ban.':!bans.checked?'iptables detected, but its rules could not be read.':'Current exact-IP iptables rules only. Other firewall methods may also block an IP.'))+'</p></details>';
   }
-  h+='<details class="vt-ls-users"><summary>'+vtEsc(vtI18n.text('Attempted usernames'))+' <span class="vt-ls-period">'+vtEsc(vtI18n.text('Last 24 hours'))+'</span></summary>';
-  if(d.top_users?.length) h+='<div class="vt-ls-user-badges">'+d.top_users.map(u=>'<span>'+vtEsc(u.user)+' ×'+count(u.count)+'</span>').join('')+'</div>';
-  else h+='<p class="hint">'+vtEsc(vtI18n.text('No attempted usernames were recorded in the access logs.'))+'</p>';
-  h+='<p class="hint">'+vtEsc(vtI18n.text('Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.'))+'</p></details>';
+  const wf=d.wordfence_logins;
+  if(wf?.available){
+    h+='<details class="vt-ls-users"><summary>'+vtEsc(vtI18n.text('Attempted usernames · Wordfence'))+' <span class="vt-ls-period">'+vtEsc(vtI18n.text('Last 24 hours'))+'</span></summary>';
+    h+='<p class="hint">'+vtEsc(vtI18n.text('Retained failed-login records from Wordfence, separate from access-log estimates.'))+'</p>';
+    if(wf.top_users?.length) h+='<div class="vt-ls-user-badges">'+wf.top_users.map(u=>'<span>'+vtEsc(u.user)+' ×'+count(u.count)+'</span>').join('')+'</div>';
+    else h+='<p class="hint">'+vtEsc(vtI18n.text('Wordfence has no retained failed-login usernames for the last 24 hours.'))+'</p>';
+    if(wf.top_ips?.length) h+='<div class="vt-ls-wf-ips">'+wf.top_ips.map(ip=>'<div class="vt-ls-comment"><strong>'+vtEsc(ip.ip)+'</strong><div class="vt-ls-user-badges">'+ip.users.map(u=>'<span>'+vtEsc(u.user)+' ×'+count(u.count)+'</span>').join('')+'</div></div>').join('')+'</div>';
+    if(wf.limited) h+='<p class="hint">'+vtEsc(vtI18n.text('Latest 2,000 Wordfence failures sampled; displayed counts may be incomplete.'))+'</p>';
+    h+='</details>';
+  }else if(d.top_users?.length){
+    h+='<details class="vt-ls-users"><summary>'+vtEsc(vtI18n.text('Attempted usernames'))+' <span class="vt-ls-period">'+vtEsc(vtI18n.text('Last 24 hours'))+'</span></summary>'
+      +'<div class="vt-ls-user-badges">'+d.top_users.map(u=>'<span>'+vtEsc(u.user)+' ×'+count(u.count)+'</span>').join('')+'</div>'
+      +'<p class="hint">'+vtEsc(vtI18n.text('Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.'))+'</p></details>';
+  }
   h+='</section>';
   h+='<section class="vt-ls-card'+tone(commentLevel)+vtI18n.literal('"><h4>WordPress comments <span class="vt-ls-period">Last 24 hours</span></h4>')
     +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.comments_added_24h)+'</div><strong>'+vtEsc(vtI18n.text('New comments in the last 24 hours'))+'</strong><div class="vt-ls-val vt-ls-secondary">'+count(d.comments_total)+'</div><strong>'+vtEsc(vtI18n.text('Total comments'))+'</strong></div>'

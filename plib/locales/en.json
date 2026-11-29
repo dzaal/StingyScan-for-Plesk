@@ -306,5 +306,9 @@
   "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.": "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.",
   "No suspicious admins found.": "No suspicious admins found.",
   "Banned (Fail2ban)": "Banned (Fail2ban)",
-  "iptables not detected; any displayed bans come from Fail2ban.": "iptables not detected; any displayed bans come from Fail2ban."
+  "iptables not detected; any displayed bans come from Fail2ban.": "iptables not detected; any displayed bans come from Fail2ban.",
+  "Attempted usernames · Wordfence": "Attempted usernames · Wordfence",
+  "Retained failed-login records from Wordfence, separate from access-log estimates.": "Retained failed-login records from Wordfence, separate from access-log estimates.",
+  "Wordfence has no retained failed-login usernames for the last 24 hours.": "Wordfence has no retained failed-login usernames for the last 24 hours.",
+  "Latest 2,000 Wordfence failures sampled; displayed counts may be incomplete.": "Latest 2,000 Wordfence failures sampled; displayed counts may be incomplete."
 }

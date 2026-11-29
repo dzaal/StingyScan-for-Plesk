@@ -306,5 +306,9 @@
   "Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.": "Nur Benutzernamen aus HTTP Basic Auth oder Login-URL-Parametern können angezeigt werden. Standard-Zugriffsprotokolle enthalten keine übermittelten Formularfelder. Passwörter werden nie angezeigt.",
   "No suspicious admins found.": "Keine verdächtigen Administratoren gefunden.",
   "Banned (Fail2ban)": "Gesperrt (Fail2ban)",
-  "iptables not detected; any displayed bans come from Fail2ban.": "iptables nicht erkannt; angezeigte Sperren stammen von Fail2ban."
+  "iptables not detected; any displayed bans come from Fail2ban.": "iptables nicht erkannt; angezeigte Sperren stammen von Fail2ban.",
+  "Attempted usernames · Wordfence": "Versuchte Benutzernamen · Wordfence",
+  "Retained failed-login records from Wordfence, separate from access-log estimates.": "Gespeicherte fehlgeschlagene Anmeldungen aus Wordfence, getrennt von Schätzungen der Zugriffsprotokolle.",
+  "Wordfence has no retained failed-login usernames for the last 24 hours.": "Wordfence hat keine Benutzernamen fehlgeschlagener Anmeldungen der letzten 24 Stunden gespeichert.",
+  "Latest 2,000 Wordfence failures sampled; displayed counts may be incomplete.": "Die letzten 2.000 Wordfence-Fehler wurden ausgewertet; angezeigte Zahlen können unvollständig sein."
 }

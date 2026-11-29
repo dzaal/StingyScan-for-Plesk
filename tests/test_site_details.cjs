@@ -34,7 +34,7 @@ t.logSecData['threshold.example']={failed_logins:38,visitors_24h:100000,comments
 h=t.vtLogSecHTML('threshold.example');assert.match(h,/High activity · investigate/);assert.match(h,/Failed login requests per day: 38 — High/);
 t.logSecData['names.example']={failed_logins:3,top_ips:[{ip:'203.0.113.5',count:3,users:[{user:'admin',count:2},{user:'<img src=x onerror=alert(1)>',count:1}]}],top_users:[{user:'admin',count:2}]};
 h=t.vtLogSecHTML('names.example');assert.match(h,/admin ×2/);assert.match(h,/&lt;img/);assert.doesNotMatch(h,/<img src=x/);
-h=t.vtLogSecHTML('threshold.example');assert.match(h,/No attempted usernames were recorded/);
+h=t.vtLogSecHTML('threshold.example');assert.doesNotMatch(h,/Attempted usernames/);
 const resolved={'array.example':['203.0.113.1'],'single.example':'203.0.113.2','indexed.example':{'0':'203.0.113.3'},'wrapped.example':{ips:['2001:db8::1']},'invalid.example':false};
 assert.equal(JSON.stringify(t.vtNormalizeTrustedResolved(resolved)),JSON.stringify({'array.example':['203.0.113.1'],'single.example':['203.0.113.2'],'indexed.example':['203.0.113.3'],'wrapped.example':['2001:db8::1'],'invalid.example':[]}));
 t.wpUserAct['empty.example|1']={logins:[],stream:[],posts:[],stream_status:'missing'};
@@ -89,3 +89,5 @@ h=t.vtLogSecHTML('bans.example');assert.match(h,/Banned \(rule found\)/);assert.
 t.logSecData['bans.example'].ban_status={iptables_present:false,checked:false,ips:{}};h=t.vtLogSecHTML('bans.example');assert.match(h,/iptables not detected/);assert.doesNotMatch(h,/Banned \(rule found\)/);
 t.logSecData['bans.example'].ban_status={iptables_present:false,checked:false,ips:{'198.51.100.9':{state:'fail2ban',chains:[],jails:['wordpress']}}};
 h=t.vtLogSecHTML('bans.example');assert.match(h,/Banned \(Fail2ban\)/);assert.match(h,/Fail2ban: wordpress/);assert.doesNotMatch(h,/DROP\/REJECT rule in/);
+t.logSecData['wordfence.example']={failed_logins:0,wordfence_logins:{available:true,checked:3,limited:false,top_users:[{user:'admin',count:2},{user:'<script>bad</script>',count:1}],top_ips:[{ip:'198.51.100.5',users:[{user:'admin',count:2}]}]}};
+h=t.vtLogSecHTML('wordfence.example');assert.match(h,/Attempted usernames · Wordfence/);assert.match(h,/admin ×2/);assert.match(h,/198.51.100.5/);assert.match(h,/&lt;script&gt;bad/);assert.doesNotMatch(h,/<script>bad/);assert.match(h,/separate from access-log estimates/);

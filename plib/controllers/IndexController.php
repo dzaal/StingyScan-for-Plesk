@@ -17,6 +17,7 @@ require_once $_vtLib . '/VtManualQueue.php';
 require_once $_vtLib . '/VtEvents.php';
 require_once $_vtLib . '/VtScanEngine.php';
 require_once $_vtLib . '/VtCommentSpam.php';
+require_once $_vtLib . '/VtWordfenceLogins.php';
 require_once $_vtLib . '/VtI18n.php';
 require_once $_vtLib . '/VtReviews.php';
 require_once $_vtLib . '/VtSiteLog.php';
@@ -1462,8 +1463,11 @@ class IndexController extends pm_Controller_Action
             $j['comments_total'] = null;
             $j['comments_added_24h'] = null;
             $j['comments_by_status'] = null;
+            $j['wordfence_logins'] = ['available'=>false];
             try {
                 ['pdo' => $pdo, 'db' => $db, 'prefix' => $prefix] = self::getWpInstall($domain);
+                try { $j['wordfence_logins'] = VtWordfenceLogins::inspect($pdo, $db, $prefix); }
+                catch (\Throwable $e) { $j['wordfence_logins'] = ['available'=>false]; }
                 $stmt = $pdo->prepare("SELECT COUNT(*) AS total,
                     COALESCE(SUM(comment_date_gmt >= ? AND comment_date_gmt <= ?), 0) AS added,
                     COALESCE(SUM(comment_approved='1'),0) AS approved,

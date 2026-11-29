@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.27 — 2026-11-29
+- Read retained Wordfence failed-login usernames and IPs from this installation’s wfLogins/wflogins table over the last 24 hours. Keep these records separate from access-log estimates, show per-IP username badges, and disclose sampling beyond 2,000 failures. Never read passwords or execute WordPress/plugin code.
+- Hide the attempted-username subsection when neither Wordfence records nor observed access-log usernames are available.
+
 ## 2.24.26 — 2026-11-29
 - Replay the original opening pointer animation on gauge click, Enter or Space. Trigger a damped five-degree pointer wobble when leaving the gauge, rather than on hover entry. Keep motion within the scale and honor reduced-motion preferences.
 

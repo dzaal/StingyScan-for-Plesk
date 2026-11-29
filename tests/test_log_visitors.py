@@ -27,6 +27,9 @@ class VisitorsTest(unittest.TestCase):
                 line('203.0.113.5','POST /wp-login.php'),
                 line('203.0.113.5','POST /wp-login.php'),
                 line('203.0.113.6','POST /wp-comments-post.php'),
+                line('203.0.113.7','POST /wp-login.php',301),
+                line('203.0.113.8','POST /wp-login.php',307),
+                line('203.0.113.9','POST /wp-login.php',308),
             ]))
             helper=root/'site-scan.php'
             helper.write_text(source.replace("const VHOSTS   = '/var/www/vhosts/';", f"const VHOSTS   = '{root}/';"))
@@ -34,7 +37,10 @@ class VisitorsTest(unittest.TestCase):
             self.assertEqual(2,data['visitors_24h'])
             self.assertEqual(2,data['failed_logins'])
             self.assertEqual(1,data['comment_attempts'])
-            self.assertEqual(7,data['total_requests'])
+            self.assertEqual(10,data['total_requests'])
+            self.assertEqual(3,data['login_redirects'])
+            self.assertEqual(4,data['login_ips'])
+            self.assertEqual(1,data['unique_ips'])
 
 if __name__=='__main__':
     unittest.main()

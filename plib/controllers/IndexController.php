@@ -2079,32 +2079,36 @@ class IndexController extends pm_Controller_Action
             ];
         }
 
-        // 3. Stream plugin activity log (if installed) — covers logins, edits, password changes
-        $stream = [];
+        // Stream stores connector and ip, not a type column. Session tokens are not an audit trail.
+        $stream = []; $loginHistory = []; $streamStatus = 'missing';
         try {
             $tables = $pdo->query("SHOW TABLES FROM `$db` LIKE '{$prefix}stream'")->fetchAll(\PDO::FETCH_COLUMN);
             if ($tables) {
-                $stmt = $pdo->query(
-                    "SELECT created, type, action, context, summary
-                     FROM `$db`.`{$prefix}stream`
-                     WHERE user_id = $userId
-                       AND (action IN ('login','login_failed','updated','created','deleted','password_reset')
-                            OR type IN ('authentication','posts','users'))
-                     ORDER BY created DESC LIMIT 20"
-                );
+                $streamStatus = 'available';
+                $stmt = $pdo->prepare("SELECT created, connector AS type, action, context, summary, ip
+                    FROM `$db`.`{$prefix}stream` WHERE user_id = ? ORDER BY created DESC LIMIT 50");
+                $stmt->execute([$userId]);
                 foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                    $ip = filter_var((string)($row['ip'] ?? ''), FILTER_VALIDATE_IP) ?: null;
                     $stream[] = [
-                        'ts'      => strtotime((string)$row['created']),
-                        'type'    => (string)$row['type'],
-                        'action'  => (string)$row['action'],
-                        'context' => (string)$row['context'],
-                        'summary' => (string)($row['summary'] ?? ''),
+                        'ts' => (int)strtotime((string)$row['created'] . ' UTC'),
+                        'type' => (string)$row['type'], 'action' => (string)$row['action'],
+                        'context' => (string)$row['context'], 'summary' => (string)($row['summary'] ?? ''), 'ip' => $ip,
                     ];
                 }
+                // Query logins separately: many later edits must not hide retained login events.
+                $stmt = $pdo->prepare("SELECT created, ip FROM `$db`.`{$prefix}stream`
+                    WHERE user_id = ? AND action = 'login' ORDER BY created DESC LIMIT 50");
+                $stmt->execute([$userId]);
+                foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                    $loginHistory[] = ['ts' => (int)strtotime((string)$row['created'] . ' UTC'),
+                        'ip' => filter_var((string)($row['ip'] ?? ''), FILTER_VALIDATE_IP) ?: ''];
+                }
             }
-        } catch (\PDOException $e) { /* stream plugin not present or incompatible */ }
+        } catch (\PDOException $e) { $streamStatus = 'unavailable'; }
 
-        return ['logins' => $logins, 'posts' => $posts, 'stream' => $stream];
+        return ['logins' => $logins, 'login_history' => $loginHistory, 'posts' => $posts,
+            'stream' => $stream, 'stream_status' => $streamStatus];
     }
 
     private static function getWpInstall(string $domain): array

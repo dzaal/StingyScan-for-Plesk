@@ -13,10 +13,10 @@ const admin={id:1,login:'suspect',email:'suspect@example.com',flags:[{code:'new_
 t.wpUsersData['site.example']={users:[admin,{...admin,id:2,login:'whitelisted',watch:{trusted:true}}]};
 let h=t.vtWpUsersHTML('site.example');
 assert.match(h,/WordPress admin accounts/);assert.match(h,/ open/);assert.match(h,/suspect/);assert.doesNotMatch(h,/whitelisted/);assert.match(h,/>▶ Log<|>▶ Log | Log<\/button>/);
-t.wpUserAct['site.example|1']={stream:[{ts:1,action:'login',summary:'Signed in'}],logins:[{ts:1,ip:'203.0.113.1'}]};
-h=t.vtWpUserActHTML('site.example',1);assert.match(h,/Signed in/);assert.match(h,/203.0.113.1/);assert.match(h,/Login sessions/);
+t.wpUserAct['site.example|1']={stream:[{ts:1,action:'login',summary:'Signed in',ip:'198.51.100.7'}],logins:[{ts:1,ip:'203.0.113.1'}]};
+h=t.vtWpUserActHTML('site.example',1);assert.match(h,/Signed in/);assert.match(h,/203.0.113.1/);assert.match(h,/Saved WordPress sessions/);assert.match(h,/198.51.100.7/);assert.match(h,/vt-act-ip/);
 t.logSecData['site.example']={failed_logins:20,total_requests:1000,visitors_24h:100,comment_attempts:90,comments_total:321,comments_added_24h:12,success_logins:2,unique_ips:5,botnet_possible:true,botnet_trigger:'5 IPs made 20 failed attempts'};
-h=t.vtLogSecHTML('site.example');assert.equal((h.match(/class="vt-ls-meter-wrap"/g)||[]).length,2);assert.match(h,/321/);assert.match(h,/12 added in the last 24 hours/);assert.match(h,/20 failed \/ 100 visitors/);assert.match(h,/12 new \(24h\) \/ 321 total/);assert.match(h,/20.0%/);assert.match(h,/3.7%/);assert.match(h,/viewBox="0 0 220 220"/);assert.doesNotMatch(h,/NaN|undefined/);
+h=t.vtLogSecHTML('site.example');assert.equal((h.match(/class="vt-ls-meter-wrap"/g)||[]).length,2);assert.match(h,/321/);assert.match(h,/>12<\/b>new comments/);assert.match(h,/20 failed \/ 100 visitors/);assert.match(h,/12 new \(24h\) \/ 321 total/);assert.match(h,/20.0%/);assert.match(h,/vt-ls-overview/);assert.doesNotMatch(h,/successful login|Gauges: amber/);assert.match(h,/3.7%/);assert.match(h,/viewBox="0 0 220 220"/);assert.doesNotMatch(h,/NaN|undefined/);
 for(const [value,color,reading,rotation] of [[4,'#16a34a','4.0%',-34.2],[10,'#d97706','10.0%',-18],[25,'#dc2626','25.0%',22.5],[220,'#dc2626','220.0%',225]]){
  h=t.vtLsMeter(value,100,'login');assert.ok(h.includes('style="color:'+color+'"'));assert.ok(h.includes(reading));assert.ok(h.includes('rotate('+rotation.toFixed(2)+' 110 110)'));
  assert.match(h,/fill="#ffffff"/);assert.match(h,/class="vt-ls-needle"/);assert.match(h,/class="vt-ls-counterweight"/);assert.match(h,/class="vt-ls-pointer-tip"/);assert.match(h,/A52,52 0 1,1/);
@@ -26,6 +26,12 @@ h=t.vtLsMeter(0,0,'comments');assert.match(h,/No comparison data/);
 
 const resolved={'array.example':['203.0.113.1'],'single.example':'203.0.113.2','indexed.example':{'0':'203.0.113.3'},'wrapped.example':{ips:['2001:db8::1']},'invalid.example':false};
 assert.equal(JSON.stringify(t.vtNormalizeTrustedResolved(resolved)),JSON.stringify({'array.example':['203.0.113.1'],'single.example':['203.0.113.2'],'indexed.example':['203.0.113.3'],'wrapped.example':['2001:db8::1'],'invalid.example':[]}));
+t.wpUserAct['empty.example|1']={logins:[],stream:[],posts:[],stream_status:'missing'};
+h=t.vtWpUserActHTML('empty.example',1);assert.match(h,/does not mean the account has never logged in/);assert.match(h,/No Stream audit log/);
+t.wpUserAct['history.example|1']={logins:[],login_history:[{ts:1,ip:'198.51.100.8'}],stream:[],posts:[]};
+h=t.vtWpUserActHTML('history.example',1);assert.match(h,/Recorded login history/);assert.match(h,/198.51.100.8/);
+t.wpUserAct['noip.example|1']={logins:[],stream:[{ts:1,action:'updated',summary:'Edited page'}],posts:[]};
+h=t.vtWpUserActHTML('noip.example',1);assert.match(h,/IP not recorded/);
 t.loadSettingsForm({scanners:{failed:true},role:'admin',trusted_resolved:resolved});t.loadSettingsForm({});assert.equal(nodes['vt-av-card'].style.display,'');assert.equal(nodes['vt-gsb-card'].style.display,'');assert.match(t.vtWpUsersHTML('site.example'),/suspect/);
 h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" open ontoggle="vtLogSecToggle/);
 t.logSecOpen['site.example']=false;h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" ontoggle="vtLogSecToggle/);

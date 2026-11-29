@@ -3,6 +3,12 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.23.16 — 2026-11-29
+- Make the past-24-hour access-log counts prominent as compact badges: comment attempts, login redirects, login IPs, visitor IPs and comment counts. Move the top 10 failed-request IPs into a small collapsible widget; remove the long gauge explanation.
+- Correct misleading login wording: HTTP redirects from login POST requests do not prove successful authentication or identify a WordPress admin. Count 307/308 redirects as redirects too, and count distinct login IPs separately from failed-request IPs.
+- Fix WordPress admin activity: Stream uses the connector column, not type. Read recorded action IPs and login events, including older logins that would otherwise be hidden by many later edits.
+- Show recorded login history separately from retained WordPress sessions. Explain an empty session list without implying that the account never logged in. Actions with no recorded IP explicitly say so; no IP is guessed from another event.
+
 ## 2.23.15 — 2026-11-29
 - Follow the refined gauge reference: a slim silver rim, white face, fine black outer ticks, green/yellow/red center sectors and a long straight tapered pointer with a narrow rounded counterweight.
 - Keep the compact 110 px diameter and readable external titles, percentages and counts from 2.23.14.

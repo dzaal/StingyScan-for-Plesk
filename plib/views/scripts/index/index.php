@@ -585,6 +585,17 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 180px;gap:12px;margin-top:8px}
 @media(max-width:700px){.vt-ls-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:450px){.vt-ls-grid{grid-template-columns:1fr}}
+.vt-ls-overview{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:9px 0 12px}
+.vt-ls-overview>strong{font-size:13px;margin-right:4px}
+.vt-ls-stat{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:5px;padding:4px 7px;background:#fff;font-size:12px;line-height:1.35}
+.vt-ls-stat b{font-size:14px;font-variant-numeric:tabular-nums}
+.vt-ls-ipbox{max-width:300px;background:#fff;border:1px solid var(--border);border-radius:6px;padding:8px 10px;grid-column:1 / span 2;align-self:start}
+.vt-ls-ipbox td:first-child{overflow-wrap:anywhere}
+.vt-ls-ipbox summary{font-size:12px;font-weight:600;cursor:pointer}
+.vt-ls-ipbox table{width:100%;border-collapse:collapse;margin-top:5px}
+.vt-ls-ipbox th,.vt-ls-ipbox td{padding:3px 4px;font-size:11px;text-align:left}
+.vt-ls-ipbox th:last-child,.vt-ls-ipbox td:last-child{text-align:right}
+@media(max-width:450px){.vt-ls-ipbox{grid-column:1;max-width:100%}}
 .vt-ls-metric{background:var(--gray-bg);border:1px solid var(--border);border-radius:6px;padding:10px 12px}
 .vt-ls-meter-wrap{display:flex;flex-direction:column;align-items:center;background:#fff;border:1px solid var(--border);border-radius:6px;padding:6px 8px 4px}
 .vt-ls-meter-wrap svg{display:block;width:110px;max-width:100%;height:auto;overflow:visible}
@@ -600,6 +611,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-trigger{margin-top:4px;font-size:11px;font-weight:600;color:var(--red);background:var(--red-bg);border:1px solid var(--red-border);border-radius:4px;padding:3px 7px;display:inline-block}
 .vt-sh-row{display:flex;align-items:center;gap:12px;padding:6px 2px;border-bottom:1px solid var(--border);font-size:12.5px;flex-wrap:wrap}
 .vt-sh-row:last-child{border-bottom:none}
+.vt-act-ip{margin-left:auto;font-size:12px;white-space:nowrap}
 .vt-sh-time{color:var(--muted);white-space:nowrap;min-width:150px;font-variant-numeric:tabular-nums}
 .vt-sh-time small{font-size:11px}
 .vt-sh-what{display:flex;align-items:center;gap:6px;min-width:215px}
@@ -5270,53 +5282,37 @@ function vtLogSecHTML(domain){
   if(!d) return '<span class="hint">Open to scan the access log for the last 24 hours…</span>';
   if(d==='loading') return '<span class="hint"><span class="vt-spin"></span> Scanning access logs…</span>';
   if(d.error) return '<span style="color:var(--red)">'+vtEsc(d.error)+'</span> · <a onclick="vtLogSecRetry(\''+vtEsca(domain)+'\')">Retry</a>';
-  const badLogin=d.failed_logins>0;
-  let h='<div class="vt-ls-grid">';
-  h+='<div class="vt-ls-metric">'
-    +'<div class="vt-ls-val'+(badLogin?' bad':'')+'">'+d.failed_logins+'</div>'
-    +'<div class="vt-ls-label">Failed logins in the last 24 hours</div>'
-    +'<div class="hint">Can be an exact count if the site records every failed authentication attempt. '
-    +'A login page can return HTTP 200 even when it rejects a password — this count is based on POST requests to login endpoints that did not redirect. '
-    +(d.failed_401>0?d.failed_401+' were HTTP 401 (token or Basic auth failures). ':'')
-    +'For wrong passwords specifically, use the application log (e.g. WordPress debug log) which records the failure reason and excludes failures like expired codes.</div>'
-    +'</div>';
-  h+='<div class="vt-ls-metric">'
-    +'<div class="vt-ls-val'+(d.botnet_possible?' bad':'')+'">'+(!d.botnet_possible?'None detected':ICO.shieldx+' Possible')+'</div>'
-    +'<div class="vt-ls-label">Possible botnet activity</div>'
-    +'<div class="hint">An estimate: flagged when 5 or more unique IP addresses each attempt a login within 24 hours — a sudden spike compared with normal traffic. '
-    +'Use firewall or CDN logs to see requests blocked before they reach the site, since those can show a wider picture. '
-    +(d.botnet_possible?'<strong>What triggered this: '+vtEsc(d.botnet_trigger)+'.</strong>':'')+'</div>'
-    +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')
-    +'</div>';
+  const count=n=>n==null?'—':Number(n).toLocaleString();
+  const redirects=d.login_redirects??d.success_logins??0, loginIps=d.login_ips??d.unique_ips??0;
+  const badge=(n,label,tip='')=>'<span class="vt-ls-stat"'+(tip?' title="'+vtEsc(tip)+'"':'')+'><b>'+count(n)+'</b>'+label+'</span>';
+  let h='<div class="vt-ls-overview"><strong>Past 24 hours</strong>'
+    +badge(d.comment_attempts??0,'comment attempts')
+    +badge(redirects,'login redirects','POST requests to login endpoints that redirected. These are not confirmed logins and cannot be assigned to a WordPress account from the access log.')
+    +badge(loginIps,'login IPs')
+    +badge(d.visitors_24h,'visitor IPs','Distinct IPs making successful GET requests; includes bots and shared IPs.')
+    +badge(d.comments_added_24h,'new comments')+badge(d.comments_total,'comments total')+'</div>';
+  h+='<div class="vt-ls-grid"><div class="vt-ls-metric">'
+    +'<div class="vt-ls-val'+(d.failed_logins>0?' bad':'')+'">'+count(d.failed_logins)+'</div>'
+    +'<div class="vt-ls-label">Suspected failed login requests · 24h</div>'
+    +'<div class="hint">Based on HTTP responses, not confirmed password failures.</div></div>';
+  h+='<div class="vt-ls-metric"><div class="vt-ls-val'+(d.botnet_possible?' bad':'')+'">'
+    +(d.botnet_possible?'Possible':'None detected')+'</div><div class="vt-ls-label">Distributed login activity</div>'
+    +(d.botnet_trigger?'<div class="vt-ls-trigger">'+vtEsc(d.botnet_trigger)+'</div>':'')+'</div>';
   h+='<div class="vt-ls-meters">';
   h+=vtLsMeter(d.failed_logins,d.visitors_24h,'Failed logins / visitors',
     d.visitors_24h!=null?d.failed_logins.toLocaleString()+' failed / '+d.visitors_24h.toLocaleString()+' visitors (24h)':'Visitor estimate unavailable');
   h+=vtLsMeter(d.comments_added_24h,d.comments_total,'New comments / all comments',
     d.comments_total!=null?d.comments_added_24h.toLocaleString()+' new (24h) / '+d.comments_total.toLocaleString()+' total':'WordPress comment counts unavailable');
   h+='</div>';
-  h+='<div class="vt-ls-metric"><div class="vt-ls-val">'+(d.comments_total??'—')+'</div>'
-    +'<div class="vt-ls-label">Total WordPress comments</div>'
-    +'<div class="hint">'+(d.comments_added_24h??'—')+' added in the last 24 hours · all moderation statuses, including spam and trash. '
-    +'Submission attempts can be blocked or rejected and do not necessarily create comments.</div>'
-    +(d.comments_note?'<div class="hint">'+vtEsc(d.comments_note)+'</div>':'')+'</div>';
-  h+='</div>';
-  h+='<div class="hint">Gauges: amber from 10%, red from 25%. Visitors are estimated from unique IPs making successful GET requests in the last 24 hours; bots and shared IPs affect this estimate. The comment ratio is comments added in 24 hours / all stored comments. These are review signals, not proof of an attack.</div>';
-  h+='<div class="hint" style="margin-top:4px">Access logs of '+vtEsc(domain)+' · past 24 h: '
-    +(d.comment_attempts??0)+' comment submission attempts, '+d.success_logins+' successful login redirect'+(d.success_logins===1?'':'s')+', '
-    +d.unique_ips+' unique IP'+(d.unique_ips===1?'':'s')+' on login paths</div>';
   if(d.top_ips&&d.top_ips.length){
-    const thStyle='text-align:left;padding:4px 8px;font-size:12px;border-bottom:1px solid var(--border)';
-    const tdStyle='padding:4px 8px;font-size:12px';
-    h+='<div style="margin-top:12px"><strong style="font-size:13px">Top attacking IPs</strong>'
-      +'<table style="margin-top:6px;width:100%;border-collapse:collapse">'
-      +'<thead><tr><th style="'+thStyle+'">IP address</th>'
-      +'<th style="'+thStyle+';text-align:right">Attempts</th></tr></thead><tbody>';
-    d.top_ips.forEach(({ip,count})=>{
-      h+='<tr><td style="'+tdStyle+'">'+vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip)+'</td>'
-        +'<td style="'+tdStyle+';text-align:right">'+count+'</td></tr>';
+    h+='<details class="vt-ls-ipbox" open><summary>Top '+Math.min(d.top_ips.length,10)+' IPs · failed requests</summary>'
+      +'<table><thead><tr><th>IP address</th><th>Attempts</th></tr></thead><tbody>';
+    d.top_ips.slice(0,10).forEach(({ip,count})=>{
+      h+='<tr><td>'+vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip)+'</td><td>'+Number(count).toLocaleString()+'</td></tr>';
     });
-    h+='</tbody></table></div>';
+    h+='</tbody></table></details>';
   }
+  h+='</div>';
   if(d.top_users&&d.top_users.length){
     const thStyle='text-align:left;padding:4px 8px;font-size:12px;border-bottom:1px solid var(--border)';
     const tdStyle='padding:4px 8px;font-size:12px';
@@ -5972,38 +5968,38 @@ function vtWpUserActHTML(domain,userId){
       const dt=new Date(e.ts*1000).toLocaleString();
       const icon=e.action==='login'?'🔑':e.action==='password_reset'||e.action==='updated'&&e.type==='users'?'🔒':e.action==='created'?'➕':e.action==='deleted'?'🗑️':'✏️';
       const label=vtEsc(e.summary||e.action+' '+e.context);
-      return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">'+icon+' '+label+'</div></div>';
+      const ip=e.ip?vtEsc(e.ip)+vtGeoSpan(e.ip)+vtTrustBadge(e.ip):'<span class="hint">IP not recorded</span>';
+      return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">'+icon+' '+label+'</div><div class="vt-act-ip">'+ip+'</div></div>';
     }).join('');
   }
   {
-    // Session IPs remain visible alongside the audit plugin's entries.
-    h+='<div style="font-weight:600;margin-bottom:4px">Login sessions <span class="hint" style="font-weight:400">(WordPress session tokens — top 10 IPs)</span></div>';
-    if(!d.logins||!d.logins.length){
-      h+='<div class="hint" style="padding:3px 0">No active sessions recorded.</div>';
-    } else {
-      // Group by IP, sort by frequency descending, top 10
+    const history=d.login_history||[], entries=history.length?history:(d.logins||[]);
+    h+='<div style="font-weight:600;margin:8px 0 4px">'+(history.length?'Recorded login history':'Saved WordPress sessions')+'</div>';
+    if(!entries.length){
+      h+='<div class="hint" style="padding:3px 0">No saved sessions or recorded login events found. '
+        +'WordPress removes session tokens after logout or session cleanup; this does not mean the account has never logged in.</div>';
+      if(d.stream_status==='missing') h+='<div class="hint">No Stream audit log is available for this site. Past logins cannot be reconstructed from session tokens.</div>';
+      if(d.stream_status==='unavailable') h+='<div class="hint">The Stream audit log could not be read.</div>';
+    }else{
       const ipMap={};
-      d.logins.forEach(l=>{
+      entries.forEach(l=>{
         const k=l.ip||'—';
         if(!ipMap[k]) ipMap[k]={ip:l.ip||'',count:0,last:0};
         ipMap[k].count++;
         if(l.ts>ipMap[k].last) ipMap[k].last=l.ts;
       });
-      const topIps=Object.values(ipMap).sort((a,b)=>b.count-a.count).slice(0,10);
+      const topIps=Object.values(ipMap).sort((a,b)=>b.last-a.last).slice(0,10);
       const thS='text-align:left;padding:4px 8px;font-size:12px;border-bottom:1px solid var(--border)';
       const tdS='padding:4px 8px;font-size:12px';
       h+='<table style="margin-top:4px;width:100%;border-collapse:collapse">'
-        +'<thead><tr><th style="'+thS+'">IP address</th>'
-        +'<th style="'+thS+'">Last login</th>'
-        +'<th style="'+thS+';text-align:right">Sessions</th></tr></thead><tbody>';
+        +'<thead><tr><th style="'+thS+'">IP address</th><th style="'+thS+'">Last recorded login</th>'
+        +'<th style="'+thS+';text-align:right">'+(history.length?'Logins':'Sessions')+'</th></tr></thead><tbody>';
       topIps.forEach(({ip,count,last})=>{
         const dt=last?new Date(last*1000).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
-        h+='<tr><td style="'+tdS+'">'+(ip?vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip):'<span class="hint">unknown</span>')+'</td>'
-          +'<td style="'+tdS+';color:var(--muted)">'+vtEsc(dt)+'</td>'
-          +'<td style="'+tdS+';text-align:right">'+count+'</td></tr>';
+        h+='<tr><td style="'+tdS+'">'+(ip?vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip):'<span class="hint">IP not recorded</span>')+'</td>'
+          +'<td style="'+tdS+';color:var(--muted)">'+vtEsc(dt)+'</td><td style="'+tdS+';text-align:right">'+count+'</td></tr>';
       });
-      h+='</tbody></table>';
-      h+='<div class="hint" style="margin-top:4px">'+d.logins.length+' active session'+(d.logins.length===1?'':'s')+' total · grouped by IP · most frequent first</div>';
+      h+='</tbody></table><div class="hint" style="margin-top:4px">'+(history.length?'Up to 50 recorded Stream login events; newest IPs first.':'Retained session tokens only, not a permanent login history. Logout and session cleanup can remove these records.')+'</div>';
     }
   }
 
@@ -6013,7 +6009,7 @@ function vtWpUserActHTML(domain,userId){
     h+=d.posts.map(p=>{
       const isEdited=p.created!==p.modified;
       const dt=p.modified.substring(0,16).replace('T',' ');
-      return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">'+(isEdited?'✏️ Edited':'📝 Created')+' <strong>'+vtEsc(p.title||'(no title)')+'</strong> <span class="hint">'+vtEsc(p.type)+' · '+vtEsc(p.status)+'</span></div></div>';
+      return '<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(dt)+'</div><div class="vt-sh-text">'+(isEdited?'✏️ Edited':'📝 Created')+' <strong>'+vtEsc(p.title||'(no title)')+'</strong> <span class="hint">'+vtEsc(p.type)+' · '+vtEsc(p.status)+'</span></div><div class="vt-act-ip hint">IP not recorded</div></div>';
     }).join('');
   } else if(!d.stream||!d.stream.length){
     h+='<div class="hint" style="margin-top:6px">No post or page activity found for this user.</div>';

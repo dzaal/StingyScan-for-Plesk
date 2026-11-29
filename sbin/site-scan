@@ -548,6 +548,7 @@ if ($mode === 'logsec') {
     // Username query-param pattern — catches scripts that PUT the username in the URL
     $userRe  = '/[?&](?:log|username|user_login|user|email|j_username)=([^&\s"<>]{1,64})/i';
     $failed401 = 0; $loginAttempts = 0; $successLogins = 0; $totalRequests = 0;
+    $loginIps = []; // Distinct IPs on login POST requests, including redirects.
     $visitorIps = []; // Distinct IPs with a successful GET request in the past 24 hours (visitor estimate).
     $ipCounts = []; // IP → failed-attempt count
     $userCounts = []; // username → attempt count
@@ -576,14 +577,16 @@ if ($mode === 'logsec') {
             $totalRequests++;
             if ($status >= 200 && $status < 400 && preg_match('/^GET /i', $req)) $visitorIps[$ip] = true;
             if ($isComment) $comment24h++;
+            $isLogin = (bool)preg_match($loginRe, $req);
+            if ($isLogin || $status === 401) $loginIps[$ip] = true;
             if ($status === 401) {
                 $failed401++;
                 $ipCounts[$ip] = ($ipCounts[$ip] ?? 0) + 1;
                 if ($authUser !== '-') $addUser($authUser); // HTTP Basic Auth: username is in the log
                 continue;
             }
-            if (!preg_match($loginRe, $req)) continue;
-            if ($status === 301 || $status === 302 || $status === 303) { $successLogins++; continue; }
+            if (!$isLogin) continue;
+            if (in_array($status, [301, 302, 303, 307, 308], true)) { $successLogins++; continue; }
             $loginAttempts++;
             $ipCounts[$ip] = ($ipCounts[$ip] ?? 0) + 1;
             // Extract username from URL query string (some brute-force scripts use GET params)
@@ -602,7 +605,9 @@ if ($mode === 'logsec') {
     arsort($userCounts);
     $topUsers = array_map(fn($u) => ['user' => $u, 'count' => $userCounts[$u]], array_slice(array_keys($userCounts), 0, 10));
     out(['failed_logins' => $totalFailed, 'failed_401' => $failed401, 'login_attempts' => $loginAttempts,
-         'visitors_24h' => count($visitorIps), 'success_logins' => $successLogins, 'unique_ips' => $uniqueIps, 'total_requests' => $totalRequests,
+         'visitors_24h' => count($visitorIps), 'login_redirects' => $successLogins, 'login_ips' => count($loginIps),
+         'success_logins' => $successLogins, // Legacy field name: redirects are NOT verified logins.
+         'unique_ips' => $uniqueIps, 'total_requests' => $totalRequests,
          'botnet_possible' => $botnet, 'botnet_trigger' => $trigger, 'since' => $since,
          'comment_attempts' => $comment24h, 'comment_total' => $commentAll,
          'top_ips' => $topIps, 'top_users' => $topUsers]);

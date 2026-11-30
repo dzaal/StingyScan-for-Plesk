@@ -79,3 +79,30 @@ grep '<version>' /usr/local/psa/admin/plib/modules/virustotal-extension/meta.xml
 ```
 
 Match the package to the module ID in the panel URL (`/modules/stingyscan/` or `/modules/virustotal-extension/`). If both modules exist, check both versions and which panel page is open before installing again. Reload the extension page after verifying the version on disk. These GitHub commands are for the GitHub distribution path; Catalog installations normally update through Plesk.
+
+## Scanner deep links (Juno preview)
+
+Append these hash routes to the installed module URL, for example `https://juno.digizaal.net:8443/modules/stingyscan/`:
+
+| Route | Opens |
+| --- | --- |
+| `#/dashboard` | All sites on the Dashboard |
+| `#/dashboard/infected` | Infected sites |
+| `#/dashboard/suspicious` | Suspicious sites |
+| `#/dashboard/clean` | Clean sites |
+| `#/dashboard/queued` | Queued sites |
+| `#/site/example.org` | That site's details, with its customer group expanded |
+| `#/statistics` | Statistics |
+| `#/tools` | Tools overview |
+| `#/tools/vendors` | Vendor requests |
+| `#/tools/pwned` | Pwned Admins |
+| `#/tools/adminwatch` | Administrator changes |
+| `#/tools/orphan` | Orphan databases |
+| `#/tools/log` | Scan log |
+| `#/settings` | Settings |
+| `#/settings/file-scanners` | File scanner settings |
+| `#/settings/virustotal` | VirusTotal settings |
+| `#/about` | About |
+| `#/scan-monitor` | Dashboard with Scan Monitor open |
+
+Encode the domain as one URL segment for site links. Main navigation and tool links update the URL, and browser back/forward navigation restores the corresponding view. Deep links use the current account's existing site list and permissions. They navigate the interface; they do not request a manual scan. These changes are currently deployed as a Juno-only preview, without a release or version bump.

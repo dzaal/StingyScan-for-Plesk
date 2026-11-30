@@ -103,12 +103,16 @@ $processed = [];
 // However this run ends, the page must not keep showing a domain as "being checked by the server"
 register_shutdown_function(function () { try { VtManualQueue::setCurrent(null); } catch (\Throwable $e) {} });
 
-foreach (array_slice($pending, 0, $maxDomains) as $i => $domain) {
+$attempted = [];
+for ($i = 0; $i < $maxDomains; $i++) {
+    if ($i > 0) sleep($delay);
+    // Re-read priority and removals before every new domain; never interrupt the active scan.
+    $available = array_values(array_diff(VtManualQueue::takeable(), $attempted, $orphan));
+    if (empty($available)) break;
+    $domain = $available[0];
+    $attempted[] = $domain;
 
     // 1. Request a re-analysis
-    if ($i > 0) sleep($delay);
-    // A page may have picked it up again, or finished it, while this run was busy
-    if (!in_array($domain, VtManualQueue::takeable(), true)) continue;
 
     $owner = VtManualQueue::ownerOf($domain);
     $c = $ctxFor($owner);

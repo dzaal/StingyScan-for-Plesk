@@ -70,6 +70,31 @@ class VtManualQueue
         });
     }
 
+    /** Reorder only domains this caller can manage, preserving all other queue positions. */
+    public static function move(string $domain, string $move, array $allowed): void
+    {
+        self::update(fn(array $q) => self::movePending($q, $domain, $move, $allowed));
+    }
+
+    private static function movePending(array $q, string $domain, string $move, array $allowed): array
+    {
+        if (!in_array($move, ['up', 'down', 'top'], true)) return $q;
+        $current = $q['current']['domain'] ?? null;
+        $movable = array_values(array_filter($q['pending'], fn($d) => $d !== $current && in_array($d, $allowed, true)));
+        $index = array_search($domain, $movable, true);
+        if ($index === false) return $q;
+        $target = $move === 'top' ? 0 : max(0, min(count($movable) - 1, $index + ($move === 'up' ? -1 : 1)));
+        if ($index === $target) return $q;
+        array_splice($movable, $index, 1);
+        array_splice($movable, $target, 0, [$domain]);
+        $i = 0;
+        foreach ($q['pending'] as &$entry) {
+            if ($entry !== $current && in_array($entry, $allowed, true)) $entry = $movable[$i++];
+        }
+        unset($entry);
+        return $q;
+    }
+
     /**
      * Mark domains as processed by cron: removes from pending and records them
      * in a 'completed' list (retained for 2 hours so the UI can confirm it ran).

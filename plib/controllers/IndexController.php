@@ -847,6 +847,19 @@ class IndexController extends pm_Controller_Action
         $this->respond(['ok' => true]);
     }
 
+    /** Change a waiting rescan's priority within the caller's permitted sites. */
+    public function moveRescanAction(): void
+    {
+        if (!$this->getRequest()->isPost()) { $this->respond(['error' => 'POST required']); return; }
+        $domain = $this->sanitize($this->_getParam('domain', ''));
+        $move = (string)$this->_getParam('move', '');
+        if (!$domain || !in_array($move, ['up', 'down', 'top'], true)) { $this->respond(['error' => 'invalid']); return; }
+        if (!$this->mayVtCheck($domain)) { $this->respond(['error' => 'forbidden']); return; }
+        $allowed = array_values(array_filter(VtManualQueue::pending(), fn($d) => $this->mayVtCheck($d)));
+        VtManualQueue::move($domain, $move, $allowed);
+        $this->respond(['ok' => true]);
+    }
+
     /** Remove a domain from the queue (browser completed it before cron could). */
     public function dequeueRescanAction(): void
     {

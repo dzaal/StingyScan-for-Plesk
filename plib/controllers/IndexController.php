@@ -412,7 +412,7 @@ class IndexController extends pm_Controller_Action
         // Once: the first detections from before the history existed, found in the scan logs
         $marker = VtDataDir::path('vt_sitelog_backfilled');
         if (!file_exists($marker) && @touch($marker)) VtSiteLog::backfillFromLogs();
-        $this->respond(['domain' => $domain, 'history' => VtSiteLog::history($domain)]);
+        $this->respond(['domain' => $domain, 'history' => self::withoutSwitchedOffAv(VtSiteLog::history($domain))]);
     }
 
     // ── File scanners (ClamAV, maldet, …), on demand ───────────
@@ -2386,7 +2386,7 @@ class IndexController extends pm_Controller_Action
         $marker = VtDataDir::path('vt_events_backfilled');
         if (!file_exists($marker) && @touch($marker)) VtEvents::backfillFromLogs();
         VtAvastStore::recordCachedObservations();
-        $recent = VtSiteLog::recentChanges();
+        $recent = self::withoutSwitchedOffAv(VtSiteLog::recentChanges());
         if ($this->role() === 'admin') { // the whole server, including sites that have left the list
             $this->respond(['events' => array_slice($recent, 0, 2000)]);
             return;
@@ -2400,6 +2400,16 @@ class IndexController extends pm_Controller_Action
             fn($e) => isset($allowed[$e['domain'] ?? ''])
         ));
         $this->respond(['events' => array_slice($events, 0, 2000)]);
+    }
+
+    /**
+     * AVG / Avast classification entries only for the product that is switched on (Settings → AVG or Avast):
+     * a switched-off product no longer shows in Statistics or a site's history. Its records are kept, not deleted.
+     */
+    private static function withoutSwitchedOffAv(array $entries): array
+    {
+        $on = array_flip(array_map(fn($p) => VtAvast::PRODUCTS[$p] ?? '', VtAvastStore::products()));
+        return array_values(array_filter($entries, fn($e) => ($e['type'] ?? '') !== 'av' || isset($on[(string)($e['product'] ?? '')])));
     }
 
     /** VirusTotal checks: only the user's own sites, never the hostname of an orphan database */

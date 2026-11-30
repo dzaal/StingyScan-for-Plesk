@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.41 — 2026-11-30
+- AVG or Avast switched off in Settings no longer shows up anywhere: its classification changes are left out of Statistics → Recent status changes and of a site's history (as were its badges, vendor requests and API usage already). The records are kept, so switching it on again brings them back.
+
 ## 2.24.40 — 2026-11-30
 - Settings: **AVG or Avast** instead of both: choose AVG Web Shield, Avast Web Shield or off. A note explains why: AVG and Avast are the same engine (Gen Digital, one URL reputation database; same verdict and the same detection ID for every site checked by both), so checking both only doubled the requests, and a review request to either clears both. An installation that had both switched on keeps AVG.
 

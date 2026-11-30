@@ -253,6 +253,16 @@ th.vt-sortable{cursor:pointer;user-select:none}th.vt-sortable:hover{color:var(--
 .vt-vnd-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
 .vt-vnd-head{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--gray-bg);border-bottom:1px solid var(--border);flex-wrap:wrap;row-gap:6px}
 .vt-vnd-name{font-weight:700;font-size:15px;color:var(--heading)}
+.vt-vnd-head{cursor:pointer;user-select:none}
+.vt-vnd-tog{border:none;background:none;cursor:pointer;font-size:18px;line-height:1;width:20px;padding:0;color:var(--muted);transform:rotate(90deg);transition:transform .15s}
+.vt-vnd-tog:hover{color:var(--heading)}
+.vt-vnd-group.collapsed .vt-vnd-tog{transform:none}
+.vt-vnd-group.collapsed>:not(.vt-vnd-head){display:none}
+.vt-vnd-group.collapsed>.vt-vnd-head{border-bottom:none;flex-wrap:nowrap;overflow:hidden}
+.vt-vnd-group.collapsed .vt-vnd-name,.vt-vnd-group.collapsed .vt-vnd-prog{white-space:nowrap}
+.vt-vnd-shutonly{display:none}
+.vt-vnd-group.collapsed .vt-vnd-shutonly{display:inline-block}
+.vt-vnd-all{padding:3px 10px;font-size:12px}
 /* The sites under a vendor are indented, so the vendor name stands out */
 .vt-vnd-group>.vt-why-tbl,.vt-vnd-group>.vt-vnd-tip,.vt-vnd-group>.vt-vnd-how{margin-left:28px;width:calc(100% - 28px)}
 .vt-vnd-how{font-size:12.5px;line-height:1.5;padding:8px 14px 8px 0;border-bottom:1px solid var(--border);box-sizing:border-box}
@@ -1340,7 +1350,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
         </h3>
         <div class="hint" style="margin-bottom:12px">Every security vendor that flags one or more of your sites. Click a site name to open its detail panel.
           Use <strong>Copy URLs</strong> to copy all flagged site addresses to the clipboard at once — handy for vendors whose form accepts multiple URLs (like <a href="https://threatcenter.crdf.fr/false_positive.html" target="_blank" rel="noopener">CRDF / Fortinet ↗</a>).</div>
-        <div class="vt-tool-find"><input type="search" id="vt-vnd-q" placeholder="Search vendor or domain&hellip;" oninput="vtVendorsRender()" aria-label="Search vendors and domains"><span class="hint" id="vt-vnd-shown"></span></div>
+        <div class="vt-tool-find"><input type="search" id="vt-vnd-q" placeholder="Search vendor or domain&hellip;" oninput="vtVendorsRender()" aria-label="Search vendors and domains"><span class="hint" id="vt-vnd-shown"></span><span class="vt-spacer"></span><button type="button" class="vt-btn ghost vt-vnd-all" onclick="vtVndAll(true)"><?= VtI18n::htmlText('Collapse all', $vtLanguage) ?></button><button type="button" class="vt-btn ghost vt-vnd-all" onclick="vtVndAll(false)"><?= VtI18n::htmlText('Expand all', $vtLanguage) ?></button></div>
         <div id="vt-vnd-box"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
       </div>
     </div>
@@ -2219,11 +2229,15 @@ function vtVendorsRender(){
     nV++; nS+=sites.length;
     const k=vtFpKey(vendor), tip=k&&VENDORS[k].advice?VENDORS[k].advice:'';
     vndCopyLists[vendor]=sites.map(s=>s.domain); // the shown sites (search applied): copied one per line
-    h+='<div class="vt-vnd-group">';
-    // Header row
-    h+='<div class="vt-vnd-head">'
+    const shut=vndCollapsed.has(vendor);
+    const asked=sites.filter(x=>reviews[x.domain]?.[vendor]).length, done=sites.filter(x=>reviews[x.domain]?.[vendor]?.confirmed_at).length;
+    h+='<div class="vt-vnd-group'+(shut?' collapsed':'')+'" data-vendor="'+vtEsc(vendor)+'">';
+    // Header row: also the whole section when it is collapsed (click it, or the arrow, to open or close)
+    h+='<div class="vt-vnd-head" onclick="vtVndToggle(event,this)">'
+      +'<button type="button" class="vt-vnd-tog" aria-expanded="'+(!shut)+'" title="'+vtEsc(vtI18n.text(shut?'Expand':'Collapse'))+'">›</button>'
       +'<span class="vt-vnd-name">'+vtEsc(vendor)+'</span>'
       +'<span class="vt-vnd-cnt">'+sites.length+' site'+(sites.length===1?'':'s')+'</span>'
+      +'<span class="vt-vnd-prog vt-vnd-shutonly">'+asked+' of '+sites.length+' requested'+(done?' · '+done+' delisting confirmed':'')+'</span>'
       +'<div class="vt-vnd-actions">'
       +'<button class="vt-vnd-copy" data-vendor="'+vtEsc(vendor)+'" onclick="vtVndCopy(this)" title="Copy the domain names, one per line">Copy '+(sites.length>1?sites.length+' domain names':'domain name')+'</button>'
       +'</div></div>';
@@ -2247,6 +2261,25 @@ function vtVendorsRender(){
   if(shownEl) shownEl.textContent=words.length?nV+' vendor'+(nV===1?'':'s')+', '+nS+' site'+(nS===1?'':'s')+' match':'';
   box.innerHTML=nV?h:'<p class="hint">No vendor or site matches \u201c'+vtEsc(words.join(' '))+'\u201d.</p>';
 }
+// Collapsed vendor sections (one line each), remembered in this browser
+const vndCollapsed=new Set((()=>{try{return JSON.parse(localStorage.getItem('vt_vnd_collapsed')||'[]');}catch(e){return [];}})());
+function vtVndSave(){ try{localStorage.setItem('vt_vnd_collapsed',JSON.stringify([...vndCollapsed]));}catch(e){} }
+window.vtVndToggle=function(ev,head){
+  if(ev&&ev.target.closest('button:not(.vt-vnd-tog),a,input')) return; // the copy button and links keep their own action
+  const g=head.closest('.vt-vnd-group'), v=g.dataset.vendor, shut=!g.classList.contains('collapsed');
+  g.classList.toggle('collapsed',shut);
+  if(shut) vndCollapsed.add(v); else vndCollapsed.delete(v);
+  const t=g.querySelector('.vt-vnd-tog'); t.setAttribute('aria-expanded',String(!shut)); t.title=vtI18n.text(shut?'Expand':'Collapse');
+  vtVndSave();
+};
+window.vtVndAll=function(shut){
+  document.querySelectorAll('#vt-vnd-box .vt-vnd-group').forEach(g=>{
+    g.classList.toggle('collapsed',shut);
+    if(shut) vndCollapsed.add(g.dataset.vendor); else vndCollapsed.delete(g.dataset.vendor);
+    const t=g.querySelector('.vt-vnd-tog'); t.setAttribute('aria-expanded',String(!shut)); t.title=vtI18n.text(shut?'Expand':'Collapse');
+  });
+  vtVndSave();
+};
 function vtVndHowTo(vendor,sites,tip){
   const v=vtVendorOf(vendor), c=v?.form||'', mail=v?.method==='email', n=sites.length;
   const asked=sites.filter(x=>reviews[x.domain]?.[vendor]).length, done=sites.filter(x=>reviews[x.domain]?.[vendor]?.confirmed_at).length;

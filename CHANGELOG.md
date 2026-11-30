@@ -3,6 +3,13 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.38 — 2026-11-30
+- Tools → Vendor requests: every vendor section can be collapsed to one line (click its header or the arrow): the vendor, its number of sites, how many reviews were requested and the copy button. **Collapse all** and **Expand all** next to the search; collapsed vendors are remembered in this browser.
+- Dashboard: larger, wrapping badges and clockwise ring animations; translated VirusTotal explanations and new status button styling.
+- Scan Monitor: countdowns per queued site, priority controls, immediate removal, highlights on hover and move, and a header you can drag (its position is remembered).
+- Statistics: semantic colours in the health chart, demo backfill marked as such, a thicker rolling average and clearer line labels; a filter for newly added sites in recent changes.
+- Links straight to a view: `#/dashboard/infected`, `#/site/example.org`, `#/tools/pwned`, `#/settings/virustotal`, `#/scan-monitor` and more (see WORKFLOW.md); browser back and forward follow them. The Plesk home gadget links to them.
+
 ## 2.24.37 — 2026-11-29
 - Stack Email activity directly beneath Access log in one right-hand column, keeping both together when the security overview wraps on smaller screens.
 

@@ -386,5 +386,9 @@
   "↓ New infected": "↓ Nouvelles infections",
   "Hide newly added sites": "Masquer les sites nouvellement ajoutés",
   "No status changes remain after hiding newly added sites.": "Aucun changement de statut ne reste après le masquage des nouveaux sites.",
-  "Show all {count}": "Afficher les {count}"
+  "Show all {count}": "Afficher les {count}",
+  "Collapse all": "Tout réduire",
+  "Expand all": "Tout développer",
+  "Collapse": "Réduire",
+  "Expand": "Développer"
 }

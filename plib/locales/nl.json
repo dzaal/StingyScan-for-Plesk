@@ -386,5 +386,9 @@
   "↓ New infected": "↓ Nieuw besmet",
   "Hide newly added sites": "Nieuw toegevoegde sites verbergen",
   "No status changes remain after hiding newly added sites.": "Er zijn geen statuswijzigingen na het verbergen van nieuw toegevoegde sites.",
-  "Show all {count}": "Alle {count} tonen"
+  "Show all {count}": "Alle {count} tonen",
+  "Collapse all": "Alles inklappen",
+  "Expand all": "Alles uitklappen",
+  "Collapse": "Inklappen",
+  "Expand": "Uitklappen"
 }

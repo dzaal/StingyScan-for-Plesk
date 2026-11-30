@@ -386,5 +386,9 @@
   "↓ New infected": "↓ Neu infiziert",
   "Hide newly added sites": "Neu hinzugefügte Websites ausblenden",
   "No status changes remain after hiding newly added sites.": "Nach dem Ausblenden neu hinzugefügter Websites bleiben keine Statusänderungen übrig.",
-  "Show all {count}": "Alle {count} anzeigen"
+  "Show all {count}": "Alle {count} anzeigen",
+  "Collapse all": "Alle einklappen",
+  "Expand all": "Alle ausklappen",
+  "Collapse": "Einklappen",
+  "Expand": "Ausklappen"
 }

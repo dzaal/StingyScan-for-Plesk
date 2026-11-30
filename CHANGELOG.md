@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.39 — 2026-11-30
+- Dashboard: the category buttons (All, Infected, Suspicious, Clean, Queued …) that are not the active filter are 60% transparent, so the active one stands out; hovering makes them clearer.
+
 ## 2.24.38 — 2026-11-30
 - Tools → Vendor requests: every vendor section can be collapsed to one line (click its header or the arrow): the vendor, its number of sites, how many reviews were requested and the copy button. **Collapse all** and **Expand all** next to the search; collapsed vendors are remembered in this browser.
 - Dashboard: larger, wrapping badges and clockwise ring animations; translated VirusTotal explanations and new status button styling.

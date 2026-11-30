@@ -116,6 +116,9 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 #vtpanel-dashboard .vt-fgroup .vt-fbtn .vt-dot{background:#fff;box-shadow:none;animation:none;opacity:.85}
 #vtpanel-dashboard .vt-fgroup .vt-fcaret{border-left-color:rgba(255,255,255,.35)}
 #vtpanel-dashboard .vt-fgroup :is(.vt-fbtn,.vt-fcaret):hover{filter:brightness(.93)}
+/* Category buttons that are not the active filter: 60% transparent (the button and its menu arrow); clearer on hover */
+#vtpanel-dashboard .vt-fgroup:not(:has(.vt-fbtn.active)) :is(.vt-fbtn,.vt-fcaret){opacity:.4;transition:opacity .15s}
+#vtpanel-dashboard .vt-fgroup:not(:has(.vt-fbtn.active)):hover :is(.vt-fbtn,.vt-fcaret){opacity:.75}
 #vt-wrap .vt-queue-add{background-color:#eff6ff!important;background-image:linear-gradient(#93c5fd,#93c5fd)!important;background-repeat:no-repeat!important;background-position:left center!important;background-size:var(--queue-fill,0%) 100%;color:#172554!important;opacity:1;transition:background-size .18s linear;cursor:wait}
 #vt-wrap .vt-queue-add.animating{animation:vtQueueAdding 1.2s ease-out both;animation-delay:var(--queue-delay,0ms)}
 @keyframes vtQueueAdding{from{background-size:0% 100%}to{background-size:85% 100%}}

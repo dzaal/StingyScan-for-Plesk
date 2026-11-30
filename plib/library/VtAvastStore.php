@@ -20,7 +20,11 @@ class VtAvastStore
         $s = new VtSettings('admin');
         $list = $s->get('avast_products');
         if (!is_array($list)) $list = (int)$s->get('avast_product', 0) ? [(int)$s->get('avast_product', 0)] : []; // before 1.29.0
-        return array_values(array_filter(array_map('intval', $list), fn($p) => isset(VtAvast::PRODUCTS[$p])));
+        $list = array_values(array_filter(array_map('intval', $list), fn($p) => isset(VtAvast::PRODUCTS[$p])));
+        // AVG and Avast use the same reputation engine (same verdicts and detection IDs): one of them is enough.
+        // An older setting with both keeps AVG.
+        if (count($list) > 1) $list = in_array(147, $list, true) ? [147] : [$list[0]];
+        return $list;
     }
 
     /** [domain => [product => result]] for these sites */

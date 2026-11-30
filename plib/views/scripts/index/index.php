@@ -871,6 +871,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-qs-sw.used{background:#f59e0b}
 /* AVG / Avast: one below the other */
 .vt-provider-list{display:flex;flex-direction:column;margin-top:14px}
+.vt-av-off{margin-top:12px;padding:0 16px}
 .vt-provider-list .vt-provider{grid-template-columns:1fr auto auto}
 .vt-av-title{display:flex;flex-direction:column;gap:2px}
 .vt-av-title small{font-weight:400;color:var(--muted);font-size:12px}
@@ -1472,23 +1473,25 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       </div>
     </div>
 
-    <div class="vt-card vt-settings-experimental" id="vt-av-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="AVG &amp; Avast">
+    <div class="vt-card vt-settings-experimental" id="vt-av-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="AVG or Avast">
       <div class="vt-settings-title"><h3><?= VtI18n::htmlText('AVG and Avast reputation checks', $vtLanguage) ?></h3><span class="vt-experimental-tag"><?= VtI18n::htmlText('Experimental', $vtLanguage) ?></span></div>
-      <p class="hint">Optional direct checks with AVG and Avast. Checks run when opening site details and after a rescan. Off by default.</p>
+      <p class="hint">Optional direct check with AVG <em>or</em> Avast. Checks run when opening site details and after a rescan. Off by default.</p>
+      <div class="vt-why-note vt-av-same" style="margin-top:6px"><strong><?= VtI18n::htmlText('AVG and Avast are the same engine.', $vtLanguage) ?></strong> <?= VtI18n::htmlText('Both belong to Gen Digital and use one URL reputation database: they give the same verdict and the same detection ID for a site. Choose one; a review request to either clears both.', $vtLanguage) ?></div>
       <div class="vt-why-note" style="margin-top:6px"><strong>Experimental, undocumented endpoints.</strong> AVG and Avast do not offer a public API for these checks: Stingy Scanner asks the same reputation service their browser protection uses. That service is not documented or supported by Gen Digital, so it may change, give different answers, limit requests or stop working at any time, without notice. Use the results as a hint, not as proof; VirusTotal (which also includes AVG and Avast) stays the main source.</div>
       <div class="vt-provider-list">
         <div class="vt-provider vt-svc avg">
-          <label class="vt-radio"><input type="checkbox" name="vt-av" value="147"><span class="vt-av-title"><strong><img class="vt-brand-ico lg" src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'images/brands/avg.png') ?>" alt="" width="32" height="32">AVG Web Shield</strong><small>URL reputation of AVG AntiVirus and the AVG Online Security browser extension</small></span></label>
+          <label class="vt-radio"><input type="radio" name="vt-av" value="147"><span class="vt-av-title"><strong><img class="vt-brand-ico lg" src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'images/brands/avg.png') ?>" alt="" width="32" height="32">AVG Web Shield</strong><small>URL reputation of AVG AntiVirus and the AVG Online Security browser extension</small></span></label>
           <span class="vt-av-calls"><strong id="vt-av-calls-147">0</strong><?= VtI18n::htmlText('calls today', $vtLanguage) ?></span>
           <label class="vt-rate" for="vt-rate-avg"><input type="number" id="vt-rate-avg" min="1" max="5" step="1" value="2" data-check-rate="avg" aria-label="AVG requests per minute"><?= VtI18n::htmlText(' / minute', $vtLanguage) ?></label>
           <span class="hint">The verdict an AVG user gets when opening the site, asked directly from AVG's reputation service. Adds no VirusTotal API usage.</span>
         </div>
         <div class="vt-provider vt-svc avast">
-          <label class="vt-radio"><input type="checkbox" name="vt-av" value="146"><span class="vt-av-title"><strong><img class="vt-brand-ico lg" src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'images/brands/avast.png') ?>" alt="" width="32" height="32">Avast Web Shield</strong><small>URL reputation of Avast Antivirus and the Avast Online Security &amp; Privacy browser extension</small></span></label>
+          <label class="vt-radio"><input type="radio" name="vt-av" value="146"><span class="vt-av-title"><strong><img class="vt-brand-ico lg" src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'images/brands/avast.png') ?>" alt="" width="32" height="32">Avast Web Shield</strong><small>URL reputation of Avast Antivirus and the Avast Online Security &amp; Privacy browser extension</small></span></label>
           <span class="vt-av-calls"><strong id="vt-av-calls-146">0</strong><?= VtI18n::htmlText('calls today', $vtLanguage) ?></span>
           <label class="vt-rate" for="vt-rate-avast"><input type="number" id="vt-rate-avast" min="1" max="5" step="1" value="2" data-check-rate="avast" aria-label="Avast requests per minute"><?= VtI18n::htmlText(' / minute', $vtLanguage) ?></label>
-          <span class="hint">The verdict an Avast user gets when opening the site, asked directly from Avast's reputation service. Can be switched on separately from AVG.</span>
+          <span class="hint">The verdict an Avast user gets when opening the site, asked directly from Avast's reputation service. Gives the same results as AVG.</span>
         </div>
+        <label class="vt-radio vt-av-off"><input type="radio" name="vt-av" value="0"> <span><strong><?= VtI18n::htmlText('Off', $vtLanguage) ?></strong> <span class="hint"><?= VtI18n::htmlText('no AVG or Avast check', $vtLanguage) ?></span></span></label>
       </div>
       <div class="vt-save-row">
         <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
@@ -4613,7 +4616,7 @@ function loadSettingsForm(cfg){
   if(cfg.infected_ttl_days) document.getElementById('vt-s-inf-ttl').value  =cfg.infected_ttl_days;
   checkRates=cfg.check_rates||{};
   vtRenderScanners(cfg.scanners||[],scIsAdmin);
-  document.querySelectorAll('input[name=vt-av]').forEach(r=>r.checked=(cfg.avast_products||[]).includes(+r.value));
+  { const av=+((cfg.avast_products||[])[0]||0); document.querySelectorAll('input[name=vt-av]').forEach(r=>r.checked=(+r.value===av)); } // one of AVG / Avast, or off
   for(const id of [146,147]) vtSet('vt-av-calls-'+id,(cfg.avast_calls||{})[id]??0);
   // Green check when a key is accepted and in use, red cross with the reason when not
   const ks=(id,cls,text,title)=>{const e=document.getElementById(id); if(!e) return; e.className='vt-key-state'+(cls?' '+cls:''); e.textContent=text; e.title=title||'';};
@@ -4913,7 +4916,7 @@ window.vtSaveSettings=async function(){
     payload.gsb_enabled=document.getElementById('vt-gsb-on').checked?'true':'false';
     const gk=document.getElementById('vt-gsb-key').value.trim(); if(gk) payload.gsb_api_key=gk;
   }
-  if(document.getElementById('vt-av-card').style.display!=='none') payload.avast_products=[...document.querySelectorAll('input[name=vt-av]:checked')].map(c=>c.value).join(',')||'0';
+  if(document.getElementById('vt-av-card').style.display!=='none') payload.avast_products=document.querySelector('input[name=vt-av]:checked')?.value||'0';
 
   const body=new URLSearchParams(payload);
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';

@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.40 — 2026-11-30
+- Settings: **AVG or Avast** instead of both: choose AVG Web Shield, Avast Web Shield or off. A note explains why: AVG and Avast are the same engine (Gen Digital, one URL reputation database; same verdict and the same detection ID for every site checked by both), so checking both only doubled the requests, and a review request to either clears both. An installation that had both switched on keeps AVG.
+
 ## 2.24.39 — 2026-11-30
 - Dashboard: the category buttons (All, Infected, Suspicious, Clean, Queued …) that are not the active filter are 60% transparent, so the active one stands out; hovering makes them clearer.
 

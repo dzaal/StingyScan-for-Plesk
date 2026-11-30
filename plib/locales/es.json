@@ -390,5 +390,8 @@
   "Collapse all": "Contraer todo",
   "Expand all": "Expandir todo",
   "Collapse": "Contraer",
-  "Expand": "Expandir"
+  "Expand": "Expandir",
+  "AVG and Avast are the same engine.": "AVG y Avast son el mismo motor.",
+  "Both belong to Gen Digital and use one URL reputation database: they give the same verdict and the same detection ID for a site. Choose one; a review request to either clears both.": "Ambos pertenecen a Gen Digital y usan una única base de datos de reputación de URL: dan el mismo veredicto y el mismo ID de detección para un sitio. Elija uno; una solicitud de revisión a cualquiera de ellos sirve para ambos.",
+  "no AVG or Avast check": "sin comprobación de AVG ni Avast"
 }

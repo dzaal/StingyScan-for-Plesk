@@ -1177,7 +1177,7 @@ class IndexController extends pm_Controller_Action
         // Avast / AVG classification: one server-wide setting of the administrator
         if (isset($input['avast_products']) && $this->role() === 'admin') {
             $ps = array_values(array_unique(array_filter(array_map('intval', explode(',', (string)$input['avast_products'])), fn($p) => isset(VtAvast::PRODUCTS[$p]))));
-            sort($ps);
+            $ps = array_slice($ps, 0, 1); // AVG or Avast: the same engine, so only one of them is checked
             if ($this->settings->getUserId() === 'admin') $save['avast_products'] = $ps; // same file: saved below
             else (new VtSettings('admin'))->set('avast_products', $ps);
         }

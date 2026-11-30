@@ -300,7 +300,7 @@ The **Settings** tab starts with an **index**: one column per group, with a link
   - A slider with a thin black line: left of it is the **background scan**, right of it is **reserved for manual scans (%)**. Each part is coloured and shows in orange how much of it was used today.
   - How long clean and infected results are cached.
 - **Google Safe Browsing** (administrator): on/off, API key with green check, calls today, requests per minute, and how to get a key with direct links to the Google Cloud Console. See [Google Safe Browsing](#google-safe-browsing-optional).
-- **AVG & Avast – Experimental** (administrator): **AVG Web Shield** and **Avast Web Shield**, each with its own switch, calls today and requests per minute. See [AVG / Avast Web Shield](#avg--avast-web-shield-optional-experimental).
+- **AVG or Avast – Experimental** (administrator): **AVG Web Shield**, **Avast Web Shield** or off, with calls today and requests per minute. AVG and Avast are the same engine, so only one of them is checked. See [AVG / Avast Web Shield](#avg--avast-web-shield-optional-experimental).
 - **Review requests**: who signs a review request to a vendor (name, company, e-mail address), used on the forms that allow it and in the ready-made texts. See [Tools → Vendor requests](#tools--vendor-requests).
 
 **Sites**
@@ -513,7 +513,7 @@ Results are kept in `vt_gsb.json`, calls per day in `vt_gsb_state.json`.
 
 ## AVG / Avast Web Shield (optional, experimental)
 
-VirusTotal's list does not always show what AVG and Avast think of a site, while many visitors use those products. In **Settings → External reputation checks** the administrator can switch on **AVG Web Shield** (product 147), **Avast Web Shield** (product 146) or both. It asks the URL reputation service those products use themselves (their antivirus Web Shield and browser extensions) how they classify each site, for example `URL:Botnet`. Only that service is asked; the sites themselves are not visited.
+VirusTotal's list does not always show what AVG and Avast think of a site, while many visitors use those products. In **Settings → External reputation checks** the administrator can switch on **AVG Web Shield** (product 147) or **Avast Web Shield** (product 146). Not both: they are the same engine. Both belong to Gen Digital and use one URL reputation database; on a test server every site checked by both got the same verdict and the same detection ID (for example `URL:Botnet`, `URF9C02CF8BEEAC615-0200`), so checking both only doubles the requests. A review request to either one clears the site for both. An older setting with both switched on keeps AVG. It asks the URL reputation service those products use themselves (their antivirus Web Shield and browser extensions) how they classify each site, for example `URL:Botnet`. Only that service is asked; the sites themselves are not visited.
 
 > **Experimental, undocumented endpoints.** There is no public API for this: the service is not documented or supported by Gen Digital, and the format was worked out by hand. It may change, limit requests or stop working at any time, without notice. Settings says so above the switches. Off by default; when it fails, the result shows *Check failed* and nothing else is affected. VirusTotal, which also includes AVG and Avast, stays the main source.
 

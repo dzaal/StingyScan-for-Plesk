@@ -390,5 +390,8 @@
   "Collapse all": "Alles inklappen",
   "Expand all": "Alles uitklappen",
   "Collapse": "Inklappen",
-  "Expand": "Uitklappen"
+  "Expand": "Uitklappen",
+  "AVG and Avast are the same engine.": "AVG en Avast zijn dezelfde engine.",
+  "Both belong to Gen Digital and use one URL reputation database: they give the same verdict and the same detection ID for a site. Choose one; a review request to either clears both.": "Beide zijn van Gen Digital en gebruiken één database voor de reputatie van URL's: ze geven voor een site hetzelfde oordeel en dezelfde detectie-ID. Kies er één; een herbeoordelingsverzoek bij een van beide geldt voor allebei.",
+  "no AVG or Avast check": "geen controle door AVG of Avast"
 }

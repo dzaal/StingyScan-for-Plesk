@@ -2075,6 +2075,7 @@ class IndexController extends pm_Controller_Action
         $newPass = $act === 'reset' ? (string)($o['new_password'] ?? '') : null;
 
         $this->appendLog('[wp-users] ' . $act . ' user ' . $user['login'] . ' (ID ' . $userId . ') on ' . $domain);
+        if ($act === 'delete') VtPwned::forgetAccount($domain, $userId, $wpPath); // Pwned admins: gone at once
         $remaining = self::fetchWpAdmins($domain);
         if ($act === 'delete' && !empty($remaining['error'])) {
             $this->respond(['error' => 'The command completed, but the remaining administrators could not be checked. Reload the account list.']); return;

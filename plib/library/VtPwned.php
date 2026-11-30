@@ -320,6 +320,23 @@ class VtPwned
         return $list;
     }
 
+    /** A WordPress account was deleted: take it out of the cached list now, not after the next read of all sites */
+    public static function forgetAccount(string $host, int $id, string $path): void
+    {
+        $file = VtDataDir::path('vt_wp_admins.json');
+        $c    = json_decode((string)@file_get_contents($file), true);
+        if (!is_array($c) || !isset($c['sites'])) return;
+        $n = 0;
+        foreach ([$host, 'www.' . $host] as $h) {
+            if (!isset($c['sites'][$h])) continue;
+            $keep = array_values(array_filter($c['sites'][$h], fn($a) => !(($a['type'] ?? 'wordpress') === 'wordpress'
+                && (int)($a['id'] ?? 0) === $id && (string)($a['path'] ?? '') === $path)));
+            $n += count($c['sites'][$h]) - count($keep);
+            if ($keep) $c['sites'][$h] = $keep; else unset($c['sites'][$h]);
+        }
+        if ($n) @file_put_contents($file, json_encode($c)); // the time stamp stays: the next full read comes as planned
+    }
+
     /** Administrators of every hosted WordPress site: [host => [{login, email, registered}]] (cached) */
     public static function accounts(bool $fresh = false): array
     {

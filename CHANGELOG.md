@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.61 — 2026-11-30
+- Pwned admins: a WordPress account deleted from a site's details disappears from the list at once. It used to stay there until the next read of all sites (up to 6 hours), and a reseller cannot start that read.
+
 ## 2.24.60 — 2026-11-30
 - Deleting a WordPress admin account said *WordPress did not confirm that the administrator was removed* although it was deleted. The list added the accounts of the last hourly admin-rights scan, which still had the deleted one. Such an account is now only added while it still exists in the site's database.
 

@@ -397,5 +397,9 @@
   "Check all again with {name}": "Check all again with {name}",
   "Ask {name} again about every site listed here, one at a time; follow it in the Scan Monitor. Uses no VirusTotal requests.": "Ask {name} again about every site listed here, one at a time; follow it in the Scan Monitor. Uses no VirusTotal requests.",
   "{count} sites will be checked again with {name}: follow it in the Scan Monitor.": "{count} sites will be checked again with {name}: follow it in the Scan Monitor.",
-  "{name} is already checking these sites: see the Scan Monitor.": "{name} is already checking these sites: see the Scan Monitor."
+  "{name} is already checking these sites: see the Scan Monitor.": "{name} is already checking these sites: see the Scan Monitor.",
+  "Include {names} detections": "Include {names} detections",
+  "and": "and",
+  "no longer listed": "no longer listed",
+  "Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted.": "Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted."
 }

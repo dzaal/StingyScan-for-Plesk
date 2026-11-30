@@ -593,6 +593,7 @@ tr.vt-grp-c.closed .vt-grp-caret{transform:rotate(-90deg)}
 .vt-chg-net{display:inline-flex;align-items:center;padding:2px 8px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#64748b;font-size:11px;font-weight:650;line-height:1.5;white-space:nowrap}
 .vt-chg-net.positive{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
 .vt-chg-net.negative{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+label.vt-tr-ext{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--text);cursor:pointer;margin-left:6px;white-space:nowrap}
 #vt-tr-bars-legend .vt-chg-ma-key{display:inline-block;width:18px;height:3px;border:0;border-radius:2px;background:linear-gradient(90deg,#059669 0%,#059669 50%,#dc2626 50%,#dc2626 100%)}
 #vt-tr-bars svg [data-ma-shape],#vt-chg-end{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.vt-chg-bar,#vt-chg-mavg{transition:none!important}}
@@ -1168,7 +1169,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
               <button data-d="30" onclick="vtTrendRange(30)">1 month</button><button data-d="61" onclick="vtTrendRange(61)">2 months</button><button data-d="92" onclick="vtTrendRange(92)">3 months</button>
             </span>
           </h3>
-          <div class="vt-tr-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Daily changes in site health <span class="hint" id="vt-chg-sub" style="font-weight:400;font-size:12px"></span><span class="vt-chg-net" id="vt-chg-net" role="status"></span><div class="vt-tr-legend" id="vt-tr-bars-legend" style="margin-bottom:0;margin-left:4px" role="group" aria-label="Bar chart series"></div></div>
+          <div class="vt-tr-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Daily changes in site health <span class="hint" id="vt-chg-sub" style="font-weight:400;font-size:12px"></span><span class="vt-chg-net" id="vt-chg-net" role="status"></span><div class="vt-tr-legend" id="vt-tr-bars-legend" style="margin-bottom:0;margin-left:4px" role="group" aria-label="Bar chart series"></div><label class="vt-tr-ext" id="vt-tr-ext" style="display:none"><input type="checkbox" id="vt-tr-ext-on" onchange="vtTrExt(this.checked)"> <span id="vt-tr-ext-lbl"></span></label></div>
           <div class="vt-tr-chart" id="vt-tr-bars"></div>
           <div class="vt-tr-tiles" id="vt-tr-tiles"></div>
           <div class="vt-tr-legend" id="vt-tr-legend" role="group" aria-label="Lines in the chart"></div>
@@ -3001,6 +3002,13 @@ window.vtTrendToggle=function(k){
   vtTrendDraw(true);
 };
 let chgShow={worse:true,better:true,mavg:true};
+// Health chart: also count the changes of the external services that are switched on (AVG or Avast, Google Safe Browsing)
+let trExt=localStorage.getItem('vt_tr_ext')==='1';
+function trExtNames(){
+  const n=(avast.products||[]).map(p=>p.name); if(gsb.enabled) n.push('Google Safe Browsing');
+  return n;
+}
+window.vtTrExt=function(on){ trExt=!!on; localStorage.setItem('vt_tr_ext',on?'1':'0'); vtTrendDraw(); };
 let _chgState=null, _chgAnimId=null;
 let _trendCtx=null, _linesAnimId=null;
 // Health-chart presentation only; transition totals and rolling-average inputs stay upstream.
@@ -3347,7 +3355,17 @@ function vtTrendDraw(onlyLines){
   const evIsWorse=(f,t)=>t!=='gone'&&(EVRANK[t]??-1)>(EVRANK[f]??-1);
   const evIsBetter=(f,t)=>t!=='gone'&&EVRANK[f]!==undefined&&EVRANK[t]!==undefined&&EVRANK[t]<EVRANK[f];
   const evByDate={};
+  const extOn=new Set(trExt?trExtNames():[]);
   for(const e of evAll){
+    if(e.type==='av'){
+      // An external service: a classification appearing is worse, disappearing is better; its first check is not a change
+      if(!e.ts||e.observed||!extOn.has(e.product)) continue;
+      const was=!!e.from, now=!!e.to; if(was===now) continue;
+      const aDate=new Date(e.ts*1000).toISOString().slice(0,10);
+      if(!evByDate[aDate]) evByDate[aDate]={worse:0,better:0,wEvs:[],bEvs:[]};
+      if(now){evByDate[aDate].worse++;evByDate[aDate].wEvs.push(e);} else {evByDate[aDate].better++;evByDate[aDate].bEvs.push(e);}
+      continue;
+    }
     if(!e.ts||!e.from||!e.to) continue;
     const eDate=new Date(e.ts*1000).toISOString().slice(0,10);
     if(!evByDate[eDate]) evByDate[eDate]={worse:0,better:0,wEvs:[],bEvs:[]};
@@ -3380,7 +3398,7 @@ function vtTrendDraw(onlyLines){
   const totalWorse=chgDays.reduce((a,d)=>a+d.worse,0);
   const totalBetter=chgDays.reduce((a,d)=>a+d.better,0);
   const subEl=document.getElementById('vt-chg-sub');
-  if(subEl) subEl.textContent='First appearances excluded · '+totalWorse+' worsened, '+totalBetter+' improved';
+  if(subEl) subEl.textContent='First appearances excluded · '+totalWorse+' worsened, '+totalBetter+' improved'+(extOn.size?' · VirusTotal + '+[...extOn].join(', '):'');
   const net=totalBetter-totalWorse,netEl=document.getElementById('vt-chg-net');
   if(netEl){
     const value=(net>0?'+':net<0?'-':'')+Math.abs(net).toLocaleString(vtI18n.language);
@@ -3453,6 +3471,14 @@ function vtTrendDraw(onlyLines){
   const mavgDotsId='vt-tr-mavg-dots';
   if(!onlyLines){
     if(_chgAnimId){cancelAnimationFrame(_chgAnimId);_chgAnimId=null;}
+    const extNames=trExtNames(), extBox=document.getElementById('vt-tr-ext');
+    if(extBox){
+      extBox.style.display=extNames.length?'':'none';
+      const lbl=extNames.length>1?extNames.slice(0,-1).join(', ')+' '+vtI18n.text('and')+' '+extNames[extNames.length-1]:(extNames[0]||'');
+      vtSet('vt-tr-ext-lbl',vtI18n.format('Include {names} detections',{names:lbl}));
+      extBox.title=vtI18n.text('Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted.');
+      document.getElementById('vt-tr-ext-on').checked=trExt&&extNames.length>0;
+    }
     const bLegend=document.getElementById('vt-tr-bars-legend');
     if(bLegend)bLegend.innerHTML=
       '<button type="button" data-k="worse" class="'+(chgShow.worse?'':'off')+'" aria-pressed="'+chgShow.worse+'" onclick="vtChgToggle(\'worse\')"><i class="bar" style="background:'+TR_COL.infected+'"></i>Worsened ↓</button>'
@@ -3489,7 +3515,10 @@ function vtTrendDraw(onlyLines){
     const ma=_chgState?.mavg7[i]??mavg7[i];
     g.innerHTML=chgShow.mavg?'<circle cx="'+hx(i).toFixed(2)+'" cy="'+(mid2-ysc(ma)).toFixed(2)+'" r="4" fill="'+CHG_COL[chgTone(ma)]+'" stroke="'+TR_COL.surface+'" stroke-width="2"/>':'';};
   const highlightBars=i=>document.querySelectorAll('#vt-tr-bars .vt-chg-bar').forEach(bar=>bar.classList.toggle('is-hovered',i!==null&&Number(bar.dataset.chgIndex)===i));
-  const domEvLine=e=>{const f=e.from==='infected'?vtI18n.literal('Infected'):e.from==='suspicious'?vtI18n.literal('Suspicious'):vtI18n.literal('Clean');
+  const domEvLine=e=>{
+    if(e.type==='av') return '<div class="hint" style="font-size:11px;padding-left:10px">'+vtEsc(e.domain)+': '+vtEsc(e.product)+' '
+      +(e.to?vtEsc(String(e.to).replace(/^URL:/,'')):vtEsc(vtI18n.text('no longer listed')))+'</div>';
+    const f=e.from==='infected'?vtI18n.literal('Infected'):e.from==='suspicious'?vtI18n.literal('Suspicious'):vtI18n.literal('Clean');
     const t=e.to==='infected'?vtI18n.literal('Infected'):e.to==='suspicious'?vtI18n.literal('Suspicious'):vtI18n.literal('Clean');
     return '<div class="hint" style="font-size:11px;padding-left:10px">'+vtEsc(e.domain)+': '+f+' → '+t+'</div>';};
   document.querySelectorAll('#vt-tr-lines svg,#vt-tr-bars svg').forEach(svg=>{

@@ -397,5 +397,9 @@
   "Check all again with {name}": "Tout revérifier avec {name}",
   "Ask {name} again about every site listed here, one at a time; follow it in the Scan Monitor. Uses no VirusTotal requests.": "Interroge de nouveau {name} sur chaque site de cette liste, un par un ; suivez-le dans le moniteur d'analyse. N'utilise aucune requête VirusTotal.",
   "{count} sites will be checked again with {name}: follow it in the Scan Monitor.": "{count} sites vont être revérifiés avec {name} : suivez-le dans le moniteur d'analyse.",
-  "{name} is already checking these sites: see the Scan Monitor.": "{name} vérifie déjà ces sites : voir le moniteur d'analyse."
+  "{name} is already checking these sites: see the Scan Monitor.": "{name} vérifie déjà ces sites : voir le moniteur d'analyse.",
+  "Include {names} detections": "Inclure les détections de {names}",
+  "and": "et",
+  "no longer listed": "n'est plus listé",
+  "Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted.": "Compter aussi les changements de ces services (une classification qui apparaît ou disparaît) dans les barres et la moyenne sur 7 jours. Leur première vérification ne compte pas."
 }

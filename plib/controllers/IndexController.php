@@ -2409,6 +2409,7 @@ class IndexController extends pm_Controller_Action
     private static function withoutSwitchedOffAv(array $entries): array
     {
         $on = array_flip(array_map(fn($p) => VtAvast::PRODUCTS[$p] ?? '', VtAvastStore::products()));
+        if (VtSafeBrowsing::enabled()) $on[VtSafeBrowsing::NAME] = true; // Google's changes use the same entry type
         return array_values(array_filter($entries, fn($e) => ($e['type'] ?? '') !== 'av' || isset($on[(string)($e['product'] ?? '')])));
     }
 

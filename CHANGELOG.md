@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.45 — 2026-11-30
+- Statistics → Daily changes in site health: a checkbox **Include AVG / Avast and Google Safe Browsing detections** (only the services that are switched on are named; hidden when none is). Ticked, a classification of those services appearing counts as *worsened* and disappearing as *improved*, in the bars, the tooltips and the 7-day average; their first check is not counted. Off (the default) the chart stays VirusTotal only. The choice is remembered in this browser.
+- **Fix:** Google Safe Browsing changes were left out of Recent status changes and the site history since 2.24.41 (they are recorded under the same entry type as AVG / Avast).
+
 ## 2.24.44 — 2026-11-30
 - Scan Monitor: AVG / Avast and breach checks that wait for their turn or a request limit are counted as *queued* in its summary (they were counted as *checking*), so the number of waiting requests is right.
 - The **Scan Monitor** button shows a counter: how many requests are running or waiting (VirusTotal, file scans, breach checks, AVG / Avast, the server queue).

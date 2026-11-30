@@ -14,7 +14,7 @@
  *   site-scan wpuser <wp-config> <id> delete|reset [<id>]   one WordPress account, WP-CLI as the site user
  *   site-scan wpreset <wp-config> <id> <e-mail>      random password for one pwned WordPress admin, WP-CLI as the site user
  *   site-scan dump <db> [<prefix>] [<hostname>]      database backup into the subscription's private folder, written as the site user
- *   site-scan ipban status | ban|unban <ip> [<tool>]  block an address: Imunify360, Plesk fail2ban or CSF
+ *   site-scan ipban status | ban | unban <ip> … | restore   block an address: Imunify360, fail2ban, CSF, firewalld, Plesk Firewall, iptables
  *   site-scan dbscan <db> <prefix|-> <host|-> [--start]  ClamAV scan of a temporary dump in /var/lib/stingyscan (root only),
  *                                                    always deleted; --start runs it in the background with progress
  *
@@ -549,16 +549,30 @@ function imunify_summary(): array
 if ($mode === 'imunify-counts') out(imunify_summary());
 
 // Access log scan → Top IPs: block one address on the whole server, or take the block away again.
-// The tool is chosen in this order: the Imunify360 firewall (when its blacklist commands exist), Plesk's
-// IP Address Banning (fail2ban, jail plesk-permanent-ban, when that jail is active), CSF. None: no button.
-//   site-scan ipban status                 which tool is available
-//   site-scan ipban ban|unban <ip> [<tool>]  unban uses the tool that made the ban, when given
-function ipban_run(string $cmd): array
+// Settings → IP blocking chooses the method; 'auto' takes the first available one in this order:
+//   imunify   the Imunify360 firewall (only when its IP-list commands exist)
+//   fail2ban  Plesk's IP Address Banning: one week (plesk-one-week-ban) or permanent (plesk-permanent-ban)
+//   csf       ConfigServer Firewall
+//   firewalld the system firewall of AlmaLinux / Rocky / CentOS, only when it is running: zone "drop"
+//   pleskfw   the Plesk Firewall extension: one deny rule "Stingy Scanner bans" holding every banned address
+//   iptables  plain iptables / ip6tables: chain STINGYSCAN (DROP per address); not kept by the system after a reboot,
+//             so the list is kept here and "ipban restore" (every 5 minutes) puts missing rules back
+//   site-scan ipban status [<period>] [<method>]
+//   site-scan ipban ban <ip> [<period>] [<method>]      period: week | permanent (fail2ban only)
+//   site-scan ipban unban <ip> [<method>]               with the method that made the ban, when given
+//   site-scan ipban restore                             iptables: put the rules of the kept list back
+const IPBAN_METHODS = ['imunify', 'fail2ban', 'csf', 'firewalld', 'pleskfw', 'iptables'];
+const IPT_CHAIN = 'STINGYSCAN';
+const IPT_LIST  = ROOTDIR . '/iptables-bans.txt';
+const PLESKFW = '/usr/local/psa/bin/modules/firewall/settings';
+const PLESKFW_RULE = 'Stingy Scanner bans';
+const PLESKFW_LIST = ROOTDIR . '/pleskfw-bans.txt';
+function ipban_run(string $cmd, int $timeout = 60): array
 {
-    exec('timeout 60 ' . $cmd . ' 2>&1', $lines, $code);
+    exec('timeout ' . $timeout . ' ' . $cmd . ' 2>&1', $lines, $code);
     return [$code, trim(implode(' ', $lines))];
 }
-function ipban_tools(): array
+function ipban_tools(string $period): array
 {
     $tools = [];
     $imu = bin_path('imunify360-agent');
@@ -570,51 +584,182 @@ function ipban_tools(): array
     $plesk = bin_path('plesk');
     if ($plesk !== '') {
         [$code, $jails] = ipban_run(escapeshellarg($plesk) . ' bin ip_ban --jails');
-        if ($code === 0 && preg_match('/plesk-permanent-ban\s+active/', $jails)) $tools['fail2ban'] = ['bin' => $plesk];
+        $week = (bool)preg_match('/plesk-one-week-ban\s+active/', $jails);
+        $perm = (bool)preg_match('/plesk-permanent-ban\s+active/', $jails);
+        $jail = $period === 'permanent' ? ($perm ? 'plesk-permanent-ban' : ($week ? 'plesk-one-week-ban' : ''))
+                                        : ($week ? 'plesk-one-week-ban' : ($perm ? 'plesk-permanent-ban' : ''));
+        if ($code === 0 && $jail !== '') $tools['fail2ban'] = ['bin' => $plesk, 'jail' => $jail];
     }
     $csf = bin_path('csf');
     if ($csf !== '' && is_file('/etc/csf/csf.conf')) $tools['csf'] = ['bin' => $csf];
+    $fwd = bin_path('firewall-cmd');
+    if ($fwd !== '' && trim(ipban_run(escapeshellarg($fwd) . ' --state', 15)[1]) === 'running') $tools['firewalld'] = ['bin' => $fwd];
+    // The Plesk Firewall only when its rule management is switched on (Tools & Settings → Firewall)
+    if (is_file(PLESKFW) && is_executable(PLESKFW) && trim(ipban_run(escapeshellarg(PLESKFW) . ' --is-enabled', 30)[1]) === 'enabled') {
+        $tools['pleskfw'] = ['bin' => PLESKFW];
+    }
+    if (bin_path('iptables') !== '') $tools['iptables'] = ['bin' => bin_path('iptables')];
     return $tools;
+}
+/** iptables for IPv4, ip6tables for IPv6 */
+function ipt_bin(string $ip): string
+{
+    return bin_path(filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) ? 'ip6tables' : 'iptables');
+}
+/** Our chain exists and INPUT jumps to it (first) */
+function ipt_ensure(string $bin): void
+{
+    $b = escapeshellarg($bin);
+    ipban_run($b . ' -w -N ' . IPT_CHAIN, 20);
+    if (ipban_run($b . ' -w -C INPUT -j ' . IPT_CHAIN, 20)[0] !== 0) ipban_run($b . ' -w -I INPUT 1 -j ' . IPT_CHAIN, 20);
+}
+function ipt_has(string $ip): bool
+{
+    $bin = ipt_bin($ip);
+    return $bin !== '' && ipban_run(escapeshellarg($bin) . ' -w -C ' . IPT_CHAIN . ' -s ' . escapeshellarg($ip) . ' -j DROP', 20)[0] === 0;
+}
+function ipt_add(string $ip): array
+{
+    $bin = ipt_bin($ip);
+    if ($bin === '') return [false, 'ip6tables was not found'];
+    ipt_ensure($bin);
+    if (ipt_has($ip)) return [true, ''];
+    [$code, $msg] = ipban_run(escapeshellarg($bin) . ' -w -A ' . IPT_CHAIN . ' -s ' . escapeshellarg($ip) . ' -j DROP', 20);
+    return [$code === 0, $msg];
+}
+function ipt_list(): array
+{
+    return array_values(array_filter(array_map('trim', is_file(IPT_LIST) ? file(IPT_LIST) : []), fn($l) => filter_var($l, FILTER_VALIDATE_IP)));
+}
+function ipt_save(array $ips): void
+{
+    if (!is_dir(ROOTDIR)) @mkdir(ROOTDIR, 0700, true);
+    @file_put_contents(IPT_LIST, $ips ? implode("\n", $ips) . "\n" : '');
+    @chmod(IPT_LIST, 0600);
+}
+/** Plesk Firewall: the id of our deny rule ("Stingy Scanner bans"), or 0 */
+function pleskfw_rule_id(): int
+{
+    exec('timeout 60 ' . escapeshellarg(PLESKFW) . ' --list-json 2>/dev/null', $lines, $code);
+    foreach (json_decode(implode("\n", $lines), true) ?: [] as $r) {
+        if (($r['name'] ?? '') === PLESKFW_RULE) return (int)($r['id'] ?? 0);
+    }
+    return 0;
+}
+/** Plesk Firewall: write our one deny rule with every banned address (or remove it), then apply it */
+function pleskfw_sync(array $ips): array
+{
+    $b = escapeshellarg(PLESKFW);
+    $id = pleskfw_rule_id();
+    if ($ips) {
+        [$code, $msg] = ipban_run($b . ' --set-rule' . ($id ? ' -id ' . $id : '') . ' -name ' . escapeshellarg(PLESKFW_RULE)
+            . ' -direction input -action deny -remote-addresses ' . escapeshellarg(implode(',', $ips)));
+    } elseif ($id) {
+        [$code, $msg] = ipban_run($b . ' --remove-rules -ids ' . $id);
+    } else {
+        return [true, ''];
+    }
+    if ($code !== 0) { ipban_run($b . ' --reset'); return [false, 'Plesk Firewall: the rule could not be changed: ' . $msg]; }
+    // Our rule only denies the banned addresses (never this server's or the administrator's own: refused before),
+    // so it is applied without the second SSH session Plesk asks for otherwise
+    [$code, $msg] = ipban_run($b . ' --apply -auto-confirm-this-may-lock-me-out-of-the-server', 300);
+    if ($code !== 0) { ipban_run($b . ' --reset'); return [false, 'Plesk Firewall: the rules could not be applied (' . ($msg ?: 'exit ' . $code) . '); nothing was changed']; }
+    return [true, ''];
+}
+function pleskfw_list(): array
+{
+    return array_values(array_filter(array_map('trim', is_file(PLESKFW_LIST) ? file(PLESKFW_LIST) : []),
+        fn($l) => filter_var($l, FILTER_VALIDATE_IP)));
+}
+if ($mode === 'ipban' && ($argv[2] ?? '') === 'restore') {
+    // iptables keeps no rules after a reboot, and a Plesk Firewall rebuild removes them: put them back
+    $n = 0;
+    foreach (ipt_list() as $ip) if (!ipt_has($ip) && ipt_add($ip)[0]) $n++;
+    out(['ok' => true, 'restored' => $n, 'kept' => count(ipt_list())]);
 }
 if ($mode === 'ipban') {
     $op = $argv[2] ?? '';
-    $tools = ipban_tools();
-    $first = array_key_first($tools);
+    // status [period] [method] · ban <ip> [period] [method] · unban <ip> [method]
+    [$period, $method] = $op === 'status' ? [$argv[3] ?? '', $argv[4] ?? ''] : ($op === 'ban' ? [$argv[4] ?? '', $argv[5] ?? ''] : ['', $argv[4] ?? '']);
+    if ($period !== '' && !in_array($period, ['week', 'permanent'], true)) out(['error' => 'Invalid arguments']);
+    if ($method !== '' && $method !== 'auto' && !in_array($method, IPBAN_METHODS, true)) out(['error' => 'Invalid arguments']);
+    $tools = ipban_tools($period === 'permanent' ? 'permanent' : 'week');
+    $chosen = $method === '' || $method === 'auto' ? (array_key_first($tools) ?? '') : $method;
     if ($op === 'status') {
         $hint = '';
-        if (!$first) {
-            $hint = bin_path('plesk') === '' ? 'No firewall tool found'
-                : 'Switch on Tools & Settings → IP Address Banning (Fail2Ban) and its jail plesk-permanent-ban, or install Imunify360 or CSF';
-        }
-        out(['tool' => $first ?: '', 'available' => array_keys($tools), 'hint' => $hint]);
+        if ($chosen === '') $hint = 'Switch on Tools & Settings → IP Address Banning (Fail2Ban), start firewalld, or install the Plesk Firewall, Imunify360 or CSF';
+        elseif (!isset($tools[$chosen])) $hint = 'The method chosen in Settings → IP blocking is not available on this server';
+        out(['tool' => isset($tools[$chosen]) ? $chosen : '', 'jail' => $tools['fail2ban']['jail'] ?? '', 'available' => array_keys($tools), 'hint' => $hint]);
     }
-    $ip = $argv[3] ?? ''; $want = $argv[4] ?? '';
+    $ip = $argv[3] ?? '';
     if (!in_array($op, ['ban', 'unban'], true) || !filter_var($ip, FILTER_VALIDATE_IP)) out(['error' => 'Invalid arguments']);
-    if ($want !== '' && !preg_match('/^(imunify|fail2ban|csf)$/', $want)) out(['error' => 'Invalid arguments']);
     if ($op === 'ban' && !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
         out(['error' => 'A private or reserved address is not banned']);
     }
-    $tool = $op === 'unban' && $want !== '' ? $want : $first;
-    if (!$tool || !isset($tools[$tool])) out(['error' => $tool ? 'The tool that made this ban (' . $tool . ') is not available any more' : 'No firewall tool to ban with']);
+    $tool = $op === 'unban' && $method !== '' && $method !== 'auto' ? $method : $chosen;
+    if ($tool === '' || !isset($tools[$tool])) out(['error' => $tool !== '' ? 'This blocking method (' . $tool . ') is not available on this server' : 'No firewall tool to ban with']);
     $t = $tools[$tool]; $b = escapeshellarg($t['bin']); $q = escapeshellarg($ip); $note = escapeshellarg('Stingy Scanner');
+    $banned = $op === 'ban';
+    if ($tool === 'pleskfw') {
+        if (!is_dir(ROOTDIR)) @mkdir(ROOTDIR, 0700, true);
+        $list = pleskfw_list();
+        $new  = $op === 'ban' ? array_values(array_unique(array_merge($list, [$ip]))) : array_values(array_diff($list, [$ip]));
+        if ($new !== $list) {
+            [$ok, $msg] = pleskfw_sync($new);
+            if (!$ok) out(['error' => $msg, 'tool' => $tool]);
+            @file_put_contents(PLESKFW_LIST, implode("\n", $new) . "\n");
+            @chmod(PLESKFW_LIST, 0600);
+        }
+        out(['ok' => true, 'banned' => $banned, 'tool' => $tool, 'jail' => '']);
+    }
+    if ($tool === 'iptables') {
+        $list = ipt_list();
+        if ($op === 'ban') {
+            [$ok, $msg] = ipt_add($ip);
+            if (!$ok) out(['error' => 'iptables: ' . ($msg ?: 'the rule could not be added'), 'tool' => $tool]);
+            ipt_save(array_values(array_unique(array_merge($list, [$ip]))));
+        } else {
+            $bin = ipt_bin($ip);
+            for ($i = 0; $i < 10 && $bin !== '' && ipt_has($ip); $i++) {
+                ipban_run(escapeshellarg($bin) . ' -w -D ' . IPT_CHAIN . ' -s ' . escapeshellarg($ip) . ' -j DROP', 20);
+            }
+            ipt_save(array_values(array_diff($list, [$ip])));
+        }
+        out(['ok' => true, 'banned' => ipt_has($ip), 'tool' => $tool, 'jail' => '']);
+    }
+    if ($tool === 'firewalld') {
+        // Permanent (kept after a reboot) and in the running firewall, without a reload
+        $act = $op === 'ban' ? '--add-source=' : '--remove-source=';
+        [$code, $msg] = ipban_run($b . ' --permanent --zone=drop ' . escapeshellarg($act . $ip));
+        if ($code !== 0 && $op === 'ban') out(['error' => 'firewalld: ' . ($msg ?: 'exit ' . $code), 'tool' => $tool]);
+        ipban_run($b . ' --zone=drop ' . escapeshellarg($act . $ip));
+        $banned = trim(ipban_run($b . ' --permanent --zone=drop ' . escapeshellarg('--query-source=' . $ip))[1]) === 'yes';
+        out(['ok' => true, 'banned' => $banned, 'tool' => $tool, 'jail' => '']);
+    }
     if ($tool === 'imunify') {
         $cmd = $t['style'] === 'iplist'
             ? $b . ' ip-list local ' . ($op === 'ban' ? 'add --purpose drop ' . $q . ' --comment ' . $note : 'delete --purpose drop ' . $q)
             : $b . ' blacklist ip ' . ($op === 'ban' ? 'add ' . $q . ' --comment ' . $note : 'delete ' . $q);
     } elseif ($tool === 'fail2ban') {
-        $cmd = $b . ' bin ip_ban ' . ($op === 'ban' ? '--ban ' : '--unban ') . escapeshellarg($ip . ',plesk-permanent-ban');
+        if ($op === 'ban') $cmd = $b . ' bin ip_ban --ban ' . escapeshellarg($ip . ',' . $t['jail']);
+        else { // unban: out of every Plesk jail that has it (also an older permanent ban)
+            exec('timeout 30 ' . $b . ' bin ip_ban --banned 2>/dev/null', $cur);
+            $in = [];
+            foreach ($cur as $l) if (preg_match('/^\s*(\S+)\s+(\S+)/', $l, $m) && $m[1] === $ip) $in[] = $ip . ',' . $m[2];
+            if (!$in) out(['ok' => true, 'banned' => false, 'tool' => $tool, 'jail' => '']);
+            $cmd = $b . ' bin ip_ban --unban ' . escapeshellarg(implode(';', $in));
+        }
     } else {
         $cmd = $b . ($op === 'ban' ? ' -d ' . $q . ' ' . $note : ' -dr ' . $q);
     }
     [$code, $msg] = ipban_run($cmd);
     if ($code !== 0) out(['error' => ($msg ?: 'exit ' . $code), 'tool' => $tool]);
-    $banned = $op === 'ban';
     if ($tool === 'fail2ban') { // fail2ban: read it back from Plesk's list
         exec('timeout 30 ' . $b . ' bin ip_ban --banned 2>/dev/null', $list);
         $banned = false;
-        foreach ($list as $l) if (preg_match('/^\s*(\S+)\s+(\S+)/', $l, $m) && $m[1] === $ip && $m[2] === 'plesk-permanent-ban') $banned = true;
+        foreach ($list as $l) if (preg_match('/^\s*(\S+)\s+(\S+)/', $l, $m) && $m[1] === $ip && str_starts_with($m[2], 'plesk-')) $banned = true;
     }
-    out(['ok' => true, 'banned' => $banned, 'tool' => $tool]);
+    out(['ok' => true, 'banned' => $banned, 'tool' => $tool, 'jail' => $tool === 'fail2ban' && $op === 'ban' ? $t['jail'] : '']);
 }
 
 if ($mode === 'mailcheck') {

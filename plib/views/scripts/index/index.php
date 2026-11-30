@@ -1614,6 +1614,36 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button><span class="hint">Scanner switches save immediately. Save settings to apply request limits.</span></div>
     </div>
 
+    <div class="vt-card" id="vt-ban-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="<?= VtI18n::htmlText('IP blocking', $vtLanguage) ?>">
+      <h3><?= VtI18n::htmlText('IP blocking', $vtLanguage) ?></h3>
+      <div class="hint"><?= VtI18n::htmlText('How the Ban button in a site\'s access log scan blocks an address: for all sites, mail, FTP and SSH. Methods that are not on this server cannot be chosen.', $vtLanguage) ?></div>
+      <div class="vt-settings-numbers">
+        <div class="vt-field">
+          <label for="vt-s-ban-method"><?= VtI18n::htmlText('Block with', $vtLanguage) ?></label>
+          <select id="vt-s-ban-method" onchange="vtBanSetUi()">
+            <option value="auto"><?= VtI18n::htmlText('Automatic (the first available)', $vtLanguage) ?></option>
+            <option value="imunify">Imunify360</option>
+            <option value="fail2ban"><?= VtI18n::htmlText('Fail2ban (Plesk IP Address Banning)', $vtLanguage) ?></option>
+            <option value="csf">CSF (ConfigServer Firewall)</option>
+            <option value="firewalld">firewalld</option>
+            <option value="pleskfw"><?= VtI18n::htmlText('Plesk Firewall', $vtLanguage) ?></option>
+            <option value="iptables">iptables</option>
+          </select>
+        </div>
+        <div class="vt-field" id="vt-ban-period-field">
+          <label for="vt-s-ban-period"><?= VtI18n::htmlText('Ban for', $vtLanguage) ?></label>
+          <select id="vt-s-ban-period">
+            <option value="week"><?= VtI18n::htmlText('1 week (jail plesk-one-week-ban)', $vtLanguage) ?></option>
+            <option value="permanent"><?= VtI18n::htmlText('Permanent (jail plesk-permanent-ban)', $vtLanguage) ?></option>
+          </select>
+        </div>
+      </div>
+      <div class="hint" id="vt-ban-set-note"></div>
+      <div class="vt-save-row">
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
+      </div>
+    </div>
+
     <div class="vt-card" id="vt-q-card" style="display:none" data-toc="<?= VtI18n::htmlText('Quarantine', $vtLanguage) ?>">
       <h3><?= VtI18n::htmlText('Quarantine', $vtLanguage) ?></h3>
       <div class="hint">Files you move to quarantine from a site's file scan are kept in <code>/var/lib/stingyscan/quarantine</code>, a folder only root can open. <strong><?= VtI18n::htmlText('Restore', $vtLanguage) ?></strong> in the site's details puts a file back; deleted files are gone for good.</div>
@@ -4803,6 +4833,9 @@ function loadSettingsForm(cfg){
     document.getElementById('vt-gsb-key').value='';
   }
   vtRenderQuarantine(cfg.quarantine||null);
+  if(cfg.ipban_period) document.getElementById('vt-s-ban-period').value=cfg.ipban_period==='permanent'?'permanent':'week';
+  if(cfg.ipban_method) document.getElementById('vt-s-ban-method').value=cfg.ipban_method;
+  if(scIsAdmin) vtBanSetLoad();
   vtRenderPwCfg(cfg.pwned||null);
   vtRenderStats(cfg.stats||null);
   if(cfg.admin_watch){document.getElementById('vt-aw-trusted').value=cfg.admin_watch.trusted||''; document.getElementById('vt-aw-mail').checked=!!cfg.admin_watch.mail;}
@@ -5062,6 +5095,8 @@ window.vtSaveSettings=async function(){
   if(key) payload.api_key=key;
   if(document.getElementById('vt-stats-card').style.display!=='none') payload.stats_share=document.getElementById('vt-stats-share').checked?'true':'false';
   if(scIsAdmin){
+    payload.ipban_period=document.getElementById('vt-s-ban-period').value;
+    payload.ipban_method=document.getElementById('vt-s-ban-method').value;
     payload.admin_trusted=document.getElementById('vt-aw-trusted').value;
     payload.admin_watch_mail=document.getElementById('vt-aw-mail').checked?'true':'false';
     payload.trusted_ips=document.getElementById('vt-trusted-ips').value;
@@ -5091,7 +5126,7 @@ window.vtSaveSettings=async function(){
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   vtSaveBtns('busy');
   const res=await fetch(BASE+'?action=save-settings',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body}).then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
-  if(res.ok){vtApplyBudget(res.budget);vtSaveBtns('ok','✓ Saved'); vtToast(vtI18n.literal('Settings saved')+(res.gsb_message?': '+res.gsb_message:''),'ok');}
+  if(res.ok){ipBan.loaded=false;vtApplyBudget(res.budget);vtSaveBtns('ok','✓ Saved'); vtToast(vtI18n.literal('Settings saved')+(res.gsb_message?': '+res.gsb_message:''),'ok');}
   else{vtSaveBtns('err','✕ Not saved'); vtToast(res.error??'Error saving','err');}
   // Two save buttons (top and bottom of Settings): show the message next to both
   const msgs=['vt-smsg','vt-smsg2'].map(id=>document.getElementById(id)).filter(Boolean);
@@ -6148,13 +6183,13 @@ function vtLogSecHTML(domain){
       const ban=bans?.ips?.[ip],tip=ban?(ban.chains.length?'DROP/REJECT rule in '+ban.chains.join(', '):'')+(ban.jails?.length?(ban.chains.length?' · ':'')+'Fail2ban: '+ban.jails.join(', '):'')+'. The ban may apply only to certain services or ports.':'';
       h+='<tr><td><span class="vt-ls-ip-address">'+vtEsc(ip)+'</span><span class="vt-ls-ip-meta">'+vtGeoSpan(ip)+vtTrustBadge(ip)+'</span>'
         +(users?.length?'<span class="vt-ls-user-badges">'+users.map(userBadge).join('')+'</span>':'')
-        +(ipBan.bans[ip]?'<span class="vt-ls-ban mine" title="'+vtEsc(vtI18n.format('Banned with the Ban button by {by}, {date}',{by:ipBan.bans[ip].by||'?',date:new Date((ipBan.bans[ip].at||0)*1000).toLocaleString(vtI18n.language)}))+'">'+vtEsc(vtI18n.format('Banned ({tool})',{tool:IPBAN_TOOLS[ipBan.bans[ip].tool]||ipBan.bans[ip].tool}))+'</span>'
+        +(ipBan.bans[ip]?'<span class="vt-ls-ban mine" title="'+vtEsc(vtI18n.format('Banned with the Ban button by {by}, {date}',{by:ipBan.bans[ip].by||'?',date:new Date((ipBan.bans[ip].at||0)*1000).toLocaleString(vtI18n.language)}))+'">'+vtEsc(vtI18n.format('Banned ({tool})',{tool:(IPBAN_TOOLS[ipBan.bans[ip].tool]||ipBan.bans[ip].tool)+(ipBan.bans[ip].jail==='plesk-one-week-ban'?', '+vtI18n.text('1 week'):ipBan.bans[ip].jail==='plesk-permanent-ban'?', '+vtI18n.text('permanent'):'')}))+'</span>'
           :ban?'<span class="vt-ls-ban" title="'+vtEsc(tip)+'">'+vtEsc(vtI18n.text(ban.state==='fail2ban'?'Banned (Fail2ban)':'Banned (rule found)'))+'</span>':'')
-        +(scIsAdmin?vtIpBanBtn(domain,ip,(ban?.jails||[]).includes('plesk-permanent-ban')):'')
+        +(scIsAdmin?vtIpBanBtn(domain,ip,(ban?.jails||[]).some(j=>IPBAN_JAILS.includes(j))):'')
         +'</td><td>'+Number(count).toLocaleString(vtI18n.language)+'</td></tr>';
     });
     h+='</tbody></table><p class="hint vt-ls-ban-note">'+vtEsc(vtI18n.text(!bans||bans.iptables_present===null?'Ban status unavailable':!bans.iptables_present?'iptables not detected; any displayed bans come from Fail2ban.':!bans.checked?'iptables detected, but its rules could not be read.':'Current exact-IP iptables rules only. Other firewall methods may also block an IP.'))+'</p>'
-      +(scIsAdmin&&ipBan.loaded?'<p class="hint vt-ls-ban-tool">'+(ipBan.tool?vtEsc(vtI18n.format('Ban blocks an address on the whole server with {tool}.',{tool:IPBAN_TOOLS[ipBan.tool]||ipBan.tool})):'<strong>'+vtEsc(vtI18n.text('No Ban button:'))+'</strong> '+vtEsc(vtI18n.text(ipBan.hint||'No firewall tool found')))+'</p>':'')+'</details>';
+      +(scIsAdmin&&ipBan.loaded?'<p class="hint vt-ls-ban-tool">'+(ipBan.tool?vtEsc(vtI18n.format('Ban blocks an address on the whole server with {tool}.',{tool:(IPBAN_TOOLS[ipBan.tool]||ipBan.tool)+(ipBan.jail==='plesk-one-week-ban'?' ('+vtI18n.text('1 week')+')':'')})):'<strong>'+vtEsc(vtI18n.text('No Ban button:'))+'</strong> '+vtEsc(vtI18n.text(ipBan.hint||'No firewall tool found')))+'</p>':'')+'</details>';
   }
   const wf=d.wordfence_logins;
   if(wf?.available){
@@ -6219,14 +6254,39 @@ function vtLogSecHTML(domain){
   return h;
 }
 // Top IPs: ban an address in Plesk's permanent fail2ban jail, or take it out again (administrator)
-const IPBAN_TOOLS={imunify:'Imunify360',fail2ban:'Fail2ban',csf:'CSF'};
+const IPBAN_TOOLS={imunify:'Imunify360',fail2ban:'Fail2ban',csf:'CSF',firewalld:'firewalld',pleskfw:'Plesk Firewall',iptables:'iptables'};
+// Settings → IP blocking: which methods this server has (asked once), and what the chosen one does
+let banAvail=null;
+async function vtBanSetLoad(){
+  const r=await vtPostAct('ip-ban',{op:'status'});
+  banAvail=Array.isArray(r.available)?r.available:[];
+  vtBanSetUi();
+}
+window.vtBanSetUi=function(){
+  const sel=document.getElementById('vt-s-ban-method'), note=document.getElementById('vt-ban-set-note');
+  if(!sel||!note) return;
+  if(banAvail) [...sel.options].forEach(o=>{ if(o.value==='auto') return; const has=banAvail.includes(o.value);
+    o.disabled=!has&&o.value!==sel.value; o.textContent=o.textContent.replace(/ \(.*not on this server.*\)$/,'')+(has?'':' ('+vtI18n.text('not on this server')+')'); });
+  const m=sel.value, eff=m==='auto'?(banAvail||[])[0]||'':m;
+  document.getElementById('vt-ban-period-field').style.display=eff==='fail2ban'?'':'none';
+  const say={fail2ban:'Unban works for both lengths. All bans are also listed, and can be lifted, under Tools & Settings → IP Address Banning.',
+    firewalld:'The address is added to the firewalld zone "drop", permanently and at once (no reload). It stays blocked until you unban it.',
+    pleskfw:'All banned addresses are kept in one deny rule, "Stingy Scanner bans", in the Plesk Firewall (Tools & Settings → Firewall). Every ban or unban applies the firewall again, which can take a minute.',
+    iptables:'The address is dropped in the iptables chain STINGYSCAN until you unban it. iptables keeps no rules after a reboot: Stingy Scanner keeps the list and puts missing rules back every 5 minutes.',
+    imunify:'The address goes on Imunify360\'s blacklist until you unban it.',csf:'The address is denied in CSF (csf -d) until you unban it.'};
+  note.innerHTML=banAvail===null?'<span class="vt-spin"></span>'
+    :!eff?'<strong>'+vtEsc(vtI18n.text('No method is available:'))+'</strong> '+vtEsc(vtI18n.text('Switch on Tools & Settings → IP Address Banning (Fail2Ban), start firewalld, or install the Plesk Firewall, Imunify360 or CSF'))
+    :(m==='auto'?vtEsc(vtI18n.format('Now: {tool}.',{tool:IPBAN_TOOLS[eff]||eff}))+' ':'')+vtEsc(vtI18n.text(say[eff]||''))
+      +(banAvail.includes(eff)?'':' <strong>'+vtEsc(vtI18n.text('This method is not on this server: the Ban button will not work until you choose another one.'))+'</strong>');
+};
+const IPBAN_JAILS=['plesk-one-week-ban','plesk-permanent-ban']; // the Plesk jails the button bans in, or undoes
 const ipBan={loaded:false,loading:false,tool:'',hint:'',bans:{}};
 // Once per page: which firewall tool bans (Imunify360, Plesk fail2ban, CSF, or none); then the open scans are drawn again
 async function vtIpBanStatus(){
   if(ipBan.loaded||ipBan.loading||!scIsAdmin) return;
   ipBan.loading=true;
   const r=await vtPostAct('ip-ban',{op:'status'});
-  Object.assign(ipBan,{loaded:true,loading:false,tool:r.tool||'',hint:r.hint||'',bans:r.bans&&typeof r.bans==='object'&&!Array.isArray(r.bans)?r.bans:{}});
+  Object.assign(ipBan,{loaded:true,loading:false,tool:r.tool||'',jail:r.jail||'',hint:r.hint||'',bans:r.bans&&typeof r.bans==='object'&&!Array.isArray(r.bans)?r.bans:{}});
   for(const domain of Object.keys(logSecData)){
     const el=document.getElementById('vtls-'+rid(domain));
     if(el&&logSecData[domain]&&typeof logSecData[domain]==='object'){ el.innerHTML=vtLogSecHTML(domain); vtGeoFill(el); }
@@ -6257,8 +6317,8 @@ window.vtIpBan=async function(btn,domain,ip,op){
   if(d&&typeof d==='object'){
     const bs=d.ban_status=d.ban_status||{ips:{}}; bs.ips=bs.ips||{};
     const cur=bs.ips[ip]||{state:'fail2ban',chains:[],jails:[]};
-    cur.jails=(cur.jails||[]).filter(j=>j!=='plesk-permanent-ban');
-    if(r.banned&&r.tool==='fail2ban') cur.jails.push('plesk-permanent-ban');
+    cur.jails=(cur.jails||[]).filter(j=>!IPBAN_JAILS.includes(j));
+    if(r.banned&&r.tool==='fail2ban') cur.jails.push(r.jail||'plesk-one-week-ban');
     if(cur.jails.length||cur.chains?.length) bs.ips[ip]=cur; else delete bs.ips[ip];
   }
   const el=document.getElementById('vtls-'+rid(domain)); if(el&&d&&typeof d==='object'){ el.innerHTML=vtLogSecHTML(domain); vtGeoFill(el); }

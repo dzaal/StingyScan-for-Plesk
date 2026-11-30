@@ -3,6 +3,17 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.70 — 2026-11-30
+- Settings → On this server → *IP blocking*: choose how the Ban button blocks an address: *Automatic* (the first available), Imunify360, Fail2ban, CSF, firewalld, the Plesk Firewall or iptables. Methods that are not on the server are marked and cannot be chosen; the length (1 week or permanent) is shown for Fail2ban only.
+- New methods, each with Ban and Unban: firewalld (zone *drop*, permanent and at once, without a reload; only while firewalld runs), the Plesk Firewall (one deny rule *Stingy Scanner bans* with every banned address, applied at once; only while its rule management is switched on) and iptables (chain *STINGYSCAN*; iptables keeps no rules after a reboot, so the list is kept and missing rules are put back every 5 minutes).
+
+## 2.24.68 — 2026-11-30
+- Settings → On this server → *IP blocking (Fail2ban)* (administrator): choose how long the Ban button bans an address, *1 week* (jail plesk-one-week-ban, the default) or *Permanent* (jail plesk-permanent-ban). Bans already made keep their own length; Unban works for both.
+
+## 2.24.67 — 2026-11-30
+- Ban button with fail2ban: an address is banned for one week (jail *plesk-one-week-ban*), not permanently. Only when that jail is switched off, the permanent jail is used. The label says *Banned (Fail2ban, 1 week)*.
+- Unban takes an address out of every Plesk jail that has it, so older permanent bans can be undone with the same button.
+
 ## 2.24.66 — 2026-11-30
 - Statistics: the popup over a day in the charts names the day before the date: *Today*, *Yesterday*, or the weekday (*Saturday · 28-11-2026*), in the panel language.
 

@@ -1098,6 +1098,7 @@ class IndexController extends pm_Controller_Action
         if ($this->role() === 'admin') $s['panel'] = ['kinds' => VtPanelNotify::kinds(), 'styles' => VtPanelNotify::styles(), 'available' => VtPanelNotify::available()];
         if ($this->role() === 'admin') $s['access'] = ['resellers' => VtSettings::roleAllowed('reseller'), 'clients' => VtSettings::roleAllowed('client'), 'share_key' => VtSettings::sharesApiKey()];
         if ($this->role() === 'admin') $s['quarantine'] = self::quarantineInfo();
+        if ($this->role() === 'admin') { $s['ipban_period'] = self::ipBanPeriod(); $s['ipban_method'] = self::ipBanMethod(); }
         if ($this->role() === 'admin') $s['pwned'] = $this->pwnedSummary(); // Settings → Breach data
         if ($this->role() === 'admin' && !VtEdition::CATALOG) $s['stats'] = VtStats::localInfo(); // computed here; the collector is never asked
         unset($s['stats_share']);
@@ -1288,6 +1289,8 @@ class IndexController extends pm_Controller_Action
         if ($this->role() === 'admin') {
             $logCfg = [];
             if (isset($input['quarantine_days'])) $logCfg['quarantine_days'] = max(0, min(3650, (int)$input['quarantine_days']));
+            if (isset($input['ipban_period'])) $logCfg['ipban_period'] = (string)$input['ipban_period'] === 'permanent' ? 'permanent' : 'week';
+            if (isset($input['ipban_method']) && in_array((string)$input['ipban_method'], self::IPBAN_METHODS, true)) $logCfg['ipban_method'] = (string)$input['ipban_method'];
             if (isset($input['mail_from'])) {
                 $mf = strtolower(trim((string)$input['mail_from']));
                 if ($mf !== '' && !filter_var($mf, FILTER_VALIDATE_EMAIL)) { $this->respond(['error' => 'E-mail sender: please enter a valid e-mail address']); return; }
@@ -1470,6 +1473,21 @@ class IndexController extends pm_Controller_Action
         return $result;
     }
 
+    /** Settings → IP blocking: how long a fail2ban ban lasts, 'week' (default) or 'permanent' */
+    private static function ipBanPeriod(): string
+    {
+        return (string)(new VtSettings('admin'))->get('ipban_period', 'week') === 'permanent' ? 'permanent' : 'week';
+    }
+
+    private const IPBAN_METHODS = ['auto', 'imunify', 'fail2ban', 'csf', 'firewalld', 'pleskfw', 'iptables'];
+
+    /** Settings → IP blocking: how the Ban button blocks: 'auto' (the first available tool) or one tool */
+    private static function ipBanMethod(): string
+    {
+        $m = (string)(new VtSettings('admin'))->get('ipban_method', 'auto');
+        return in_array($m, self::IPBAN_METHODS, true) ? $m : 'auto';
+    }
+
     /** Bans made with the Ban button: { ip: {tool, at, by} } (which tool, so Unban uses the same one) */
     private static function ipBans(?callable $change = null): array
     {
@@ -1492,13 +1510,15 @@ class IndexController extends pm_Controller_Action
         $op = (string)$this->_getParam('op', '');
         if ($op === 'status') {
             try {
-                $res = pm_ApiCli::callSbin('site-scan', ['ipban', 'status'], pm_ApiCli::RESULT_FULL);
+                $res = pm_ApiCli::callSbin('site-scan', ['ipban', 'status', self::ipBanPeriod(), self::ipBanMethod()], pm_ApiCli::RESULT_FULL);
                 $o   = json_decode(trim((string)($res['stdout'] ?? '')), true);
             } catch (\Throwable $e) {
                 $o = null;
             }
             if (!is_array($o)) { $this->respond(['tool' => '', 'hint' => 'The firewall tools could not be checked', 'bans' => self::ipBans()]); return; }
-            $this->respond(['tool' => (string)($o['tool'] ?? ''), 'hint' => (string)($o['hint'] ?? ''), 'bans' => self::ipBans()]);
+            $this->respond(['tool' => (string)($o['tool'] ?? ''), 'jail' => (string)($o['jail'] ?? ''), 'hint' => (string)($o['hint'] ?? ''),
+                            'available' => array_values(array_filter((array)($o['available'] ?? []), 'is_string')),
+                            'method' => self::ipBanMethod(), 'period' => self::ipBanPeriod(), 'bans' => self::ipBans()]);
             return;
         }
         $op = $op === 'unban' ? 'unban' : 'ban';
@@ -1517,6 +1537,7 @@ class IndexController extends pm_Controller_Action
         $args = ['ipban', $op, $ip];
         $made = self::ipBans()[$ip]['tool'] ?? '';
         if ($op === 'unban' && $made !== '') $args[] = $made; // undo with the tool that made the ban
+        if ($op === 'ban') { $args[] = self::ipBanPeriod(); $args[] = self::ipBanMethod(); } // Settings → IP blocking
         try {
             $res = pm_ApiCli::callSbin('site-scan', $args, pm_ApiCli::RESULT_FULL);
             $o   = json_decode(trim((string)($res['stdout'] ?? '')), true);
@@ -1527,7 +1548,8 @@ class IndexController extends pm_Controller_Action
         $tool = (string)($o['tool'] ?? '');
         $by   = $this->resolveUserId();
         $bans = self::ipBans(function ($d) use ($ip, $o, $tool, $by) {
-            if (!empty($o['banned'])) $d[$ip] = ['tool' => $tool, 'at' => time(), 'by' => $by]; else unset($d[$ip]);
+            if (!empty($o['banned'])) $d[$ip] = ['tool' => $tool, 'at' => time(), 'by' => $by] + (!empty($o['jail']) ? ['jail' => (string)$o['jail']] : []);
+            else unset($d[$ip]);
             return $d;
         });
         $this->appendLog('[ipban] ' . $ip . ($op === 'ban' ? ' banned' : ' unbanned') . ' (' . $tool . ') by ' . $by);

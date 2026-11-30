@@ -38,6 +38,15 @@ register_shutdown_function(function () use ($plibDir) {
 // Keep the scan logs small (log rotation settings in Settings)
 try { VtLogRotate::run(); } catch (\Throwable $e) {}
 
+// Bans made with iptables (Settings → IP blocking): iptables keeps no rules after a reboot, and a Plesk Firewall
+// rebuild removes them, so the root helper puts missing rules back. Only when such bans exist.
+try {
+    $bans = json_decode((string)@file_get_contents(VtDataDir::path('vt_ipbans.json')), true);
+    if (is_array($bans) && in_array('iptables', array_column($bans, 'tool'), true)) {
+        pm_ApiCli::callSbin('site-scan', ['ipban', 'restore'], pm_ApiCli::RESULT_FULL);
+    }
+} catch (\Throwable $e) {}
+
 // Pwned?: test one or two addresses that were never tested (a minute at most; the breach
 // service allows only a few requests per hour, so they are spread over the day)
 try {

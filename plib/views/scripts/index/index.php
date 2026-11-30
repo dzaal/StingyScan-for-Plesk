@@ -594,6 +594,8 @@ tr.vt-grp-c.closed .vt-grp-caret{transform:rotate(-90deg)}
 .vt-chg-net.positive{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
 .vt-chg-net.negative{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
 .vt-chg-arr{display:inline-block;vertical-align:-2px;margin-left:3px;flex-shrink:0}
+/* Worsened / Improved / 7-day avg and Other scanners: on their own line below the chart title */
+.vt-chg-controls{flex-basis:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:2px}
 label.vt-tr-ext{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--text);cursor:pointer;margin-left:6px;white-space:nowrap}
 #vt-tr-bars-legend .vt-chg-ma-key{display:inline-block;width:18px;height:3px;border:0;border-radius:2px;background:linear-gradient(90deg,#059669 0%,#059669 50%,#dc2626 50%,#dc2626 100%)}
 #vt-tr-bars svg [data-ma-shape],#vt-chg-end{pointer-events:none}
@@ -1170,7 +1172,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
               <button data-d="30" onclick="vtTrendRange(30)">1 month</button><button data-d="61" onclick="vtTrendRange(61)">2 months</button><button data-d="92" onclick="vtTrendRange(92)">3 months</button>
             </span>
           </h3>
-          <div class="vt-tr-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Daily changes in site health <span class="hint" id="vt-chg-sub" style="font-weight:400;font-size:12px"></span><span class="vt-chg-net" id="vt-chg-net" role="status"></span><div class="vt-tr-legend" id="vt-tr-bars-legend" style="margin-bottom:0;margin-left:4px" role="group" aria-label="Bar chart series"></div><label class="vt-tr-ext" id="vt-tr-ext" style="display:none"><input type="checkbox" id="vt-tr-ext-on" onchange="vtTrExt(this.checked)"> <span id="vt-tr-ext-lbl"></span></label></div>
+          <div class="vt-tr-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Daily changes in site health <span class="hint" id="vt-chg-sub" style="font-weight:400;font-size:12px"></span><span class="vt-chg-net" id="vt-chg-net" role="status"></span><div class="vt-chg-controls"><div class="vt-tr-legend" id="vt-tr-bars-legend" style="margin-bottom:0" role="group" aria-label="Bar chart series"></div><label class="vt-tr-ext" id="vt-tr-ext" style="display:none"><input type="checkbox" id="vt-tr-ext-on" onchange="vtTrExt(this.checked)"> <span id="vt-tr-ext-lbl"></span></label></div></div>
           <div class="vt-tr-chart" id="vt-tr-bars"></div>
           <div class="vt-tr-tiles" id="vt-tr-tiles"></div>
           <div class="vt-tr-legend" id="vt-tr-legend" role="group" aria-label="Lines in the chart"></div>

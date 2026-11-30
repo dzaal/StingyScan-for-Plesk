@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.43 — 2026-11-30
+- Plesk Home gadget: the status bars (Infected, Suspicious, Clean) in the left column, and in the right column the trend at a glance: a green **thumbs up** with *+2.0 sites a day cleaned*, a red **thumbs down** with *sites a day became infected or suspicious*, or a grey line when stable. It is the same 7-day average as the health chart in Statistics (sites that got better minus those that got worse, first appearances not counted), with the number improved and worse; a click opens Statistics.
+- Plesk Home gadget: a small, light grey monochrome shield icon in its heading, like Plesk's own gadgets, instead of the large coloured logo.
+
 ## 2.24.42 — 2026-11-30
 - Tools → Vendor requests: the AVG (or Avast, whichever is switched on) section has **Check all again with AVG / Avast**. It asks that service again about every site listed there, one at a time, using no VirusTotal requests. Every site is a line in the Scan Monitor: waiting, asking, then the new verdict (for example *AVG: Botnet* or *no classification*); a waiting one can be skipped, and AVG's request limit is waited out. The list, the site rows and Statistics update afterwards.
 

@@ -92,6 +92,7 @@ class IndexController extends pm_Controller_Action
         // Browser tab title; Plesk's own page header is hidden by the view (branded header instead)
         $this->view->pageTitle = 'Stingy Scanner';
         $this->view->isAdmin = $this->role() === 'admin';
+        $this->view->seesAccounts = $this->seesWpAccounts(); // WordPress admin accounts in the site details
         // The server name the administrator uses (for e-mails and links; the machine's own name can differ)
         if ($this->role() === 'admin') VtServerName::remember((string)($_SERVER['HTTP_HOST'] ?? ''));
         $this->view->baseUrl   = pm_Context::getBaseUrl();
@@ -1615,7 +1616,8 @@ class IndexController extends pm_Controller_Action
     private function pwnedSummary(): array
     {
         $src = VtPwned::source();
-        $out = ['source' => $src, 'source_name' => VtPwned::SOURCES[$src] ?? '', 'admin' => $this->role() === 'admin'];
+        $out = ['source' => $src, 'source_name' => VtPwned::SOURCES[$src] ?? '', 'admin' => $this->role() === 'admin',
+                'can_fix' => $this->seesWpAccounts()]; // Fix (warning e-mail, emergency reset): administrator and resellers
         if ($this->role() === 'admin') {
             $out['setting'] = (string)(new VtSettings('admin'))->get('pwned_source', '');
             $out['key'] = VtPwned::maskedKey();
@@ -1635,7 +1637,7 @@ class IndexController extends pm_Controller_Action
             'custom'  => $custom,
             'results' => VtPwned::withDetails(array_intersect_key(VtPwned::results(), $emails)),
             'owners'  => $this->role() === 'client' ? [] : PleskDomains::owners(array_keys($sites)),
-            'fixed'   => $this->role() === 'admin' ? array_intersect_key(self::pwnedFixed(), $emails) : [],
+            'fixed'   => $this->seesWpAccounts() ? array_intersect_key(self::pwnedFixed(), $emails) : [],
             'config'  => $this->pwnedSummary(),
         ]);
     }
@@ -1674,7 +1676,7 @@ class IndexController extends pm_Controller_Action
     }
 
     /**
-     * Fix a pwned address (administrator). kind=warn: an e-mail that changes nothing and asks the owner to
+     * Fix a pwned address (administrator, or a reseller for their own customers' sites). kind=warn: an e-mail that changes nothing and asks the owner to
      * check the account and change the password (every site, any system). kind=reset (emergency): the
      * password is reset on every WordPress site where the address is administrator, the account is logged
      * out, and the e-mail explains why.
@@ -1684,7 +1686,7 @@ class IndexController extends pm_Controller_Action
     public function pwnedFixAction(): void
     {
         if (!$this->getRequest()->isPost()) { $this->respond(['error' => 'POST required']); return; }
-        if ($this->role() !== 'admin') { $this->respond(['error' => 'Only the administrator can do this']); return; }
+        if (!$this->seesWpAccounts()) { $this->respond(['error' => 'Only the administrator or a reseller can do this']); return; }
         require_once dirname(__DIR__) . '/library/VtPwnedMail.php';
         $email = strtolower(trim((string)$this->_getParam('email', '')));
         $mode  = (string)$this->_getParam('mode', 'preview');
@@ -1694,6 +1696,8 @@ class IndexController extends pm_Controller_Action
         $res = VtPwned::withDetails([$res])[0];
         $all = [];
         foreach (VtPwned::accounts() as $host => $list) {
+            // A reseller: only the sites of their own customers (the e-mail then names only those)
+            if ($this->role() !== 'admin' && !$this->mayManageWpAccounts((string)$host)) continue;
             foreach ($list as $a) {
                 if ($a['email'] !== $email) continue;
                 $all[] = ['host' => $host, 'login' => $a['login'], 'id' => (int)($a['id'] ?? 0), 'path' => (string)($a['path'] ?? ''),
@@ -1978,9 +1982,8 @@ class IndexController extends pm_Controller_Action
     /** List of WordPress admin users for a domain, with rogue-score flags (administrator only) */
     public function wpUsersAction(): void
     {
-        if ($this->role() !== 'admin') { $this->respond(['error' => 'Administrator only']); return; }
         $domain = $this->sanitize($this->_getParam('domain', ''));
-        if (!$domain || !$this->mayCheck($domain)) { $this->respond(['error' => 'forbidden']); return; }
+        if (!$domain || !$this->mayManageWpAccounts($domain)) { $this->respond(['error' => 'forbidden']); return; }
         if (!(bool)$this->settings->get('wp_rogue_scan', true)) {
             $this->respond(['error' => 'WordPress admin scan is disabled in Settings', 'disabled' => true]); return;
         }
@@ -2029,14 +2032,13 @@ class IndexController extends pm_Controller_Action
     public function wpUserActionAction(): void
     {
         if (!$this->getRequest()->isPost()) { $this->respond(['error' => 'POST required']); return; }
-        if ($this->role() !== 'admin') { $this->respond(['error' => 'Administrator only']); return; }
         $domain = $this->sanitize($this->_getParam('domain', ''));
         $userId = (int)$this->_getParam('user_id', 0);
         $act    = (string)$this->_getParam('act', '');  // 'action' is reserved by Plesk routing
         if (!$domain || !$userId || !in_array($act, ['delete', 'reset'], true)) {
             $this->respond(['error' => 'Invalid parameters']); return;
         }
-        if (!$this->mayCheck($domain)) { $this->respond(['error' => 'forbidden']); return; }
+        if (!$this->mayManageWpAccounts($domain)) { $this->respond(['error' => 'forbidden']); return; }
         if ($act === 'delete' && !(bool)$this->settings->get('wp_user_delete', false)) {
             $this->respond(['error' => 'Deleting admin accounts is switched off in Settings → WordPress admin accounts']); return;
         }
@@ -2094,10 +2096,10 @@ class IndexController extends pm_Controller_Action
     /** Activity log for one WordPress admin user: recent logins, post edits, and plugin log if present */
     public function wpUserActivityAction(): void
     {
-        if ($this->role() !== 'admin') { $this->respond(['error' => 'Administrator only']); return; }
         $domain = $this->sanitize($this->_getParam('domain', ''));
         $userId = (int)$this->_getParam('user_id', 0);
         if (!$domain || !$userId) { $this->respond(['error' => 'Missing parameters']); return; }
+        if (!$this->mayManageWpAccounts($domain)) { $this->respond(['error' => 'forbidden']); return; }
         try {
             $this->respond(['ok' => true] + self::fetchWpUserActivity($domain, $userId));
         } catch (\RuntimeException $e) {
@@ -2206,18 +2208,24 @@ class IndexController extends pm_Controller_Action
         $sources = PleskDomains::wordPressSources();
         if ($sources === null) throw new \RuntimeException('Could not query WordPress databases');
 
-        $install = null;
+        // Old copies of a site (a backup or clean-up database with the same site URL) are found too: take the
+        // database a wp-config.php really uses, preferably one in this site's own folder; else the first one found.
+        $install = null; $wpPath = ''; $rank = -1;
+        $configs = self::wpConfigs() ?? [];
         foreach ($sources as $s) {
-            if ($s['host'] === $domain || $s['host'] === 'www.' . $domain) { $install = $s; break; }
+            if ($s['host'] !== $domain && $s['host'] !== 'www.' . $domain) continue;
+            $path = ''; $r = 0;
+            foreach ($configs as $c) {
+                if (!isset($c['db'], $c['prefix']) || $c['db'] !== $s['db'] || $c['prefix'] !== $s['prefix']) continue;
+                $p = (string)($c['path'] ?? '');
+                $own = str_contains('/' . $p, '/' . $domain . '/');
+                if ($path === '' || $own) { $path = $p; $r = $own ? 2 : 1; }
+                if ($own) break;
+            }
+            if ($r > $rank) { $install = $s; $wpPath = $path; $rank = $r; }
+            if ($rank === 2) break;
         }
         if (!$install) throw new \RuntimeException('No WordPress install found for this domain');
-
-        $wpPath = '';
-        foreach (self::wpConfigs() ?? [] as $c) {
-            if (isset($c['db'], $c['prefix']) && $c['db'] === $install['db'] && $c['prefix'] === $install['prefix']) {
-                $wpPath = $c['path'] ?? ''; break;
-            }
-        }
 
         $pdo = PleskDomains::pdo();
         if (!$pdo) throw new \RuntimeException('Database unavailable');
@@ -2270,8 +2278,10 @@ class IndexController extends pm_Controller_Action
         $inst = VtAdminWatch::install($db, $prefix);
         if ($inst) {
             $listed = array_column($users, 'id');
+            $exists = array_flip(array_map(fn($r) => (int)$r['ID'], $rows)); // every account in the users table now
             foreach ($inst['users'] ?? [] as $id => $u) {
                 if (in_array((int)$id, $listed, true)) continue; // admin rights without the administrator role
+                if (!isset($exists[(int)$id])) continue; // deleted since the last scan: the snapshot is out of date
                 $users[] = ['id' => (int)$id, 'login' => $u['login'], 'email' => $u['email'], 'display' => '', 'registered' => $u['registered'] ? gmdate('Y-m-d H:i:s', $u['registered']) : '', 'flags' => []];
             }
             $events = array_filter(VtAdminWatch::events(), fn($e) => $e['key'] === $db . '|' . $prefix);
@@ -2461,6 +2471,21 @@ class IndexController extends pm_Controller_Action
     }
 
     /** A site of this user, or a related hostname under one of the user's domains */
+    /** The WordPress admin accounts of a site: the administrator, and a reseller for the sites of their own customers */
+    private function seesWpAccounts(): bool
+    {
+        return in_array($this->role(), ['admin', 'reseller'], true);
+    }
+
+    private function mayManageWpAccounts(string $domain): bool
+    {
+        if (!$this->seesWpAccounts()) return false;
+        if ($this->role() === 'admin') return $this->mayCheck($domain);
+        // A reseller: only hosted sites in their own Plesk account, not related hosts found by name
+        $mine = PleskDomains::hostedForCurrentUser();
+        return in_array($domain, $mine, true) || in_array(preg_replace('/^www\./', '', $domain), $mine, true);
+    }
+
     private function mayCheck(string $domain): bool
     {
         return in_array($domain, PleskDomains::forCurrentUser($this->wpOnly()), true)

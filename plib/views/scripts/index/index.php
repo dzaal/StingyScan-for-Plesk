@@ -115,9 +115,11 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 #vtpanel-dashboard .vt-fgroup .vt-fbtn .vt-dot{background:#fff;box-shadow:none;animation:none;opacity:.85}
 #vtpanel-dashboard .vt-fgroup .vt-fcaret{border-left-color:rgba(255,255,255,.35)}
 #vtpanel-dashboard .vt-fgroup :is(.vt-fbtn,.vt-fcaret):hover{filter:brightness(.93)}
-/* Category buttons that are not the active filter: 60% transparent (the button and its menu arrow); clearer on hover */
-#vtpanel-dashboard .vt-fgroup:not(:has(.vt-fbtn.active)) :is(.vt-fbtn,.vt-fcaret){opacity:.4;transition:opacity .15s}
-#vtpanel-dashboard .vt-fgroup:not(:has(.vt-fbtn.active)):hover :is(.vt-fbtn,.vt-fcaret){opacity:.75}
+/* Category buttons that are not the active filter: only the fill 60% transparent; the border stays solid, text and dot darker so they stay readable on the light fill */
+#vtpanel-dashboard .vt-fgroup:not(:has(.vt-fbtn.active)) :is(.vt-fbtn,.vt-fcaret){background-color:color-mix(in srgb,var(--filter-color,var(--surface)) 40%,transparent);border-color:var(--filter-color,var(--border));color:color-mix(in srgb,var(--filter-color,var(--muted)) 72%,#000);transition:background-color .15s}
+#vtpanel-dashboard .vt-fgroup:not(:has(.vt-fbtn.active)) .vt-fcaret{border-left-color:color-mix(in srgb,var(--filter-color,var(--border)) 45%,transparent)}
+#vtpanel-dashboard .vt-fgroup:not(:has(.vt-fbtn.active)) .vt-fbtn .vt-dot{background:color-mix(in srgb,var(--filter-color,var(--muted)) 72%,#000)}
+#vtpanel-dashboard .vt-fgroup:not(:has(.vt-fbtn.active)):hover :is(.vt-fbtn,.vt-fcaret){background-color:color-mix(in srgb,var(--filter-color,var(--surface)) 65%,transparent)}
 #vt-wrap .vt-queue-add{background-color:#eff6ff!important;background-image:linear-gradient(#93c5fd,#93c5fd)!important;background-repeat:no-repeat!important;background-position:left center!important;background-size:var(--queue-fill,0%) 100%;color:#172554!important;opacity:1;transition:background-size .18s linear;cursor:wait}
 #vt-wrap .vt-queue-add.animating{animation:vtQueueAdding 1.2s ease-out both;animation-delay:var(--queue-delay,0ms)}
 @keyframes vtQueueAdding{from{background-size:0% 100%}to{background-size:85% 100%}}
@@ -419,6 +421,10 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-q-item.vt-q-fs .vt-q-pbar div{background:#f59e0b}
 .vt-q-right{text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}
 .vt-q-right .vt-badge{margin-bottom:2px}
+/* The move / remove buttons beside the countdown or badge, centred in the item, not on a line of their own below it */
+.vt-q-right:has(>.vt-q-controls){display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:center}
+.vt-q-right:has(>.vt-q-controls)>:not(.vt-q-controls){grid-column:1}
+.vt-q-right>.vt-q-controls{grid-column:2;grid-row:1/span 9;margin-top:0;align-self:center}
 
 /* Settings */
 .vt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;max-width:600px;margin-bottom:14px}
@@ -1515,7 +1521,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <h3><?= VtI18n::htmlText('WordPress admin accounts', $vtLanguage) ?></h3>
       <label class="vt-radio"><input type="checkbox" id="vt-s-rogue-scan">
         <span><strong>Scan for rogue WordPress admin accounts</strong><br>
-        <span class="hint">Shows every account with admin rights in a site's details and flags suspicious ones. Only visible to the server administrator.</span></span></label>
+        <span class="hint">Shows every account with admin rights in a site's details and flags suspicious ones. Visible to the server administrator, and to resellers for the sites of their own customers (each reseller sets these two switches for themselves). Customers do not see it.</span></span></label>
       <label class="vt-radio"><input type="checkbox" id="vt-s-wp-delete">
         <span><strong>Show a Delete button for admin accounts</strong><br>
         <span class="hint">Off by default. When on, each account in a site's details gets a <em><?= VtI18n::htmlText('Delete', $vtLanguage) ?></em> button (click it twice to confirm); its posts and pages go to another admin of that site. Deleting cannot be undone: <em><?= VtI18n::htmlText('Reset pwd', $vtLanguage) ?></em> or <em>🛠 Fix</em> locks an account out without losing anything.</span></span></label>
@@ -2897,7 +2903,7 @@ function rowHTML(domain,data){
     +'<a href="https://www.virustotal.com/gui/domain/'+vtEsc(domain)+'/detection" target="_blank" rel="noopener" title="VirusTotal report" aria-label="VirusTotal report"><img src="'+BRAND_IMG+'virustotal.png" alt="" width="14" height="14"></a>'
     +(panelUrl[domain]?'<a href="'+vtEsc(panelUrl[domain])+'" target="_blank" rel="noopener" title="Open this site in Plesk (Websites &amp; Domains)" aria-label="Open in Plesk">'+ICO.panel+'</a>':'')
     +'<a href="#" data-copy="'+vtEsc(domain)+'" onclick="return vtCopyDomain(this)" title="Copy the domain name" aria-label="Copy the domain name">'+ICO.copy+'</a>'
-    +(scIsAdmin&&!extSet.has(domain)?'<a onclick="vtAdminClick(\''+vtEsca(domain)+'\')" title="Admin accounts — click to open" aria-label="Admin accounts">'+ICO.users+'</a>':'')
+    +(scSeesAccounts&&!extSet.has(domain)?'<a onclick="vtAdminClick(\''+vtEsca(domain)+'\')" title="Admin accounts — click to open" aria-label="Admin accounts">'+ICO.users+'</a>':'')
     +'</span>'+ipHtml;
 
   domainCell+=vtImunifyCountHTML(domain);
@@ -4899,6 +4905,7 @@ window.vtQDeleteAll=async function(){
 
 // ── File scanners on/off (server-wide, administrator) ─────────
 const scIsAdmin=<?= json_encode((bool)$this->isAdmin) ?>;
+const scSeesAccounts=<?= json_encode((bool)$this->isAdmin) ?>||<?= json_encode((bool)($this->seesAccounts ?? false)) ?>; // admin and resellers: WordPress admin accounts
 let checkRates={};
 // One scan engine only (see VtScanEngine): ClamAV when installed, else Maldet when "Maldet enabled" is on.
 function vtRenderScanners(sc,isAdmin){
@@ -5175,7 +5182,7 @@ function pwStatusHTML(email){
   if(r.state!=='ok') return '<span class="vt-pw-wait" title="'+vtEsc(r.error||'')+'">check failed ('+vtEsc(r.error||'error')+')</span>'+now;
   if(!r.breaches?.length) return '<span class="vt-pw-ok">✓ not in a known breach</span>';
   const n=r.breaches.length, fx=pw.fixed?.[email];
-  const fix=!pw.config.admin||!pwIsAdminAddr(email)?''
+  const fix=!(pw.config.can_fix??pw.config.admin)||!pwIsAdminAddr(email)?''
     :fx?' · <span class="vt-pw-fixed" title="'+vtEsc((fx.kind==='reset'?'Password reset on ':'Warned about ')+fx.sites.join(', ')+(fx.failed?.length?'; failed on '+fx.failed.join(', '):'')+(fx.by?' · by '+fx.by:''))+'">✓ '+(fx.kind==='reset'?'reset':'warned')+' '+new Date(fx.at*1000).toLocaleDateString(vtI18n.language)+'</span> · <a onclick="vtPwFixOpen(\''+e+'\')">again…</a>'
     :' <a class="vt-pw-fixbtn" onclick="vtPwFixOpen(\''+e+'\')" title="Warn this administrator by e-mail, or reset the password in an emergency">🛠 Fix</a>';
   return '<span class="vt-pw-bad">Pwned: '+n+' breach'+(n===1?'':'es')+'</span>'+fix+'<div class="vt-pw-br">'
@@ -5978,7 +5985,7 @@ window.vtWhyClick=function(domain){
   if(fsOpen[domain]==='vt'){vtFsClose(domain);return;}
   logSecOpen[domain]=false;
   fsOpen[domain]='vt';vtRouteSite=domain;vtRouteSync(); fsSlidePending.add(domain); vtFsRefresh(domain); vtLoadSiteHist(domain); vtAvastLive(domain); vtGsbLive(domain); vtFaLoad(domain);
-  if(scIsAdmin) vtWpUsersLoad(domain);
+  if(scSeesAccounts) vtWpUsersLoad(domain);
 };
 window.vtLoadSiteHist=async function(domain){
   const r=await vtFetch('?action=site-history&domain='+encodeURIComponent(domain)).catch(()=>null);
@@ -6800,7 +6807,7 @@ window.vtAdminClick=function(domain){
   setTimeout(()=>{ const el=document.getElementById('vtwu-'+rid(domain)); if(el) el.scrollIntoView({behavior:'smooth',block:'nearest'}); },200);
 };
 async function vtWpUsersLoad(domain,force){
-  if(!scIsAdmin||extSet.has(domain)) return;
+  if(!scSeesAccounts||extSet.has(domain)) return;
   if(wpUsersData[domain]==='loading') return;
   if(!force&&wpUsersData[domain]) return;
   wpUsersData[domain]='loading'; vtWpUsersRefresh(domain);
@@ -6941,7 +6948,7 @@ function wuPillCls(f){
   return f.code==='new_account'?'warn':'hintpill';
 }
 function vtWpUsersHTML(domain){
-  if(!scIsAdmin||extSet.has(domain)) return '';
+  if(!scSeesAccounts||extSet.has(domain)) return '';
   const data=wpUsersData[domain];
   const e=vtEsca(domain);
   const isOpen=wpUsersOpen[domain]!==false;

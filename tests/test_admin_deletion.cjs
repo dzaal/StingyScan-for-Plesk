@@ -20,7 +20,7 @@ const code=source.slice(source.indexOf('let wpUserDelArm='),source.indexOf('wind
   assert.equal(users['other.example'].users.length,1,'Same user ID on another site is unaffected');
  }
  let deliver;
- const ctx={scIsAdmin:true,extSet:new Set(),wpUsersData:{},wpUsersDeleted:new Set(),vtWpUsersRefresh(){},vtI18n:{literal:s=>s},vtFetch:()=>new Promise(resolve=>{deliver=resolve})};
+ const ctx={scIsAdmin:true,scSeesAccounts:true,extSet:new Set(),wpUsersData:{},wpUsersDeleted:new Set(),vtWpUsersRefresh(){},vtI18n:{literal:s=>s},vtFetch:()=>new Promise(resolve=>{deliver=resolve})};
  const loader=source.slice(source.indexOf('async function vtWpUsersLoad(domain,force)'),source.indexOf('let wpUserDelArm='));
  vm.runInNewContext(loader,ctx);
  const pending=ctx.vtWpUsersLoad('late.example',true);

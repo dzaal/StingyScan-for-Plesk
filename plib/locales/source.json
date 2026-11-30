@@ -741,7 +741,7 @@
   "Show login and content activity for this user": "Show login and content activity for this user",
   "Show the results of Imunify's own scans of this site": "Show the results of Imunify's own scans of this site",
   "Showing the first": "Showing the first",
-  "Shows every account with admin rights in a site's details and flags suspicious ones. Only visible to the server administrator.": "Shows every account with admin rights in a site's details and flags suspicious ones. Only visible to the server administrator.",
+  "Shows every account with admin rights in a site's details and flags suspicious ones. Visible to the server administrator, and to resellers for the sites of their own customers (each reseller sets these two switches for themselves). Customers do not see it.": "Shows every account with admin rights in a site's details and flags suspicious ones. Visible to the server administrator, and to resellers for the sites of their own customers (each reseller sets these two switches for themselves). Customers do not see it.",
   "Signatures": "Signatures",
   "Signatures starting with": "Signatures starting with",
   "Since the warning,": "Since the warning,",

@@ -3,6 +3,28 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.60 — 2026-11-30
+- Deleting a WordPress admin account said *WordPress did not confirm that the administrator was removed* although it was deleted. The list added the accounts of the last hourly admin-rights scan, which still had the deleted one. Such an account is now only added while it still exists in the site's database.
+
+## 2.24.59 — 2026-11-30
+- WordPress admin accounts of a site that has old copies of its database (a backup or clean-up copy with the same site address): the accounts are now read from the database the site really uses (its wp-config.php), not from the first copy found. Deleting or resetting an account failed there with *WordPress path not found on disk*, and the list could show the accounts of an old copy.
+
+## 2.24.58 — 2026-11-30
+- Settings → WordPress admin accounts also applies to resellers: each reseller switches the account scan and the Delete button on or off for the sites of their own customers. The explanation no longer says the accounts are only visible to the server administrator.
+
+## 2.24.57 — 2026-11-30
+- Pwned admins: a reseller can fix a breached address too, as the administrator does: send the warning e-mail, or in an emergency reset the password on the WordPress sites. Only for the sites of the reseller's own customers; the e-mail then names only those sites. It used to say *Only the administrator can do this*.
+
+## 2.24.56 — 2026-11-30
+- Dashboard category buttons that are not the active filter: only the fill is 60% transparent. The coloured border stays solid, and the text and dot are a darker shade of the category colour so they stay readable (the whole button used to fade).
+
+## 2.24.55 — 2026-11-30
+- Resellers see the WordPress admin accounts of their customers' sites, as the administrator does: the list with its warnings, each account's activity, password reset and (when switched on in their own Settings) delete. Only for sites in the reseller's own Plesk account. Customers (Plesk clients) still do not see them.
+- The activity of an admin account is now also refused for a site outside your own account (it was only limited to the administrator before).
+
+## 2.24.54 — 2026-11-30
+- Scan Monitor: the move and remove buttons of a waiting item sit beside its countdown, centred in the item, not on a line of their own below it. Each item is about a third less high, so more of the queue fits.
+
 ## Juno source snapshot — 2.24.53 (not published as a release)
 - Preserve the newer Juno vendor/domain search, country-flag images, WordPress activity timestamps and text-encoding fixes, and support for database names containing dots.
 - Automatically display each hosted site's known Imunify infected-file count, in red above zero. Read existing detections through the CLI; exclude handled or deleted files and refresh every minute without starting a scan.

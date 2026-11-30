@@ -47,8 +47,10 @@ t.loadSettingsForm({has_key:true,scanners:{failed:true},role:'admin',trusted_res
 h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" ontoggle="vtLogSecToggle/);
 t.logSecOpen['site.example']=true;h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" open ontoggle="vtLogSecToggle/);
 t.logSecOpen['site.example']=false;h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" ontoggle="vtLogSecToggle/);
-const restricted={...ctx,window:null};restricted.window=restricted;vm.createContext(restricted);vm.runInContext(script.replace('const scIsAdmin=true','const scIsAdmin=false'),restricted);
-assert.equal(restricted.test.vtWpUsersHTML('site.example'),'');restricted.test.loadSettingsForm({has_key:false,role:'client'});assert.equal(nodes['vt-av-card'].style.display,'none');assert.equal(nodes['vt-gsb-card'].style.display,'none');
+const restricted={...ctx,window:null};restricted.window=restricted;vm.createContext(restricted);vm.runInContext(script.replace('const scIsAdmin=true','const scIsAdmin=false').replace(/const scSeesAccounts=[^;]*;/,'const scSeesAccounts=false;'),restricted);
+assert.equal(restricted.test.vtWpUsersHTML('site.example'),'');
+const reseller={...ctx,window:null};reseller.window=reseller;vm.createContext(reseller);vm.runInContext(script.replace('const scIsAdmin=true','const scIsAdmin=false').replace(/const scSeesAccounts=[^;]*;/,'const scSeesAccounts=true;'),reseller);
+reseller.test.wpUsersData['site.example']=t.wpUsersData['site.example'];assert.match(reseller.test.vtWpUsersHTML('site.example'),/WordPress admin accounts/,'A reseller sees the admin accounts');restricted.test.loadSettingsForm({has_key:false,role:'client'});assert.equal(nodes['vt-av-card'].style.display,'none');assert.equal(nodes['vt-gsb-card'].style.display,'none');
 // Duplicate open events while a request is in flight must send only one request.
 ctx.vtWpUsersLoad('pending.example');ctx.vtWpUsersLoad('pending.example');assert.equal(requestCount,1);
 console.log('Admin visibility, whitelist, activity IPs, external settings, two gauges, stored comment counts and request deduplication passed');

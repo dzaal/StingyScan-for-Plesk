@@ -572,5 +572,6 @@
   "Remove the ban ({tool})": "Quitar el bloqueo ({tool})",
   "{ip} is banned on the whole server ({tool})": "{ip} está bloqueada en todo el servidor ({tool})",
   "IPs · failed requests": "IP · solicitudes fallidas",
-  "Could not change the ban": "No se pudo cambiar el bloqueo"
+  "Could not change the ban": "No se pudo cambiar el bloqueo",
+  "Yesterday": "Ayer"
 }

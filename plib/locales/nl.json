@@ -572,5 +572,6 @@
   "Remove the ban ({tool})": "Blokkade opheffen ({tool})",
   "{ip} is banned on the whole server ({tool})": "{ip} is geblokkeerd op de hele server ({tool})",
   "IPs · failed requests": "IP's · mislukte verzoeken",
-  "Could not change the ban": "De blokkade kon niet worden gewijzigd"
+  "Could not change the ban": "De blokkade kon niet worden gewijzigd",
+  "Yesterday": "Gisteren"
 }

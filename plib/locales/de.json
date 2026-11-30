@@ -572,5 +572,6 @@
   "Remove the ban ({tool})": "Sperre aufheben ({tool})",
   "{ip} is banned on the whole server ({tool})": "{ip} ist auf dem ganzen Server gesperrt ({tool})",
   "IPs · failed requests": "IPs · fehlgeschlagene Anfragen",
-  "Could not change the ban": "Die Sperre konnte nicht geändert werden"
+  "Could not change the ban": "Die Sperre konnte nicht geändert werden",
+  "Yesterday": "Gestern"
 }

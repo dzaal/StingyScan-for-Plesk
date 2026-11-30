@@ -572,5 +572,6 @@
   "Remove the ban ({tool})": "Remove the ban ({tool})",
   "{ip} is banned on the whole server ({tool})": "{ip} is banned on the whole server ({tool})",
   "IPs · failed requests": "IPs · failed requests",
-  "Could not change the ban": "Could not change the ban"
+  "Could not change the ban": "Could not change the ban",
+  "Yesterday": "Yesterday"
 }

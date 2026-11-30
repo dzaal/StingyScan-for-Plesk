@@ -3249,6 +3249,15 @@ window.vtTrendRange=function(n){
 };
 function trNice(max){for(const s of [1,2,5,10,20,25,50,100,200,250,500,1000]){if(max/s<=5)return s;}return Math.ceil(max/5);}
 function trDate(iso,long){const p=iso.split('-');return long?p[2]+'-'+p[1]+'-'+p[0]:p[2]+'-'+p[1];}
+// Day name for the chart tooltip: Today, Yesterday, else the weekday in the panel language
+function trDayName(iso){
+  const [y,m,d]=iso.split('-').map(Number), day=new Date(y,m-1,d), now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const diff=Math.round((t0-day)/86400000);
+  if(diff===0) return vtI18n.text('Today');
+  if(diff===1) return vtI18n.text('Yesterday');
+  const w=day.toLocaleDateString(vtI18n.language,{weekday:'long'});
+  return w.charAt(0).toUpperCase()+w.slice(1);
+}
 function _animateLinesScale(ctx){
   if(_linesAnimId) cancelAnimationFrame(_linesAnimId);
   const {days,x,y1:oldY1,n,B1,T}=ctx;
@@ -3567,7 +3576,7 @@ function vtTrendDraw(onlyLines){
       dots(i);mavgDots(i);highlightBars(i);
       ['vt-tr-x1','vt-tr-x2'].forEach(id=>{const l=document.getElementById(id),cx=id==='vt-tr-x2'?hx(i):x(i);l.setAttribute('x1',cx);l.setAttribute('x2',cx);l.style.display='';});
       const ma=_chgState?.mavg7[i]??mavg7[i];
-      tip.innerHTML='<b>'+trDate(d.date,1)+(d.demo?' ('+vtEsc(vtI18n.text('Demo data'))+')':'')+'</b>'
+      tip.innerHTML='<b>'+vtEsc(trDayName(d.date))+' · '+trDate(d.date,1)+(d.demo?' ('+vtEsc(vtI18n.text('Demo data'))+')':'')+'</b>'
         +(cd.better?'<div class="row"><span><i style="background:'+TR_COL.clean+'"></i>'+vtEsc(vtI18n.text('Improved ↑').replace(/\s*[↑↓]$/,''))+' '+chgArrow('up')+'</span><span>'+cd.better+'</span></div>'
           +cd.bEvs.slice(0,4).map(domEvLine).join('')+(cd.bEvs.length>4?'<div class="hint" style="font-size:11px;padding-left:10px">'+vtEsc(vtI18n.format('…+{count} more',{count:cd.bEvs.length-4}))+'</div>':''):'')
         +(cd.worse?'<div class="row"><span><i style="background:'+TR_COL.infected+'"></i>'+vtEsc(vtI18n.text('Worsened ↓').replace(/\s*[↑↓]$/,''))+' '+chgArrow('down')+'</span><span>'+cd.worse+'</span></div>'

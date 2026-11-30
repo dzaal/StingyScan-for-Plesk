@@ -503,3 +503,4 @@ Remove the ban ({tool})|Blokkade opheffen ({tool})|Sperre aufheben ({tool})|Leve
 {ip} is banned on the whole server ({tool})|{ip} is geblokkeerd op de hele server ({tool})|{ip} ist auf dem ganzen Server gesperrt ({tool})|{ip} est banni sur tout le serveur ({tool})|{ip} está bloqueada en todo el servidor ({tool})
 IPs · failed requests|IP's · mislukte verzoeken|IPs · fehlgeschlagene Anfragen|IP · requêtes échouées|IP · solicitudes fallidas
 Could not change the ban|De blokkade kon niet worden gewijzigd|Die Sperre konnte nicht geändert werden|Le bannissement n'a pas pu être modifié|No se pudo cambiar el bloqueo
+Yesterday|Gisteren|Gestern|Hier|Ayer

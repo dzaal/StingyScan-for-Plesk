@@ -46,7 +46,7 @@ class VtAdminWatch
      */
     public static function snapshot(\PDO $pdo, string $db, string $prefix): ?array
     {
-        if (!preg_match('/^[A-Za-z0-9_]{0,64}$/', $prefix) || !preg_match('/^[A-Za-z0-9_\-\$]{1,64}$/', $db)) return null;
+        if (!preg_match('/^[A-Za-z0-9_]{0,64}$/', $prefix) || !preg_match('/^[A-Za-z0-9_\-\$.]{1,64}$/', $db)) return null;
         $t = fn($n) => '`' . str_replace('`', '', $db) . '`.`' . $prefix . $n . '`';
         try {
             // Roles and which of them hold admin capabilities

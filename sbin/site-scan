@@ -484,6 +484,69 @@ if ($mode === 'list') {
     }
     out(['scanners' => $list, 'engines' => $engines]);
 }
+/** Existing active Imunify detections, grouped by the deepest matching hosted document root. */
+function imunify_count_files(array $items, array $roots, callable $exists): array
+{
+    $counts = array_fill_keys(array_keys($roots), 0);
+    $seen = [];
+    $active = ['found', 'cleanup_pending', 'cleanup_started', 'cleanup_requires_myimunify_protection', 'cleanup_restore_pending', 'cleanup_restore_started'];
+    foreach ($items as $item) {
+        $file = (string)($item['file'] ?? '');
+        if (!in_array($item['status'] ?? '', $active, true) || isset($seen[$file]) || !$exists($file)) continue;
+        $seen[$file] = true;
+        $matches = []; $length = 0;
+        foreach ($roots as $host => $root) {
+            if (strpos($file, rtrim($root, '/') . '/') !== 0) continue;
+            $n = strlen(rtrim($root, '/'));
+            if ($n > $length) { $matches = []; $length = $n; }
+            if ($n === $length) $matches[] = $host;
+        }
+        foreach ($matches as $host) $counts[$host]++;
+    }
+    return $counts;
+}
+
+function imunify_summary(): array
+{
+    $scanner = imunify_detect();
+    if (!$scanner) return ['error' => 'Imunify is not installed'];
+    $dir = root_dir(); $path = $dir . '/imunify-counts.json';
+    $cached = json_decode((string)@file_get_contents($path), true);
+    if (is_array($cached) && time() - (int)($cached['checked_at'] ?? 0) < 60) return $cached;
+    $lock = fopen($dir . '/imunify-counts.lock', 'c');
+    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return ['error' => 'Imunify counts are being refreshed'];
+    try {
+        // Read the hosting map once. No site code is executed, and no scan or cleanup is started.
+        $sql = 'SELECT d.name, h.www_root FROM hosting h JOIN domains d ON d.id=h.dom_id WHERE d.htype="vrt_hst" AND d.status=0';
+        $lines = []; $code = 0;
+        exec('plesk db -Ne ' . escapeshellarg($sql) . ' 2>/dev/null', $lines, $code);
+        if ($code !== 0) return ['error' => 'Could not read hosted site folders'];
+        $roots = [];
+        foreach ($lines as $line) {
+            [$host, $root] = explode("\t", $line, 2) + ['', ''];
+            $real = realpath($root);
+            if (preg_match('/^[a-z0-9][a-z0-9.\-]*$/', $host) && $real && strpos($real . '/', VHOSTS) === 0 && is_dir($real)) $roots[$host] = $real;
+        }
+        $items = []; $offset = 0; $started = time();
+        do {
+            $output = []; $code = 0;
+            exec('timeout 15 ' . escapeshellarg($scanner['bin']) . ' malware malicious list --limit 500 --offset ' . $offset
+                . ' --by-status found cleanup_pending cleanup_started cleanup_requires_myimunify_protection cleanup_restore_pending cleanup_restore_started --json 2>/dev/null', $output, $code);
+            $data = json_decode(implode("\n", $output), true);
+            if ($code !== 0 || !is_array($data) || !isset($data['items']) || !is_array($data['items']) || !empty($data['error'])) return ['error' => 'Could not read Imunify detections'];
+            $batch = $data['items']; $items = array_merge($items, $batch); $offset += count($batch);
+            if (count($batch) < 500) break;
+            if ($offset >= 100000 || time() - $started >= 45) return ['error' => 'Imunify detection list is too large to refresh now'];
+        } while (true);
+        $result = ['counts' => imunify_count_files($items, $roots, fn($file) => file_exists($file) || is_link($file)), 'checked_at' => time()];
+        // Cache only successful complete reads, in the root-owned directory.
+        file_put_contents($path . '.tmp', json_encode($result)); chmod($path . '.tmp', 0600); rename($path . '.tmp', $path);
+        return $result;
+    } finally { flock($lock, LOCK_UN); fclose($lock); }
+}
+
+if ($mode === 'imunify-counts') out(imunify_summary());
+
 if ($mode === 'mailcheck') {
     // How this server sends mail for a sender domain (read-only): relay host, own IPs, DKIM key and signing
     $domain = strtolower((string)($argv[2] ?? ''));

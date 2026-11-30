@@ -5,7 +5,7 @@ class VtCommentSpam
     public static function inspect(PDO $pdo, string $db, string $prefix): array
     {
         // Identifiers originate in getWpInstall, but still reject unexpected characters.
-        if (!preg_match('/^[a-zA-Z0-9_$-]+$/', $db) || !preg_match('/^[a-zA-Z0-9_]+$/', $prefix)) {
+        if (!preg_match('/^[a-zA-Z0-9_$.-]+$/', $db) || !preg_match('/^[a-zA-Z0-9_]+$/', $prefix)) {
             throw new RuntimeException('Invalid WordPress database identifier');
         }
         $table = "`$db`.`{$prefix}comments`";

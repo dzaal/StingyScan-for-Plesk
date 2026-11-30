@@ -1650,5 +1650,8 @@
   "↓ New infected": "↓ New infected",
   "Hide newly added sites": "Hide newly added sites",
   "No status changes remain after hiding newly added sites.": "No status changes remain after hiding newly added sites.",
-  "Show all {count}": "Show all {count}"
+  "Show all {count}": "Show all {count}",
+  "Known infected files in Imunify; no new scan was started": "Known infected files in Imunify; no new scan was started",
+  "Imunify count unavailable": "Imunify count unavailable",
+  "Last known count; refresh unavailable": "Last known count; refresh unavailable"
 }

@@ -437,7 +437,7 @@ class VtPwned
     private static function cmsAdmins(\PDO $pdo, array $c): array
     {
         $db = (string)$c['db']; $p = (string)($c['prefix'] ?? '');
-        if (!preg_match('/^[A-Za-z0-9_\-\$]{1,64}$/', $db) || !preg_match('/^[A-Za-z0-9_]{0,64}$/', $p)) return [];
+        if (!preg_match('/^[A-Za-z0-9_\-\$.]{1,64}$/', $db) || !preg_match('/^[A-Za-z0-9_]{0,64}$/', $p)) return [];
         $t = fn($n) => '`' . $db . '`.`' . $p . $n . '`';
         $sql = [];
         switch ($c['type']) {
@@ -514,7 +514,7 @@ class VtPwned
         $out = ['created' => (int)($a['registered'] ?? 0)];
         $db = (string)($a['db'] ?? ''); $p = (string)($a['prefix'] ?? ''); $id = (int)($a['id'] ?? 0);
         $type = $a['type'] ?? 'wordpress';
-        if ($type === 'nextcloud' && $pdo && preg_match('/^[A-Za-z0-9_\-\$]{1,64}$/', $db) && preg_match('/^[A-Za-z0-9_]{0,64}$/', $p)) {
+        if ($type === 'nextcloud' && $pdo && preg_match('/^[A-Za-z0-9_\-\$.]{1,64}$/', $db) && preg_match('/^[A-Za-z0-9_]{0,64}$/', $p)) {
             // Nextcloud keeps the last login as a user preference (login / lastLogin)
             try {
                 $st = $pdo->prepare('SELECT configvalue FROM `' . $db . '`.`' . $p . "preferences` WHERE userid = ? AND appid = 'login' AND configkey = 'lastLogin'");
@@ -523,7 +523,7 @@ class VtPwned
             } catch (\PDOException $e) {}
             return $out;
         }
-        if (!$pdo || !$id || !preg_match('/^[A-Za-z0-9_\-\$]{1,64}$/', $db) || !preg_match('/^[A-Za-z0-9_]{0,64}$/', $p)) return $out;
+        if (!$pdo || !$id || !preg_match('/^[A-Za-z0-9_\-\$.]{1,64}$/', $db) || !preg_match('/^[A-Za-z0-9_]{0,64}$/', $p)) return $out;
         $t = fn($n) => '`' . $db . '`.`' . $p . $n . '`';
         $one = function (string $sql) use ($pdo) { try { return $pdo->query($sql)->fetchColumn(); } catch (\PDOException $e) { return false; } };
         if ($type === 'wordpress') {
@@ -566,7 +566,7 @@ class VtPwned
 
     private static function admins(\PDO $pdo, string $db, string $prefix): array
     {
-        if (!preg_match('/^[A-Za-z0-9_]{0,64}$/', $prefix) || !preg_match('/^[A-Za-z0-9_\-\$]{1,64}$/', $db)) return [];
+        if (!preg_match('/^[A-Za-z0-9_]{0,64}$/', $prefix) || !preg_match('/^[A-Za-z0-9_\-\$.]{1,64}$/', $db)) return [];
         $t = fn($n) => '`' . str_replace('`', '', $db) . '`.`' . $prefix . $n . '`';
         try {
             $st = $pdo->prepare('SELECT u.ID, u.user_login, u.user_email, u.user_registered FROM ' . $t('users') . ' u JOIN ' . $t('usermeta')

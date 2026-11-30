@@ -2,7 +2,7 @@ const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/
 const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
 const html=source.replace(/<\?= json_encode\(\(bool\)\$this->isAdmin\) \?>/g,'true').replace(/<\?php[\s\S]*?\?>/g,'').replace(/<\?=[\s\S]*?\?>/g,'""');
 let script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-script=script.slice(0,script.indexOf('// Update discovery must survive'))+'window.test={vtRenderScanners,rowHTML,fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML,vtSettingsValid};})();';
+script=script.slice(0,script.indexOf('// Restore the user\'s monitor visibility'))+'window.test={vtRenderScanners,rowHTML,fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML,vtSettingsValid};})();';
 
 function node(){return {style:{setProperty(){},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},toggle(){},contains(){return false}},addEventListener(){},setAttribute(){},querySelectorAll(){return []},querySelector(){return null},getBoundingClientRect(){return {height:0,width:100,left:0}},value:'80',innerHTML:'',textContent:'',checked:false};}
 const ids=new Set([...source.matchAll(/id="([\w-]+)"/g)].map(m=>m[1]));

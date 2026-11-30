@@ -541,5 +541,12 @@
   "Search vendor or domain…": "Buscar proveedor o dominio…",
   "Search vendors and domains": "Buscar proveedores y dominios",
   "(or use <strong>Copy {count} domain names</strong> above if the form takes several addresses at once)": "(o use <strong>Copiar {count} nombres de dominio</strong> arriba si el formulario admite varias direcciones a la vez)",
-  "Copy domain names": "Copiar los nombres de dominio"
+  "Copy domain names": "Copiar los nombres de dominio",
+  "Search domain or vendor…": "Buscar dominio o proveedor…",
+  "flagged by {count} vendor:": "marcado por {count} proveedor:",
+  "flagged by {count} vendors:": "marcado por {count} proveedores:",
+  "and {count} more sites": "y {count} sitios más",
+  "Known infected files in Imunify; no new scan was started": "Archivos infectados conocidos en Imunify; no se inició un nuevo análisis",
+  "Imunify count unavailable": "Recuento de Imunify no disponible",
+  "Last known count; refresh unavailable": "Último recuento conocido; actualización no disponible"
 }

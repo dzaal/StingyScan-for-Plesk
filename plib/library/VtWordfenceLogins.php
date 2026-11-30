@@ -4,7 +4,7 @@ class VtWordfenceLogins
 {
     public static function inspect(PDO $pdo, string $db, string $prefix, ?int $now=null): array
     {
-        if(!preg_match('/^[a-zA-Z0-9_-]+$/',$db)||!preg_match('/^[a-zA-Z0-9_]+$/',$prefix)) throw new RuntimeException('Invalid database identifier');
+        if(!preg_match('/^[a-zA-Z0-9_.$-]+$/',$db)||!preg_match('/^[a-zA-Z0-9_]+$/',$prefix)) throw new RuntimeException('Invalid database identifier');
         $now=$now??time(); $rows=null;
         // Wordfence supports both camel-case and lowercase table names on Linux.
         foreach ([$prefix.'wfLogins',$prefix.'wflogins'] as $table) {

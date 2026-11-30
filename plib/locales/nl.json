@@ -541,5 +541,12 @@
   "Search vendor or domain…": "Zoek aanbieder of domein…",
   "Search vendors and domains": "Aanbieders en domeinen zoeken",
   "(or use <strong>Copy {count} domain names</strong> above if the form takes several addresses at once)": "(of gebruik hierboven <strong>{count} domeinnamen kopiëren</strong> als het formulier meerdere adressen tegelijk accepteert)",
-  "Copy domain names": "Domeinnamen kopiëren"
+  "Copy domain names": "Domeinnamen kopiëren",
+  "Search domain or vendor…": "Zoek domein of aanbieder…",
+  "flagged by {count} vendor:": "gemarkeerd door {count} aanbieder:",
+  "flagged by {count} vendors:": "gemarkeerd door {count} aanbieders:",
+  "and {count} more sites": "en nog {count} sites",
+  "Known infected files in Imunify; no new scan was started": "Bekende geïnfecteerde bestanden in Imunify; er is geen nieuwe scan gestart",
+  "Imunify count unavailable": "Aantal in Imunify niet beschikbaar",
+  "Last known count; refresh unavailable": "Laatst bekende aantal; vernieuwen niet beschikbaar"
 }

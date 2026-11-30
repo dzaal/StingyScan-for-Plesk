@@ -3,6 +3,12 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## Juno source snapshot — 2.24.53 (not published as a release)
+- Preserve the newer Juno vendor/domain search, country-flag images, WordPress activity timestamps and text-encoding fixes, and support for database names containing dots.
+- Automatically display each hosted site's known Imunify infected-file count, in red above zero. Read existing detections through the CLI; exclude handled or deleted files and refresh every minute without starting a scan.
+- Keep Scan Monitor open when the queue empties. Remember explicit close/minimize choices and always show its reopen button.
+- Apply the updated API budget immediately after Settings are saved and refresh it before category rescans. Do not reserve manual allowance twice for already-submitted jobs.
+
 ## 2.24.50 — 2026-11-30
 - **Statistics** and **Tools → Vendor requests** in Dutch, German, French and Spanish: headings, buttons, tiles, chart legends and tooltips, the status-change list, the API usage card, the vendor steps, counts, progress and copy buttons (138 new texts). The ready-made review texts that are sent to vendors stay in English, like vendor names, verdicts and detection IDs.
 - Vendor requests: the explanation now names the button by its real label, *Copy N domain names* (it still said *Copy URLs*).

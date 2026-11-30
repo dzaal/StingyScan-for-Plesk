@@ -238,6 +238,24 @@ class IndexController extends pm_Controller_Action
         ]);
     }
 
+    /** Read existing Imunify detections without starting a scan; expose only this account's hosted sites. */
+    public function imunifyCountsAction(): void
+    {
+        if (!self::imunifyOn()) { $this->respond(['enabled' => false]); return; }
+        try {
+            $res = pm_ApiCli::callSbin('site-scan', ['imunify-counts'], pm_ApiCli::RESULT_FULL);
+            $data = json_decode(trim((string)($res['stdout'] ?? '')), true);
+            if (!is_array($data) || !isset($data['counts']) || !empty($data['error'])) {
+                $this->respond(['enabled' => true, 'error' => 'Could not refresh Imunify counts']); return;
+            }
+            $allowed = array_flip(PleskDomains::hostedForCurrentUser($this->wpOnly()));
+            $counts = array_intersect_key($data['counts'], $allowed);
+            $this->respond(['enabled' => true, 'counts' => array_map('intval', $counts), 'checked_at' => (int)$data['checked_at']]);
+        } catch (\Throwable $e) {
+            $this->respond(['enabled' => true, 'error' => 'Could not refresh Imunify counts']);
+        }
+    }
+
     public function allAction(): void
     {
         $domains    = PleskDomains::forCurrentUser($this->wpOnly());
@@ -1293,7 +1311,10 @@ class IndexController extends pm_Controller_Action
         if (isset($save['api_key'])) {
             $this->cache->clearErrors();
         }
-        $this->respond(['ok' => true, 'saved' => array_values(array_diff(array_keys($save), ['gsb_api_key'])), 'gsb_message' => $gsbMsg]);
+        // The same settings object is held by the cache: return the new allowance immediately.
+        $budget = $this->cache->budgetInfo();
+        $budget['vt_quota_used'] = VtRateLimiter::todayCountForKey($this->effectiveApiKey);
+        $this->respond(['ok' => true, 'budget' => $budget, 'saved' => array_values(array_diff(array_keys($save), ['gsb_api_key'])), 'gsb_message' => $gsbMsg]);
     }
 
     // ── Helpers ─────────────────────────────────────────────────
@@ -1406,7 +1427,7 @@ class IndexController extends pm_Controller_Action
         } catch (\Throwable $e) { $out['log_error'] = 'Could not read the access logs'; }
         [$db, $prefix] = explode('|', $ev['key'], 2) + ['', ''];
         $pdo = str_starts_with($ev['key'], 'cms:') ? null : PleskDomains::pdo(); // WordPress only: Stream log and sessions
-        if ($pdo && preg_match('/^[A-Za-z0-9_\-\$]{1,64}$/', $db) && preg_match('/^[A-Za-z0-9_]{0,64}$/', $prefix)) {
+        if ($pdo && preg_match('/^[A-Za-z0-9_\-\$.]{1,64}$/', $db) && preg_match('/^[A-Za-z0-9_]{0,64}$/', $prefix)) {
             try {
                 if ($pdo->query("SHOW TABLES FROM `$db` LIKE '{$prefix}stream'")->fetchColumn()) {
                     $st = $pdo->prepare("SELECT s.created, s.user_id, s.action, s.summary, s.ip FROM `$db`.`{$prefix}stream` s
@@ -2111,7 +2132,7 @@ class IndexController extends pm_Controller_Action
         // 2. Recent post / page edits by this user
         $posts = [];
         $stmt = $pdo->query(
-            "SELECT post_title, post_type, post_status, post_modified, post_date
+            "SELECT post_title, post_type, post_status, post_modified, post_date, post_modified_gmt
              FROM `$db`.`{$prefix}posts`
              WHERE post_author = $userId
                AND post_type IN ('post','page')
@@ -2120,11 +2141,12 @@ class IndexController extends pm_Controller_Action
         );
         foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
             $posts[] = [
-                'title'    => (string)$row['post_title'],
+                'title'    => self::fixDoubleUtf8((string)$row['post_title']),
                 'type'     => (string)$row['post_type'],
                 'status'   => (string)$row['post_status'],
                 'modified' => (string)$row['post_modified'],
                 'created'  => (string)$row['post_date'],
+                'ts'       => self::wpGmtTs((string)($row['post_modified_gmt'] ?? '')),
             ];
         }
 
@@ -2160,6 +2182,25 @@ class IndexController extends pm_Controller_Action
             'stream' => $stream, 'stream_status' => $streamStatus];
     }
 
+    /** WordPress GMT datetime -> Unix time (0 when unset: drafts keep 0000-00-00) */
+    private static function wpGmtTs(string $gmt): int
+    {
+        if ($gmt === '' || str_starts_with($gmt, '0000')) return 0;
+        return (int)strtotime($gmt . ' UTC');
+    }
+
+    /**
+     * Text that was UTF-8 encoded twice when it was saved ("CafÃ©" for "Café") shown as meant. Only when every
+     * character fits in Windows-1252 and the bytes then form valid UTF-8 with at least one multibyte character.
+     */
+    private static function fixDoubleUtf8(string $s): string
+    {
+        if (!preg_match('/[^\x00-\x7F]/', $s)) return $s;
+        $raw = mb_convert_encoding($s, 'Windows-1252', 'UTF-8');
+        if (mb_convert_encoding($raw, 'UTF-8', 'Windows-1252') !== $s) return $s; // not all of it fits in Windows-1252
+        return mb_check_encoding($raw, 'UTF-8') && preg_match('/[\x80-\xFF]/', $raw) ? $raw : $s;
+    }
+
     private static function getWpInstall(string $domain): array
     {
         $sources = PleskDomains::wordPressSources();
@@ -2183,7 +2224,7 @@ class IndexController extends pm_Controller_Action
 
         $db     = $install['db'];
         $prefix = $install['prefix'];
-        if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $db) || !preg_match('/^[a-zA-Z0-9_]+$/', $prefix)) {
+        if (!preg_match('/^[a-zA-Z0-9_\-.$]+$/', $db) || !preg_match('/^[a-zA-Z0-9_]+$/', $prefix)) {
             throw new \RuntimeException('Invalid database or table prefix');
         }
 

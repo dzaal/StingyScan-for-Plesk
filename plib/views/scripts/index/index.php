@@ -377,6 +377,8 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-qopen-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 .vt-qopen-btn:hover .vt-dot{box-shadow:none}
 .vt-qopen-btn.active{display:inline-flex}
+.vt-qopen-cnt{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--blue);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;font-variant-numeric:tabular-nums}
+.vt-qopen-btn:hover .vt-qopen-cnt{background:#fff;color:var(--blue)}
 .vt-q-head .vt-row-btn{margin-left:4px}
 .vt-q-body{}
 .vt-q-list{}
@@ -4139,7 +4141,9 @@ window.vtQueueClose=function(){
 };
 window.vtQueueOpen=function(){
   queueDismissed=false;
-  renderQueue();
+  // Opening it from the button always shows the whole monitor, never just its collapsed header
+  queueCollapsed=false; localStorage.setItem('vt_q_collapsed','0');
+  renderQueue(); applyQueueCollapse();
 };
 function vtSyncQueueBtn(){
   const btn=document.getElementById('vt-qopen-btn');
@@ -4148,6 +4152,12 @@ function vtSyncQueueBtn(){
   const busy=pumpRunning&&(pumpCurrent||scanQueue.length);
   const anyActive=jobs.length||fsJobs.length||pwJobs.length||busy||serverQueue.length||geoJobs.some(j=>j.state==='running')||logSecJobs.some(j=>!j.endedAt);
   btn.classList.toggle('active',true);
+  // How many requests are being made or wait their turn (VirusTotal, file scans, breach, AVG / Avast, server queue)
+  const n=jobs.filter(j=>ACTIVE.has(j.state)&&!j.hiddenFromMonitor).length+scanQueue.length+(pumpCurrent?1:0)
+    +fsJobs.filter(j=>!j.endedAt).length+pwJobs.filter(j=>!j.endedAt&&!j.skipped).length+serverQueue.length+logSecJobs.filter(j=>!j.endedAt).length;
+  let cnt=btn.querySelector('.vt-qopen-cnt');
+  if(n&&!cnt){cnt=document.createElement('span'); cnt.className='vt-qopen-cnt'; btn.appendChild(cnt);}
+  if(cnt){ if(n){cnt.textContent=n; cnt.title=n+' waiting or running';} else cnt.remove(); }
   // Show pulsing dot when scans are running in the background
   let dot=btn.querySelector('.vt-dot');
   if(anyActive&&!dot){
@@ -4572,10 +4582,12 @@ function renderQueue(){
 
   const left=waiting.length+scanQueue.length;
   const parts=[];
-  const checking=running.length+fsActive.length+pwActive.length+lsActive.length+(pumpCurrent?1:0)+srvRunning;
+  // Breach and AVG / Avast checks that wait for their turn or a request limit count as queued, not as checking
+  const pwWaiting=pwActive.filter(j=>j.state==='queued').length;
+  const checking=running.length+fsActive.length+(pwActive.length-pwWaiting)+lsActive.length+(pumpCurrent?1:0)+srvRunning;
   if(geoActive.length) parts.push(geoActive.length+' geo IP lookup'+(geoActive.length===1?'':'s'));
   if(checking) parts.push('checking '+checking);
-  if(left+srvWaiting) parts.push((left+srvWaiting)+' queued'+(srvWaiting?' ('+(left?srvWaiting+' ':'')+'on server)':''));
+  if(left+pwWaiting+srvWaiting) parts.push((left+pwWaiting+srvWaiting)+' queued'+(srvWaiting?' ('+(left+pwWaiting?srvWaiting+' ':'')+'on server)':''));
   if(allFinished.length) parts.push(allFinished.length+' done');
   vtSet('vt-q-sum',parts.join(' · '));
   document.getElementById('vt-q-cancel').style.display=(waiting.length||srvWaiting)?'':'none';

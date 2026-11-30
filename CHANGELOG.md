@@ -3,6 +3,11 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.44 — 2026-11-30
+- Scan Monitor: AVG / Avast and breach checks that wait for their turn or a request limit are counted as *queued* in its summary (they were counted as *checking*), so the number of waiting requests is right.
+- The **Scan Monitor** button shows a counter: how many requests are running or waiting (VirusTotal, file scans, breach checks, AVG / Avast, the server queue).
+- Clicking **Scan Monitor** always opens it fully, never as just its collapsed header.
+
 ## 2.24.43 — 2026-11-30
 - Plesk Home gadget: the status bars (Infected, Suspicious, Clean) in the left column, and in the right column the trend at a glance: a green **thumbs up** with *+2.0 sites a day cleaned*, a red **thumbs down** with *sites a day became infected or suspicious*, or a grey line when stable. It is the same 7-day average as the health chart in Statistics (sites that got better minus those that got worse, first appearances not counted), with the number improved and worse; a click opens Statistics.
 - Plesk Home gadget: a small, light grey monochrome shield icon in its heading, like Plesk's own gadgets, instead of the large coloured logo.

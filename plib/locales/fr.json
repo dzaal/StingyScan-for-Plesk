@@ -600,5 +600,11 @@
   "The address goes on Imunify360's blacklist until you unban it.": "L'adresse va sur la liste noire d'Imunify360 jusqu'au débannissement.",
   "The address is denied in CSF (csf -d) until you unban it.": "L'adresse est refusée dans CSF (csf -d) jusqu'au débannissement.",
   "This method is not on this server: the Ban button will not work until you choose another one.": "Cette méthode est absente de ce serveur : le bouton Bannir ne fonctionnera pas tant que vous n'en choisissez pas une autre.",
-  "The address is dropped in the iptables chain STINGYSCAN until you unban it. iptables keeps no rules after a reboot: Stingy Scanner keeps the list and puts missing rules back every 5 minutes.": "L'adresse est rejetée dans la chaîne iptables STINGYSCAN jusqu'au débannissement. iptables ne garde aucune règle après un redémarrage : Stingy Scanner conserve la liste et remet les règles manquantes toutes les 5 minutes."
+  "The address is dropped in the iptables chain STINGYSCAN until you unban it. iptables keeps no rules after a reboot: Stingy Scanner keeps the list and puts missing rules back every 5 minutes.": "L'adresse est rejetée dans la chaîne iptables STINGYSCAN jusqu'au débannissement. iptables ne garde aucune règle après un redémarrage : Stingy Scanner conserve la liste et remet les règles manquantes toutes les 5 minutes.",
+  "Failed logins · WHMCS ({count})": "Connexions échouées · WHMCS ({count})",
+  "Last {days} days": "{days} derniers jours",
+  "Recorded by WHMCS itself. A failed WHMCS login is answered with a redirect, like a successful one, so the access log cannot tell them apart. WHMCS records failed admin logins; failed client logins with an unknown e-mail address are not recorded.": "Enregistré par WHMCS lui-même. Une connexion WHMCS échouée reçoit une redirection, comme une connexion réussie, donc le journal d'accès ne peut pas les distinguer. WHMCS enregistre les connexions administrateur échouées ; les connexions client échouées avec une adresse e-mail inconnue ne le sont pas.",
+  "WHMCS recorded no failed logins in the last {days} days.": "WHMCS n'a enregistré aucune connexion échouée ces {days} derniers jours.",
+  "{admin} on the admin login, {client} on the client area · latest {date}": "{admin} sur la connexion administrateur, {client} dans l'espace client · dernière {date}",
+  "Latest 2,000 WHMCS failures sampled; displayed counts may be incomplete.": "Les 2 000 derniers échecs WHMCS analysés ; les nombres affichés peuvent être incomplets."
 }

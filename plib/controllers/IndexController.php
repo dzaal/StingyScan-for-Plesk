@@ -18,6 +18,7 @@ require_once $_vtLib . '/VtEvents.php';
 require_once $_vtLib . '/VtScanEngine.php';
 require_once $_vtLib . '/VtCommentSpam.php';
 require_once $_vtLib . '/VtWordfenceLogins.php';
+require_once $_vtLib . '/VtWhmcsLogins.php';
 require_once $_vtLib . '/VtI18n.php';
 require_once $_vtLib . '/VtReviews.php';
 require_once $_vtLib . '/VtSiteLog.php';
@@ -1605,6 +1606,12 @@ class IndexController extends pm_Controller_Action
             } catch (\Throwable $e) {
                 $j['comments_note'] = 'Stored WordPress comment counts unavailable';
             }
+            // WHMCS: its own record of failed logins (a failed WHMCS login redirects, so the access log cannot tell)
+            try {
+                $pdo = PleskDomains::pdo();
+                $whmcsDb = $pdo ? VtWhmcsLogins::dbFor($domain, VtPwned::cmsConfigs(), $pdo) : '';
+                if ($whmcsDb !== '') $j['whmcs_logins'] = VtWhmcsLogins::inspect($pdo, $whmcsDb);
+            } catch (\Throwable $e) {}
             $this->respond($j);
         } catch (\Throwable $e) {
             $this->respond(['error' => 'Could not read the access logs']);

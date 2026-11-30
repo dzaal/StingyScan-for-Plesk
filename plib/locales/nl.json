@@ -600,5 +600,11 @@
   "The address goes on Imunify360's blacklist until you unban it.": "Het adres komt op de zwarte lijst van Imunify360 tot je het deblokkeert.",
   "The address is denied in CSF (csf -d) until you unban it.": "Het adres wordt geweigerd in CSF (csf -d) tot je het deblokkeert.",
   "This method is not on this server: the Ban button will not work until you choose another one.": "Deze methode staat niet op deze server: de knop Blokkeren werkt pas als je een andere kiest.",
-  "The address is dropped in the iptables chain STINGYSCAN until you unban it. iptables keeps no rules after a reboot: Stingy Scanner keeps the list and puts missing rules back every 5 minutes.": "Het adres wordt geweigerd in de iptables-chain STINGYSCAN tot je het deblokkeert. iptables bewaart geen regels na een herstart: Stingy Scanner houdt de lijst bij en zet ontbrekende regels elke 5 minuten terug."
+  "The address is dropped in the iptables chain STINGYSCAN until you unban it. iptables keeps no rules after a reboot: Stingy Scanner keeps the list and puts missing rules back every 5 minutes.": "Het adres wordt geweigerd in de iptables-chain STINGYSCAN tot je het deblokkeert. iptables bewaart geen regels na een herstart: Stingy Scanner houdt de lijst bij en zet ontbrekende regels elke 5 minuten terug.",
+  "Failed logins · WHMCS ({count})": "Mislukte aanmeldingen · WHMCS ({count})",
+  "Last {days} days": "Afgelopen {days} dagen",
+  "Recorded by WHMCS itself. A failed WHMCS login is answered with a redirect, like a successful one, so the access log cannot tell them apart. WHMCS records failed admin logins; failed client logins with an unknown e-mail address are not recorded.": "Vastgelegd door WHMCS zelf. Op een mislukte WHMCS-aanmelding volgt een doorverwijzing, net als op een gelukte, dus het access-log kan ze niet onderscheiden. WHMCS legt mislukte beheerdersaanmeldingen vast; mislukte klantaanmeldingen met een onbekend e-mailadres niet.",
+  "WHMCS recorded no failed logins in the last {days} days.": "WHMCS heeft de afgelopen {days} dagen geen mislukte aanmeldingen vastgelegd.",
+  "{admin} on the admin login, {client} on the client area · latest {date}": "{admin} op de beheerdersaanmelding, {client} in het klantgedeelte · laatste {date}",
+  "Latest 2,000 WHMCS failures sampled; displayed counts may be incomplete.": "De laatste 2.000 WHMCS-mislukkingen bekeken; de getoonde aantallen kunnen onvolledig zijn."
 }

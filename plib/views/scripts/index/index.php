@@ -6201,7 +6201,24 @@ function vtLogSecHTML(domain){
       +(geoLookup?'':'<p class="hint">'+vtEsc(vtI18n.text('Countries of IP addresses: switch on the IP lookup in Settings → Trusted admin IPs.'))+'</p>');
     if(wf.limited) h+='<p class="hint">'+vtEsc(vtI18n.text('Latest 2,000 Wordfence failures sampled; displayed counts may be incomplete.'))+'</p>';
     h+='</details>';
-  }else if(d.top_users?.length){
+  }
+  // WHMCS: the failed logins it recorded itself (last 30 days)
+  const wh=d.whmcs_logins;
+  if(wh?.available){
+    h+='<details class="vt-ls-users"'+(logSecListOpen[domain]?.whmcs?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'whmcs\')"><summary>'+vtEsc(vtI18n.format('Failed logins · WHMCS ({count})',{count:count(wh.checked)}))+' <span class="vt-ls-period">'+vtEsc(vtI18n.format('Last {days} days',{days:wh.days}))+'</span></summary>';
+    h+='<p class="hint">'+vtEsc(vtI18n.text('Recorded by WHMCS itself. A failed WHMCS login is answered with a redirect, like a successful one, so the access log cannot tell them apart. WHMCS records failed admin logins; failed client logins with an unknown e-mail address are not recorded.'))+'</p>';
+    if(!wh.checked) h+='<p class="hint">'+vtEsc(vtI18n.format('WHMCS recorded no failed logins in the last {days} days.',{days:wh.days}))+'</p>';
+    else{
+      h+='<p>'+vtEsc(vtI18n.format('{admin} on the admin login, {client} on the client area · latest {date}',{admin:count(wh.admin),client:count(wh.client),date:wh.last?new Date(wh.last*1000).toLocaleString(vtI18n.language):'—'}))+'</p>';
+      if(wh.top_users?.length) h+=userCloud(wh.top_users);
+      if(wh.top_ips?.length) h+='<div class="vt-ls-wf-ips">'+wh.top_ips.map(ip=>'<div class="vt-ls-comment"><strong>'+vtEsc(ip.ip)+'</strong>'+vtGeoSpan(ip.ip)+trustedOnly(ip.ip)
+        +(scIsAdmin?vtIpBanBtn(domain,ip.ip,false):'')+' <span class="hint">×'+count(ip.count)+'</span>'
+        +(ip.users?.length?'<div class="vt-ls-user-badges">'+ip.users.map(userBadge).join('')+'</div>':'')+'</div>').join('')+'</div>';
+      if(wh.limited) h+='<p class="hint">'+vtEsc(vtI18n.text('Latest 2,000 WHMCS failures sampled; displayed counts may be incomplete.'))+'</p>';
+    }
+    h+='</details>';
+  }
+  if(!wf?.available&&!wh?.available&&d.top_users?.length){
     h+='<details class="vt-ls-users"'+(logSecListOpen[domain]?.users?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'users\')"><summary>'+vtEsc(vtI18n.text('Attempted usernames'))+' <span class="vt-ls-period">'+vtEsc(vtI18n.text('Last 24 hours'))+'</span></summary>'
       +userCloud(d.top_users)
       +'<p class="hint">'+vtEsc(vtI18n.text('Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.'))+'</p></details>';

@@ -600,5 +600,11 @@
   "The address goes on Imunify360's blacklist until you unban it.": "The address goes on Imunify360's blacklist until you unban it.",
   "The address is denied in CSF (csf -d) until you unban it.": "The address is denied in CSF (csf -d) until you unban it.",
   "This method is not on this server: the Ban button will not work until you choose another one.": "This method is not on this server: the Ban button will not work until you choose another one.",
-  "The address is dropped in the iptables chain STINGYSCAN until you unban it. iptables keeps no rules after a reboot: Stingy Scanner keeps the list and puts missing rules back every 5 minutes.": "The address is dropped in the iptables chain STINGYSCAN until you unban it. iptables keeps no rules after a reboot: Stingy Scanner keeps the list and puts missing rules back every 5 minutes."
+  "The address is dropped in the iptables chain STINGYSCAN until you unban it. iptables keeps no rules after a reboot: Stingy Scanner keeps the list and puts missing rules back every 5 minutes.": "The address is dropped in the iptables chain STINGYSCAN until you unban it. iptables keeps no rules after a reboot: Stingy Scanner keeps the list and puts missing rules back every 5 minutes.",
+  "Failed logins · WHMCS ({count})": "Failed logins · WHMCS ({count})",
+  "Last {days} days": "Last {days} days",
+  "Recorded by WHMCS itself. A failed WHMCS login is answered with a redirect, like a successful one, so the access log cannot tell them apart. WHMCS records failed admin logins; failed client logins with an unknown e-mail address are not recorded.": "Recorded by WHMCS itself. A failed WHMCS login is answered with a redirect, like a successful one, so the access log cannot tell them apart. WHMCS records failed admin logins; failed client logins with an unknown e-mail address are not recorded.",
+  "WHMCS recorded no failed logins in the last {days} days.": "WHMCS recorded no failed logins in the last {days} days.",
+  "{admin} on the admin login, {client} on the client area · latest {date}": "{admin} on the admin login, {client} on the client area · latest {date}",
+  "Latest 2,000 WHMCS failures sampled; displayed counts may be incomplete.": "Latest 2,000 WHMCS failures sampled; displayed counts may be incomplete."
 }

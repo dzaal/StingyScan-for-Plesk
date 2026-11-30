@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.71 — 2026-12-01
+- Access log security scan of a WHMCS site: *Failed logins · WHMCS*, read from WHMCS's own activity log (last 30 days): how many on the admin login and on the client area, the attempted usernames as a word cloud, and the IP addresses with their country and a Ban button. A failed WHMCS login is answered with a redirect, like a successful one, so the access log alone cannot tell them apart.
+
 ## 2.24.70 — 2026-11-30
 - Settings → On this server → *IP blocking*: choose how the Ban button blocks an address: *Automatic* (the first available), Imunify360, Fail2ban, CSF, firewalld, the Plesk Firewall or iptables. Methods that are not on the server are marked and cannot be chosen; the length (1 week or permanent) is shown for Fail2ban only.
 - New methods, each with Ban and Unban: firewalld (zone *drop*, permanent and at once, without a reload; only while firewalld runs), the Plesk Firewall (one deny rule *Stingy Scanner bans* with every banned address, applied at once; only while its rule management is switched on) and iptables (chain *STINGYSCAN*; iptables keeps no rules after a reboot, so the list is kept and missing rules are put back every 5 minutes).

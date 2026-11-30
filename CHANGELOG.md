@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.46 — 2026-11-30
+- Statistics → Daily changes in site health: well visible arrows. *Worsened* and *Improved* (legend and tooltip) get a thick red down / green up arrow instead of a thin text arrow; inside the chart *Net cleaned* and *New infected* get drawn arrows in green and red, and the 7-day average badge a thick arrow in its colour.
+
 ## 2.24.45 — 2026-11-30
 - Statistics → Daily changes in site health: a checkbox **Include AVG / Avast and Google Safe Browsing detections** (only the services that are switched on are named; hidden when none is). Ticked, a classification of those services appearing counts as *worsened* and disappearing as *improved*, in the bars, the tooltips and the 7-day average; their first check is not counted. Off (the default) the chart stays VirusTotal only. The choice is remembered in this browser.
 - **Fix:** Google Safe Browsing changes were left out of Recent status changes and the site history since 2.24.41 (they are recorded under the same entry type as AVG / Avast).

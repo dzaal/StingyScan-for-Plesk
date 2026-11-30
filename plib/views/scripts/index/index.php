@@ -593,6 +593,7 @@ tr.vt-grp-c.closed .vt-grp-caret{transform:rotate(-90deg)}
 .vt-chg-net{display:inline-flex;align-items:center;padding:2px 8px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#64748b;font-size:11px;font-weight:650;line-height:1.5;white-space:nowrap}
 .vt-chg-net.positive{background:#ecfdf5;border-color:#a7f3d0;color:#047857}
 .vt-chg-net.negative{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
+.vt-chg-arr{display:inline-block;vertical-align:-2px;margin-left:3px;flex-shrink:0}
 label.vt-tr-ext{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--text);cursor:pointer;margin-left:6px;white-space:nowrap}
 #vt-tr-bars-legend .vt-chg-ma-key{display:inline-block;width:18px;height:3px;border:0;border-radius:2px;background:linear-gradient(90deg,#059669 0%,#059669 50%,#dc2626 50%,#dc2626 100%)}
 #vt-tr-bars svg [data-ma-shape],#vt-chg-end{pointer-events:none}
@@ -3013,6 +3014,10 @@ let _chgState=null, _chgAnimId=null;
 let _trendCtx=null, _linesAnimId=null;
 // Health-chart presentation only; transition totals and rolling-average inputs stay upstream.
 const CHG_COL={positive:'#059669',negative:'#dc2626',neutral:'#64748b'};
+// Well visible arrows for the health chart: green up = improved, red down = worsened
+function chgArrow(dir,color){
+  return '<svg class="vt-chg-arr" viewBox="0 0 12 14" width="12" height="14" aria-hidden="true" style="color:'+(color||(dir==='up'?'#059669':'#dc2626'))+(dir==='up'?'':';transform:rotate(180deg)')+'"><path d="M6 12.5V2M1.8 6.2 6 2l4.2 4.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
 function chgTone(value){return value>0?'positive':value<0?'negative':'neutral';}
 function chgRateText(value){
   const number=Math.abs(value).toLocaleString(vtI18n.language,{minimumFractionDigits:1,maximumFractionDigits:1});
@@ -3031,7 +3036,12 @@ function chgEndMarkup(value,x,y,layout){
     +'<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="3.8" fill="'+color+'" stroke="#fff" stroke-width="1.5"/>'
     +'<path d="M'+x.toFixed(2)+' '+y.toFixed(2)+' L'+(bx-3).toFixed(2)+' '+cy.toFixed(2)+'" stroke="'+color+'" stroke-opacity=".45" fill="none"/>'
     +'<g transform="translate('+bx.toFixed(2)+' '+(cy-11).toFixed(2)+')"><rect width="'+layout.badgeWidth+'" height="22" rx="11" fill="'+bg+'" stroke="'+border+'"/>'
-    +'<text x="'+layout.badgeWidth/2+'" y="14.7" text-anchor="middle" font-size="11" font-weight="600" fill="'+ink+'">'+vtEsc(text)+'</text></g>';
+    +(tone==='neutral'
+      ?'<text x="'+layout.badgeWidth/2+'" y="14.7" text-anchor="middle" font-size="11" font-weight="600" fill="'+ink+'">'+vtEsc(text)+'</text>'
+      // the rate, then a drawn arrow (thicker than the font's arrow character)
+      :'<text x="'+((layout.badgeWidth-12)/2)+'" y="14.7" text-anchor="middle" font-size="11" font-weight="600" fill="'+ink+'">'+vtEsc(text.replace(/\s*[↑↓]$/,''))+'</text>'
+        +'<path transform="translate('+(layout.badgeWidth-19)+' 4)'+(tone==='negative'?' rotate(180 6 7)':'')+'" d="M6 12.5V2M1.8 6.2 6 2l4.2 4.2" fill="none" stroke="'+ink+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')
+    +'</g>';
 }
 function chgMaMarkup(values,layout){
   const {line,area}=chgMaGeometry(values,layout.xFn,layout.yscFn,layout.mid);
@@ -3481,10 +3491,13 @@ function vtTrendDraw(onlyLines){
     }
     const bLegend=document.getElementById('vt-tr-bars-legend');
     if(bLegend)bLegend.innerHTML=
-      '<button type="button" data-k="worse" class="'+(chgShow.worse?'':'off')+'" aria-pressed="'+chgShow.worse+'" onclick="vtChgToggle(\'worse\')"><i class="bar" style="background:'+TR_COL.infected+'"></i>Worsened ↓</button>'
-      +'<button type="button" data-k="better" class="'+(chgShow.better?'':'off')+'" aria-pressed="'+chgShow.better+'" onclick="vtChgToggle(\'better\')"><i class="bar" style="background:'+TR_COL.clean+'"></i>Improved ↑</button>'
+      '<button type="button" data-k="worse" class="'+(chgShow.worse?'':'off')+'" aria-pressed="'+chgShow.worse+'" onclick="vtChgToggle(\'worse\')"><i class="bar" style="background:'+TR_COL.infected+'"></i>Worsened '+chgArrow('down')+'</button>'
+      +'<button type="button" data-k="better" class="'+(chgShow.better?'':'off')+'" aria-pressed="'+chgShow.better+'" onclick="vtChgToggle(\'better\')"><i class="bar" style="background:'+TR_COL.clean+'"></i>Improved '+chgArrow('up')+'</button>'
       +'<button type="button" data-k="mavg" class="'+(chgShow.mavg?'':'off')+'" aria-pressed="'+chgShow.mavg+'" onclick="vtChgToggle(\'mavg\')"><i class="vt-chg-ma-key"></i>7-day avg</button>';
-    const zoneLabels='<g pointer-events="none" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"><text x="'+(HL+6)+'" y="'+(healthTop+13)+'" fill="#6b9380">'+vtEsc(vtI18n.text('↑ Net cleaned'))+'</text><text x="'+(HL+6)+'" y="'+(B2-7)+'" fill="#ae7a7a">'+vtEsc(vtI18n.text('↓ New infected'))+'</text></g>';
+    const zoneLabels='<g pointer-events="none" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M'+(HL+12)+' '+(healthTop+15)+'V'+(healthTop+3)+'M'+(HL+7.5)+' '+(healthTop+7.5)+' '+(HL+12)+' '+(healthTop+3)+' '+(HL+16.5)+' '+(healthTop+7.5)+'" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+      +'<text x="'+(HL+22)+'" y="'+(healthTop+13)+'" fill="#047857" font-weight="600">'+vtEsc(vtI18n.text('↑ Net cleaned').replace(/^[↑↓]\s*/,''))+'</text>'
+      +'<path d="M'+(HL+12)+' '+(B2-17)+'V'+(B2-5)+'M'+(HL+7.5)+' '+(B2-9.5)+' '+(HL+12)+' '+(B2-5)+' '+(HL+16.5)+' '+(B2-9.5)+'" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+      +'<text x="'+(HL+22)+'" y="'+(B2-7)+'" fill="#b91c1c" font-weight="600">'+vtEsc(vtI18n.text('↓ New infected').replace(/^[↑↓]\s*/,''))+'</text></g>';
     document.getElementById('vt-tr-bars').innerHTML='<svg data-chart="health" viewBox="0 0 '+W+' '+H2+'" height="'+H2+'" role="img" aria-label="'+vtEsc(vtI18n.text('Daily changes in site health'))+'">'
       +defs+demoBackdrop+yGridH+xticksAbbr()
       +chgDays.map((_,i)=>barSVG(i,'better')+barSVG(i,'worse')).join('')
@@ -3536,9 +3549,9 @@ function vtTrendDraw(onlyLines){
       ['vt-tr-x1','vt-tr-x2'].forEach(id=>{const l=document.getElementById(id),cx=id==='vt-tr-x2'?hx(i):x(i);l.setAttribute('x1',cx);l.setAttribute('x2',cx);l.style.display='';});
       const ma=_chgState?.mavg7[i]??mavg7[i];
       tip.innerHTML='<b>'+trDate(d.date,1)+(d.demo?' ('+vtEsc(vtI18n.text('Demo data'))+')':'')+'</b>'
-        +(cd.better?'<div class="row"><span><i style="background:'+TR_COL.clean+'"></i>Improved ↑</span><span>'+cd.better+'</span></div>'
+        +(cd.better?'<div class="row"><span><i style="background:'+TR_COL.clean+'"></i>Improved '+chgArrow('up')+'</span><span>'+cd.better+'</span></div>'
           +cd.bEvs.slice(0,4).map(domEvLine).join('')+(cd.bEvs.length>4?'<div class="hint" style="font-size:11px;padding-left:10px">…+'+(cd.bEvs.length-4)+' more</div>':''):'')
-        +(cd.worse?'<div class="row"><span><i style="background:'+TR_COL.infected+'"></i>Worsened ↓</span><span>'+cd.worse+'</span></div>'
+        +(cd.worse?'<div class="row"><span><i style="background:'+TR_COL.infected+'"></i>Worsened '+chgArrow('down')+'</span><span>'+cd.worse+'</span></div>'
           +cd.wEvs.slice(0,4).map(domEvLine).join('')+(cd.wEvs.length>4?'<div class="hint" style="font-size:11px;padding-left:10px">…+'+(cd.wEvs.length-4)+' more</div>':''):'')
         +(!cd.worse&&!cd.better?'<div class="hint">No status changes</div>':'')
         +(chgShow.mavg?'<div class="row"><span><i style="background:'+CHG_COL[chgTone(ma)]+'"></i>7-day avg</span><span style="color:'+(ma>0?TR_COL.clean:ma<0?TR_COL.infected:'inherit')+'">'+(ma>0?'+':'')+ma.toFixed(1)+'</span></div>':'')

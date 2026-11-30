@@ -8,7 +8,7 @@ function node(){return {style:{setProperty(){},removeProperty(){}},dataset:{},ch
 const ids=new Set([...source.matchAll(/id="([\w-]+)"/g)].map(m=>m[1]));
 const nodes=Object.fromEntries([...ids].map(id=>[id,node()]));
 let requestCount=0, resolveRequest;
-const ctx={btoa:v=>Buffer.from(v,'binary').toString('base64'),StingyI18n:require('../htdocs/js/i18n.js'),console,window:null,document:{getElementById:id=>nodes[id]||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},documentElement:node(),body:node()},location:{pathname:'/',origin:'https://panel.example'},localStorage:{getItem(){return null},setItem(){}},navigator:{},URLSearchParams,Set,Map,Date,Math,Promise,JSON,setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},addEventListener(){},getComputedStyle(){return {display:'block'}},fetch:()=>{requestCount++;return new Promise(r=>{resolveRequest=r})}};
+const ctx={btoa:v=>Buffer.from(v,'binary').toString('base64'),StingyI18n:require('../htdocs/js/i18n.js'),console,window:null,document:{getElementById:id=>nodes[id]||null,querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){},documentElement:node(),body:node()},location:{pathname:'/',origin:'https://panel.example'},localStorage:{getItem(){return null},setItem(){}},navigator:{},URLSearchParams,Set,Map,Date,Math,Promise,JSON,setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},addEventListener(){},getComputedStyle(){return {display:'block'}},fetch:url=>{if(!String(url).includes('action=ip-ban'))requestCount++;return new Promise(r=>{resolveRequest=r})}}; // the one firewall-tool check is not counted
 ctx.window=ctx;vm.createContext(ctx);vm.runInContext(script,ctx);
 const t=ctx.test;
 const admin={id:1,login:'suspect',email:'suspect@example.com',flags:[{code:'new_account',label:'New account',detail:'Recently created'}]};
@@ -33,7 +33,7 @@ for(const [n,color] of [[0,'#16a34a'],[1,'#d97706'],[10,'#d97706'],[11,'#dc2626'
 t.logSecData['threshold.example']={failed_logins:38,visitors_24h:100000,comments_total:100,comments_added_24h:0};
 h=t.vtLogSecHTML('threshold.example');assert.match(h,/High activity · investigate/);assert.match(h,/Failed login requests per day: 38 — High/);
 t.logSecData['names.example']={failed_logins:3,top_ips:[{ip:'203.0.113.5',count:3,users:[{user:'admin',count:2},{user:'<img src=x onerror=alert(1)>',count:1}]}],top_users:[{user:'admin',count:2}]};
-h=t.vtLogSecHTML('names.example');assert.match(h,/admin ×2/);assert.match(h,/&lt;img/);assert.doesNotMatch(h,/<img src=x/);
+h=t.vtLogSecHTML('names.example');assert.match(h,/<b>admin<\/b><small>×2<\/small>/);assert.match(h,/&lt;img/);assert.doesNotMatch(h,/<img src=x/);
 h=t.vtLogSecHTML('threshold.example');assert.doesNotMatch(h,/Attempted usernames/);
 const resolved={'array.example':['203.0.113.1'],'single.example':'203.0.113.2','indexed.example':{'0':'203.0.113.3'},'wrapped.example':{ips:['2001:db8::1']},'invalid.example':false};
 assert.equal(JSON.stringify(t.vtNormalizeTrustedResolved(resolved)),JSON.stringify({'array.example':['203.0.113.1'],'single.example':['203.0.113.2'],'indexed.example':['203.0.113.3'],'wrapped.example':['2001:db8::1'],'invalid.example':[]}));
@@ -92,7 +92,7 @@ t.logSecData['bans.example'].ban_status={iptables_present:false,checked:false,ip
 t.logSecData['bans.example'].ban_status={iptables_present:false,checked:false,ips:{'198.51.100.9':{state:'fail2ban',chains:[],jails:['wordpress']}}};
 h=t.vtLogSecHTML('bans.example');assert.match(h,/Banned \(Fail2ban\)/);assert.match(h,/Fail2ban: wordpress/);assert.doesNotMatch(h,/DROP\/REJECT rule in/);
 t.logSecData['wordfence.example']={failed_logins:0,wordfence_logins:{available:true,checked:3,limited:false,top_users:[{user:'admin',count:2},{user:'<script>bad</script>',count:1}],top_ips:[{ip:'198.51.100.5',users:[{user:'admin',count:2}]}]}};
-h=t.vtLogSecHTML('wordfence.example');assert.match(h,/Attempted usernames · Wordfence/);assert.match(h,/admin ×2/);assert.match(h,/198.51.100.5/);assert.match(h,/&lt;script&gt;bad/);assert.doesNotMatch(h,/<script>bad/);assert.match(h,/separate from access-log estimates/);
+h=t.vtLogSecHTML('wordfence.example');assert.match(h,/Attempted usernames · Wordfence/);assert.match(h,/<b>admin<\/b><small>×2<\/small>/);assert.match(h,/198.51.100.5/);assert.match(h,/&lt;script&gt;bad/);assert.doesNotMatch(h,/<script>bad/);assert.match(h,/separate from access-log estimates/);
 
 assert.equal(t.vtSettingsValid({}),false);assert.equal(t.vtSettingsValid({error:'HTTP 504'}),false);assert.equal(t.vtSettingsValid({has_key:false}),true);
 t.loadSettingsForm({has_key:true,daily_limit:731,api_key_readable:'fixture-not-a-real-key'});

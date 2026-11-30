@@ -36,7 +36,7 @@ class Check(HTMLParser):
   for name,value in attrs:
    assert name not in {'href','src','srcdoc','action','formaction','style'} or not value or 'attacker.invalid' not in value,'Injected navigation/resource'
    if name.startswith('on'):
-    assert name=='ontoggle' and value=="vtLogSecListToggle(this,'xss.example','comments')",'Injected event handler: '+name
+    assert (name=='ontoggle' and value=="vtLogSecListToggle(this,'xss.example','comments')") or (name=='onclick' and value=="vtLogSecRetry('xss.example')"),'Injected event handler: '+name
  def handle_startendtag(self,tag,attrs):self.handle_starttag(tag,attrs)
 for document in json.load(sys.stdin):
  p=Check();p.feed(document);p.close();assert p.svg==2,'Injected SVG'

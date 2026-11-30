@@ -3,6 +3,24 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.65 — 2026-11-30
+- Ban button: the tool is chosen automatically, in this order: the Imunify360 firewall (when its blacklist commands are there), Plesk's IP Address Banning (fail2ban, when the jail *plesk-permanent-ban* is active), CSF. Without any of them there is no Ban button, and a note under the list says what to switch on. Imunify360 without its firewall (malware scanning only) is skipped.
+- A ban made with the button shows its tool, for example *Banned (Imunify360)* or *Banned (Fail2ban)*, with who did it and when in the tooltip. Unban uses the same tool that made the ban.
+- Dutch: *WordPress comments* and *access-log* instead of *WordPress-reacties* and *toegangslog*, the terms used in practice; also two missing translations in the access log scan.
+
+## 2.24.64 — 2026-11-30
+- Access log security scan → Top 10 IPs: a *Ban* button per address (administrator only). It blocks the address on the whole server (all sites, mail, FTP and SSH) through Plesk's IP Address Banning, jail *plesk-permanent-ban*, which fail2ban keeps after a reboot. Click twice to confirm. A banned address gets *Unban*; it can also be undone under Tools & Settings → IP Address Banning. Your own address, your trusted IPs and hosts, and the server's own addresses are refused.
+
+## 2.24.63 — 2026-11-30
+- Attempted usernames stays open: it closed again within about 10 seconds, when the site details were redrawn. It now remembers that it is open, like the list of IP addresses.
+- Attempted usernames as a word cloud: the more attempts, the larger and darker the name; the number of attempts in small print after it, and in the tooltip.
+- Wordfence attempts per IP address: no *not trusted* label next to every address any more (a trusted address keeps its label).
+
+## 2.24.62 — 2026-11-30
+- Access log security scan (site details, also from Admin changes): a *Rescan logs* button with the time of the last scan reads the access logs and the Wordfence records again. Before, the result stayed until the page was reloaded.
+- Attempted usernames (Wordfence and access log): the usernames are larger and bold, with the number of attempts after them in small print.
+- Wordfence attempts per IP address: the country is shown next to each address (with the IP lookup switched on in Settings → Trusted admin IPs; otherwise a note says where to switch it on).
+
 ## 2.24.61 — 2026-11-30
 - Pwned admins: a WordPress account deleted from a site's details disappears from the list at once. It used to stay there until the next read of all sites (up to 6 hours), and a reseller cannot start that read.
 

@@ -14,6 +14,7 @@
  *   site-scan wpuser <wp-config> <id> delete|reset [<id>]   one WordPress account, WP-CLI as the site user
  *   site-scan wpreset <wp-config> <id> <e-mail>      random password for one pwned WordPress admin, WP-CLI as the site user
  *   site-scan dump <db> [<prefix>] [<hostname>]      database backup into the subscription's private folder, written as the site user
+ *   site-scan ipban status | ban|unban <ip> [<tool>]  block an address: Imunify360, Plesk fail2ban or CSF
  *   site-scan dbscan <db> <prefix|-> <host|-> [--start]  ClamAV scan of a temporary dump in /var/lib/stingyscan (root only),
  *                                                    always deleted; --start runs it in the background with progress
  *
@@ -546,6 +547,75 @@ function imunify_summary(): array
 }
 
 if ($mode === 'imunify-counts') out(imunify_summary());
+
+// Access log scan → Top IPs: block one address on the whole server, or take the block away again.
+// The tool is chosen in this order: the Imunify360 firewall (when its blacklist commands exist), Plesk's
+// IP Address Banning (fail2ban, jail plesk-permanent-ban, when that jail is active), CSF. None: no button.
+//   site-scan ipban status                 which tool is available
+//   site-scan ipban ban|unban <ip> [<tool>]  unban uses the tool that made the ban, when given
+function ipban_run(string $cmd): array
+{
+    exec('timeout 60 ' . $cmd . ' 2>&1', $lines, $code);
+    return [$code, trim(implode(' ', $lines))];
+}
+function ipban_tools(): array
+{
+    $tools = [];
+    $imu = bin_path('imunify360-agent');
+    if ($imu !== '') {
+        // Imunify360 without its firewall (or ImunifyAV) has no IP lists: then it is not used
+        if (ipban_run(escapeshellarg($imu) . ' ip-list local --help')[0] === 0) $tools['imunify'] = ['bin' => $imu, 'style' => 'iplist'];
+        elseif (ipban_run(escapeshellarg($imu) . ' blacklist --help')[0] === 0) $tools['imunify'] = ['bin' => $imu, 'style' => 'blacklist'];
+    }
+    $plesk = bin_path('plesk');
+    if ($plesk !== '') {
+        [$code, $jails] = ipban_run(escapeshellarg($plesk) . ' bin ip_ban --jails');
+        if ($code === 0 && preg_match('/plesk-permanent-ban\s+active/', $jails)) $tools['fail2ban'] = ['bin' => $plesk];
+    }
+    $csf = bin_path('csf');
+    if ($csf !== '' && is_file('/etc/csf/csf.conf')) $tools['csf'] = ['bin' => $csf];
+    return $tools;
+}
+if ($mode === 'ipban') {
+    $op = $argv[2] ?? '';
+    $tools = ipban_tools();
+    $first = array_key_first($tools);
+    if ($op === 'status') {
+        $hint = '';
+        if (!$first) {
+            $hint = bin_path('plesk') === '' ? 'No firewall tool found'
+                : 'Switch on Tools & Settings → IP Address Banning (Fail2Ban) and its jail plesk-permanent-ban, or install Imunify360 or CSF';
+        }
+        out(['tool' => $first ?: '', 'available' => array_keys($tools), 'hint' => $hint]);
+    }
+    $ip = $argv[3] ?? ''; $want = $argv[4] ?? '';
+    if (!in_array($op, ['ban', 'unban'], true) || !filter_var($ip, FILTER_VALIDATE_IP)) out(['error' => 'Invalid arguments']);
+    if ($want !== '' && !preg_match('/^(imunify|fail2ban|csf)$/', $want)) out(['error' => 'Invalid arguments']);
+    if ($op === 'ban' && !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+        out(['error' => 'A private or reserved address is not banned']);
+    }
+    $tool = $op === 'unban' && $want !== '' ? $want : $first;
+    if (!$tool || !isset($tools[$tool])) out(['error' => $tool ? 'The tool that made this ban (' . $tool . ') is not available any more' : 'No firewall tool to ban with']);
+    $t = $tools[$tool]; $b = escapeshellarg($t['bin']); $q = escapeshellarg($ip); $note = escapeshellarg('Stingy Scanner');
+    if ($tool === 'imunify') {
+        $cmd = $t['style'] === 'iplist'
+            ? $b . ' ip-list local ' . ($op === 'ban' ? 'add --purpose drop ' . $q . ' --comment ' . $note : 'delete --purpose drop ' . $q)
+            : $b . ' blacklist ip ' . ($op === 'ban' ? 'add ' . $q . ' --comment ' . $note : 'delete ' . $q);
+    } elseif ($tool === 'fail2ban') {
+        $cmd = $b . ' bin ip_ban ' . ($op === 'ban' ? '--ban ' : '--unban ') . escapeshellarg($ip . ',plesk-permanent-ban');
+    } else {
+        $cmd = $b . ($op === 'ban' ? ' -d ' . $q . ' ' . $note : ' -dr ' . $q);
+    }
+    [$code, $msg] = ipban_run($cmd);
+    if ($code !== 0) out(['error' => ($msg ?: 'exit ' . $code), 'tool' => $tool]);
+    $banned = $op === 'ban';
+    if ($tool === 'fail2ban') { // fail2ban: read it back from Plesk's list
+        exec('timeout 30 ' . $b . ' bin ip_ban --banned 2>/dev/null', $list);
+        $banned = false;
+        foreach ($list as $l) if (preg_match('/^\s*(\S+)\s+(\S+)/', $l, $m) && $m[1] === $ip && $m[2] === 'plesk-permanent-ban') $banned = true;
+    }
+    out(['ok' => true, 'banned' => $banned, 'tool' => $tool]);
+}
 
 if ($mode === 'mailcheck') {
     // How this server sends mail for a sender domain (read-only): relay host, own IPs, DKIM key and signing

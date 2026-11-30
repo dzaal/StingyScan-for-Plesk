@@ -1470,6 +1470,70 @@ class IndexController extends pm_Controller_Action
         return $result;
     }
 
+    /** Bans made with the Ban button: { ip: {tool, at, by} } (which tool, so Unban uses the same one) */
+    private static function ipBans(?callable $change = null): array
+    {
+        $f = VtDataDir::path('vt_ipbans.json');
+        $d = json_decode((string)@file_get_contents($f), true);
+        if (!is_array($d)) $d = [];
+        if ($change) { $d = $change($d); @file_put_contents($f, json_encode($d)); }
+        return $d;
+    }
+
+    /**
+     * Access log scan → Top IPs: block one address on the whole server, or unblock it (administrator).
+     * op=status: which tool is available (Imunify360 firewall, Plesk fail2ban, CSF, or none) and the bans made here.
+     * Never your own address, a trusted IP or host, or an address of this server.
+     */
+    public function ipBanAction(): void
+    {
+        if (!$this->getRequest()->isPost()) { $this->respond(['error' => 'POST required']); return; }
+        if ($this->role() !== 'admin') { $this->respond(['error' => 'Only the administrator can ban IP addresses']); return; }
+        $op = (string)$this->_getParam('op', '');
+        if ($op === 'status') {
+            try {
+                $res = pm_ApiCli::callSbin('site-scan', ['ipban', 'status'], pm_ApiCli::RESULT_FULL);
+                $o   = json_decode(trim((string)($res['stdout'] ?? '')), true);
+            } catch (\Throwable $e) {
+                $o = null;
+            }
+            if (!is_array($o)) { $this->respond(['tool' => '', 'hint' => 'The firewall tools could not be checked', 'bans' => self::ipBans()]); return; }
+            $this->respond(['tool' => (string)($o['tool'] ?? ''), 'hint' => (string)($o['hint'] ?? ''), 'bans' => self::ipBans()]);
+            return;
+        }
+        $op = $op === 'unban' ? 'unban' : 'ban';
+        $ip = trim((string)$this->_getParam('ip', ''));
+        if (!filter_var($ip, FILTER_VALIDATE_IP)) { $this->respond(['error' => 'Not a valid IP address']); return; }
+        $same = fn(string $a) => filter_var($a, FILTER_VALIDATE_IP) && inet_pton($a) === inet_pton($ip);
+        if ($op === 'ban') {
+            if ($same((string)($_SERVER['REMOTE_ADDR'] ?? ''))) { $this->respond(['error' => 'This is the address you are logged in from']); return; }
+            $adm = new VtSettings('admin');
+            $trusted = preg_split('/[\r\n,;]+/', (string)$adm->get('trusted_ips', ''));
+            foreach (self::resolveTrustedHosts((string)$adm->get('trusted_hosts', '')) as $list) $trusted = array_merge($trusted, $list);
+            foreach ($trusted as $t) if ($same(trim((string)$t))) { $this->respond(['error' => 'This address is in your trusted IPs or hosts (Settings → Trusted admin IPs)']); return; }
+            $own = array_merge([(string)($_SERVER['SERVER_ADDR'] ?? '')], gethostbynamel((string)gethostname()) ?: []);
+            foreach ($own as $o) if ($same($o)) { $this->respond(['error' => 'This is an address of this server']); return; }
+        }
+        $args = ['ipban', $op, $ip];
+        $made = self::ipBans()[$ip]['tool'] ?? '';
+        if ($op === 'unban' && $made !== '') $args[] = $made; // undo with the tool that made the ban
+        try {
+            $res = pm_ApiCli::callSbin('site-scan', $args, pm_ApiCli::RESULT_FULL);
+            $o   = json_decode(trim((string)($res['stdout'] ?? '')), true);
+        } catch (\Throwable $e) {
+            $o = ['error' => $e->getMessage()];
+        }
+        if (!is_array($o) || empty($o['ok'])) { $this->respond(['error' => (string)($o['error'] ?? 'The ban could not be changed')]); return; }
+        $tool = (string)($o['tool'] ?? '');
+        $by   = $this->resolveUserId();
+        $bans = self::ipBans(function ($d) use ($ip, $o, $tool, $by) {
+            if (!empty($o['banned'])) $d[$ip] = ['tool' => $tool, 'at' => time(), 'by' => $by]; else unset($d[$ip]);
+            return $d;
+        });
+        $this->appendLog('[ipban] ' . $ip . ($op === 'ban' ? ' banned' : ' unbanned') . ' (' . $tool . ') by ' . $by);
+        $this->respond(['ok' => true, 'ip' => $ip, 'banned' => (bool)$o['banned'], 'tool' => $tool, 'bans' => $bans]);
+    }
+
     /** Resolve trusted hosts on demand (used by the "Resolve now" button in Settings). */
     public function resolveTrustedHostsAction(): void
     {

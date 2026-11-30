@@ -298,6 +298,8 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-vnd-link:hover{text-decoration:underline}
 .vt-vnd-copy{font-size:11px;font-weight:600;padding:3px 10px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:12px;cursor:pointer;white-space:nowrap;transition:background .15s}
 .vt-vnd-copy:hover{background:#dbeafe}
+.vt-vnd-recheck{display:inline-flex;align-items:center;gap:5px}.vt-vnd-recheck .vt-brand-ico{width:14px;height:14px}
+.vt-q-kind .vt-brand-ico{width:12px;height:12px;margin-right:3px;vertical-align:-1px}
 .vt-vnd-sites{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}
 .vt-vnd-site{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:12px;background:var(--red-bg,#fef2f2);border:1px solid var(--red-border,#fecaca);color:var(--red,#dc2626)}
 .vt-vnd-site.susp{background:#fffbeb;border-color:#fde68a;color:#d97706}
@@ -2245,6 +2247,9 @@ function vtVendorsRender(){
       +'<span class="vt-vnd-cnt">'+sites.length+' site'+(sites.length===1?'':'s')+'</span>'
       +'<span class="vt-vnd-prog vt-vnd-shutonly">'+asked+' of '+sites.length+' requested'+(done?' · '+done+' delisting confirmed':'')+'</span>'
       +'<div class="vt-vnd-actions">'
+      +((avast.products||[]).some(pr=>pr.name===vendor)
+        ?'<button class="vt-vnd-copy vt-vnd-recheck" data-vendor="'+vtEsc(vendor)+'" onclick="vtAvRecheckAll(this.dataset.vendor)" title="'+vtEsc(vtI18n.format('Ask {name} again about every site listed here, one at a time; follow it in the Scan Monitor. Uses no VirusTotal requests.',{name:vendor}))+'">'+vtBrandIco(String((avast.products.find(pr=>pr.name===vendor)||{}).id))+vtEsc(vtI18n.format('Check all again with {name}',{name:vendor}))+'</button>'
+        :'')
       +'<button class="vt-vnd-copy" data-vendor="'+vtEsc(vendor)+'" onclick="vtVndCopy(this)" title="Copy the domain names, one per line">Copy '+(sites.length>1?sites.length+' domain names':'domain name')+'</button>'
       +'</div></div>';
     // How to ask this vendor for a review: the steps, the vendor's own requirements, and what to do afterwards
@@ -4415,6 +4420,7 @@ function pwJobWait(j,secs){j.state='queued'; j.until=Date.now()+secs*1000; rende
 function pwJobDelay(j,ms){return new Promise(res=>{const t=setTimeout(res,ms); j.wake=()=>{clearTimeout(t); res();};});}
 function pwJobEnd(j,state,result,msg){j.state=state; j.result=result||null; j.msg=msg||''; j.endedAt=Date.now(); renderQueue();}
 function pwJobHTML(j){
+  if(j.av) return avJobHTML(j);
   const src=pw?.config?.source_name||'breach service';
   let icon, msg=j.msg, right='';
   if(j.state==='done') icon='<div class="vt-q-icon ok">✓</div>';
@@ -4436,6 +4442,68 @@ function pwJobHTML(j){
     +'<div class="vt-q-msg">'+vtEsc(msg)+'</div></div>'
     +'<div class="vt-q-right">'+right+'</div></div>';
 }
+
+// ── AVG / Avast checks in the Scan Monitor (Vendor requests → Check all again with AVG / Avast) ──
+function avJobHTML(j){
+  const n=j.av.name;
+  let icon, msg=j.msg, right='';
+  if(j.state==='done') icon='<div class="vt-q-icon ok">✓</div>';
+  else if(j.state==='failed') icon='<div class="vt-q-icon bad">✕</div>';
+  else if(j.state==='queued') icon='<div class="vt-q-icon">…</div>';
+  else icon='<div class="vt-q-icon"><span class="vt-spin"></span></div>';
+  if(!msg){
+    if(j.state==='running') msg='Asking '+n+'…';
+    else if(j.state==='queued') msg=j.until>Date.now()?'Waiting for the request limit of '+n+' — next try in '+fmtSecs(j.until-Date.now()):'Waiting for its turn';
+    else if(j.state==='done') msg='Checked with '+n+' at '+new Date(j.endedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    else msg='Check failed';
+  }
+  if(j.state==='done'&&j.result){
+    const fs=j.result.findings||[];
+    right=fs.length?'<span class="vt-badge infected"><span class="vt-dot dot-r"></span>'+vtEsc(n+': '+String(fs[0].classification||fs[0].raw||'flagged').replace(/^URL:/,''))+'</span>'
+                   :'<span class="vt-badge clean"><span class="vt-dot dot-g"></span>'+vtEsc(n)+': no classification</span>';
+  }else if(!j.endedAt) right=(j.state==='queued'&&j.until>Date.now()?vtQueueCountdown(Math.max(0,Math.ceil((j.until-Date.now())/1000)),false):j.state==='queued'?'':'<div>'+fmtSecs(Date.now()-j.startedAt)+'</div>')+vtQueueControlsHTML('pw',j.id,false,j.state==='queued');
+  return '<div'+vtQueueMoveAttrs('pw',j.id)+' class="vt-q-item vt-q-pw '+j.state+'">'+icon
+    +'<div class="vt-q-main"><div class="vt-q-dom">'+vtEsc(j.domain)+'<span class="vt-q-kind pw">'+vtBrandIco(String(j.av.id))+vtEsc(n)+'</span></div>'
+    +'<div class="vt-q-msg">'+vtEsc(msg)+'</div></div>'
+    +'<div class="vt-q-right">'+right+'</div></div>';
+}
+const avRecheckBusy={};
+// Ask AVG (or Avast) again about every site listed under it in Vendor requests: one at a time, each a line in the Scan Monitor
+window.vtAvRecheckAll=async function(vendor){
+  const pr=(avast.products||[]).find(p=>p.name===vendor); if(!pr) return;
+  const list=(vndCopyLists[vendor]||[]).slice(); if(!list.length) return;
+  if(avRecheckBusy[pr.id]){vtToast(vtI18n.format('{name} is already checking these sites: see the Scan Monitor.',{name:pr.name}),'info');return;}
+  avRecheckBusy[pr.id]=true;
+  const js=list.map(d=>({id:'av-'+(++jobSeq),pw:true,av:pr,domain:d,state:'queued',startedAt:Date.now(),endedAt:null,result:null,msg:'',until:0}));
+  pwJobs.push(...js); startQTicker(); renderQueue();
+  vtToast(vtI18n.format('{count} sites will be checked again with {name}: follow it in the Scan Monitor.',{count:js.length,name:pr.name}),'info');
+  try{
+    for(const j of js){
+      if(j.skipped) continue;
+      j.state='running'; j.startedAt=Date.now(); renderQueue();
+      let r;
+      for(;;){
+        r=await vtFetch('?action=avast-live&domain='+encodeURIComponent(j.domain)+'&product='+pr.id+'&force=1').catch(e=>({error:vtRequestError(e)}));
+        if(r?.result?.state!=='rate_limited') break;
+        const secs=Math.max(1,r.result.retry_after||60);
+        pwJobWait(j,secs); await pwJobDelay(j,secs*1000);
+        if(j.skipped) break;
+        j.state='running'; renderQueue();
+      }
+      if(j.skipped) continue;
+      const res=avast.results=avast.results||{}; res[j.domain]=res[j.domain]||{};
+      if(r?.result){res[j.domain][pr.id]=r.result; if(r.result.state==='ok') histSites.add(j.domain);}
+      const ok=r?.result?.state==='ok';
+      pwJobEnd(j,ok?'done':'failed',ok?r.result:null,ok?'':(r?.result?.error||r?.error||'Check failed'));
+      if(document.getElementById('vtr-'+rid(j.domain))) updateRow(j.domain,results[j.domain]||null);
+      if(fsOpen[j.domain]==='vt') vtFsRefresh(j.domain);
+    }
+  }finally{
+    delete avRecheckBusy[pr.id];
+    vtVendorsRender();
+    if(document.getElementById('vtpanel-trend')?.classList.contains('active')) vtLoadTrend();
+  }
+};
 
 function renderQueue(){
   const box=document.getElementById('vt-queue');

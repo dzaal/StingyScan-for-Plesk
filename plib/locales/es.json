@@ -393,5 +393,9 @@
   "Expand": "Expandir",
   "AVG and Avast are the same engine.": "AVG y Avast son el mismo motor.",
   "Both belong to Gen Digital and use one URL reputation database: they give the same verdict and the same detection ID for a site. Choose one; a review request to either clears both.": "Ambos pertenecen a Gen Digital y usan una única base de datos de reputación de URL: dan el mismo veredicto y el mismo ID de detección para un sitio. Elija uno; una solicitud de revisión a cualquiera de ellos sirve para ambos.",
-  "no AVG or Avast check": "sin comprobación de AVG ni Avast"
+  "no AVG or Avast check": "sin comprobación de AVG ni Avast",
+  "Check all again with {name}": "Volver a comprobar todo con {name}",
+  "Ask {name} again about every site listed here, one at a time; follow it in the Scan Monitor. Uses no VirusTotal requests.": "Vuelve a consultar a {name} sobre cada sitio de esta lista, uno a uno; sígalo en el monitor de análisis. No usa solicitudes de VirusTotal.",
+  "{count} sites will be checked again with {name}: follow it in the Scan Monitor.": "Se volverán a comprobar {count} sitios con {name}: sígalo en el monitor de análisis.",
+  "{name} is already checking these sites: see the Scan Monitor.": "{name} ya está comprobando estos sitios: vea el monitor de análisis."
 }

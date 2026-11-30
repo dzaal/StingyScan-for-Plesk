@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.42 — 2026-11-30
+- Tools → Vendor requests: the AVG (or Avast, whichever is switched on) section has **Check all again with AVG / Avast**. It asks that service again about every site listed there, one at a time, using no VirusTotal requests. Every site is a line in the Scan Monitor: waiting, asking, then the new verdict (for example *AVG: Botnet* or *no classification*); a waiting one can be skipped, and AVG's request limit is waited out. The list, the site rows and Statistics update afterwards.
+
 ## 2.24.41 — 2026-11-30
 - AVG or Avast switched off in Settings no longer shows up anywhere: its classification changes are left out of Statistics → Recent status changes and of a site's history (as were its badges, vendor requests and API usage already). The records are kept, so switching it on again brings them back.
 

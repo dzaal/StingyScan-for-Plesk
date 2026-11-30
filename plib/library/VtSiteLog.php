@@ -92,12 +92,29 @@ class VtSiteLog
         });
     }
 
+    /**
+     * The first recorded AVG / Avast / Google Safe Browsing entry of a site is the service being switched on, not a
+     * change: mark it as an observation. Entries from before 'observed' existed (the start on 2026-11-22) recorded a
+     * first check as a change from "no classification".
+     */
+    private static function markFirstChecks(array $list): array
+    {
+        $first = [];
+        foreach ($list as $i => $e) {
+            if (($e['type'] ?? '') !== 'av') continue;
+            $k = (string)($e['product'] ?? '');
+            if (!isset($first[$k]) || ($e['ts'] ?? 0) < ($list[$first[$k]]['ts'] ?? 0)) $first[$k] = $i;
+        }
+        foreach ($first as $i) $list[$i]['observed'] = true;
+        return $list;
+    }
+
     /** Combined feed; direct product observations keep their own source and verdict. */
     public static function recentChanges(): array
     {
         $events = VtEvents::recent(5000);
         foreach (self::load() as $domain => $list) {
-            foreach ($list as $entry) {
+            foreach (self::markFirstChecks($list) as $entry) {
                 if (($entry['type'] ?? '') === 'av' && ($entry['ts'] ?? 0) >= time() - 90 * 86400) {
                     $events[] = ['domain' => $domain] + $entry;
                 }
@@ -110,7 +127,7 @@ class VtSiteLog
     /** The whole history of a site, newest first, with the status changes merged in */
     public static function history(string $domain): array
     {
-        $list = self::load()[$domain] ?? [];
+        $list = self::markFirstChecks(self::load()[$domain] ?? []);
         foreach (VtEvents::recent(5000) as $e) {
             if (($e['domain'] ?? '') === $domain) $list[] = ['ts' => $e['ts'], 'type' => 'status', 'from' => $e['from'], 'to' => $e['to'], 'approx' => !empty($e['approx'])];
         }

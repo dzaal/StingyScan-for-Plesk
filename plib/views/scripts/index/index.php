@@ -38,7 +38,6 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 .vt-about p{font-size:13px;line-height:1.6;color:var(--text);margin:10px 0}
 .vt-about-hero{display:flex;gap:18px;align-items:flex-start}
 .vt-about-logo{flex-shrink:0;width:64px;height:64px}
-.vt-about-mark{width:64px;height:64px;flex-shrink:0;border-radius:16px;background:linear-gradient(135deg,#b91c1c,#7f1d1d);color:#fff;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;letter-spacing:1px}
 .vt-about-sub{font-size:13px;color:var(--muted)}
 .vt-about-sub a{color:#b91c1c;font-weight:600;text-decoration:none}
 .vt-about-list{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.6}
@@ -212,15 +211,8 @@ th.vt-sortable{cursor:pointer;user-select:none}th.vt-sortable:hover{color:var(--
 .vt-pw-tbl td.site{font-weight:600;vertical-align:top;width:28%}
 .vt-pw-tbl th:first-child{width:32%;min-width:260px}
 .vt-pw-em.bad{color:#dc2626;font-weight:600}
-.vt-pw-fixlink{font-weight:600}
 .vt-pw-fixbtn{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:5px;border:1px solid #dc2626;background:#dc2626;color:#fff!important;font-size:11px;font-weight:700;cursor:pointer;text-decoration:none!important;vertical-align:1px}
 .vt-pw-fixbtn:hover{background:#b91c1c;border-color:#b91c1c}
-.vt-aw{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);margin:0 0 14px;padding:10px 14px}
-.vt-aw.alert{border-color:#fca5a5;background:#fef2f2}
-.vt-aw-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}
-.vt-aw-title{font-weight:700;font-size:14px;color:var(--heading)}
-.vt-aw.alert .vt-aw-title{color:#b91c1c}
-.vt-aw-arrow{color:var(--muted);font-size:11px}
 .vt-aw-ev{border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:8px 10px;margin-top:8px;font-size:13px}
 .vt-aw-ev.open{border-left:4px solid #dc2626}
 .vt-aw-ev.info{opacity:.8}
@@ -231,7 +223,6 @@ th.vt-sortable{cursor:pointer;user-select:none}th.vt-sortable:hover{color:var(--
 .vt-aw-ok{color:var(--green,#16a34a);font-size:12px;font-weight:600}
 .vt-aw-explain{margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)}
 .vt-aw-sub{font-weight:700;font-size:12px;margin:10px 0 4px;color:var(--heading)}
-.vt-aw-more{margin-top:8px;font-size:12px}
 .vt-fs-tbl.vt-aw-tbl td,.vt-fs-tbl.vt-aw-tbl td:last-child{white-space:normal;word-break:break-word;font-family:inherit;color:var(--text)}
 /* Same address on sites of different customers: the address column has one fixed width, a long address wraps */
 .vt-fs-tbl.vt-aw-cross{table-layout:fixed;width:100%}
@@ -267,7 +258,7 @@ th.vt-sortable{cursor:pointer;user-select:none}th.vt-sortable:hover{color:var(--
 .vt-vnd-group.collapsed .vt-vnd-shutonly{display:inline-block}
 .vt-vnd-all{padding:3px 10px;font-size:12px}
 /* The sites under a vendor are indented, so the vendor name stands out */
-.vt-vnd-group>.vt-why-tbl,.vt-vnd-group>.vt-vnd-tip,.vt-vnd-group>.vt-vnd-how{margin-left:28px;width:calc(100% - 28px)}
+.vt-vnd-group>.vt-why-tbl,.vt-vnd-group>.vt-vnd-how{margin-left:28px;width:calc(100% - 28px)}
 .vt-vnd-how{font-size:12.5px;line-height:1.5;padding:8px 14px 8px 0;border-bottom:1px solid var(--border);box-sizing:border-box}
 .vt-vnd-how-h{font-weight:700;color:var(--heading);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .vt-vnd-prog{font-weight:600;font-size:11px;color:var(--muted);background:var(--gray-bg);border:1px solid var(--border);border-radius:9px;padding:0 8px}
@@ -294,22 +285,13 @@ th.vt-sortable{cursor:pointer;user-select:none}th.vt-sortable:hover{color:var(--
 mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-vnd-cnt{font-size:12px;color:var(--muted);background:var(--border);border-radius:9px;padding:1px 7px;font-weight:600;white-space:nowrap}
 .vt-vnd-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.vt-vnd-link{font-size:12px;color:var(--blue);text-decoration:none;cursor:pointer;white-space:nowrap}
-.vt-vnd-link:hover{text-decoration:underline}
 .vt-vnd-copy{font-size:11px;font-weight:600;padding:3px 10px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:12px;cursor:pointer;white-space:nowrap;transition:background .15s}
 .vt-vnd-copy:hover{background:#dbeafe}
 .vt-vnd-recheck{display:inline-flex;align-items:center;gap:5px}.vt-vnd-recheck .vt-brand-ico{width:14px;height:14px}
 .vt-q-kind .vt-brand-ico{width:12px;height:12px;margin-right:3px;vertical-align:-1px}
-.vt-vnd-sites{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}
-.vt-vnd-site{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:12px;background:var(--red-bg,#fef2f2);border:1px solid var(--red-border,#fecaca);color:var(--red,#dc2626)}
-.vt-vnd-site.susp{background:#fffbeb;border-color:#fde68a;color:#d97706}
-.vt-vnd-site a{color:inherit;text-decoration:none;cursor:pointer}
-.vt-vnd-site a:hover{text-decoration:underline}
-.vt-vnd-verdict{opacity:.65;font-size:11px}
 .vt-vnd-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 6px;border-radius:10px;font-size:11px;font-weight:600;background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);max-width:260px;overflow-wrap:anywhere}
 .vt-vnd-pill.susp{background:#fffbeb;color:#d97706;border-color:#fde68a}
 .vt-vnd-pill svg{flex-shrink:0}
-.vt-vnd-tip{font-size:12px;color:var(--muted);padding:7px 14px;border-bottom:1px solid var(--border);background:var(--gray-bg);line-height:1.45}
 .vt-blue-link{color:var(--blue);cursor:pointer;text-decoration:none}
 .vt-blue-link:hover{text-decoration:underline}
 .vt-wu-pill.hintpill{background:var(--gray-bg);color:var(--muted);border:1px solid var(--border)}
@@ -434,7 +416,6 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-q-stats{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}
 .vt-q-item.vt-q-fs .vt-q-pbar div{background:#f59e0b}
 .vt-q-right{text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}
-.vt-q-skip{margin-top:4px}.vt-q-skip:hover{color:var(--red)!important;border-color:var(--red)!important;background:transparent!important}
 .vt-q-right .vt-badge{margin-bottom:2px}
 
 /* Settings */
@@ -445,8 +426,6 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-field input[type=text],.vt-field input[type=number]{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;color:var(--text);outline:none;background:var(--surface);font-family:monospace}
 .vt-field input:focus{border-color:var(--blue)}
 .vt-field .hint{font-size:11px;color:var(--muted);margin-top:4px}
-.vt-field-row{display:flex;gap:10px}
-.vt-field-row .vt-field{flex:1}
 .vt-save-row{display:flex;align-items:center;gap:10px;margin-top:4px}
 .vt-smsg{font-size:12px;font-weight:600;display:none}
 .vt-smsg.ok{color:var(--green)}.vt-smsg.err{color:var(--red)}
@@ -641,13 +620,6 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-why-notes-wrap{display:flex;gap:8px;align-items:stretch;margin:8px 0}
 .vt-why-notes-wrap .vt-why-note{margin:0;flex:1}
 .vt-why-notes-left{flex:1;display:flex;flex-direction:column;gap:8px}
-.vt-det-col{background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:10px 13px;min-width:155px;max-width:190px;display:flex;flex-direction:column;gap:7px}
-.vt-dc-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#92400e}
-.vt-dc-row{display:flex;flex-direction:column;gap:1px}
-.vt-dc-lbl{font-size:10px;color:#b45309;font-weight:600}
-.vt-dc-row strong{font-size:13px;color:#1e293b;font-weight:700}
-.vt-dc-ago{font-size:11px;color:#78716c}
-.vt-dc-note{font-size:10px;color:#b45309;font-style:italic;margin-top:2px}
 .vt-cal-outer{filter:drop-shadow(0 2px 6px rgba(0,0,0,.12));flex-shrink:0;display:flex;flex-direction:row;gap:8px;align-items:flex-start}
 .vt-cal-blue .vt-cal-head,.vt-cal-blue .vt-cal-foot{background:#3b82f6}.vt-cal-wrap{display:flex;flex-direction:column;width:110px;min-width:110px;overflow:hidden;clip-path:polygon(0% 4px,2% 1px,4.5% 0,6% 3px,8% 1px,10% 5px,13% 0,15.5% 2px,17% 0,19.5% 4px,22% 1px,25% 5px,27.5% 0,29% 3px,31.5% 1px,34% 4px,36% 0,38.5% 2px,40% 5px,42.5% 1px,45% 3px,47% 0,49.5% 4px,52% 1px,54% 0,56.5% 3px,59% 1px,61% 4px,63.5% 0,65% 3px,67.5% 1px,70% 5px,72% 0,74.5% 3px,76.5% 1px,79% 4px,81% 0,83.5% 2px,85.5% 1px,88% 4px,90% 0,92.5% 3px,95% 1px,97% 4px,100% 2px,100% 100%,0% 100%)}.vt-cal-head{background:#c0392b;color:#fff;font-size:10px;font-weight:700;padding:5px 8px 4px;text-align:center;line-height:1.3;letter-spacing:.01em;text-transform:uppercase}.vt-cal-body{background:#f5f4f0;padding:6px 10px 10px;text-align:center;display:flex;flex-direction:column;align-items:center}.vt-cal-lbl{font-size:10px;font-weight:600;color:#444;margin-bottom:3px;letter-spacing:-.01em}.vt-cal-day{font-family:'Arial Narrow','Impact',ui-sans-serif,sans-serif;font-size:40px;font-weight:700;color:#1a1a1a;line-height:1;letter-spacing:-.02em}.vt-cal-mon{font-family:'Arial Narrow','Impact',ui-sans-serif,sans-serif;font-size:11px;font-weight:700;letter-spacing:.15em;color:#1a1a1a;margin-top:2px}.vt-cal-foot{background:#c0392b;color:#fff;font-size:10px;font-weight:600;padding:5px 8px;text-align:center;letter-spacing:-.01em;white-space:nowrap}.vt-cal-note{background:#f5f4f0;font-size:10px;color:#555;font-style:italic;text-align:center;padding:4px 8px 6px;line-height:1.4;border-top:1px solid #ddd}.vt-why-steps{margin:10px 0 4px 18px;padding:0;font-size:12.5px;line-height:1.55}
 .vt-why-steps li{margin-bottom:5px}
@@ -758,15 +730,11 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-settings-numbers .vt-field.wide{grid-column:span 6}
 .vt-settings-numbers .vt-field{min-width:0;margin:0}
 .vt-settings-usage{margin-top:18px;padding-top:12px;border-top:1px solid var(--border);font-size:12px}
-.vt-usage-heading,.vt-usage-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vt-usage-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .vt-usage-heading{margin-bottom:10px}
-.vt-usage-heading>span,.vt-usage-line>span{color:var(--muted)}
-.vt-usage-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.vt-usage-columns .vt-b-track{height:3px;width:100%;margin-top:5px}
-.vt-usage-line{flex-wrap:wrap;row-gap:2px}
+.vt-usage-heading>span{color:var(--muted)}
 .vt-settings-experimental{border-color:var(--yellow-border);border-left:3px solid var(--yellow)}
 .vt-experimental-tag{font-size:11px;font-weight:600;color:#92400e;background:var(--yellow-bg);border:1px solid var(--yellow-border);padding:3px 8px;border-radius:4px}
-.vt-provider-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:18px}
 .vt-provider{display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--border)}
 .vt-provider .vt-radio{margin:0}
 .vt-provider .hint{grid-column:1/-1}
@@ -802,10 +770,6 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-tool-open{font-size:12px;font-weight:600;color:var(--blue);text-align:right;padding-top:4px;margin-top:auto}
 .vt-tool-card.active .vt-tool-open,.vt-tool-card:hover .vt-tool-open{color:#1d4ed8}
 /* Back link + section heading when a tool is open */
-.vt-tool-back{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--border)}
-.vt-tool-back a{font-size:13px;font-weight:600;color:var(--blue);cursor:pointer;text-decoration:none;white-space:nowrap;flex-shrink:0}
-.vt-tool-back a:hover{text-decoration:underline}
-.vt-tool-back h2{margin:0;font-size:18px;font-weight:700;color:var(--heading)}
 /* Show/hide tool sections */
 .vt-tool-section{display:none}.vt-tool-section.active{display:block}
 /* A tool page: its big icon floats top left; title, explanation and search bar sit to its right, the lists start below it */
@@ -851,8 +815,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-sl{position:relative;height:44px;margin:0 10px;touch-action:none;user-select:none}
 .vt-sl-track{position:absolute;inset:0;border-radius:8px;overflow:hidden;cursor:pointer;border:1px solid var(--border);
   background:repeating-linear-gradient(135deg,#f3f4f6 0 6px,#e9ebef 6px 12px)}
-.vt-sl-fill,.vt-sl-part{position:absolute;top:0;bottom:0;left:0;overflow:hidden}
-.vt-sl-fill{background:#dbeafe;border-right:1px solid var(--blue-border)}
+.vt-sl-part{position:absolute;top:0;bottom:0;left:0;overflow:hidden}
 .vt-sl-part.auto{background:#dbeafe}
 .vt-sl-part.manual{background:#ede9fe;border-left:1px solid #c4b5fd}
 .vt-sl-used{position:absolute;left:0;bottom:0;height:7px;background:#f59e0b;max-width:100%}
@@ -889,7 +852,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-gsb-key input{flex:0 1 380px;padding:7px 9px;border:1px solid var(--border);border-radius:5px;font:inherit;font-family:monospace;color:var(--text);background:var(--surface)}
 .vt-av-badge.stale{opacity:.6;border-style:dotted}
 .vt-av-calls strong{font-size:16px;color:var(--heading);font-variant-numeric:tabular-nums;margin-right:4px}
-@media(max-width:560px){#vtpanel-settings>.vt-card{padding:16px}.vt-provider-grid{grid-template-columns:1fr}.vt-settings-numbers{gap:14px}.vt-settings-title{flex-wrap:wrap}.vt-settings-title .hint{margin-left:0}}
+@media(max-width:560px){#vtpanel-settings>.vt-card{padding:16px}.vt-settings-numbers{gap:14px}.vt-settings-title{flex-wrap:wrap}.vt-settings-title .hint{margin-left:0}}
 
 /* Status-change events feed */
 .vt-ev-wrap{margin-top:14px}
@@ -1165,30 +1128,30 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
     <div class="vt-tr-grid">
       <div class="vt-tr-main">
         <div class="vt-card" style="max-width:100%">
-          <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="vt-tr-h">Infections on this server</span>
+          <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span id="vt-tr-h"><?= VtI18n::htmlText('Infections on this server', $vtLanguage) ?></span>
             <span class="hint" style="font-weight:400" id="vt-tr-sub"></span>
             <span style="flex:1"></span>
             <span class="vt-seg" id="vt-tr-range">
-              <button data-d="30" onclick="vtTrendRange(30)">1 month</button><button data-d="61" onclick="vtTrendRange(61)">2 months</button><button data-d="92" onclick="vtTrendRange(92)">3 months</button>
+              <button data-d="30" onclick="vtTrendRange(30)"><?= VtI18n::htmlText('1 month', $vtLanguage) ?></button><button data-d="61" onclick="vtTrendRange(61)"><?= VtI18n::htmlText('2 months', $vtLanguage) ?></button><button data-d="92" onclick="vtTrendRange(92)"><?= VtI18n::htmlText('3 months', $vtLanguage) ?></button>
             </span>
           </h3>
-          <div class="vt-tr-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">Daily changes in site health <span class="hint" id="vt-chg-sub" style="font-weight:400;font-size:12px"></span><span class="vt-chg-net" id="vt-chg-net" role="status"></span><div class="vt-chg-controls"><div class="vt-tr-legend" id="vt-tr-bars-legend" style="margin-bottom:0" role="group" aria-label="Bar chart series"></div><label class="vt-tr-ext" id="vt-tr-ext" style="display:none"><input type="checkbox" id="vt-tr-ext-on" onchange="vtTrExt(this.checked)"> <span id="vt-tr-ext-lbl"></span></label></div></div>
+          <div class="vt-tr-title" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><?= VtI18n::htmlText('Daily changes in site health', $vtLanguage) ?> <span class="hint" id="vt-chg-sub" style="font-weight:400;font-size:12px"></span><span class="vt-chg-net" id="vt-chg-net" role="status"></span><div class="vt-chg-controls"><div class="vt-tr-legend" id="vt-tr-bars-legend" style="margin-bottom:0" role="group" aria-label="<?= VtI18n::htmlText('Bar chart series', $vtLanguage) ?>"></div><label class="vt-tr-ext" id="vt-tr-ext" style="display:none"><input type="checkbox" id="vt-tr-ext-on" onchange="vtTrExt(this.checked)"> <span id="vt-tr-ext-lbl"></span></label></div></div>
           <div class="vt-tr-chart" id="vt-tr-bars"></div>
           <div class="vt-tr-tiles" id="vt-tr-tiles"></div>
-          <div class="vt-tr-legend" id="vt-tr-legend" role="group" aria-label="Lines in the chart"></div>
+          <div class="vt-tr-legend" id="vt-tr-legend" role="group" aria-label="<?= VtI18n::htmlText('Lines in the chart', $vtLanguage) ?>"></div>
           <div class="vt-tr-chart" id="vt-tr-lines"></div>
           <div class="vt-tr-tip" id="vt-tr-tip"></div>
           <div class="vt-fs-note" id="vt-tr-note"></div>
-          <details class="vt-tr-table"><summary>Show as table</summary><div id="vt-tr-table"></div></details>
+          <details class="vt-tr-table"><summary><?= VtI18n::htmlText('Show as table', $vtLanguage) ?></summary><div id="vt-tr-table"></div></details>
           <div class="vt-ev-wrap">
-            <div class="vt-tr-title" style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap">Recent status changes <span class="hint">(per site, newest first)</span><label style="display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:12px;font-weight:400;cursor:pointer"><input type="checkbox" id="vt-ev-hide-new" checked onchange="vtEvHideNew(this.checked)"> <?= VtI18n::htmlText('Hide newly added sites', $vtLanguage) ?></label></div>
+            <div class="vt-tr-title" style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><?= VtI18n::htmlText('Recent status changes', $vtLanguage) ?> <span class="hint"><?= VtI18n::htmlText('(per site, newest first)', $vtLanguage) ?></span><label style="display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:12px;font-weight:400;cursor:pointer"><input type="checkbox" id="vt-ev-hide-new" checked onchange="vtEvHideNew(this.checked)"> <?= VtI18n::htmlText('Hide newly added sites', $vtLanguage) ?></label></div>
             <div id="vt-ev-list"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
           </div>
         </div>
       </div>
       <div class="vt-tr-side">
         <div class="vt-card vt-usage" style="max-width:100%">
-          <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">API usage <span class="hint" style="font-weight:400" id="vt-us-sub"></span></h3>
+          <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><?= VtI18n::htmlText('API usage', $vtLanguage) ?> <span class="hint" style="font-weight:400" id="vt-us-sub"></span></h3>
           <div class="vt-us-row" id="vt-us-row"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
         </div>
       </div>
@@ -1201,7 +1164,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
     <!-- Persistent tools submenu — visible while inside any tool -->
     <nav class="vt-tools-nav" id="vt-tools-nav" style="display:none">
       <a class="vt-tools-nav-item" id="vtnav-overview" href="#/tools" onclick="event.preventDefault();vtNavigate('tools')">&#8592; All tools</a>
-      <a class="vt-tools-nav-item" id="vtnav-vendors" href="#/tools/vendors" onclick="event.preventDefault();vtNavigate('tools/vendors')">Vendor requests <span class="vt-tools-nav-badge purple" id="vtnb-vendors" style="display:none"></span></a>
+      <a class="vt-tools-nav-item" id="vtnav-vendors" href="#/tools/vendors" onclick="event.preventDefault();vtNavigate('tools/vendors')"><?= VtI18n::htmlText('Vendor requests', $vtLanguage) ?> <span class="vt-tools-nav-badge purple" id="vtnb-vendors" style="display:none"></span></a>
       <a class="vt-tools-nav-item" id="vtnav-pwned" href="#/tools/pwned" onclick="event.preventDefault();vtNavigate('tools/pwned')"<?= $this->pwnedOn === false ? ' style="display:none"' : '' ?>>Pwned Admins <span class="vt-tools-nav-badge red" id="vtnb-pwned" style="display:none"></span></a>
       <a class="vt-tools-nav-item" id="vtnav-adminwatch" href="#/tools/adminwatch" onclick="event.preventDefault();vtNavigate('tools/adminwatch')">Admin changes <span class="vt-tools-nav-badge orange" id="vtnb-adminwatch" style="display:none"></span></a>
       <a class="vt-tools-nav-item" id="vtnav-orphan" href="#/tools/orphan" onclick="event.preventDefault();vtNavigate('tools/orphan')">Orphan DBs <span class="vt-tools-nav-badge gray" id="vtnb-orphan" style="display:none"></span></a>
@@ -1219,7 +1182,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
               <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3,24 H7 Q4,22 5,18 Q7,12 13,14 L16,17 M12,18 L10,22 16,24 H20 M21,20 A3,3 0 1 1 15,20 A3,3 0 1 1 21,20 M25,8 H30 L29,20 30,24 H23 Q23,21 26,20 Z"/></svg>
             </div>
             <div class="vt-tool-info">
-              <div class="vt-tool-title">Vendor requests <span class="vt-tool-badge purple" id="vttb-vendors" style="display:none"></span></div>
+              <div class="vt-tool-title"><?= VtI18n::htmlText('Vendor requests', $vtLanguage) ?> <span class="vt-tool-badge purple" id="vttb-vendors" style="display:none"></span></div>
               <div class="vt-tool-desc">Every security vendor that flags one of your sites, with how to ask each one for a review — request, track and confirm delisting per site</div>
             </div>
           </div>
@@ -1356,13 +1319,13 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
     <div class="vt-tool-section" id="vtool-vendors">
       <div class="vt-card" style="max-width:100%">
         <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          Vendor requests <span class="hint" style="font-weight:400" id="vt-vnd-sub"></span>
+          <?= VtI18n::htmlText('Vendor requests', $vtLanguage) ?> <span class="hint" style="font-weight:400" id="vt-vnd-sub"></span>
           <span style="flex:1"></span>
           <button class="vt-btn ghost" onclick="vtVendorsRender()"><?= VtI18n::htmlText('Refresh', $vtLanguage) ?></button>
         </h3>
-        <div class="hint" style="margin-bottom:12px">Every security vendor that flags one or more of your sites. Click a site name to open its detail panel.
-          Use <strong>Copy URLs</strong> to copy all flagged site addresses to the clipboard at once — handy for vendors whose form accepts multiple URLs (like <a href="https://threatcenter.crdf.fr/false_positive.html" target="_blank" rel="noopener">CRDF / Fortinet ↗</a>).</div>
-        <div class="vt-tool-find"><input type="search" id="vt-vnd-q" placeholder="Search vendor or domain&hellip;" oninput="vtVendorsRender()" aria-label="Search vendors and domains"><span class="hint" id="vt-vnd-shown"></span><span class="vt-spacer"></span><button type="button" class="vt-btn ghost vt-vnd-all" onclick="vtVndAll(true)"><?= VtI18n::htmlText('Collapse all', $vtLanguage) ?></button><button type="button" class="vt-btn ghost vt-vnd-all" onclick="vtVndAll(false)"><?= VtI18n::htmlText('Expand all', $vtLanguage) ?></button></div>
+        <div class="hint" style="margin-bottom:12px"><?= VtI18n::htmlText('Every security vendor that flags one or more of your sites. Click a site name to open its detail panel.', $vtLanguage) ?>
+          <?= str_replace(['{button}','{link}'], ['<strong>'.VtI18n::htmlText('Copy domain names', $vtLanguage).'</strong>', '<a href="https://threatcenter.crdf.fr/false_positive.html" target="_blank" rel="noopener">CRDF / Fortinet ↗</a>'], VtI18n::htmlText('Use {button} to copy all flagged site addresses to the clipboard at once — handy for vendors whose form accepts multiple URLs (like {link}).', $vtLanguage)) ?></div>
+        <div class="vt-tool-find"><input type="search" id="vt-vnd-q" placeholder="<?= VtI18n::htmlText('Search vendor or domain…', $vtLanguage) ?>" oninput="vtVendorsRender()" aria-label="<?= VtI18n::htmlText('Search vendors and domains', $vtLanguage) ?>"><span class="hint" id="vt-vnd-shown"></span><span class="vt-spacer"></span><button type="button" class="vt-btn ghost vt-vnd-all" onclick="vtVndAll(true)"><?= VtI18n::htmlText('Collapse all', $vtLanguage) ?></button><button type="button" class="vt-btn ghost vt-vnd-all" onclick="vtVndAll(false)"><?= VtI18n::htmlText('Expand all', $vtLanguage) ?></button></div>
         <div id="vt-vnd-box"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
       </div>
     </div>
@@ -1743,7 +1706,6 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       </div>
     </div>
 
-
   </div>
 
   <!-- About -->
@@ -1835,7 +1797,6 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 </div><!-- #vt-wrap -->
 
 <div class="vt-toasts" id="vt-toasts"></div>
-
 
 <script>
 <?= VtI18n::runtime() ?>
@@ -2229,9 +2190,9 @@ function vtVendorsRender(){
     if(nb) nb.style.display='none';
   }
   const totalFlags=Object.values(map).reduce((s,a)=>s+a.length,0);
-  if(sub) sub.textContent=vendors.length?vendors.length+' vendor'+(vendors.length===1?'':'s')+', '+totalFlags+' flag'+(totalFlags===1?'':'s'):'no flags';
-  if(!vndLoaded){ box.innerHTML='<p class="hint"><span class="vt-spin"></span> Loading the scan results…</p>'; if(sub) sub.textContent=''; return; }
-  if(!vendors.length){ box.innerHTML='<p class="hint">No sites are currently flagged by any vendor.</p>'; return; }
+  if(sub) sub.textContent=vendors.length?vtI18n.format(vendors.length===1?'{count} vendor':'{count} vendors',{count:vendors.length})+', '+vtI18n.format(totalFlags===1?'{count} flag':'{count} flags',{count:totalFlags}):vtI18n.text('no flags');
+  if(!vndLoaded){ box.innerHTML='<p class="hint"><span class="vt-spin"></span> '+vtEsc(vtI18n.text('Loading the scan results…'))+'</p>'; if(sub) sub.textContent=''; return; }
+  if(!vendors.length){ box.innerHTML='<p class="hint">'+vtEsc(vtI18n.text('No sites are currently flagged by any vendor.'))+'</p>'; return; }
   // Keyword search: every word must match the vendor name or the domain. A vendor that matches shows all its sites.
   const words=(document.getElementById('vt-vnd-q')?.value||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
   const shownEl=document.getElementById('vt-vnd-shown');
@@ -2250,13 +2211,13 @@ function vtVendorsRender(){
     h+='<div class="vt-vnd-head" onclick="vtVndToggle(event,this)">'
       +'<button type="button" class="vt-vnd-tog" aria-expanded="'+(!shut)+'" title="'+vtEsc(vtI18n.text(shut?'Expand':'Collapse'))+'">›</button>'
       +'<span class="vt-vnd-name">'+vtEsc(vendor)+'</span>'
-      +'<span class="vt-vnd-cnt">'+sites.length+' site'+(sites.length===1?'':'s')+'</span>'
-      +'<span class="vt-vnd-prog vt-vnd-shutonly">'+asked+' of '+sites.length+' requested'+(done?' · '+done+' delisting confirmed':'')+'</span>'
+      +'<span class="vt-vnd-cnt">'+vtEsc(vtI18n.format(sites.length===1?'{count} site':'{count} sites',{count:sites.length}))+'</span>'
+      +'<span class="vt-vnd-prog vt-vnd-shutonly">'+vtVndProgress(asked,sites.length,done)+'</span>'
       +'<div class="vt-vnd-actions">'
       +((avast.products||[]).some(pr=>pr.name===vendor)
         ?'<button class="vt-vnd-copy vt-vnd-recheck" data-vendor="'+vtEsc(vendor)+'" onclick="vtAvRecheckAll(this.dataset.vendor)" title="'+vtEsc(vtI18n.format('Ask {name} again about every site listed here, one at a time; follow it in the Scan Monitor. Uses no VirusTotal requests.',{name:vendor}))+'">'+vtBrandIco(String((avast.products.find(pr=>pr.name===vendor)||{}).id))+vtEsc(vtI18n.format('Check all again with {name}',{name:vendor}))+'</button>'
         :'')
-      +'<button class="vt-vnd-copy" data-vendor="'+vtEsc(vendor)+'" onclick="vtVndCopy(this)" title="Copy the domain names, one per line">Copy '+(sites.length>1?sites.length+' domain names':'domain name')+'</button>'
+      +'<button class="vt-vnd-copy" data-vendor="'+vtEsc(vendor)+'" onclick="vtVndCopy(this)" title="'+vtEsc(vtI18n.text('Copy the domain names, one per line'))+'">'+vtEsc(vtI18n.format(sites.length>1?'Copy {count} domain names':'Copy domain name',{count:sites.length}))+'</button>'
       +'</div></div>';
     // How to ask this vendor for a review: the steps, the vendor's own requirements, and what to do afterwards
     h+=vtVndHowTo(vendor,sites,tip);
@@ -2267,7 +2228,7 @@ function vtVendorsRender(){
       const rowCls=rev?' class="asked'+(rev.confirmed_at?' confirmed':'')+'\"':'';
       h+='<tr'+rowCls+'>'
         +'<td><a class="vt-blue-link" onclick="vtVndOpenSite(\''+vtEsca(domain)+'\')">'+vtEsc(domain)+'</a>'
-        +' <a href="#" class="vt-vnd-cp" data-copy="'+vtEsc(domain)+'" onclick="return vtCopyDomain(this)" title="Copy the domain name" aria-label="Copy the domain name">'+ICO.copy+'</a></td>'
+        +' <a href="#" class="vt-vnd-cp" data-copy="'+vtEsc(domain)+'" onclick="return vtCopyDomain(this)" title="'+vtEsc(vtI18n.text('Copy the domain name'))+'" aria-label="'+vtEsc(vtI18n.text('Copy the domain name'))+'">'+ICO.copy+'</a></td>'
         +'<td><span class="vt-vnd-pill'+(status==='suspicious'?' susp':'')+'">'+ICO.shieldx+vtEsc(verdict||status)+'</span></td>'
         +'<td>'+vtFpLink(vendor,domain,false)+'</td>'
         +'</tr>';
@@ -2275,8 +2236,8 @@ function vtVendorsRender(){
     h+='</tbody></table></div>';
   }
   h+='</div>';
-  if(shownEl) shownEl.textContent=words.length?nV+' vendor'+(nV===1?'':'s')+', '+nS+' site'+(nS===1?'':'s')+' match':'';
-  box.innerHTML=nV?h:'<p class="hint">No vendor or site matches \u201c'+vtEsc(words.join(' '))+'\u201d.</p>';
+  if(shownEl) shownEl.textContent=words.length?vtI18n.format('{vendors}, {sites} match',{vendors:vtI18n.format(nV===1?'{count} vendor':'{count} vendors',{count:nV}),sites:vtI18n.format(nS===1?'{count} site':'{count} sites',{count:nS})}):'';
+  box.innerHTML=nV?h:'<p class="hint">'+vtEsc(vtI18n.format('No vendor or site matches \u201c{query}\u201d.',{query:words.join(' ')}))+'</p>';
 }
 // Collapsed vendor sections (one line each), remembered in this browser
 const vndCollapsed=new Set((()=>{try{return JSON.parse(localStorage.getItem('vt_vnd_collapsed')||'[]');}catch(e){return [];}})());
@@ -2300,22 +2261,28 @@ window.vtVndAll=function(shut){
 function vtVndHowTo(vendor,sites,tip){
   const v=vtVendorOf(vendor), c=v?.form||'', mail=v?.method==='email', n=sites.length;
   const asked=sites.filter(x=>reviews[x.domain]?.[vendor]).length, done=sites.filter(x=>reviews[x.domain]?.[vendor]?.confirmed_at).length;
+  // The catalog texts below are reviewed literals with markup; values are escaped before they are put in
   let how;
-  if(!c) how='<li>No review form is known for this vendor. Look on the vendor\'s website for a <em>false positive</em> or <em>dispute</em> form, or wait: some vendors clear a site by themselves.</li>';
-  else if(mail) how=vtI18n.literal('<li>Click <em>request a review ↗</em> next to a site: an e-mail to <strong>')+vtEsc(String(c).replace(/^mailto:/,'').split('?')[0])+'</strong> opens, already filled in with the site and the VirusTotal link. Check it and send it.</li>';
-  else if(v.method==='prefill') how=vtI18n.literal('<li>Click <em>request a review ↗</em> next to a site: the vendor\'s form opens <strong>already filled in</strong>')
-    +(v.copy==='text'?', and the text for the description box is <strong>copied</strong>: paste it there':'')+'. Check it, '+(v.captcha?'pass the '+vtEsc(v.captcha)+' check ':'')+'and send it.</li>';
-  else if(v.copy==='text') how=vtI18n.literal('<li>Click <em>request a review ↗</em> next to a site: the vendor\'s form opens and the <strong>text for the description</strong> is copied: paste it there')
-    +(v.account?' (log in or sign up first)':'')+'.</li>';
-  else how=vtI18n.literal('<li>Click <em>request a review ↗</em> next to a site: the vendor\'s form opens in a new tab and the site address is <strong>copied to your clipboard</strong>. Paste it into the form')
-    +(n>1?' (or use <strong>Copy '+n+' URLs</strong> above if the form takes several addresses at once)':'')+'.</li>';
-  return '<div class="vt-vnd-how"><div class="vt-vnd-how-h">How to ask '+vtEsc(vendor)+' for a review'
-    +'<span class="vt-vnd-prog">'+asked+' of '+n+' requested'+(done?' · '+done+' delisting confirmed':'')+'</span></div><ol>'
-    +'<li>Make sure the site is clean first (a file scan, the admin accounts): a vendor that finds the problem still there will refuse.</li>'
+  if(!c) how='<li>'+vtI18n.text("No review form is known for this vendor. Look on the vendor's website for a <em>false positive</em> or <em>dispute</em> form, or wait: some vendors clear a site by themselves.")+'</li>';
+  else if(mail) how='<li>'+vtI18n.format("Click <em>request a review ↗</em> next to a site: an e-mail to <strong>{address}</strong> opens, already filled in with the site and the VirusTotal link. Check it and send it.",{address:vtEsc(String(c).replace(/^mailto:/,'').split('?')[0])})+'</li>';
+  else if(v.method==='prefill') how='<li>'+vtI18n.text("Click <em>request a review ↗</em> next to a site: the vendor's form opens <strong>already filled in</strong>")
+    +(v.copy==='text'?vtI18n.text(", and the text for the description box is <strong>copied</strong>: paste it there"):'')+'. '
+    +(v.captcha?vtI18n.format('Check it, pass the {captcha} check and send it.',{captcha:vtEsc(v.captcha)}):vtI18n.text('Check it, and send it.'))+'</li>';
+  else if(v.copy==='text') how='<li>'+vtI18n.text("Click <em>request a review ↗</em> next to a site: the vendor's form opens and the <strong>text for the description</strong> is copied: paste it there")
+    +(v.account?' '+vtEsc(vtI18n.text('(log in or sign up first)')):'')+'.</li>';
+  else how='<li>'+vtI18n.text("Click <em>request a review ↗</em> next to a site: the vendor's form opens in a new tab and the site address is <strong>copied to your clipboard</strong>. Paste it into the form")
+    +(n>1?' '+vtI18n.format('(or use <strong>Copy {count} domain names</strong> above if the form takes several addresses at once)',{count:n}):'')+'.</li>';
+  return '<div class="vt-vnd-how"><div class="vt-vnd-how-h">'+vtEsc(vtI18n.format('How to ask {vendor} for a review',{vendor}))
+    +'<span class="vt-vnd-prog">'+vtVndProgress(asked,n,done)+'</span></div><ol>'
+    +'<li>'+vtEsc(vtI18n.text('Make sure the site is clean first (a file scan, the admin accounts): a vendor that finds the problem still there will refuse.'))+'</li>'
     +how
-    +(tip?'<li><strong>What '+vtEsc(vendor)+' asks for:</strong> '+vtEsc(tip)+'</li>':'')
-    +'<li>Stingy Scanner remembers the request (<em>✓ Requested</em>, with date and who). When the vendor answers, click <em>✓ delisting confirmed</em>, or <em>denied</em> with the reason.</li>'
+    +(tip?'<li><strong>'+vtEsc(vtI18n.format('What {vendor} asks for:',{vendor}))+'</strong> '+vtEsc(tip)+'</li>':'')
+    +'<li>'+vtI18n.text('Stingy Scanner remembers the request (<em>✓ Requested</em>, with date and who). When the vendor answers, click <em>✓ delisting confirmed</em>, or <em>denied</em> with the reason.')+'</li>'
     +'</ol></div>';
+}
+// "2 of 3 requested · 1 delisting confirmed", escaped for HTML
+function vtVndProgress(asked,total,done){
+  return vtEsc(vtI18n.format('{asked} of {total} requested',{asked,total}))+(done?' · '+vtEsc(vtI18n.format('{count} delisting confirmed',{count:done})):'');
 }
 window.vtVndOpenSite=function(domain){
   // Switch to Overview tab, then open the site's Why? panel
@@ -2330,10 +2297,10 @@ const vndCopyLists={};
 // where the clipboard API is often not allowed). Before, the list itself broke the button's onclick.
 window.vtVndCopy=function(btn){
   const list=vndCopyLists[btn.dataset.vendor]||[], text=list.join('\n');
-  const ok=()=>{const orig=btn.textContent; btn.textContent='✓ Copied '+list.length; btn.style.background='#dcfce7'; btn.style.color='#166534'; btn.style.borderColor='#4ade80';
+  const ok=()=>{const orig=btn.textContent; btn.textContent=vtI18n.format('✓ Copied {count}',{count:list.length}); btn.style.background='#dcfce7'; btn.style.color='#166534'; btn.style.borderColor='#4ade80';
     setTimeout(()=>{btn.textContent=orig; btn.style.cssText='';},2000);};
   if(vtCopyNow(text)) ok();
-  else navigator.clipboard?.writeText(text).then(ok,()=>vtToast('Could not copy to the clipboard','err'));
+  else navigator.clipboard?.writeText(text).then(ok,()=>vtToast(vtI18n.text('Could not copy to the clipboard'),'err'));
 };
 
 // ── Scan pump ─────────────────────────────────────────────────
@@ -2990,7 +2957,7 @@ function rowHTML(domain,data){
 const TR_COL={infected:'#d03b3b',suspicious:'#d08a00',clean:'#2f8f5b',cleaned:'#0ca30c',grid:'#e1e0d9',axis:'#c3c2b7',muted:'#898781',surface:'#fcfcfb'};
 let trDays=[], trRange=+localStorage.getItem('vt_tr_range')||61, trPin=null; // 2 months by default
 // Lines in the chart: click one in the legend to hide or show it; the scale follows the visible lines
-const TR_SERIES=[['infected',vtI18n.literal('Infected')],['suspicious',vtI18n.literal('Suspicious')],['clean','Clean sites']];
+const TR_SERIES=[['infected',vtI18n.text('Infected')],['suspicious',vtI18n.text('Suspicious')],['clean',vtI18n.text('Clean sites')]];
 let trShow={infected:true,suspicious:true,clean:true};
 let trLog=localStorage.getItem('vt_tr_log')!=='0'; // logarithmic scale by default: the small red line stays readable next to the clean sites
 window.vtTrendLog=function(on){
@@ -3140,33 +3107,33 @@ const US_LOGO={avg:'avg',avast:'avast',google:'google'};
 window.vtLoadUsage=async function(){
   const b=await vtFetch('?action=budget').catch(()=>null);
   const row=document.getElementById('vt-us-row'); if(!row) return;
-  if(!b||!b.auto_max){ row.innerHTML='<span class="hint">No VirusTotal budget yet: add the API key in Settings.</span>'; return; }
+  if(!b||!b.auto_max){ row.innerHTML='<span class="hint">'+vtEsc(vtI18n.text('No VirusTotal budget yet: add the API key in Settings.'))+'</span>'; return; }
   budget=Object.assign(budget||{},b); updateBudget(); // the rings in the Dashboard header too
   const au=b.auto_used??0, am=b.auto_max, mu=b.manual_used??0, mm=b.manual_max, q=b.vt_quota_used??0, lim=am+mm;
   let h='<div class="vt-us-svc vt-us-vt"><div class="vt-us-head"><img src="'+BRAND_IMG+'virustotal.png" alt="" width="22" height="22"><strong>VirusTotal</strong></div>'
     +'<div class="vt-us-rings">'
-    +vtUsRing(au/am*100,'auto',au,'Auto','of '+am+' (background scan)')
-    +vtUsRing((mm-mu)/mm*100,'manual',mm-mu,'Manual left','of '+mm+' (rescans)')
-    +vtUsRing(q/500*100,'quota',q,'VT quota','of 500 (this API key)')
-    +'</div><div class="vt-us-meta">Limit <strong>'+lim+'</strong> requests a day · '+vtEsc(b.date||'')+' · resets at midnight UTC</div></div>';
+    +vtUsRing(au/am*100,'auto',au,vtEsc(vtI18n.text('Auto')),vtEsc(vtI18n.format('of {max} (background scan)',{max:am})))
+    +vtUsRing((mm-mu)/mm*100,'manual',mm-mu,vtEsc(vtI18n.text('Manual left')),vtEsc(vtI18n.format('of {max} (rescans)',{max:mm})))
+    +vtUsRing(q/500*100,'quota',q,vtEsc(vtI18n.text('VT quota')),vtEsc(vtI18n.format('of {max} (this API key)',{max:500})))
+    +'</div><div class="vt-us-meta">'+vtI18n.format('Limit <strong>{limit}</strong> requests a day',{limit:vtEsc(String(lim))})+' · '+vtEsc(b.date||'')+' · '+vtEsc(vtI18n.text('resets at midnight UTC'))+'</div></div>';
   let col='';
   for(const s of (b.services||[])){
     const logo=US_LOGO[s.key]?'<img src="'+BRAND_IMG+US_LOGO[s.key]+'.png" alt="" width="22" height="22">':'<span class="vt-us-dot">'+vtEsc(s.name.charAt(0))+'</span>';
     // "Today" starts at 00:00 server time (AVG, Avast, Google) or 00:00 UTC (the breach check, like its limit)
-    const since='since 00:00 '+(s.day_start==='utc'?'UTC':vtEsc(b.server_tz||'server time'));
-    const yest=s.yesterday==null?'':'<div class="vt-us-sub">yesterday <strong>'+s.yesterday+'</strong></div>';
+    const since=vtEsc(vtI18n.format('since 00:00 {zone}',{zone:s.day_start==='utc'?'UTC':(b.server_tz||vtI18n.text('server time'))}));
+    const yest=s.yesterday==null?'':'<div class="vt-us-sub">'+vtEsc(vtI18n.text('yesterday'))+' <strong>'+s.yesterday+'</strong></div>';
     const big=s.limit
-      ?vtUsRing(s.calls/s.limit*100,'svc',s.calls,'Today',since+' · of '+s.limit).replace(/<\/div><\/div>$/,'</div>'+yest+'</div>')
-      :'<div class="vt-us-cell"><div class="vt-us-num">'+s.calls+'</div><div class="vt-us-name">Today</div><div class="vt-us-sub">'+since+'</div>'+yest+'</div>';
+      ?vtUsRing(s.calls/s.limit*100,'svc',s.calls,vtEsc(vtI18n.text('Today')),since+' · '+vtEsc(vtI18n.format('of {max}',{max:s.limit}))).replace(/<\/div><\/div>$/,'</div>'+yest+'</div>')
+      :'<div class="vt-us-cell"><div class="vt-us-num">'+s.calls+'</div><div class="vt-us-name">'+vtEsc(vtI18n.text('Today'))+'</div><div class="vt-us-sub">'+since+'</div>'+yest+'</div>';
     col+='<div class="vt-us-svc"><div class="vt-us-head">'+logo+'<strong>'+vtEsc(s.name)+'</strong></div>'
       +'<div class="vt-us-rings">'+big+'</div>'
-      +'<div class="vt-us-meta">'+vtEsc(s.what)+(s.rpm?' · at most '+s.rpm+' a minute':'')+'</div></div>';
+      +'<div class="vt-us-meta">'+vtEsc(vtI18n.text(String(s.what||'')))+(s.rpm?' · '+vtEsc(vtI18n.format('at most {count} a minute',{count:s.rpm})):'')+'</div></div>';
   }
   if(col) h+='<div class="vt-us-col">'+col+'</div>';
   row.innerHTML=h;
   vtObserveUsageRings(row);
-  vtSet('vt-us-sub',((b.services||[]).length?'VirusTotal and the other online services that are switched on':'VirusTotal (no other online services are switched on)')
-    +(b.server_time?' · server time '+b.server_time+' '+(b.server_tz||''):''));
+  vtSet('vt-us-sub',vtI18n.text((b.services||[]).length?'VirusTotal and the other online services that are switched on':'VirusTotal (no other online services are switched on)')
+    +(b.server_time?' · '+vtI18n.format('server time {time}',{time:b.server_time+' '+(b.server_tz||'')}):''));
 };
 window.vtLoadTrend=async function(){
   vtLoadUsage();
@@ -3175,7 +3142,7 @@ window.vtLoadTrend=async function(){
     vtFetch('?action=events').catch(()=>null),
   ]);
   trDays=r?.days||[];
-  document.getElementById('vt-tr-h').textContent=r?.scope==='own'?'Infections on your sites':'Infections on this server';
+  document.getElementById('vt-tr-h').textContent=vtI18n.text(r?.scope==='own'?'Infections on your sites':'Infections on this server');
   vtRenderEvents(ev?.events||[]);
   vtTrendRange(trRange);
 };
@@ -3195,13 +3162,13 @@ function vtRenderEvents(events){
   if(!el) return;
   const checkbox=document.getElementById('vt-ev-hide-new');if(checkbox)checkbox.checked=evHideNew;
   if(!evAll.length){
-    el.innerHTML='<span class="hint">No status changes recorded yet. The list fills as sites are scanned.</span>';
+    el.innerHTML='<span class="hint">'+vtEsc(vtI18n.text('No status changes recorded yet. The list fills as sites are scanned.'))+'</span>';
     return;
   }
-  const LBL={infected:vtI18n.literal('Infected'),suspicious:vtI18n.literal('Suspicious'),clean:vtI18n.literal('Clean'),gone:'Left the list'};
+  const LBL={infected:vtI18n.text('Infected'),suspicious:vtI18n.text('Suspicious'),clean:vtI18n.text('Clean'),gone:vtI18n.text('Left the list')};
   const RANK={clean:0,suspicious:1,infected:2};
   const badge=st=>'<span class="vt-badge '+(LBL[st]?st:'unchecked')+'">'
-    +(st==='gone'?'':'<span class="vt-dot" style="background:currentColor"></span>')+vtEsc(LBL[st]||st||'unknown')+'</span>';
+    +(st==='gone'?'':'<span class="vt-dot" style="background:currentColor"></span>')+vtEsc(LBL[st]||st||vtI18n.text('unknown'))+'</span>';
   const pad=n=>String(n).padStart(2,'0');
   const filtered=evHideNew?evAll.filter(event=>!vtEventIsFirstAppearance(event)):evAll;
   if(!filtered.length){el.innerHTML='<span class="hint">'+vtEsc(vtI18n.text('No status changes remain after hiding newly added sites.'))+'</span>';return;}
@@ -3209,18 +3176,18 @@ function vtRenderEvents(events){
   el.innerHTML=shown.map(e=>{
     const d=new Date(e.ts*1000);
     const when=pad(d.getDate())+'-'+pad(d.getMonth()+1)+'-'+d.getFullYear()
-      +' <small>('+(e.approx?'last seen ':'')+pad(d.getHours())+':'+pad(d.getMinutes())+')</small>';
+      +' <small>('+(e.approx?vtEsc(vtI18n.text('last seen'))+' ':'')+pad(d.getHours())+':'+pad(d.getMinutes())+')</small>';
     const direct=e.type==='av';
     const better=direct?(e.observed?null:!e.to):e.to==='gone'?null:(RANK[e.to]??0)<(RANK[e.from]??0);
     const avBadge=(value,first)=>'<span class="vt-badge '+(first?'unchecked':value?'infected':'clean')+'">'
-      +vtEsc(e.product)+': '+(first?'First check':value?vtEsc(value.replace(/^URL:/,'')):'No classification')+'</span>';
+      +vtEsc(e.product)+': '+(first?vtEsc(vtI18n.text('First check')):value?vtEsc(value.replace(/^URL:/,'')):vtEsc(vtI18n.text('No classification')))+'</span>';
     const change=direct?avBadge(e.from,!!e.observed):badge(e.from);
-    const arrow='<span class="vt-ev-arrow" style="color:'+(better===null?'var(--muted)':better?'var(--green)':'var(--red)')+'" aria-label="'+(better===null?'to':better?'better: to':'worse: to')+'">'
+    const arrow='<span class="vt-ev-arrow" style="color:'+(better===null?'var(--muted)':better?'var(--green)':'var(--red)')+'" aria-label="'+vtEsc(vtI18n.text(better===null?'to':better?'better: to':'worse: to'))+'">'
       +'<svg viewBox="0 0 22 14" aria-hidden="true"><path d="M1 5h12V1l8 6-8 6V9H1z" fill="currentColor"/></svg></span>';
     return '<div class="vt-ev-row">'
       +'<div class="vt-ev-time">'+when+'</div>'
       +'<div class="vt-ev-change">'+change+arrow+(direct?avBadge(e.to,false):badge(e.to))+'</div>'
-      +'<div class="vt-ev-domain"><a href="https://www.virustotal.com/gui/domain/'+vtEsc(e.domain)+'/detection" target="_blank" rel="noopener" title="Open on VirusTotal">'+vtEsc(e.domain)+'</a></div>'
+      +'<div class="vt-ev-domain"><a href="https://www.virustotal.com/gui/domain/'+vtEsc(e.domain)+'/detection" target="_blank" rel="noopener" title="'+vtEsc(vtI18n.text('Open on VirusTotal'))+'">'+vtEsc(e.domain)+'</a></div>'
       +'</div>';
   }).join('')
   +(filtered.length>shown.length?'<button class="vt-btn ghost" style="margin-top:8px" onclick="vtEvShowAll()">'+vtEsc(vtI18n.format('Show all {count}',{count:filtered.length}))+'</button>':'');
@@ -3269,36 +3236,36 @@ function vtTrendDraw(onlyLines){
   if(!days.length){
     _chgState=null;
     const net=document.getElementById('vt-chg-net');if(net)net.textContent='';
-    tiles.innerHTML='<span class="hint">No history yet. Totals are saved once a day from now on.</span>';
+    tiles.innerHTML='<span class="hint">'+vtEsc(vtI18n.text('No history yet. Totals are saved once a day from now on.'))+'</span>';
     ['vt-tr-lines','vt-tr-bars','vt-tr-table'].forEach(id=>document.getElementById(id).innerHTML='');
     return;
   }
   const first=days[0], last=days[days.length-1];
   const sum=k=>days.reduce((a,d)=>a+(+d[k]||0),0);
-  const delta=k=>{const v=(+last[k]||0)-(+first[k]||0);return '<div class="d '+(v>0?'up':v<0?'down':'')+'">'+(v>0?'+':'')+v+' since '+trDate(first.date)+'</div>';};
+  const delta=k=>{const v=(+last[k]||0)-(+first[k]||0);return '<div class="d '+(v>0?'up':v<0?'down':'')+'">'+vtEsc(vtI18n.format('{value} since {date}',{value:(v>0?'+':'')+v,date:trDate(first.date)}))+'</div>';};
   const tile=(col,label,val,subHtml)=>'<div class="vt-tr-tile" style="border-top:3px solid '+col+'">'
     +'<div class="l" style="background:'+col+'">'+label+'</div>'
     +'<div class="v" style="color:'+col+'">'+val+'</div>'
     +(subHtml||'')+'</div>';
   if(!onlyLines){
     tiles.innerHTML=
-      tile(TR_COL.infected,'Infected now',last.infected,delta('infected'))
-     +tile(TR_COL.suspicious,'Suspicious now',last.suspicious,delta('suspicious'))
-     +tile(TR_COL.clean,'Cleaned this period',sum('cleaned'),'<div class="d">in '+trDate(first.date,1)+' – '+trDate(last.date,1)+'</div>')
-     +tile(TR_COL.clean,'Clean sites now',last.clean_rec,'<div class="d">of '+last.total+' sites</div>');
+      tile(TR_COL.infected,vtEsc(vtI18n.text('Infected now')),last.infected,delta('infected'))
+     +tile(TR_COL.suspicious,vtEsc(vtI18n.text('Suspicious now')),last.suspicious,delta('suspicious'))
+     +tile(TR_COL.clean,vtEsc(vtI18n.text('Cleaned this period')),sum('cleaned'),'<div class="d">'+vtEsc(vtI18n.format('in {start} – {end}',{start:trDate(first.date,1),end:trDate(last.date,1)}))+'</div>')
+     +tile(TR_COL.clean,vtEsc(vtI18n.text('Clean sites now')),last.clean_rec,'<div class="d">'+vtEsc(vtI18n.format(+last.total===1?'of {count} site':'of {count} sites',{count:last.total}))+'</div>');
     const extCount=extSet.size;
     document.getElementById('vt-tr-sub').innerHTML=
-      trDate(first.date,1)+' to '+trDate(last.date,1)
-      +(last.total?' · <span style="font-weight:500">'+last.total+' hosted</span>'+(extCount?' + <span style="font-weight:500">'+extCount+' external</span>':''):'');
+      vtEsc(vtI18n.format('{start} to {end}',{start:trDate(first.date,1),end:trDate(last.date,1)}))
+      +(last.total?' · <span style="font-weight:500">'+vtEsc(vtI18n.format('{count} hosted',{count:last.total}))+'</span>'+(extCount?' + <span style="font-weight:500">'+vtEsc(vtI18n.format('{count} external',{count:extCount}))+'</span>':''):'');
   }
   const demo=days.filter(d=>d.demo);
   if(!onlyLines) document.getElementById('vt-tr-note').innerHTML=demo.length
-    ?'<strong>Demo data:</strong> the days up to '+trDate(demo[demo.length-1].date,1)+' (shaded) are made-up example figures. Real totals replace them day by day.'
-    :'Totals are saved once a day, by the nightly scan and when you open the dashboard.';
+    ?vtI18n.format('<strong>Demo data:</strong> the days up to {date} (shaded) are made-up example figures. Real totals replace them day by day.',{date:vtEsc(trDate(demo[demo.length-1].date,1))})
+    :vtEsc(vtI18n.text('Totals are saved once a day, by the nightly scan and when you open the dashboard.'));
 
   const W=Math.max(320,document.getElementById('vt-tr-lines').clientWidth||900),L=36,T=10;
   // Reserve a label lane; endpoints and labels are joined rather than drawn over the data.
-  const endpointNames={infected:vtI18n.literal('Infected'),suspicious:vtI18n.literal('Suspicious'),clean:vtI18n.literal('Clean')};
+  const endpointNames={infected:vtI18n.text('Infected'),suspicious:vtI18n.text('Suspicious'),clean:vtI18n.text('Clean')};
   const R=Math.min(164,Math.max(112,...Object.keys(endpointNames).map(k=>(endpointNames[k]+' '+last[k]).length*6.4+28)));
   const n=days.length, step=(W-L-R)/Math.max(1,n-1), x=i=>L+(n<=1?0:i*step), bw=Math.max(2,Math.min(24,(W-L-R)/n-2));
   const demoEnd=demo.length?days.findIndex(d=>!d.demo):-1;
@@ -3314,10 +3281,10 @@ function vtTrendDraw(onlyLines){
   // Lines: infected, suspicious and clean sites, one scale. Hidden lines (legend) don't count for the scale.
   const vis=TR_SERIES.filter(([k])=>trShow[k]).map(([k])=>k);
   document.getElementById('vt-tr-legend').innerHTML=TR_SERIES.map(([k,name])=>
-    '<button type="button" class="'+(trShow[k]?'':'off')+'" aria-pressed="'+trShow[k]+'" onclick="vtTrendToggle(\''+k+'\')" title="'+(trShow[k]?vtI18n.literal('Hide'):vtI18n.literal('Show'))+' this line">'
-    +'<i class="'+(k==='clean'?'dash':'')+'" style="border-color:'+TR_COL[k]+'"></i>'+name+'</button>').join('')
-    +'<span class="vt-seg" style="margin-left:6px"><button type="button" class="'+(trLog?'on':'')+vtI18n.literal('" onclick="vtTrendLog(1)" title="Logarithmic scale: small numbers stay readable next to large ones">Log</button><button type="button" class="')+(trLog?'':'on')+'" onclick="vtTrendLog(0)">Linear</button></span>'
-    +'<span class="hint">Click a line name to hide or show it. Click the chart to pin a day.</span>';
+    '<button type="button" class="'+(trShow[k]?'':'off')+'" aria-pressed="'+trShow[k]+'" onclick="vtTrendToggle(\''+k+'\')" title="'+vtEsc(vtI18n.text(trShow[k]?'Hide this line':'Show this line'))+'">'
+    +'<i class="'+(k==='clean'?'dash':'')+'" style="border-color:'+TR_COL[k]+'"></i>'+vtEsc(name)+'</button>').join('')
+    +'<span class="vt-seg" style="margin-left:6px"><button type="button" class="'+(trLog?'on':'')+'" onclick="vtTrendLog(1)" title="'+vtEsc(vtI18n.text('Logarithmic scale: small numbers stay readable next to large ones'))+'">Log</button><button type="button" class="'+(trLog?'':'on')+'" onclick="vtTrendLog(0)">'+vtEsc(vtI18n.text('Linear'))+'</button></span>'
+    +'<span class="hint">'+vtEsc(vtI18n.text('Click a line name to hide or show it. Click the chart to pin a day.'))+'</span>';
   const H1=260, B1=H1-24, max1=Math.max(5,...days.map(d=>Math.max(0,...vis.map(k=>+d[k]||0))));
   let ya, y1;
   if(trLog){
@@ -3351,11 +3318,11 @@ function vtTrendDraw(onlyLines){
   const line=(k,dash)=>trShow[k]?
     '<path data-k="'+k+'" d="'+path(k)+'" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".85"'+(dash?' stroke-dasharray="6 4"':'')+'/>'+
     '<path data-k="'+k+'" d="'+path(k)+'" fill="none" stroke="'+TR_COL[k]+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="6 4"':'')+'/>':'';
-  document.getElementById('vt-tr-lines').innerHTML='<svg viewBox="0 0 '+W+' '+H1+'" height="'+H1+'" role="img" aria-label="Infected and suspicious sites per day">'
+  document.getElementById('vt-tr-lines').innerHTML='<svg viewBox="0 0 '+W+' '+H1+'" height="'+H1+'" role="img" aria-label="'+vtEsc(vtI18n.text('Infected and suspicious sites per day'))+'">'
     +shade(B1)+ya.h+xticks(B1)
     +(trShow.infected?'<path d="'+area('infected')+'" fill="'+TR_COL.infected+'" opacity=".1"/>':'')
     +line('clean',true)+line('suspicious')+line('infected')
-    +endLbl('clean',vtI18n.literal('Clean'))+endLbl('suspicious',vtI18n.literal('Suspicious'))+endLbl('infected',vtI18n.literal('Infected'))
+    +endLbl('clean',vtI18n.text('Clean'))+endLbl('suspicious',vtI18n.text('Suspicious'))+endLbl('infected',vtI18n.text('Infected'))
     +'<g id="vt-tr-dots"></g>'
     +'<line id="vt-tr-x1" y1="'+T+'" y2="'+B1+'" stroke="#9ca3af" stroke-width="1" style="display:none"/>'
     +'<rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(B1-T)+'" fill="transparent"/></svg>';
@@ -3410,7 +3377,7 @@ function vtTrendDraw(onlyLines){
   const totalWorse=chgDays.reduce((a,d)=>a+d.worse,0);
   const totalBetter=chgDays.reduce((a,d)=>a+d.better,0);
   const subEl=document.getElementById('vt-chg-sub');
-  if(subEl) subEl.textContent='First appearances excluded · '+totalWorse+' worsened, '+totalBetter+' improved'+(extOn.size?' · VirusTotal + '+[...extOn].join(', '):'');
+  if(subEl) subEl.textContent=vtI18n.format('First appearances excluded · {worse} worsened, {better} improved',{worse:totalWorse,better:totalBetter})+(extOn.size?' · VirusTotal + '+[...extOn].join(', '):'');
   const net=totalBetter-totalWorse,netEl=document.getElementById('vt-chg-net');
   if(netEl){
     const value=(net>0?'+':net<0?'-':'')+Math.abs(net).toLocaleString(vtI18n.language);
@@ -3471,12 +3438,13 @@ function vtTrendDraw(onlyLines){
     const h=ysc(v),cx=hx(i),radius=Math.min(3,h/2,bw2/2);
     return '<rect class="vt-chg-bar '+kind+'" data-chg-index="'+i+'" x="'+(cx-bw2/2).toFixed(2)+'" y="'+(kind==='better'?mid2-h:mid2).toFixed(2)+'" width="'+bw2.toFixed(2)+'" height="'+h.toFixed(2)+'" rx="'+radius.toFixed(2)+'" fill="'+(kind==='better'?TR_COL.clean:TR_COL.infected)+'" style="transform-origin:'+cx.toFixed(2)+'px '+mid2.toFixed(2)+'px"/>';
   };
-  const MONTHS_S=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MONTHS_S=vtI18n.language==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+    :Array.from({length:12},(_,m)=>new Date(Date.UTC(2000,m,1)).toLocaleDateString(vtI18n.language,{month:'short',timeZone:'UTC'}));
   const xticksAbbr=()=>{
     let html='',previous='';const st=Math.max(1,Math.ceil(n/Math.max(1,Math.floor(plotWidth/64))));
     for(let i=0;i<n;i+=st){
       const p=days[i].date.split('-'),month=p[1];
-      html+='<text x="'+hx(i).toFixed(2)+'" y="'+(B2+18)+'" font-size="11" fill="'+TR_COL.muted+'" text-anchor="middle">'+(month!==previous?p[2]+' '+MONTHS_S[+month-1]:p[2])+'</text>';previous=month;
+      html+='<text x="'+hx(i).toFixed(2)+'" y="'+(B2+18)+'" font-size="11" fill="'+TR_COL.muted+'" text-anchor="middle">'+(month!==previous?p[2]+' '+vtEsc(MONTHS_S[+month-1]):p[2])+'</text>';previous=month;
     }
     return html;
   };
@@ -3493,9 +3461,9 @@ function vtTrendDraw(onlyLines){
     }
     const bLegend=document.getElementById('vt-tr-bars-legend');
     if(bLegend)bLegend.innerHTML=
-      '<button type="button" data-k="worse" class="'+(chgShow.worse?'':'off')+'" aria-pressed="'+chgShow.worse+'" onclick="vtChgToggle(\'worse\')"><i class="bar" style="background:'+TR_COL.infected+'"></i>Worsened '+chgArrow('down')+'</button>'
-      +'<button type="button" data-k="better" class="'+(chgShow.better?'':'off')+'" aria-pressed="'+chgShow.better+'" onclick="vtChgToggle(\'better\')"><i class="bar" style="background:'+TR_COL.clean+'"></i>Improved '+chgArrow('up')+'</button>'
-      +'<button type="button" data-k="mavg" class="'+(chgShow.mavg?'':'off')+'" aria-pressed="'+chgShow.mavg+'" onclick="vtChgToggle(\'mavg\')"><i class="vt-chg-ma-key"></i>7-day avg</button>';
+      '<button type="button" data-k="worse" class="'+(chgShow.worse?'':'off')+'" aria-pressed="'+chgShow.worse+'" onclick="vtChgToggle(\'worse\')"><i class="bar" style="background:'+TR_COL.infected+'"></i>'+vtEsc(vtI18n.text('Worsened ↓').replace(/\s*[↑↓]$/,''))+' '+chgArrow('down')+'</button>'
+      +'<button type="button" data-k="better" class="'+(chgShow.better?'':'off')+'" aria-pressed="'+chgShow.better+'" onclick="vtChgToggle(\'better\')"><i class="bar" style="background:'+TR_COL.clean+'"></i>'+vtEsc(vtI18n.text('Improved ↑').replace(/\s*[↑↓]$/,''))+' '+chgArrow('up')+'</button>'
+      +'<button type="button" data-k="mavg" class="'+(chgShow.mavg?'':'off')+'" aria-pressed="'+chgShow.mavg+'" onclick="vtChgToggle(\'mavg\')"><i class="vt-chg-ma-key"></i>'+vtEsc(vtI18n.text('7-day avg'))+'</button>';
     const zoneLabels='<g pointer-events="none" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M'+(HL+12)+' '+(healthTop+15)+'V'+(healthTop+3)+'M'+(HL+7.5)+' '+(healthTop+7.5)+' '+(HL+12)+' '+(healthTop+3)+' '+(HL+16.5)+' '+(healthTop+7.5)+'" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
       +'<text x="'+(HL+22)+'" y="'+(healthTop+13)+'" fill="#047857" font-weight="600">'+vtEsc(vtI18n.text('↑ Net cleaned').replace(/^[↑↓]\s*/,''))+'</text>'
       +'<path d="M'+(HL+12)+' '+(B2-17)+'V'+(B2-5)+'M'+(HL+7.5)+' '+(B2-9.5)+' '+(HL+12)+' '+(B2-5)+' '+(HL+16.5)+' '+(B2-9.5)+'" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -3508,7 +3476,7 @@ function vtTrendDraw(onlyLines){
       +'<g id="'+mavgDotsId+'" pointer-events="none"></g>'
       +'<line id="vt-tr-x2" y1="'+healthTop+'" y2="'+B2+'" stroke="#94a3b8" stroke-width="1" style="display:none" pointer-events="none"/>'
       +'<rect x="'+HL+'" y="'+healthTop+'" width="'+plotWidth+'" height="'+(B2-healthTop)+'" fill="transparent"/></svg>'
-      +'<div class="hint" style="font-size:11px;margin-top:4px">Each status change counts once. Infected → suspicious counts as improved, even though the site is still flagged.'+(demo.length?' Demo bars derived from daily snapshot deltas.':'')+'</div>';
+      +'<div class="hint" style="font-size:11px;margin-top:4px">'+vtEsc(vtI18n.text('Each status change counts once. Infected → suspicious counts as improved, even though the site is still flagged.'))+(demo.length?' '+vtEsc(vtI18n.text('Demo bars derived from daily snapshot deltas.')):'')+'</div>';
     _chgState={chgDays:[...chgDays],mavg7:[...mavg7],displayMa:[...mavg7],layout};
     const bars=document.querySelectorAll('#vt-tr-bars .vt-chg-bar');
     const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -3551,14 +3519,14 @@ function vtTrendDraw(onlyLines){
       ['vt-tr-x1','vt-tr-x2'].forEach(id=>{const l=document.getElementById(id),cx=id==='vt-tr-x2'?hx(i):x(i);l.setAttribute('x1',cx);l.setAttribute('x2',cx);l.style.display='';});
       const ma=_chgState?.mavg7[i]??mavg7[i];
       tip.innerHTML='<b>'+trDate(d.date,1)+(d.demo?' ('+vtEsc(vtI18n.text('Demo data'))+')':'')+'</b>'
-        +(cd.better?'<div class="row"><span><i style="background:'+TR_COL.clean+'"></i>Improved '+chgArrow('up')+'</span><span>'+cd.better+'</span></div>'
-          +cd.bEvs.slice(0,4).map(domEvLine).join('')+(cd.bEvs.length>4?'<div class="hint" style="font-size:11px;padding-left:10px">…+'+(cd.bEvs.length-4)+' more</div>':''):'')
-        +(cd.worse?'<div class="row"><span><i style="background:'+TR_COL.infected+'"></i>Worsened '+chgArrow('down')+'</span><span>'+cd.worse+'</span></div>'
-          +cd.wEvs.slice(0,4).map(domEvLine).join('')+(cd.wEvs.length>4?'<div class="hint" style="font-size:11px;padding-left:10px">…+'+(cd.wEvs.length-4)+' more</div>':''):'')
-        +(!cd.worse&&!cd.better?'<div class="hint">No status changes</div>':'')
-        +(chgShow.mavg?'<div class="row"><span><i style="background:'+CHG_COL[chgTone(ma)]+'"></i>7-day avg</span><span style="color:'+(ma>0?TR_COL.clean:ma<0?TR_COL.infected:'inherit')+'">'+(ma>0?'+':'')+ma.toFixed(1)+'</span></div>':'')
-        +'<div class="row" style="margin-top:4px"><span><i style="background:'+TR_COL.clean+'"></i>Clean sites</span><span>'+d.clean+' of '+d.total+'</span></div>'
-        +(trPin!==null?'<div class="hint" style="margin-top:4px">Pinned · click again to release</div>':'');
+        +(cd.better?'<div class="row"><span><i style="background:'+TR_COL.clean+'"></i>'+vtEsc(vtI18n.text('Improved ↑').replace(/\s*[↑↓]$/,''))+' '+chgArrow('up')+'</span><span>'+cd.better+'</span></div>'
+          +cd.bEvs.slice(0,4).map(domEvLine).join('')+(cd.bEvs.length>4?'<div class="hint" style="font-size:11px;padding-left:10px">'+vtEsc(vtI18n.format('…+{count} more',{count:cd.bEvs.length-4}))+'</div>':''):'')
+        +(cd.worse?'<div class="row"><span><i style="background:'+TR_COL.infected+'"></i>'+vtEsc(vtI18n.text('Worsened ↓').replace(/\s*[↑↓]$/,''))+' '+chgArrow('down')+'</span><span>'+cd.worse+'</span></div>'
+          +cd.wEvs.slice(0,4).map(domEvLine).join('')+(cd.wEvs.length>4?'<div class="hint" style="font-size:11px;padding-left:10px">'+vtEsc(vtI18n.format('…+{count} more',{count:cd.wEvs.length-4}))+'</div>':''):'')
+        +(!cd.worse&&!cd.better?'<div class="hint">'+vtEsc(vtI18n.text('No status changes'))+'</div>':'')
+        +(chgShow.mavg?'<div class="row"><span><i style="background:'+CHG_COL[chgTone(ma)]+'"></i>'+vtEsc(vtI18n.text('7-day avg'))+'</span><span style="color:'+(ma>0?TR_COL.clean:ma<0?TR_COL.infected:'inherit')+'">'+(ma>0?'+':'')+ma.toFixed(1)+'</span></div>':'')
+        +'<div class="row" style="margin-top:4px"><span><i style="background:'+TR_COL.clean+'"></i>'+vtEsc(vtI18n.text('Clean sites'))+'</span><span>'+vtEsc(vtI18n.format('{count} of {total}',{count:d.clean,total:d.total}))+'</span></div>'
+        +(trPin!==null?'<div class="hint" style="margin-top:4px">'+vtEsc(vtI18n.text('Pinned · click again to release'))+'</div>':'');
       tip.style.display='block';
       const tx=ev.clientX+14+tip.offsetWidth>innerWidth?ev.clientX-tip.offsetWidth-14:ev.clientX+14;
       tip.style.left=tx+'px'; tip.style.top=(ev.clientY+12)+'px';
@@ -3577,7 +3545,7 @@ function vtTrendDraw(onlyLines){
   document.getElementById('vt-tr-lines').onmouseleave=hideHover;
 
   if(!onlyLines) document.getElementById('vt-tr-table').innerHTML=vtI18n.literal('<table><thead><tr><th>Date</th><th>Infected</th><th>Suspicious</th><th>Clean (not flagged)</th><th>Clean recorded</th><th>Sites counted</th><th>Cleaned</th></tr></thead><tbody>')
-    +days.slice().reverse().map(d=>'<tr><td>'+trDate(d.date,1)+(d.demo?' (demo)':'')+'</td><td>'+d.infected+'</td><td>'+d.suspicious+'</td><td>'+d.clean+'</td><td>'+d.clean_rec+'</td><td>'+(d.total||0)+'</td><td>'+(d.cleaned||0)+'</td></tr>').join('')+'</tbody></table>';
+    +days.slice().reverse().map(d=>'<tr><td>'+trDate(d.date,1)+(d.demo?' ('+vtEsc(vtI18n.text('demo'))+')':'')+'</td><td>'+d.infected+'</td><td>'+d.suspicious+'</td><td>'+d.clean+'</td><td>'+d.clean_rec+'</td><td>'+(d.total||0)+'</td><td>'+(d.cleaned||0)+'</td></tr>').join('')+'</tbody></table>';
 }
 window.addEventListener('resize',()=>{if(document.getElementById('vtpanel-trend')?.classList.contains('active'))vtTrendDraw();});
 
@@ -4548,7 +4516,7 @@ window.vtAvRecheckAll=async function(vendor){
       const res=avast.results=avast.results||{}; res[j.domain]=res[j.domain]||{};
       if(r?.result){res[j.domain][pr.id]=r.result; if(r.result.state==='ok') histSites.add(j.domain);}
       const ok=r?.result?.state==='ok';
-      pwJobEnd(j,ok?'done':'failed',ok?r.result:null,ok?'':(r?.result?.error||r?.error||'Check failed'));
+      pwJobEnd(j,ok?'done':'failed',ok?r.result:null,ok?'':(r?.result?.error||r?.error||vtI18n.text('Check failed')));
       if(document.getElementById('vtr-'+rid(j.domain))) updateRow(j.domain,results[j.domain]||null);
       if(fsOpen[j.domain]==='vt') vtFsRefresh(j.domain);
     }
@@ -5652,9 +5620,9 @@ window.vtReviewConfirm=async function(domain,vendor,undo){
 };
 window.vtReviewDeny=function(a,domain,vendor){
   const box=a.closest('.vt-rev-done');
-  box.outerHTML='<div class="vt-rev-deny"><input type="text" maxlength="300" placeholder="Reason (optional), e.g. added less than a day ago">'
+  box.outerHTML='<div class="vt-rev-deny"><input type="text" maxlength="300" placeholder="'+vtEsc(vtI18n.text('Reason (optional), e.g. added less than a day ago'))+'">'
     +'<button class="vt-btn sm" onclick="vtReviewMark(\''+vtEsca(domain)+'\',\''+vtEsca(vendor)+vtI18n.literal('\',1,\'\',\'\',this.previousElementSibling.value)">Save</button>')
-    +'<a onclick="vtFsRefresh(\''+vtEsca(domain)+'\')">cancel</a></div>';
+    +'<a onclick="vtFsRefresh(\''+vtEsca(domain)+'\')">'+vtEsc(vtI18n.text('cancel'))+'</a></div>';
   const inp=document.querySelector('.vt-rev-deny input'); if(inp){inp.focus(); inp.onkeydown=ev=>{if(ev.key==='Enter')inp.nextElementSibling.click(); if(ev.key==='Escape')vtFsRefresh(domain);};}
 };
 window.vtCopyReviewUrl=function(url){
@@ -5672,8 +5640,8 @@ window.vtCopyReviewUrl=function(url){
     if(previous&&previous.focus) previous.focus({preventScroll:true});
     return copied;
   };
-  const done=()=>vtToast('Site address copied: '+url,'ok');
-  const failed=()=>vtToast('Could not copy automatically. Site address: '+url,'info');
+  const done=()=>vtToast(vtI18n.format('Site address copied: {url}',{url}),'ok');
+  const failed=()=>vtToast(vtI18n.format('Could not copy automatically. Site address: {url}',{url}),'info');
   // First the old way, still inside the click: the clipboard API is often refused inside the Plesk frame,
   // and once it has refused, the click no longer counts and the old way fails too
   if(fallback()) return done();
@@ -5700,8 +5668,8 @@ window.vtReviewMark=async function(domain,vendor,remove,via,to,deniedReason){
     const r=await fetch(BASE+'?action=review-mark',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},
       body:new URLSearchParams({domain,vendor,remove:remove?'1':'',via:via||'',to:to||'',denied:denied?'1':'',reason:denied?deniedReason:''})}).then(x=>x.json());
     if(r&&r.ok){reviews[domain]=r.reviews; if(Array.isArray(r.reviews)) reviews[domain]={};}
-    else vtToast('Could not save the review request','error');
-  }catch(e){vtToast('Could not save the review request','error');}
+    else vtToast(vtI18n.text('Could not save the review request'),'error');
+  }catch(e){vtToast(vtI18n.text('Could not save the review request'),'error');}
   vtFsRefresh(domain); vtLoadSiteHist(domain); if(currentTool==='vendors') vtVendorsRender();
 };
 // ── Ready-made texts for review requests ─────────────────────
@@ -5751,13 +5719,13 @@ function vtReviewText(domain,vendor){
 }
 window.vtCopyReviewText=function(domain,vendor){
   const ok=vtCopyText(vtReviewText(domain,vendor));
-  vtToast(ok?'Text for the '+vendor+' form copied: paste it into the description box.':'Click 📋 text to see the text and copy it.',ok?'ok':'info');
+  vtToast(ok?vtI18n.format('Text for the {vendor} form copied: paste it into the description box.',{vendor}):vtI18n.text('Click 📋 text to see the text and copy it.'),ok?'ok':'info');
 };
 window.vtReviewTextPanel=function(domain,vendor){
   document.getElementById('vt-rt-panel')?.remove();
-  const d=document.createElement('div'); d.id='vt-rt-panel'; d.className='vt-rt-panel'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Text for the review request');
-  d.innerHTML='<div class="vt-rt-box"><div class="vt-rt-head"><strong>Text for '+vtEsc(vendor)+'</strong> <span class="hint">'+vtEsc(domain)+vtI18n.literal('</span><span style="flex:1"></span><a class="vt-rt-x" title="Close" aria-label="Close">✕</a></div>')
-    +'<div class="hint" style="margin:4px 0 8px">Paste this into the form\'s description or comment box. Check it first: it says the site was checked and cleaned. You can edit it here.</div>'
+  const d=document.createElement('div'); d.id='vt-rt-panel'; d.className='vt-rt-panel'; d.setAttribute('role','dialog'); d.setAttribute('aria-label',vtI18n.text('Text for the review request'));
+  d.innerHTML='<div class="vt-rt-box"><div class="vt-rt-head"><strong>'+vtEsc(vtI18n.format('Text for {vendor}',{vendor}))+'</strong> <span class="hint">'+vtEsc(domain)+vtI18n.literal('</span><span style="flex:1"></span><a class="vt-rt-x" title="Close" aria-label="Close">✕</a></div>')
+    +'<div class="hint" style="margin:4px 0 8px">'+vtEsc(vtI18n.text("Paste this into the form's description or comment box. Check it first: it says the site was checked and cleaned. You can edit it here."))+'</div>'
     +'<textarea class="vt-rt-txt" rows="12"></textarea>'
     +vtI18n.literal('<div class="vt-rt-acts"><button type="button" class="vt-btn primary vt-rt-copy">Copy text</button> <button type="button" class="vt-btn ghost vt-rt-new">Another wording</button> <span class="vt-rt-msg hint"></span><span style="flex:1"></span><button type="button" class="vt-btn ghost vt-rt-close">Close</button></div></div>');
   (document.getElementById('vt-wrap')||document.body).appendChild(d); // inside #vt-wrap: its colours and button styles apply
@@ -5771,14 +5739,14 @@ window.vtReviewTextPanel=function(domain,vendor){
   d.querySelector('.vt-rt-copy').onclick=()=>{
     ta.focus(); ta.select();
     let ok=false; try{ok=document.execCommand('copy');}catch(e){}
-    if(!ok&&navigator.clipboard?.writeText) navigator.clipboard.writeText(ta.value).then(()=>{msg.textContent='✓ Copied';},()=>{msg.textContent='Select the text and press Ctrl+C';});
-    else msg.textContent=ok?'✓ Copied':'Select the text and press Ctrl+C';
+    if(!ok&&navigator.clipboard?.writeText) navigator.clipboard.writeText(ta.value).then(()=>{msg.textContent=vtI18n.text('✓ Copied');},()=>{msg.textContent=vtI18n.text('Select the text and press Ctrl+C');});
+    else msg.textContent=vtI18n.text(ok?'✓ Copied':'Select the text and press Ctrl+C');
   };
   document.addEventListener('keydown',function esc(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',esc);}});
   ta.focus();
 };
 function vtTextBtn(domain,vendor){
-  return ' <a class="vt-rt-btn" onclick="event.stopPropagation();vtReviewTextPanel(\''+vtEsca(domain)+'\',\''+vtEsca(vendor)+'\')" title="Show a ready-made text for the form\'s description box, to copy or edit">📋 text</a>';
+  return ' <a class="vt-rt-btn" onclick="event.stopPropagation();vtReviewTextPanel(\''+vtEsca(domain)+'\',\''+vtEsca(vendor)+'\')" title="'+vtEsc(vtI18n.text("Show a ready-made text for the form's description box, to copy or edit"))+'">'+vtEsc(vtI18n.text('📋 text'))+'</a>';
 }
 // Fortinet's appeal form fills URL, name, e-mail and company from the address (not the comment: that one comes from 📋)
 // The vendor's form address; for a form that takes its fields from the address ("fill" in vendors.json) with those filled in
@@ -5805,8 +5773,8 @@ function vtAvgFormUrl(domain){
 }
 function vtAlertIdHTML(domain){
   const v=alertIds[domain]?.avg||'';
-  return '<span class="vt-alert-id"><label>Alert ID <input type="text" maxlength="20" value="'+vtEsc(v)+'" placeholder="from the block page" '
-    +'onchange="vtSetAlertId(\''+vtEsca(domain)+'\',this)" onclick="event.stopPropagation()"></label>'+(v?' <span class="vt-alert-ok">✓ saved</span>':'')+'</span>';
+  return '<span class="vt-alert-id"><label>'+vtEsc(vtI18n.text('Alert ID'))+' <input type="text" maxlength="20" value="'+vtEsc(v)+'" placeholder="'+vtEsc(vtI18n.text('from the block page'))+'" '
+    +'onchange="vtSetAlertId(\''+vtEsca(domain)+'\',this)" onclick="event.stopPropagation()"></label>'+(v?' <span class="vt-alert-ok">'+vtEsc(vtI18n.text('✓ saved'))+'</span>':'')+'</span>';
 }
 // The style dropdown takes the colour of the style it shows
 window.vtPnStyleUi=function(sel){ sel.dataset.v=sel.value; };
@@ -5823,23 +5791,23 @@ window.vtSetAlertId=async function(domain,inp){
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   const r=await fetch(BASE+'?action=alert-id',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body:new URLSearchParams({domain,vendor:'avg',alert_id:v})})
     .then(x=>x.json()).catch(()=>({error:vtI18n.literal('Network error')}));
-  if(!r.ok){ vtToast(r.error||'Could not save the alert ID','err'); return; }
+  if(!r.ok){ vtToast(r.error||vtI18n.text('Could not save the alert ID'),'err'); return; }
   alertIds[domain]=r.alert_ids||{}; if(!Object.keys(alertIds[domain]).length) delete alertIds[domain];
-  vtToast(v?'Alert ID saved: the AVG form opens with it filled in':'Alert ID removed','ok');
+  vtToast(vtI18n.text(v?'Alert ID saved: the AVG form opens with it filled in':'Alert ID removed'),'ok');
   if(fsOpen[domain]==='vt') vtFsRefresh(domain);
   if(currentTool==='vendors') vtVendorsRender();
 };
 function vtFpLink(vendor,domain,showTip=true){
   const v=vtVendorOf(vendor), tip=showTip&&v?.advice?'<div class="vt-why-tip">'+vtEsc(v.advice)+'</div>':'';
   const done=vtRevDone(domain,vendor);
-  if(!v||!v.form) return '<a data-site-url="'+vtEsc('https://'+domain+'/')+'" onclick="vtCopyReviewUrl(this.dataset.siteUrl)" href="'+VT_FP_LIST+'" target="_blank" rel="noopener">find the contact</a>';
+  if(!v||!v.form) return '<a data-site-url="'+vtEsc('https://'+domain+'/')+'" onclick="vtCopyReviewUrl(this.dataset.siteUrl)" href="'+VT_FP_LIST+'" target="_blank" rel="noopener">'+vtEsc(vtI18n.text('find the contact'))+'</a>';
   const mark=(via,to)=>'vtReviewMark(\''+vtEsca(domain)+'\',\''+vtEsca(vendor)+'\',0,\''+via+'\',\''+vtEsca(to)+'\')';
   if(v.method==='email') return '<a onclick="'+mark('email',v.form)+'" href="mailto:'+vtEsc(v.form)+'?subject='+encodeURIComponent('Review request: '+domain+' has been cleaned')
     +'&body='+encodeURIComponent(vtReviewText(domain,vendor))+'">'+vtEsc(v.form)+'</a>'+done+vtTextBtn(domain,vendor)+tip;
   // A form: opened (filled in when it allows that); the site address or the ready-made text goes on the clipboard
   const copyText=v.copy==='text'?';setTimeout(()=>vtCopyReviewText(\''+vtEsca(domain)+'\',\''+vtEsca(vendor)+'\'),80)':'';
-  const title=v.method==='prefill'?'Opens the form with your details filled in'+(v.copy==='text'?'; the text for the description is copied':'')
-    :v.copy==='text'?'Opens the vendor\'s form; the text for the description is copied':'Opens the vendor\'s form; the site address is copied';
+  const title=vtI18n.text(v.method==='prefill'?(v.copy==='text'?'Opens the form with your details filled in; the text for the description is copied':'Opens the form with your details filled in')
+    :v.copy==='text'?"Opens the vendor's form; the text for the description is copied":"Opens the vendor's form; the site address is copied");
   return '<a onclick="'+mark('form',v.form)+copyText+'" href="'+vtEsc(vtVendorUrl(v,domain,vendor))+'" target="_blank" rel="noopener" title="'+vtEsc(title)+vtI18n.literal('">request a review ↗</a>')
     +done+vtTextBtn(domain,vendor)+(v.alert_id?' '+vtAlertIdHTML(domain):'')+tip;
 }
@@ -6981,7 +6949,6 @@ function vtWpUsersHTML(domain){
     +inner
     +'</details>';
 }
-
 
 // ── Admin changes: admin rights compared with the last scan, see VtAdminWatch ──
 let aw=null, awSearch='', awFilter='all', awExplain={};

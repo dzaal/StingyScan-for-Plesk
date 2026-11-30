@@ -3,6 +3,11 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.50 — 2026-11-30
+- **Statistics** and **Tools → Vendor requests** in Dutch, German, French and Spanish: headings, buttons, tiles, chart legends and tooltips, the status-change list, the API usage card, the vendor steps, counts, progress and copy buttons (138 new texts). The ready-made review texts that are sent to vendors stay in English, like vendor names, verdicts and detection IDs.
+- Vendor requests: the explanation now names the button by its real label, *Copy N domain names* (it still said *Copy URLs*).
+- Removed 39 CSS rules that no page used any more (old layouts of Admin changes, Vendor requests, the detection-date column, the Tools back bar and the VirusTotal budget); about 3 KB less.
+
 ## 2.24.49 — 2026-11-30
 - Statistics → Daily changes in site health: the buttons *Worsened*, *Improved*, *7-day avg* and the *Other scanners* checkbox are on their own line below the chart title.
 

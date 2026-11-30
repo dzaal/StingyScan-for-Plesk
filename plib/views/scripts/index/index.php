@@ -3485,8 +3485,8 @@ function vtTrendDraw(onlyLines){
     if(extBox){
       extBox.style.display=extNames.length?'':'none';
       const lbl=extNames.length>1?extNames.slice(0,-1).join(', ')+' '+vtI18n.text('and')+' '+extNames[extNames.length-1]:(extNames[0]||'');
-      vtSet('vt-tr-ext-lbl',vtI18n.format('Include {names} detections',{names:lbl}));
-      extBox.title=vtI18n.text('Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted.');
+      vtSet('vt-tr-ext-lbl',vtI18n.text('Other scanners'));
+      extBox.title=vtI18n.format('Also count {names}, next to VirusTotal: a site that one of them starts listing counts as worsened, a site it stops listing as improved, in the bars and the 7-day average. The first check of a site by such a service is not counted.',{names:lbl});
       document.getElementById('vt-tr-ext-on').checked=trExt&&extNames.length>0;
     }
     const bLegend=document.getElementById('vt-tr-bars-legend');

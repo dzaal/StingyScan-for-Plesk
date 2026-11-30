@@ -401,5 +401,7 @@
   "Include {names} detections": "Inclure les détections de {names}",
   "and": "et",
   "no longer listed": "n'est plus listé",
-  "Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted.": "Compter aussi les changements de ces services (une classification qui apparaît ou disparaît) dans les barres et la moyenne sur 7 jours. Leur première vérification ne compte pas."
+  "Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted.": "Compter aussi les changements de ces services (une classification qui apparaît ou disparaît) dans les barres et la moyenne sur 7 jours. Leur première vérification ne compte pas.",
+  "Other scanners": "Autres scanners",
+  "Also count {names}, next to VirusTotal: a site that one of them starts listing counts as worsened, a site it stops listing as improved, in the bars and the 7-day average. The first check of a site by such a service is not counted.": "Compter aussi {names}, en plus de VirusTotal : un site que l'un d'eux commence à lister compte comme dégradé, un site qu'il ne liste plus comme amélioré, dans les barres et la moyenne sur 7 jours. La première vérification d'un site par un tel service ne compte pas."
 }

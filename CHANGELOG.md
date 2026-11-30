@@ -3,6 +3,9 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.48 — 2026-11-30
+- Statistics → Daily changes in site health: the checkbox is now called **Other scanners**; its tooltip says exactly which services are counted (the ones switched on, for example AVG and Google Safe Browsing) and how: a site one of them starts listing counts as worsened, one it stops listing as improved, in the bars and the 7-day average, and the first check of a site is not counted.
+
 ## 2.24.47 — 2026-11-30
 - **Fix:** the first AVG / Avast / Google Safe Browsing result of a site is the service being switched on, not a new detection. Results from before such first checks were marked (on a test server: 26 AVG and 4 Avast "detections" on 22 November, the day AVG was added) counted as *worsened* in the health chart with external detections included, and showed as changes in Recent status changes and the site history. The first entry of each site and service is now always treated as a first check.
 

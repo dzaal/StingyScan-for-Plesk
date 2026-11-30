@@ -401,5 +401,7 @@
   "Include {names} detections": "Include {names} detections",
   "and": "and",
   "no longer listed": "no longer listed",
-  "Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted.": "Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted."
+  "Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted.": "Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted.",
+  "Other scanners": "Other scanners",
+  "Also count {names}, next to VirusTotal: a site that one of them starts listing counts as worsened, a site it stops listing as improved, in the bars and the 7-day average. The first check of a site by such a service is not counted.": "Also count {names}, next to VirusTotal: a site that one of them starts listing counts as worsened, a site it stops listing as improved, in the bars and the 7-day average. The first check of a site by such a service is not counted."
 }

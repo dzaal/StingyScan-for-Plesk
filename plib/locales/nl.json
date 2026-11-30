@@ -401,5 +401,7 @@
   "Include {names} detections": "Detecties van {names} meetellen",
   "and": "en",
   "no longer listed": "niet meer vermeld",
-  "Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted.": "Tel ook de wijzigingen van deze diensten mee (een classificatie die verschijnt of verdwijnt) in de staven en het 7-daagse gemiddelde. Hun eerste controle telt niet mee."
+  "Also count the changes of these services (a classification appearing or disappearing) in the bars and the 7-day average. Their first check is not counted.": "Tel ook de wijzigingen van deze diensten mee (een classificatie die verschijnt of verdwijnt) in de staven en het 7-daagse gemiddelde. Hun eerste controle telt niet mee.",
+  "Other scanners": "Andere scanners",
+  "Also count {names}, next to VirusTotal: a site that one of them starts listing counts as worsened, a site it stops listing as improved, in the bars and the 7-day average. The first check of a site by such a service is not counted.": "Tel naast VirusTotal ook {names} mee: een site die een van hen gaat vermelden telt als verslechterd, een site die niet meer vermeld wordt als verbeterd, in de staven en het 7-daagse gemiddelde. De eerste controle van een site door zo'n dienst telt niet mee."
 }

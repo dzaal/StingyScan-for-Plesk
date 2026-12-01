@@ -606,5 +606,19 @@
   "Recorded by WHMCS itself. A failed WHMCS login is answered with a redirect, like a successful one, so the access log cannot tell them apart. WHMCS records failed admin logins; failed client logins with an unknown e-mail address are not recorded.": "Registrado por el propio WHMCS. Un inicio de sesión fallido en WHMCS recibe una redirección, igual que uno correcto, así que el registro de acceso no puede distinguirlos. WHMCS registra los inicios de sesión de administrador fallidos; los de clientes con una dirección de correo desconocida, no.",
   "WHMCS recorded no failed logins in the last {days} days.": "WHMCS no registró inicios de sesión fallidos en los últimos {days} días.",
   "{admin} on the admin login, {client} on the client area · latest {date}": "{admin} en el acceso de administrador, {client} en el área de clientes · último {date}",
-  "Latest 2,000 WHMCS failures sampled; displayed counts may be incomplete.": "Se analizaron los últimos 2.000 fallos de WHMCS; los recuentos mostrados pueden estar incompletos."
+  "Latest 2,000 WHMCS failures sampled; displayed counts may be incomplete.": "Se analizaron los últimos 2.000 fallos de WHMCS; los recuentos mostrados pueden estar incompletos.",
+  "Last login, IP address and the latest actions of this account": "Último inicio de sesión, dirección IP y últimas acciones de esta cuenta",
+  "Admin accounts from the site's own database (Joomla, Drupal, Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB, MediaWiki and others). <strong>Log</strong> shows the last login, the IP address and the latest actions the system keeps. <strong>Red</strong> shield = e-mail address in a known data breach: use 🛠 Fix to warn the administrator.": "Cuentas de administrador de la propia base de datos del sitio (Joomla, Drupal, Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB, MediaWiki y otros). <strong>Registro</strong> muestra el último inicio de sesión, la dirección IP y las últimas acciones que guarda el sistema. Escudo <strong>rojo</strong> = dirección de correo en una filtración conocida: use 🛠 Fix para avisar al administrador.",
+  "Account in {cms}": "Cuenta en {cms}",
+  "Created": "Creada",
+  "Last login": "Último inicio de sesión",
+  "not recorded": "no registrado",
+  "Last IP address": "Última dirección IP",
+  "Logins in total": "Inicios de sesión en total",
+  "Failed logins": "Inicios de sesión fallidos",
+  "latest {date}": "último {date}",
+  "Actions recorded": "Acciones registradas",
+  "Logs in at": "Inicia sesión en",
+  "Latest actions": "Últimas acciones",
+  "This system keeps no log of actions for this account, or there are none.": "Este sistema no guarda registro de acciones de esta cuenta, o no hay ninguna."
 }

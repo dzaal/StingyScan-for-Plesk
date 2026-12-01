@@ -2089,6 +2089,7 @@ class IndexController extends pm_Controller_Action
             foreach ($rawList as $a) {
                 $user = [
                     'id'         => 0,
+                    'aid'        => (int)($a['id'] ?? 0), // the account's id in its own system (for the Log)
                     'login'      => (string)($a['login'] ?? ''),
                     'email'      => (string)($a['email'] ?? ''),
                     'display'    => '',
@@ -2119,6 +2120,25 @@ class IndexController extends pm_Controller_Action
             return;
         }
         $this->respond($data + ['can_delete' => (bool)$this->settings->get('wp_user_delete', false)]);
+    }
+
+    /**
+     * Log of one admin account of another system (Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB, MediaWiki, …):
+     * created, last login and IP address, failed logins, and the latest actions the system keeps. Read only.
+     */
+    public function cmsUserActivityAction(): void
+    {
+        $domain = $this->sanitize($this->_getParam('domain', ''));
+        $login  = (string)$this->_getParam('login', '');
+        if (!$domain || $login === '' || !$this->mayManageWpAccounts($domain)) { $this->respond(['error' => 'forbidden']); return; }
+        $all  = VtPwned::accounts();
+        $acct = null;
+        foreach (array_merge($all[$domain] ?? [], $all['www.' . $domain] ?? []) as $a) {
+            if (($a['type'] ?? 'wordpress') !== 'wordpress' && (string)($a['login'] ?? '') === $login) { $acct = $a; break; }
+        }
+        if (!$acct) { $this->respond(['error' => 'Account not found']); return; }
+        $this->respond(['ok' => true, 'cms' => (string)($acct['cms'] ?? ''), 'activity' => VtPwned::activity($acct),
+                        'actions' => VtPwned::recentActions($acct, 15), 'urls' => VtPwned::urls($domain, $acct)]);
     }
 
     /** Delete or reset the password of one WordPress admin user (administrator only) */

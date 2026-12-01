@@ -606,5 +606,19 @@
   "Recorded by WHMCS itself. A failed WHMCS login is answered with a redirect, like a successful one, so the access log cannot tell them apart. WHMCS records failed admin logins; failed client logins with an unknown e-mail address are not recorded.": "Recorded by WHMCS itself. A failed WHMCS login is answered with a redirect, like a successful one, so the access log cannot tell them apart. WHMCS records failed admin logins; failed client logins with an unknown e-mail address are not recorded.",
   "WHMCS recorded no failed logins in the last {days} days.": "WHMCS recorded no failed logins in the last {days} days.",
   "{admin} on the admin login, {client} on the client area · latest {date}": "{admin} on the admin login, {client} on the client area · latest {date}",
-  "Latest 2,000 WHMCS failures sampled; displayed counts may be incomplete.": "Latest 2,000 WHMCS failures sampled; displayed counts may be incomplete."
+  "Latest 2,000 WHMCS failures sampled; displayed counts may be incomplete.": "Latest 2,000 WHMCS failures sampled; displayed counts may be incomplete.",
+  "Last login, IP address and the latest actions of this account": "Last login, IP address and the latest actions of this account",
+  "Admin accounts from the site's own database (Joomla, Drupal, Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB, MediaWiki and others). <strong>Log</strong> shows the last login, the IP address and the latest actions the system keeps. <strong>Red</strong> shield = e-mail address in a known data breach: use 🛠 Fix to warn the administrator.": "Admin accounts from the site's own database (Joomla, Drupal, Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB, MediaWiki and others). <strong>Log</strong> shows the last login, the IP address and the latest actions the system keeps. <strong>Red</strong> shield = e-mail address in a known data breach: use 🛠 Fix to warn the administrator.",
+  "Account in {cms}": "Account in {cms}",
+  "Created": "Created",
+  "Last login": "Last login",
+  "not recorded": "not recorded",
+  "Last IP address": "Last IP address",
+  "Logins in total": "Logins in total",
+  "Failed logins": "Failed logins",
+  "latest {date}": "latest {date}",
+  "Actions recorded": "Actions recorded",
+  "Logs in at": "Logs in at",
+  "Latest actions": "Latest actions",
+  "This system keeps no log of actions for this account, or there are none.": "This system keeps no log of actions for this account, or there are none."
 }

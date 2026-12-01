@@ -7034,6 +7034,38 @@ function vtActDate(ts){
   const d=new Date(ts*1000), p=x=>String(x).padStart(2,'0');
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
 }
+// Log of an admin account of another system (Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB, MediaWiki, …)
+window.vtCmsActToggle=async function(domain,login){
+  const key=domain+'|cms:'+login;
+  wpUserActOpen[key]=!wpUserActOpen[key];
+  if(wpUserActOpen[key]&&!wpUserAct[key]){
+    wpUserAct[key]='loading'; vtWpUsersRefresh(domain);
+    const r=await vtFetch('?action=cms-user-activity&domain='+encodeURIComponent(domain)+'&login='+encodeURIComponent(login)).catch(()=>null);
+    wpUserAct[key]=r&&r.ok?r:{error:(r&&r.error)||vtI18n.literal('Failed to load')};
+  }
+  vtWpUsersRefresh(domain);
+};
+function vtCmsActHTML(domain,login){
+  const d=wpUserAct[domain+'|cms:'+login];
+  let h='<div style="padding:6px 8px 10px;font-size:12px">';
+  if(!d||d==='loading') return h+'<span class="vt-spin"></span> '+vtEsc(vtI18n.text('Loading activity…'))+'</div>';
+  if(d.error) return h+'<span style="color:var(--red)">'+vtEsc(d.error)+'</span></div>';
+  const a=d.activity||{}, ipHtml=ip=>ip?vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip):'<span class="hint">'+vtEsc(vtI18n.text('IP not recorded'))+'</span>';
+  const row=(label,val)=>'<div class="vt-sh-row"><div class="vt-sh-time" style="min-width:150px">'+vtEsc(vtI18n.text(label))+'</div><div class="vt-sh-text">'+val+'</div></div>';
+  h+='<div style="font-weight:600;margin-bottom:4px">'+vtEsc(vtI18n.format('Account in {cms}',{cms:d.cms||'?'}))+'</div>';
+  h+=row('Created',a.created?vtEsc(vtActDate(a.created)):'—');
+  h+=row('Last login',a.last_login?vtEsc(vtActDate(a.last_login)):'<span class="hint">'+vtEsc(vtI18n.text('not recorded'))+'</span>');
+  h+=row('Last IP address',ipHtml(a.last_ip||''));
+  if(a.logins) h+=row('Logins in total',vtEsc(String(a.logins)));
+  if(a.failed_logins) h+=row('Failed logins',vtEsc(String(a.failed_logins))+(a.last_failed?' · '+vtEsc(vtI18n.format('latest {date}',{date:vtActDate(a.last_failed)})):''));
+  if(a.posts!=null) h+=row('Actions recorded',vtEsc(String(a.posts))+(a.last_edit?' · '+vtEsc(vtI18n.format('latest {date}',{date:vtActDate(a.last_edit)})):''));
+  if(d.urls?.login) h+=row('Logs in at','<a href="'+vtEsc(d.urls.login)+'" target="_blank" rel="noopener">'+vtEsc(d.urls.login)+'</a>');
+  const acts=Array.isArray(d.actions)?d.actions:[];
+  h+='<div style="font-weight:600;margin:8px 0 4px">'+vtEsc(vtI18n.text('Latest actions'))+'</div>';
+  if(!acts.length) h+='<div class="hint">'+vtEsc(vtI18n.text('This system keeps no log of actions for this account, or there are none.'))+'</div>';
+  else h+=acts.map(x=>'<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(vtActDate(x.ts))+'</div><div class="vt-sh-text">'+vtEsc(x.text)+'</div><div class="vt-act-ip">'+(x.ip?ipHtml(x.ip):'')+'</div></div>').join('');
+  return h+'</div>';
+}
 function vtWpUserActHTML(domain,userId){
   const key=domain+'|'+userId, d=wpUserAct[key];
   let h='<div style="padding:6px 8px 10px;font-size:12px">';
@@ -7157,9 +7189,10 @@ function vtWpUsersHTML(domain){
           +(sinceTxt?'<div class="hint" style="font-size:11px;margin-top:2px">'+vtEsc(sinceTxt)+(w.via&&w.via!=='role administrator'?' · '+vtEsc(w.via):'')+'</div>':'');
         const otherAdmin=(data.users||[]).find(x=>x.id!==u.id);
         const delTitle=otherAdmin?'Posts and pages are reassigned to '+otherAdmin.login:'No other admin — posts will be unassigned. Consider resetting the password instead.';
-        const actKey=domain+'|'+u.id, actIsOpen=!!wpUserActOpen[actKey];
         const isWp=!isCmsOnly&&u.id!==0;
+        const actKey=isWp?domain+'|'+u.id:domain+'|cms:'+u.login, actIsOpen=!!wpUserActOpen[actKey];
         const actHTML='<div class="vt-wu-actions">'
+          +(!isWp&&u.cms?'<button type="button" class="vt-btn ghost" style="font-size:11px;padding:2px 8px" title="'+vtEsc(vtI18n.text('Last login, IP address and the latest actions of this account'))+'" data-login="'+vtEsc(u.login)+'" onclick="vtCmsActToggle(\''+e+'\',this.dataset.login)">'+(actIsOpen?'▼':'▶')+' '+vtEsc(vtI18n.text('Log'))+'</button>':'')
           +(isWp?'<button type="button" class="vt-btn ghost" style="font-size:11px;padding:2px 8px" title="Show login and content activity for this user" onclick="vtWpUserActToggle(\''+e+'\','+u.id+')">'+(actIsOpen?'▼':'▶')+vtI18n.literal(' Log</button>'):'')
           +(isWp&&canDelete?'<button type="button" class="vt-btn danger" style="font-size:11px;padding:2px 8px" title="'+vtEsc(delTitle)+' Click twice to confirm." data-wu-act="delete-'+u.id+'" onclick="vtWpUserAction(\''+e+'\','+u.id+vtI18n.literal(',\'delete\')">Delete</button>'):'')
           +(hasBreach&&u.email
@@ -7176,11 +7209,12 @@ function vtWpUsersHTML(domain){
           +'<td>'+actHTML+'</td>'
           +'</tr>';
         if(isWp&&actIsOpen) inner+='<tr><td colspan="5" style="padding:0;border-bottom:1px solid var(--border)">'+vtWpUserActHTML(domain,u.id)+'</td></tr>';
+        if(!isWp&&actIsOpen) inner+='<tr><td colspan="5" style="padding:0;border-bottom:1px solid var(--border)">'+vtCmsActHTML(domain,u.login)+'</td></tr>';
         if(isWp&&pwd) inner+='<tr><td colspan="5"><div class="vt-wu-new-pass">New password: <strong>'+vtEsc(pwd)+'</strong> — copy now, shown only once.</div></td></tr>';
       }
       inner+='</tbody></table>';
       if(isCmsOnly){
-        inner+='<div class="vt-fs-note" style="margin-top:6px">Admin accounts from CMS databases (Joomla, Drupal, etc.). <strong>Red</strong> shield = email found in a known data breach — use 🛠 Fix to warn or assist the admin.</div>';
+        inner+='<div class="vt-fs-note" style="margin-top:6px">'+vtI18n.text('Admin accounts from the site\'s own database (Joomla, Drupal, Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB, MediaWiki and others). <strong>Log</strong> shows the last login, the IP address and the latest actions the system keeps. <strong>Red</strong> shield = e-mail address in a known data breach: use 🛠 Fix to warn the administrator.')+'</div>';
       }else{
         inner+='<div class="vt-fs-note" style="margin-top:6px">Hover a badge for the full reason. <strong>Red</strong> badges are strong signals: admin rights that appeared or changed since the scan before, or a breached address. '
           +'<strong>Grey</strong> badges are only hints (a generic name, a free or unrelated e-mail domain): many real admins have them. '+(canDelete?vtI18n.literal('Hover <strong>Delete</strong> to see where posts are reassigned. '):vtI18n.literal('The <strong>Delete</strong> button can be switched on in Settings → WordPress admin accounts. '))

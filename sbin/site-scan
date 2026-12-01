@@ -940,7 +940,8 @@ if ($mode === 'logsec') {
          'top_ips' => $topIps, 'top_users' => $topUsers, 'ban_status' => $banStatus, 'mail_activity'=>$mailActivity]);
 }
 if ($mode === 'cmsconfigs') {
-    // Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel installs: their folder and database (read-only; passwords are never returned)
+    // Joomla, Drupal, Wotan, Nextcloud, WHMCS, Laravel, Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB and MediaWiki installs:
+    // their folder and database (read-only; passwords are never returned)
     $list = [];
     $find = function (string $args): array {
         $o = trim((string)shell_exec('find ' . VHOSTS . ' ' . $args . ' -type f -not -path "' . VHOSTS . 'system/*" 2>/dev/null'));
@@ -999,6 +1000,96 @@ if ($mode === 'cmsconfigs') {
         // Plesk points the site at public/, so the install counts for the site whose document root that is
         $list[] = ['type' => 'laravel', 'root' => substr(is_dir($root . '/public') ? $root . '/public' : $root, strlen(VHOSTS)),
                    'db' => $e('DB_DATABASE'), 'prefix' => $e('DB_PREFIX'), 'host' => $e('DB_HOST')];
+    }
+    // The folder a site's document root points at: web/, public/ or pub/ when the install has one
+    $webRoot = function (string $root, array $dirs): string {
+        foreach ($dirs as $d) if (is_dir($root . '/' . $d) && !is_link($root . '/' . $d)) return $root . '/' . $d;
+        return $root;
+    };
+    $envOf = function (string $root): string { return is_link($root . '/.env') ? '' : (string)@file_get_contents($root . '/.env', false, null, 0, 65536); };
+    $envVal = function (string $env, array $keys): string {
+        foreach ($keys as $k) if (preg_match('/^' . $k . '=["\']?([^"\'\r\n]*)/m', $env, $m) && trim($m[1]) !== '') return trim($m[1]);
+        return '';
+    };
+    foreach ($find('-maxdepth 5 -name craft -not -path "*/vendor/*"') as $p) {   // Craft CMS 3 / 4 / 5
+        if (is_link($p)) continue;
+        $root = dirname($p);
+        if (!is_dir($root . '/vendor/craftcms/cms')) continue;
+        $c = is_link($root . '/config/db.php') ? '' : (string)@file_get_contents($root . '/config/db.php', false, null, 0, 65536);
+        $env = $envOf($root);
+        $db  = $val($c, '/[\'"]database[\'"]\s*=>\s*[\'"]([^\'"]+)/') ?: $envVal($env, ['CRAFT_DB_DATABASE', 'DB_DATABASE']);
+        $pre = $val($c, '/[\'"]tablePrefix[\'"]\s*=>\s*[\'"]([^\'"]*)/') ?: $envVal($env, ['CRAFT_DB_TABLE_PREFIX', 'DB_TABLE_PREFIX']);
+        $host = $val($c, '/[\'"]server[\'"]\s*=>\s*[\'"]([^\'"]+)/') ?: ($envVal($env, ['CRAFT_DB_SERVER', 'DB_SERVER']) ?: 'localhost');
+        // Craft puts an underscore after a table prefix itself
+        $list[] = ['type' => 'craft', 'root' => substr($webRoot($root, ['web', 'public']), strlen(VHOSTS)), 'db' => $db,
+                   'prefix' => $pre === '' ? '' : rtrim($pre, '_') . '_', 'host' => $host];
+    }
+    foreach ($find('-maxdepth 7 -path "*/app/etc/env.php"') as $p) {               // Magento 2
+        if (is_link($p)) continue;
+        $root = dirname($p, 3);
+        if (!is_file($root . '/bin/magento')) continue;
+        $c = (string)@file_get_contents($p, false, null, 0, 262144);
+        $list[] = ['type' => 'magento', 'root' => substr($webRoot($root, ['pub']), strlen(VHOSTS)),
+                   'db' => $val($c, '/[\'"]dbname[\'"]\s*=>\s*[\'"]([^\'"]+)/'), 'prefix' => $val($c, '/[\'"]table_prefix[\'"]\s*=>\s*[\'"]([^\'"]*)/'),
+                   'host' => preg_replace('/:\d+$/', '', $val($c, '/[\'"]host[\'"]\s*=>\s*[\'"]([^\'"]+)/')),
+                   'admin' => $val($c, '/[\'"]frontName[\'"]\s*=>\s*[\'"]([A-Za-z0-9_\-]+)/') ?: 'admin'];
+    }
+    $psAdmin = function (string $root): string {  // PrestaShop renames its back office folder (admin + random letters)
+        foreach (glob($root . '/admin*', GLOB_ONLYDIR) ?: [] as $d) if (!is_link($d) && is_file($d . '/index.php')) return basename($d);
+        return '';
+    };
+    foreach ($find('-maxdepth 7 -path "*/app/config/parameters.php"') as $p) {     // PrestaShop 1.7 / 8
+        if (is_link($p)) continue;
+        $root = dirname($p, 3);
+        $c = (string)@file_get_contents($p, false, null, 0, 65536);
+        if (strpos($c, 'database_prefix') === false || !is_dir($root . '/classes')) continue;
+        $list[] = ['type' => 'prestashop', 'root' => substr($root, strlen(VHOSTS)),
+                   'db' => $val($c, '/[\'"]database_name[\'"]\s*=>\s*[\'"]([^\'"]+)/'), 'prefix' => $val($c, '/[\'"]database_prefix[\'"]\s*=>\s*[\'"]([^\'"]*)/'),
+                   'host' => $val($c, '/[\'"]database_host[\'"]\s*=>\s*[\'"]([^\'"]+)/'), 'admin' => $psAdmin($root)];
+    }
+    foreach ($find('-maxdepth 6 -path "*/config/settings.inc.php"') as $p) {       // PrestaShop 1.6
+        if (is_link($p)) continue;
+        $root = dirname($p, 2);
+        $c = (string)@file_get_contents($p, false, null, 0, 65536);
+        if (strpos($c, '_DB_PREFIX_') === false || is_file($root . '/app/config/parameters.php')) continue;
+        $list[] = ['type' => 'prestashop', 'root' => substr($root, strlen(VHOSTS)),
+                   'db' => $val($c, '/define\(\s*[\'"]_DB_NAME_[\'"]\s*,\s*[\'"]([^\'"]+)/'), 'prefix' => $val($c, '/define\(\s*[\'"]_DB_PREFIX_[\'"]\s*,\s*[\'"]([^\'"]*)/'),
+                   'host' => $val($c, '/define\(\s*[\'"]_DB_SERVER_[\'"]\s*,\s*[\'"]([^\'"]+)/'), 'admin' => $psAdmin($root)];
+    }
+    foreach ($find('-maxdepth 6 -path "*/admin/config.php"') as $p) {              // OpenCart
+        if (is_link($p)) continue;
+        $root = dirname($p, 2);
+        $c = (string)@file_get_contents($p, false, null, 0, 65536);
+        if (strpos($c, 'DIR_APPLICATION') === false || strpos($c, 'DB_DATABASE') === false) continue;
+        $list[] = ['type' => 'opencart', 'root' => substr($root, strlen(VHOSTS)),
+                   'db' => $val($c, '/define\(\s*[\'"]DB_DATABASE[\'"]\s*,\s*[\'"]([^\'"]+)/'), 'prefix' => $val($c, '/define\(\s*[\'"]DB_PREFIX[\'"]\s*,\s*[\'"]([^\'"]*)/'),
+                   'host' => $val($c, '/define\(\s*[\'"]DB_HOSTNAME[\'"]\s*,\s*[\'"]([^\'"]+)/')];
+    }
+    // TYPO3: typo3conf/LocalConfiguration.php (up to v11), typo3conf/system/settings.php (v12 classic), config/system/settings.php (Composer)
+    foreach ($find('-maxdepth 7 \( -path "*/typo3conf/LocalConfiguration.php" -o -path "*/typo3conf/system/settings.php" -o -path "*/config/system/settings.php" \)') as $p) {
+        if (is_link($p)) continue;
+        $c = (string)@file_get_contents($p, false, null, 0, 262144);
+        if (strpos($c, "'Connections'") === false && strpos($c, '"Connections"') === false) continue;
+        $root = strpos($p, '/typo3conf/') !== false ? substr($p, 0, strpos($p, '/typo3conf/')) : dirname($p, 3);
+        $list[] = ['type' => 'typo3', 'root' => substr($webRoot($root, ['public']), strlen(VHOSTS)), 'prefix' => '',
+                   'db' => $val($c, '/[\'"]dbname[\'"]\s*=>\s*[\'"]([^\'"]+)/'), 'host' => $val($c, '/[\'"]host[\'"]\s*=>\s*[\'"]([^\'"]+)/')];
+    }
+    foreach ($find('-maxdepth 7 -path "*/phpbb/session.php"') as $p) {             // phpBB 3
+        $root = dirname($p, 2);
+        if (is_link($root . '/config.php')) continue;
+        $c = (string)@file_get_contents($root . '/config.php', false, null, 0, 65536);
+        if (strpos($c, '$table_prefix') === false || !preg_match('/\$dbms\s*=\s*[\'"][^\'"]*mysql/i', $c)) continue;
+        $list[] = ['type' => 'phpbb', 'root' => substr($root, strlen(VHOSTS)),
+                   'db' => $val($c, '/\$dbname\s*=\s*[\'"]([^\'"]+)/'), 'prefix' => $val($c, '/\$table_prefix\s*=\s*[\'"]([^\'"]*)/'),
+                   'host' => $val($c, '/\$dbhost\s*=\s*[\'"]([^\'"]*)/') ?: 'localhost'];
+    }
+    foreach ($find('-maxdepth 6 -name LocalSettings.php') as $p) {                 // MediaWiki
+        if (is_link($p)) continue;
+        $c = (string)@file_get_contents($p, false, null, 0, 262144);
+        if (!preg_match('/\$wgDBtype\s*=\s*[\'"]mysql/', $c)) continue;
+        $list[] = ['type' => 'mediawiki', 'root' => substr(dirname($p), strlen(VHOSTS)),
+                   'db' => $val($c, '/\$wgDBname\s*=\s*[\'"]([^\'"]+)/'), 'prefix' => $val($c, '/\$wgDBprefix\s*=\s*[\'"]([^\'"]*)/'),
+                   'host' => $val($c, '/\$wgDBserver\s*=\s*[\'"]([^\'"]+)/') ?: 'localhost'];
     }
     out(['configs' => array_values(array_filter($list, fn($x) => $x['db'] !== ''))]);
 }

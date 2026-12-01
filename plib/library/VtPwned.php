@@ -342,7 +342,7 @@ class VtPwned
     {
         $file = VtDataDir::path('vt_wp_admins.json');
         $c    = json_decode((string)@file_get_contents($file), true);
-        if (!$fresh && is_array($c) && time() - (int)($c['t'] ?? 0) < self::ACCOUNTS_TTL && (int)($c['v'] ?? 1) >= 5) return $c['sites'] ?? [];
+        if (!$fresh && is_array($c) && time() - (int)($c['t'] ?? 0) < self::ACCOUNTS_TTL && (int)($c['v'] ?? 1) >= 6) return $c['sites'] ?? [];
         $pdo = PleskDomains::pdo();
         if (!$pdo) return is_array($c) ? ($c['sites'] ?? []) : [];
         $hosted = array_flip(PleskDomains::hostedAll());
@@ -353,7 +353,7 @@ class VtPwned
             }
             if (isset($sites[$host])) $sites[$host] = array_values($sites[$host]);
         }
-        // Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel sites on the same server. When their installs
+        // Joomla, Drupal, Wotan, Nextcloud, WHMCS, Laravel, Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB and MediaWiki sites on the same server. When their installs
         // cannot be read right now (the root helper is not reachable), the previous list is kept.
         if (self::cmsConfigs() === null && is_array($c)) {
             foreach ($c['sites'] ?? [] as $host => $list) foreach ($list as $a) if (($a['type'] ?? 'wordpress') !== 'wordpress') $sites[$host][] = $a;
@@ -363,7 +363,7 @@ class VtPwned
             }
         }
         ksort($sites);
-        @file_put_contents($file, json_encode(['t' => time(), 'v' => 5, 'sites' => $sites]));
+        @file_put_contents($file, json_encode(['t' => time(), 'v' => 6, 'sites' => $sites])); // v6: Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB, MediaWiki
         return $sites;
     }
 
@@ -393,9 +393,13 @@ class VtPwned
         return $out;
     }
 
-    const CMS = ['joomla' => 'Joomla', 'drupal' => 'Drupal', 'wotan' => 'Wotan', 'nextcloud' => 'Nextcloud', 'whmcs' => 'WHMCS', 'laravel' => 'Laravel'];
+    const CMS = ['joomla' => 'Joomla', 'drupal' => 'Drupal', 'wotan' => 'Wotan', 'nextcloud' => 'Nextcloud', 'whmcs' => 'WHMCS', 'laravel' => 'Laravel',
+                 'craft' => 'Craft CMS', 'magento' => 'Magento', 'prestashop' => 'PrestaShop', 'opencart' => 'OpenCart', 'typo3' => 'TYPO3',
+                 'phpbb' => 'phpBB', 'mediawiki' => 'MediaWiki'];
+    /** Systems that store their dates in UTC (the others in the server's time) */
+    const CMS_UTC = ['craft', 'magento', 'mediawiki'];
 
-    /** Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel installs on disk (root helper, cached for an hour) */
+    /** Joomla, Drupal, Wotan, Nextcloud, WHMCS, Laravel, Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB and MediaWiki installs on disk (root helper, cached for an hour) */
     public static function cmsConfigs(): ?array
     {
         $cache = VtDataDir::path('vt_cmsconfigs.json');
@@ -415,7 +419,7 @@ class VtPwned
     }
 
     /**
-     * Administrators of the Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel sites: [host => [{id, login, email, registered, cms}]].
+     * Administrators of the Joomla, Drupal, Wotan, Nextcloud, WHMCS, Laravel, Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB and MediaWiki sites: [host => [{id, login, email, registered, cms}]].
      * An install counts for a site when it is in the site's document root (or a folder below it), so old
      * copies elsewhere in the subscription are skipped. Only databases on this server's MySQL.
      */
@@ -487,6 +491,34 @@ class VtPwned
                 // Only apps with their own admins table (the users table of a Laravel app is usually customers)
                 $sql[] = 'SELECT id, name, email, UNIX_TIMESTAMP(created_at) FROM ' . $t('admins');
                 break;
+            case 'craft':
+                $sql[] = 'SELECT id, username, email, dateCreated FROM ' . $t('users') . ' WHERE admin = 1 AND active = 1 AND suspended = 0';
+                $sql[] = 'SELECT id, username, email, dateCreated FROM ' . $t('users') . ' WHERE admin = 1 AND suspended = 0'; // Craft 3
+                break;
+            case 'magento':
+                $sql[] = 'SELECT user_id, username, email, created FROM ' . $t('admin_user') . ' WHERE is_active = 1';
+                break;
+            case 'prestashop':
+                // SuperAdmin profile (1); they log in with their e-mail address
+                $sql[] = 'SELECT id_employee, email, email, 0 FROM ' . $t('employee') . ' WHERE active = 1 AND id_profile = 1';
+                break;
+            case 'opencart':
+                $sql[] = 'SELECT u.user_id, u.username, u.email, u.date_added FROM ' . $t('user') . ' u JOIN ' . $t('user_group')
+                       . " g ON g.user_group_id = u.user_group_id WHERE u.status = 1 AND g.name = 'Administrator'";
+                break;
+            case 'typo3':
+                $sql[] = 'SELECT uid, username, email, crdate FROM ' . $t('be_users') . ' WHERE admin = 1 AND disable = 0 AND deleted = 0';
+                break;
+            case 'phpbb':
+                $sql[] = 'SELECT u.user_id, u.username, u.user_email, u.user_regdate FROM ' . $t('users') . ' u JOIN ' . $t('user_group')
+                       . ' ug ON ug.user_id = u.user_id AND ug.user_pending = 0 JOIN ' . $t('groups')
+                       . " g ON g.group_id = ug.group_id AND g.group_name = 'ADMINISTRATORS' WHERE u.user_type IN (0, 3) GROUP BY u.user_id";
+                break;
+            case 'mediawiki':
+                $sql[] = 'SELECT u.user_id, u.user_name, u.user_email, u.user_registration FROM ' . $t('user') . ' u JOIN ' . $t('user_groups')
+                       . " g ON g.ug_user = u.user_id AND g.ug_group IN ('sysop', 'bureaucrat', 'interface-admin')"
+                       . " AND (g.ug_expiry IS NULL OR g.ug_expiry > DATE_FORMAT(UTC_TIMESTAMP(), '%Y%m%d%H%i%s')) GROUP BY u.user_id";
+                break;
         }
         foreach ($sql as $q) {
             try {
@@ -494,7 +526,7 @@ class VtPwned
                 foreach ($pdo->query($q . ' LIMIT 200')->fetchAll(\PDO::FETCH_NUM) as [$id, $login, $email, $reg]) {
                     $email = strtolower(trim((string)$email));
                     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) continue;
-                    $out[] = ['id' => (int)$id, 'login' => (string)$login, 'email' => $email, 'registered' => max(0, (int)$reg)];
+                    $out[] = ['id' => (int)$id, 'login' => (string)$login, 'email' => $email, 'registered' => self::ts($reg, in_array($c['type'], self::CMS_UTC, true))];
                 }
                 return $out;
             } catch (\PDOException $e) {
@@ -516,6 +548,15 @@ class VtPwned
             case 'whmcs':  $adm = $b . '/' . (preg_match('/^[A-Za-z0-9_\-]+$/', (string)($a['admin'] ?? '')) ? $a['admin'] : 'admin');
                            return ['login' => $adm . '/', 'lost' => $adm . '/login.php?action=reset'];
             case 'laravel': return ['login' => $b . '/admin/login', 'lost' => $b . '/admin/login'];
+            case 'craft':  return ['login' => $b . '/admin/login', 'lost' => $b . '/admin/forgot-password'];
+            case 'magento': $adm = $b . '/' . (preg_match('/^[A-Za-z0-9_\-]+$/', (string)($a['admin'] ?? '')) ? $a['admin'] : 'admin');
+                           return ['login' => $adm . '/', 'lost' => $adm . '/admin/auth/forgotpassword/'];
+            case 'prestashop': $adm = $b . '/' . (preg_match('/^[A-Za-z0-9_\-]+$/', (string)($a['admin'] ?? '')) ? $a['admin'] : 'admin');
+                           return ['login' => $adm . '/', 'lost' => $adm . '/index.php?controller=AdminLogin&reset=1'];
+            case 'opencart': return ['login' => $b . '/admin/', 'lost' => $b . '/admin/index.php?route=common/forgotten'];
+            case 'typo3':  return ['login' => $b . '/typo3/', 'lost' => $b . '/typo3/login/password-reset/initiate-reset'];
+            case 'phpbb':  return ['login' => $b . '/ucp.php?mode=login', 'lost' => $b . '/ucp.php?mode=sendpassword'];
+            case 'mediawiki': return ['login' => $b . '/index.php?title=Special:UserLogin', 'lost' => $b . '/index.php?title=Special:PasswordReset'];
             default:       return ['login' => $b . '/wp-admin/profile.php', 'lost' => $b . '/wp-login.php?action=lostpassword'];
         }
     }
@@ -577,7 +618,143 @@ class VtPwned
         } elseif ($type === 'drupal') {
             $v = $one('SELECT login FROM ' . $t('users_field_data') . " WHERE uid = $id") ?: $one('SELECT login FROM ' . $t('users') . " WHERE uid = $id");
             if ($v) $out['last_login'] = (int)$v;
+        } elseif (isset(self::CMS[$type])) {
+            $out = self::cmsActivity($pdo, $type, $t, $id, $out);
         }
+        return $out;
+    }
+
+    /** A date as the systems store it (Unix time, MediaWiki's YYYYMMDDHHMMSS, or a date string) -> Unix time */
+    private static function ts($v, bool $utc): int
+    {
+        if ($v === null || $v === '' || $v === false) return 0;
+        $v = (string)$v;
+        if (ctype_digit($v)) {
+            if (strlen($v) === 14) { $d = \DateTime::createFromFormat('YmdHis', $v, new \DateTimeZone('UTC')); return $d ? $d->getTimestamp() : 0; }
+            return (int)$v;
+        }
+        if (str_starts_with($v, '0000')) return 0;
+        $t = strtotime($v . ($utc ? ' UTC' : ''));
+        return $t ? $t : 0;
+    }
+
+    /** Last login, last IP address, failed logins and the number of actions in Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB, MediaWiki */
+    private static function cmsActivity(\PDO $pdo, string $type, callable $t, int $id, array $out): array
+    {
+        $row = function (string $sql) use ($pdo) { try { return $pdo->query($sql)->fetch(\PDO::FETCH_NUM) ?: null; } catch (\PDOException $e) { return null; } };
+        $utc = in_array($type, self::CMS_UTC, true);
+        $set = function (array &$out, string $k, $v) { if ($v !== null && $v !== '' && $v !== 0) $out[$k] = $v; };
+        switch ($type) {
+            case 'craft':
+                if ($r = $row('SELECT lastLoginDate, lastLoginAttemptIp, invalidLoginCount, lastInvalidLoginDate FROM ' . $t('users') . " WHERE id = $id")) {
+                    $set($out, 'last_login', self::ts($r[0], true)); $set($out, 'last_ip', (string)$r[1]);
+                    $set($out, 'failed_logins', (int)$r[2]); $set($out, 'last_failed', self::ts($r[3], true));
+                }
+                // The date of a revision is that of its element
+                if ($r = $row('SELECT COUNT(*), MAX(e.dateCreated) FROM ' . $t('revisions') . ' r JOIN ' . $t('elements') . " e ON e.id = r.id WHERE r.creatorId = $id")) { $out['posts'] = (int)$r[0]; $set($out, 'last_edit', self::ts($r[1], true)); }
+                break;
+            case 'magento':
+                if ($r = $row('SELECT logdate, lognum, failures_num FROM ' . $t('admin_user') . " WHERE user_id = $id")) { $set($out, 'last_login', self::ts($r[0], true)); $set($out, 'logins', (int)$r[1]); $set($out, 'failed_logins', (int)$r[2]); }
+                if ($r = $row('SELECT ip, updated_at FROM ' . $t('admin_user_session') . " WHERE user_id = $id ORDER BY id DESC LIMIT 1")) $set($out, 'last_ip', (string)$r[0]);
+                break;
+            case 'prestashop':
+                if ($r = $row('SELECT last_connection_date FROM ' . $t('employee') . " WHERE id_employee = $id")) $set($out, 'last_login', self::ts($r[0], false));
+                // PrestaShop logs every back office login with the address: "Back office connection from 1.2.3.4"
+                if ($r = $row('SELECT message, date_add FROM ' . $t('log') . " WHERE id_employee = $id AND message LIKE 'Back office connection from %' ORDER BY id_log DESC LIMIT 1")) {
+                    if (preg_match('/from\s+(\S+)/', (string)$r[0], $m)) $set($out, 'last_ip', $m[1]);
+                    $out['last_login'] = max((int)($out['last_login'] ?? 0), self::ts($r[1], false));
+                }
+                if ($r = $row('SELECT COUNT(*), MAX(date_add) FROM ' . $t('log') . " WHERE id_employee = $id AND message NOT LIKE 'Back office connection from %'")) { $out['posts'] = (int)$r[0]; $set($out, 'last_edit', self::ts($r[1], false)); }
+                break;
+            case 'opencart':
+                if ($r = $row('SELECT ip FROM ' . $t('user') . " WHERE user_id = $id")) $set($out, 'last_ip', (string)$r[0]);
+                if ($r = $row('SELECT ip, date_added FROM ' . $t('user_login') . " WHERE user_id = $id ORDER BY user_login_id DESC LIMIT 1")) { $set($out, 'last_ip', (string)$r[0]); $set($out, 'last_login', self::ts($r[1], false)); } // OpenCart 4
+                break;
+            case 'typo3':
+                if ($r = $row('SELECT lastlogin FROM ' . $t('be_users') . " WHERE uid = $id")) $set($out, 'last_login', (int)$r[0]);
+                if ($r = $row('SELECT IP FROM ' . $t('sys_log') . " WHERE userid = $id AND type = 255 AND action = 1 AND error = 0 ORDER BY tstamp DESC LIMIT 1")) $set($out, 'last_ip', (string)$r[0]);
+                if ($r = $row('SELECT COUNT(*), MAX(tstamp) FROM ' . $t('sys_log') . " WHERE userid = $id AND type <> 255")) { $out['posts'] = (int)$r[0]; $set($out, 'last_edit', (int)$r[1]); }
+                break;
+            case 'phpbb':
+                if ($r = $row('SELECT user_lastvisit, user_ip FROM ' . $t('users') . " WHERE user_id = $id")) { $set($out, 'last_login', (int)$r[0]); $set($out, 'last_ip', (string)$r[1]); }
+                if ($r = $row('SELECT COUNT(*), MAX(log_time) FROM ' . $t('log') . " WHERE user_id = $id AND log_type = 0")) { $out['posts'] = (int)$r[0]; $set($out, 'last_edit', (int)$r[1]); }
+                break;
+            case 'mediawiki':
+                // Edits by this user (MediaWiki 1.31+ links them through the actor table); MediaWiki keeps no last login
+                $r = $row('SELECT COUNT(*), MAX(rc.rc_timestamp) FROM ' . $t('recentchanges') . ' rc JOIN ' . $t('actor') . " a ON a.actor_id = rc.rc_actor WHERE a.actor_user = $id")
+                  ?: $row('SELECT COUNT(*), MAX(rc_timestamp) FROM ' . $t('recentchanges') . " WHERE rc_user = $id");
+                if ($r) { $out['posts'] = (int)$r[0]; $set($out, 'last_edit', self::ts($r[1], true)); }
+                break;
+        }
+        return $out;
+    }
+
+    /**
+     * The latest actions of an administrator account, where the system keeps them: [{ts, ip, text}], newest first.
+     * Craft: saved revisions; Magento: admin sessions; PrestaShop: its log; OpenCart 4: logins; TYPO3: sys_log;
+     * phpBB: the admin log; MediaWiki: recent changes. WordPress has its own activity panel.
+     */
+    public static function recentActions(array $a, int $limit = 15): array
+    {
+        $pdo = PleskDomains::pdo();
+        $db = (string)($a['db'] ?? ''); $p = (string)($a['prefix'] ?? ''); $id = (int)($a['id'] ?? 0); $type = (string)($a['type'] ?? '');
+        if (!$pdo || !$id || !preg_match('/^[A-Za-z0-9_\-\$.]{1,64}$/', $db) || !preg_match('/^[A-Za-z0-9_]{0,64}$/', $p)) return [];
+        $t = fn($n) => '`' . $db . '`.`' . $p . $n . '`';
+        $limit = max(1, min(50, $limit));
+        $rows = function (string $sql) use ($pdo) { try { return $pdo->query($sql)->fetchAll(\PDO::FETCH_NUM); } catch (\PDOException $e) { return null; } };
+        $out = [];
+        switch ($type) {
+            case 'craft':
+                $r = $rows('SELECT e.dateCreated, r.canonicalId, r.num, MAX(es.title) FROM ' . $t('revisions') . ' r JOIN ' . $t('elements') . ' e ON e.id = r.id LEFT JOIN ' . $t('elements_sites')
+                         . " es ON es.elementId = r.canonicalId WHERE r.creatorId = $id GROUP BY r.id ORDER BY e.dateCreated DESC LIMIT $limit")
+                  ?? $rows('SELECT e.dateCreated, r.sourceId, r.num, MAX(c.title) FROM ' . $t('revisions') . ' r JOIN ' . $t('elements') . ' e ON e.id = r.id LEFT JOIN ' . $t('content')
+                         . " c ON c.elementId = r.sourceId WHERE r.creatorId = $id GROUP BY r.id ORDER BY e.dateCreated DESC LIMIT $limit") ?? [];
+                foreach ($r as [$d, $el, $num, $title]) $out[] = ['ts' => self::ts($d, true), 'ip' => '', 'text' => 'Saved ' . ($title !== null && $title !== '' ? '"' . $title . '"' : 'element #' . $el) . ' (revision ' . $num . ')'];
+                break;
+            case 'magento':
+                foreach ($rows('SELECT created_at, ip, updated_at FROM ' . $t('admin_user_session') . " WHERE user_id = $id ORDER BY id DESC LIMIT $limit") ?? [] as [$c, $ip, $u]) {
+                    $out[] = ['ts' => self::ts($c, true), 'ip' => (string)$ip, 'text' => 'Admin session' . ($u && $u !== $c ? ' (active until ' . gmdate('Y-m-d H:i', self::ts($u, true)) . ' UTC)' : '')];
+                }
+                break;
+            case 'prestashop':
+                foreach ($rows('SELECT date_add, message, object_type, object_id FROM ' . $t('log') . " WHERE id_employee = $id ORDER BY id_log DESC LIMIT $limit") ?? [] as [$d, $m, $ot, $oid]) {
+                    $ip = preg_match('/^Back office connection from\s+(\S+)/', (string)$m, $x) ? $x[1] : '';
+                    $out[] = ['ts' => self::ts($d, false), 'ip' => $ip, 'text' => $ip !== '' ? 'Logged in' : trim((string)$m . ($ot ? ' (' . $ot . ($oid ? ' #' . $oid : '') . ')' : ''))];
+                }
+                break;
+            case 'opencart':
+                foreach ($rows('SELECT date_added, ip FROM ' . $t('user_login') . " WHERE user_id = $id ORDER BY user_login_id DESC LIMIT $limit") ?? [] as [$d, $ip]) {
+                    $out[] = ['ts' => self::ts($d, false), 'ip' => (string)$ip, 'text' => 'Logged in'];
+                }
+                break;
+            case 'typo3':
+                foreach ($rows('SELECT tstamp, IP, details, log_data, type, action, error, tablename, recuid FROM ' . $t('sys_log') . " WHERE userid = $id ORDER BY uid DESC LIMIT $limit") ?? [] as $r) {
+                    [$ts, $ip, $details, $data, $ty, $ac, $err, $table, $rec] = $r;
+                    $vals = json_decode((string)$data, true);
+                    if (!is_array($vals)) $vals = @unserialize((string)$data, ['allowed_classes' => false]);
+                    $text = (string)$details;
+                    if (is_array($vals)) { $i = 0; $list = array_values(array_filter($vals, 'is_scalar')); $text = preg_replace_callback('/%s/', function () use (&$i, $list) { return (string)($list[$i++] ?? ''); }, $text); }
+                    $text = str_replace('###IP###', (string)$ip, $text);
+                    if ($text === '') $text = ($ty == 255 ? 'Login' : 'Change') . ($table ? ' ' . $table . ($rec ? ' #' . $rec : '') : '');
+                    $out[] = ['ts' => (int)$ts, 'ip' => (string)$ip, 'text' => ($err ? '[error] ' : '') . mb_substr($text, 0, 200)];
+                }
+                break;
+            case 'phpbb':
+                foreach ($rows('SELECT log_time, log_ip, log_operation, log_type FROM ' . $t('log') . " WHERE user_id = $id ORDER BY log_id DESC LIMIT $limit") ?? [] as [$ts, $ip, $op, $lt]) {
+                    // LOG_ADMIN_AUTH_SUCCESS -> "admin auth success"
+                    $out[] = ['ts' => (int)$ts, 'ip' => (string)$ip, 'text' => ucfirst(strtolower(str_replace('_', ' ', preg_replace('/^LOG_/', '', (string)$op)))) . ([0 => ' (admin log)', 1 => ' (moderator log)'][(int)$lt] ?? '')];
+                }
+                break;
+            case 'mediawiki':
+                $r = $rows('SELECT rc.rc_timestamp, rc.rc_ip, rc.rc_title, rc.rc_namespace, rc.rc_type FROM ' . $t('recentchanges') . ' rc JOIN ' . $t('actor')
+                         . " a ON a.actor_id = rc.rc_actor WHERE a.actor_user = $id ORDER BY rc.rc_id DESC LIMIT $limit")
+                  ?? $rows('SELECT rc_timestamp, rc_ip, rc_title, rc_namespace, rc_type FROM ' . $t('recentchanges') . " WHERE rc_user = $id ORDER BY rc_id DESC LIMIT $limit") ?? [];
+                foreach ($r as [$ts, $ip, $title, $ns, $rt]) {
+                    $out[] = ['ts' => self::ts($ts, true), 'ip' => (string)$ip, 'text' => ([1 => 'Created', 3 => 'Logged action on'][(int)$rt] ?? 'Edited') . ' ' . str_replace('_', ' ', (string)$title) . ($ns ? ' (namespace ' . $ns . ')' : '')];
+                }
+                break;
+        }
+        foreach ($out as &$o) if ($o['ip'] !== '' && !filter_var($o['ip'], FILTER_VALIDATE_IP)) $o['ip'] = '';
         return $out;
     }
 

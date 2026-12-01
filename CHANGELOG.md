@@ -3,6 +3,10 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.73 — 2026-12-01
+- Admin accounts of more systems: **Craft CMS, Magento 2, PrestaShop (1.6 to 8), OpenCart, TYPO3, phpBB and MediaWiki**, next to WordPress, Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel. Their administrators (username and e-mail address) appear in the site details, in Pwned admins and in Admin changes; *Fix* links to each system's own login and password-reset page.
+- *Log* for these accounts in the site details: created, last login, last IP address (with country), failed logins and the number of actions where the system keeps them, and the latest actions with time and IP address: Craft (saved revisions), Magento (admin sessions), PrestaShop (its log, including every back office login with the address), OpenCart 4 (logins), TYPO3 (sys_log), phpBB (admin log) and MediaWiki (recent changes).
+
 ## 2.24.71 — 2026-12-01
 - Access log security scan of a WHMCS site: *Failed logins · WHMCS*, read from WHMCS's own activity log (last 30 days): how many on the admin login and on the client area, the attempted usernames as a word cloud, and the IP addresses with their country and a Ban button. A failed WHMCS login is answered with a redirect, like a successful one, so the access log alone cannot tell them apart.
 

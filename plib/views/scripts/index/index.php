@@ -421,10 +421,16 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-q-item.vt-q-fs .vt-q-pbar div{background:#f59e0b}
 .vt-q-right{text-align:right;font-size:12px;color:var(--muted);white-space:nowrap}
 .vt-q-right .vt-badge{margin-bottom:2px}
-/* The move / remove buttons beside the countdown or badge, centred in the item, not on a line of their own below it */
-.vt-q-right:has(>.vt-q-controls){display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:center}
-.vt-q-right:has(>.vt-q-controls)>:not(.vt-q-controls){grid-column:1}
-.vt-q-right>.vt-q-controls{grid-column:2;grid-row:1/span 9;margin-top:0;align-self:center}
+/* A waiting item with move / remove buttons: icon | text | buttons | countdown. The text and the countdown column
+   are equally wide, so the buttons sit in the middle of the item; the countdown or badge stays on the right */
+.vt-q-item:has(>.vt-q-right>.vt-q-controls){display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center}
+.vt-q-item:has(>.vt-q-right>.vt-q-controls)>.vt-q-icon{grid-column:1;grid-row:1/-1}
+.vt-q-item:has(>.vt-q-right>.vt-q-controls)>.vt-q-main{grid-column:2;grid-row:1/-1}
+.vt-q-item:has(>.vt-q-right>.vt-q-controls)>.vt-q-right{display:contents}
+.vt-q-right>.vt-q-controls{grid-column:3;grid-row:1/-1;margin-top:0;align-self:center}
+.vt-q-item:has(>.vt-q-right>.vt-q-controls)>.vt-q-right>:not(.vt-q-controls){grid-column:4;justify-self:end;text-align:right}
+/* Only a countdown (or one badge) next to the buttons: centred in the height of the item too */
+.vt-q-right>:first-child:nth-last-child(2):not(.vt-q-controls){grid-row:1/-1;align-self:center}
 
 /* Settings */
 .vt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;max-width:600px;margin-bottom:14px}
@@ -2363,12 +2369,8 @@ function vtVndProgress(asked,total,done){
   return vtEsc(vtI18n.format('{asked} of {total} requested',{asked,total}))+(done?' · '+vtEsc(vtI18n.format('{count} delisting confirmed',{count:done})):'');
 }
 window.vtVndOpenSite=function(domain){
-  // Switch to Overview tab, then open the site's Why? panel
-  document.querySelectorAll('.vt-tab').forEach(t=>t.classList.remove('active'));
-  document.querySelectorAll('.vt-panel').forEach(p=>p.classList.remove('active'));
-  document.getElementById('vtab-overview')?.classList.add('active');
-  document.getElementById('vtpanel-overview')?.classList.add('active');
-  setTimeout(()=>vtFsOpen(domain),80);
+  // The site's details on the Dashboard, through its own address (#/site/…): Back returns to Vendor requests
+  vtNavigate('site/'+encodeURIComponent(domain));
 };
 const vndCopyLists={};
 // Copy the domain names of a vendor, one per line, the same way as a single name (works inside the Plesk frame,

@@ -3,6 +3,12 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.75 — 2026-12-01
+- Scan Monitor: the move and remove buttons of a waiting item sit in the middle of the item; the countdown or status stays on the right, centred in the height of the item.
+
+## 2.24.74 — 2026-12-01
+- Tools → Vendor requests: clicking a site name showed an empty page (only the header). It still pointed at the old Overview tab. It now opens the site's details on the Dashboard through the site's own address, so Back returns to Vendor requests.
+
 ## 2.24.73 — 2026-12-01
 - Admin accounts of more systems: **Craft CMS, Magento 2, PrestaShop (1.6 to 8), OpenCart, TYPO3, phpBB and MediaWiki**, next to WordPress, Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel. Their administrators (username and e-mail address) appear in the site details, in Pwned admins and in Admin changes; *Fix* links to each system's own login and password-reset page.
 - *Log* for these accounts in the site details: created, last login, last IP address (with country), failed logins and the number of actions where the system keeps them, and the latest actions with time and IP address: Craft (saved revisions), Magento (admin sessions), PrestaShop (its log, including every back office login with the address), OpenCart 4 (logins), TYPO3 (sys_log), phpBB (admin log) and MediaWiki (recent changes).

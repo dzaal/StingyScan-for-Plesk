@@ -98,6 +98,7 @@ Append these hash routes to the installed module URL, for example `https://juno.
 | `#/tools/pwned` | Pwned Admins |
 | `#/tools/adminwatch` | Administrator changes |
 | `#/tools/orphan` | Orphan databases |
+| `#/tools/dbscan` | Read-only WordPress Database scan |
 | `#/tools/log` | Scan log |
 | `#/settings` | Settings |
 | `#/settings/file-scanners` | File scanner settings |

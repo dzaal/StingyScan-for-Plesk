@@ -17,6 +17,7 @@ require_once $_vtLib . '/VtManualQueue.php';
 require_once $_vtLib . '/VtEvents.php';
 require_once $_vtLib . '/VtScanEngine.php';
 require_once $_vtLib . '/VtCommentSpam.php';
+require_once $_vtLib . '/VtDbScan.php';
 require_once $_vtLib . '/VtWordfenceLogins.php';
 require_once $_vtLib . '/VtWhmcsLogins.php';
 require_once $_vtLib . '/VtI18n.php';
@@ -283,6 +284,8 @@ class IndexController extends pm_Controller_Action
             'results' => $results,
             'budget'  => $budgetInfo,
             'scans'    => self::scanResults($domains),
+            'dbcontent' => array_map([self::class,'dbContentSummary'],array_intersect_key(self::loadDbContent(),array_flip($domains))),
+            'wordpress_sites' => PleskDomains::hostedForCurrentUser(true),
             'scanners' => self::enabledScanners(true),
             'dbscan'   => $this->role() === 'admin' && (self::detection()['engines']['clamav']['mode'] ?? 'none') !== 'none', // ClamAV scan of orphan databases
             'fileact'  => ['admin' => $this->role() === 'admin', 'qdays' => (int)(new VtSettings('admin'))->get('quarantine_days', 30),
@@ -1134,6 +1137,8 @@ class IndexController extends pm_Controller_Action
         } else {
             $s['api_key_invalid'] = false;
         }
+        if ($this->role() === 'admin') $s['dbscan_allow_hosts'] = (array)(new VtSettings('admin'))->get('dbscan_allow_hosts',[]);
+        else unset($s['dbscan_allow_hosts']);
         $this->respond($s);
     }
 
@@ -1309,6 +1314,17 @@ class IndexController extends pm_Controller_Action
         if (isset($save['check_rates']) && $this->settings->getUserId() !== 'admin') {
             (new VtSettings('admin'))->set('check_rates', $save['check_rates']);
             unset($save['check_rates']);
+        }
+        if ($this->role() === 'admin' && isset($input['dbscan_allow_hosts'])) {
+            $hosts = [];
+            foreach (preg_split('/[\r\n]+/',(string)$input['dbscan_allow_hosts']) as $host) {
+                $host = strtolower(rtrim(trim($host),'.')); if ($host === '') continue;
+                if (strlen($host)>253 || !preg_match('/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/',$host)) { $this->respond(['error'=>'Enter allowed script hosts as domain names, one per line']); return; }
+                $hosts[] = $host;
+            }
+            $hosts = array_slice(array_values(array_unique($hosts)),0,200);
+            if ($this->settings->getUserId() === 'admin') $save['dbscan_allow_hosts'] = $hosts;
+            else (new VtSettings('admin'))->set('dbscan_allow_hosts',$hosts);
         }
         $save['login'] = $this->settings->getUserId(); // lets the notifier find this user's address
         $this->settings->setAll($save);
@@ -2068,6 +2084,82 @@ class IndexController extends pm_Controller_Action
         $all[$key] = array_intersect_key($r, array_flip(['clean', 'found', 'size', 'engine', 'secs', 'ts', 'tables', 'rows', 'dump_secs', 'scan_secs', 'signatures']));
         if (@file_put_contents($f . '.tmp', json_encode($all)) !== false) @rename($f . '.tmp', $f);
         if ($fp) { flock($fp, LOCK_UN); fclose($fp); }
+    }
+
+    // ── Database content scan (VtDbScan) ──
+
+    private function dbContentDomain(): ?string
+    {
+        $domain = $this->sanitize($this->_getParam('domain', ''));
+        if (!$domain || VtExternal::is($domain) || !in_array($domain, PleskDomains::hostedForCurrentUser(true), true)) {
+            $this->respond(['error' => 'Not your WordPress domain']); return null;
+        }
+        return $domain;
+    }
+
+    private static function loadDbContent(): array
+    {
+        $file = VtDataDir::path('vt_dbcontent.json'); $fp = fopen($file.'.lock', 'c');
+        if (!$fp || !flock($fp, LOCK_SH)) throw new RuntimeException('Database scan results unavailable');
+        try { $a = json_decode((string)@file_get_contents($file), true); return is_array($a) ? $a : []; }
+        finally { flock($fp, LOCK_UN); fclose($fp); }
+    }
+
+    private static function saveDbContent(string $domain, array $result): void
+    {
+        foreach ($result['findings'] ?? [] as $i => $f) $result['findings'][$i]['excerpt'] = mb_substr((string)($f['excerpt'] ?? ''),0,300);
+        $file = VtDataDir::path('vt_dbcontent.json'); $fp = fopen($file.'.lock','c');
+        if (!$fp || !flock($fp, LOCK_EX)) throw new RuntimeException('Could not save database scan');
+        try {
+            $all = json_decode((string)@file_get_contents($file),true); if (!is_array($all)) $all = [];
+            $all[$domain] = $result;
+            if (file_put_contents($file.'.tmp',json_encode($all,JSON_INVALID_UTF8_SUBSTITUTE)) === false || !rename($file.'.tmp',$file)) throw new RuntimeException('Could not save database scan');
+        } finally { flock($fp,LOCK_UN); fclose($fp); }
+    }
+
+    private static function dbContentSummary(?array $r): ?array
+    {
+        return $r === null ? null : array_intersect_key($r,array_flip(['ok','ts','secs','verdict','counts','checked','limited','notes','error']));
+    }
+
+    public function dbContentScanAction(): void
+    {
+        if (!$this->getRequest()->isPost()) { $this->respond(['error'=>'POST required']); return; }
+        if (!($domain = $this->dbContentDomain())) return;
+        $lock = fopen(VtDataDir::path('vt_dbcontent_'.md5($domain).'.lock'),'c');
+        if (!$lock || !flock($lock,LOCK_EX|LOCK_NB)) { if ($lock) fclose($lock); $this->respond(['error'=>'A scan of this site is already running']); return; }
+        try {
+            set_time_limit(120);
+            $by = $this->settings->getUserId();
+            try {
+                $wp = self::getWpInstall($domain);
+                // A stale database with a matching URL must not be scanned as the live installation.
+                if (empty($wp['wp_path'])) throw new RuntimeException('No live WordPress configuration found');
+                $allow = (array)(new VtSettings('admin'))->get('dbscan_allow_hosts',[]);
+                $r = VtDbScan::inspect($wp['pdo'],$wp['db'],$wp['prefix'],$domain,$allow);
+                $this->appendLog('[dbscan] '.$domain.': '.$r['verdict'].' ('.implode('/',array_values($r['counts'])).')');
+                VtSiteLog::dbContentScan($domain,$r['verdict'],$r['counts']['high'],$r['counts']['medium'],$r['counts']['low'],$by);
+            } catch (Throwable $e) {
+                $r = ['ok'=>false,'ts'=>time(),'verdict'=>'error','error'=>'Database scan failed: '.$e->getMessage()];
+                $this->appendLog('[dbscan] '.$domain.': '.$r['error']);
+                VtSiteLog::dbContentScan($domain,'error',0,0,0,$by,$r['error']);
+            }
+            self::saveDbContent($domain,$r);
+            $this->respond($r);
+        } finally { flock($lock,LOCK_UN); fclose($lock); }
+    }
+
+    public function dbContentScansAction(): void
+    {
+        $domains = PleskDomains::hostedForCurrentUser(true); $owners = PleskDomains::owners($domains); $saved = self::loadDbContent(); $sites = [];
+        foreach ($domains as $d) $sites[] = ['domain'=>$d,'owner'=>(string)($owners[$d]['c']??''),'result'=>self::dbContentSummary($saved[$d]??null)];
+        $this->respond(['sites'=>$sites,'can_scan'=>true]);
+    }
+
+    public function dbContentResultAction(): void
+    {
+        if (!($domain = $this->dbContentDomain())) return;
+        $all = self::loadDbContent(); $this->respond(['domain'=>$domain,'result'=>$all[$domain]??null]);
     }
 
     // ── WordPress admin user scan (rogue user detection) ──────────────────────

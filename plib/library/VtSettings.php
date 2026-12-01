@@ -50,6 +50,7 @@ class VtSettings
         'infected_ttl_days'  => 1,
         'tier'               => 'free', // 'free' | 'premium' | 'custom'
         'check_rates'        => [],     // per optional provider/scanner, 1–5 requests per minute
+        'dbscan_allow_hosts' => [], // administrator's extra trusted script/iframe hosts
         'scanners_disabled'  => [],     // Imunify results switched off (admin settings only, server-wide)
         'maldet_enabled'     => false,  // use Maldet as scan engine; only when ClamAV is not installed (see VtScanEngine)
         'avast_product'      => 0,      // old single choice (before 1.29.0), read once for avast_products

@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 import time
 import unittest
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,10 +18,16 @@ class UpdateWorkerTest(unittest.TestCase):
             stub = base / 'plesk'
             stub.write_text(f'#!/bin/sh\necho "Plesk test result"\nexit {exit_code}\n')
             stub.chmod(0o755)
+            # Worker state/install behavior is independent of GitHub availability.
+            asset = base / 'fixture.zip'
+            with zipfile.ZipFile(asset, 'w') as package:
+                package.writestr('stingyscan/meta.xml', '<module/>')
             helper = base / 'extension-update'
             helper.write_text((ROOT / 'sbin/extension-update').read_text()
                               .replace('/run/stingyscan-update', str(base / 'state'))
-                              .replace('/usr/sbin/plesk', str(stub)))
+                              .replace('/usr/sbin/plesk', str(stub))
+                              .replace('$body = curl_exec($ch);', '$body = file_get_contents(' + json.dumps(str(asset)) + ');')
+                              .replace('$http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);', '$http = 200;'))
             php = shutil.which('php')
             def call(*args):
                 return json.loads(subprocess.check_output([php, str(helper), *args], text=True))

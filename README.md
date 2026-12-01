@@ -405,6 +405,18 @@ Buttons (administrator only):
 
 Stingy Scanner never deletes anything itself. After you delete a database, the hostname disappears from the list within a day, or right away with **Refresh site list** in the menu next to **All**.
 
+## Database scan
+
+**Tools → Database scan** reviews the live WordPress database for injected scripts, redirects, hidden spam links, suspicious scheduled hooks and a hijacked `siteurl`/`home` address. The same stored result appears under **Check the database** in the site's details. Only sites the current Plesk account may access are listed; external sites and orphan databases are excluded.
+
+Click **Scan** for one site, or filter by domain/customer and verdict and click **Scan all shown**. The browser scans one site at a time and continues past errors. **Stop** finishes the current scan and prevents the next batch item from starting. No scans run just because you open the page. These local checks use no VirusTotal quota.
+
+Results include High / Medium / Low counts, escaped excerpts, external script/iframe hosts, and links to edit primary-site posts/options in WordPress. These are review signals: a legitimate script can trigger a signature. Low-risk inline scripts are shown as a count. The database verdict is separate from the site's VirusTotal reputation. Built-in trusted embed/CDN hosts reduce noise; administrators can add domain names under **Settings → File scanners → Allowed script hosts (database scan)**.
+
+The scanner reads options, posts, postmeta and comments, excludes transient/cache/revision noise, and checks up to 50 multisite blogs. Queries have statement time limits, at most 1,000 candidate rows per table and a 65,536-character value limit; the result retains at most 200 high/medium findings. Timeouts, skipped reads and caps are shown as **limited**, never as a complete clean bill of health. Read failures are not reported as clean. Excerpts and results stay in the extension's local data directory.
+
+A [server-wide nightly monitoring proposal](docs/proposals/database-scan-server-wide.md) describes a later phase; it is not implemented or scheduled.
+
 ## Cleaned, but still red?
 
 A red or orange site raises two questions for the webmaster: *who* says the site is unsafe, and *how* do I get that changed once the site is clean? Stingy Scanner answers both on the same screen, so you don't have to search for each vendor's support page yourself.
@@ -654,6 +666,9 @@ rm -rf /usr/local/psa/var/modules/stingyscan
 ---
 
 ## FAQ
+
+**Does the database scan change my database?**
+No. It only reads WordPress data and stores a local report in Stingy Scanner. It does not edit or delete database content. **Edit in WordPress** opens the normal WordPress editor; you decide what to change there.
 
 **Who decides whether a site is infected or suspicious?**
 VirusTotal, not Stingy Scanner. Stingy Scanner shows VirusTotal's verdict: a single vendor that calls the site *malicious* makes it **infected** (red); vendors that only call it *suspicious* make it **suspicious** (orange); otherwise it is **clean**. The file scanners (ClamAV, Maldet, Imunify) are separate: they look at the files on the server and never change this status. Google Safe Browsing and AVG / Avast show their own result next to it.

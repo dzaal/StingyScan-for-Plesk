@@ -9,6 +9,10 @@
 #                                    is upgraded in place: same data, same panel address, no second extension)
 set -e
 
+# BSD sed (macOS) requires a separate empty backup suffix; GNU sed does not.
+SED_INPLACE=(-i)
+if [ "$(uname -s)" = "Darwin" ]; then SED_INPLACE=(-i ""); fi
+
 EXT_ID="stingyscan"
 [ "${1:-}" = "legacy" ] && EXT_ID="virustotal-extension"
 CATALOG=""
@@ -35,14 +39,14 @@ if [ -n "$CATALOG" ]; then
     # Plesk Extensions Catalog edition: Plesk updates it (no updater, no GitHub check) and it sends nothing to
     # Digizaal (no installation statistics). The code checks VtEdition::CATALOG.
     rm -f "$BUILD/$EXT_ID/sbin/extension-update" "$BUILD/$EXT_ID/plib/library/VtStats.php"
-    sed -i 's/const CATALOG = false;/const CATALOG = true;/' "$BUILD/$EXT_ID/plib/library/VtEdition.php"
+    sed "${SED_INPLACE[@]}" 's/const CATALOG = false;/const CATALOG = true;/' "$BUILD/$EXT_ID/plib/library/VtEdition.php"
     grep -q 'const CATALOG = true;' "$BUILD/$EXT_ID/plib/library/VtEdition.php"
-    sed -i 's/Nothing is sent to Digizaal unless you switch on the optional installation statistics\./Nothing is sent to Digizaal./' "$BUILD/$EXT_ID/DESCRIPTION.md"
+    sed "${SED_INPLACE[@]}" 's/Nothing is sent to Digizaal unless you switch on the optional installation statistics\./Nothing is sent to Digizaal./' "$BUILD/$EXT_ID/DESCRIPTION.md"
 fi
 if [ "$EXT_ID" = "virustotal-extension" ]; then
     # Only what ties the package to its id: Plesk module paths, the id itself, hook class
     # names and the zip that updates download. Names, texts and the rest stay Stingy Scanner.
-    find "$BUILD/$EXT_ID" -type f \( -name '*.php' -o -name '*.xml' -o -path '*/sbin/*' \) -print0 | xargs -0 sed -i         -e 's#/modules/stingyscan/#/modules/virustotal-extension/#g'         -e "s#pm_Context::init('stingyscan')#pm_Context::init('virustotal-extension')#g"         -e 's#<id>stingyscan</id>#<id>virustotal-extension</id>#g'         -e 's#Modules_Stingyscan_#Modules_VirustotalExtension_#g'         -e 's#/stingyscan\.zip#/virustotal-extension.zip#g'
+    find "$BUILD/$EXT_ID" -type f \( -name '*.php' -o -name '*.xml' -o -path '*/sbin/*' \) -print0 | xargs -0 sed "${SED_INPLACE[@]}"         -e 's#/modules/stingyscan/#/modules/virustotal-extension/#g'         -e "s#pm_Context::init('stingyscan')#pm_Context::init('virustotal-extension')#g"         -e 's#<id>stingyscan</id>#<id>virustotal-extension</id>#g'         -e 's#Modules_Stingyscan_#Modules_VirustotalExtension_#g'         -e 's#/stingyscan\.zip#/virustotal-extension.zip#g'
 fi
 # Refuse a ZIP whose folder/code identity differs from the identity Plesk will install.
 PACKAGE_ID=$(sed -n 's:.*<id>\(.*\)</id>.*:\1:p' "$BUILD/$EXT_ID/meta.xml")

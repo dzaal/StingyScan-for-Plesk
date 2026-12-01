@@ -68,6 +68,12 @@ class VtSiteLog
                              'found' => array_values($found), 'size' => $size, 'by' => $by] + ($error !== '' ? ['error' => $error] : [])]);
     }
 
+    /** Read-only WordPress database content scan, separate from a ClamAV dump scan. */
+    public static function dbContentScan(string $domain,string $verdict,int $high,int $medium,int $low,string $by,string $error=''): void
+    {
+        self::add($domain,[['ts'=>time(),'type'=>'dbcontent','verdict'=>$verdict,'high'=>$high,'medium'=>$medium,'low'=>$low,'by'=>$by]+($error!==''?['error'=>$error]:[])]);
+    }
+
     /** The Avast / AVG classification of a site changed ('' = no classification) */
     public static function avast(string $domain, string $product, string $from, string $to, string $detection): void
     {

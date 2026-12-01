@@ -3,6 +3,11 @@
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
+## 2.24.76 — 2026-12-01
+- Add a manual, read-only WordPress Database scan in Tools and site details, with bounded content checks, severity counts, escaped findings, trusted-host settings, sequential bulk scans and per-account permissions. Results and history stay local; no WordPress content is changed and no VirusTotal quota is used.
+- Include removed clean sites in Statistics as Clean → Left the list, without counting deletions as health improvements.
+- Add Dutch database-scan translations, classifier/controller/escaping tests and a proposal for a later server-wide nightly phase. The proposal is documentation only.
+
 ## 2.24.75 — 2026-12-01
 - Scan Monitor: the move and remove buttons of a waiting item sit in the middle of the item; the countdown or status stays on the right, centred in the height of the item.
 

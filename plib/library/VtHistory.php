@@ -88,10 +88,10 @@ class VtHistory
             'cleaned'      => (int)($day['cleaned'] ?? 0) + $cleaned,
             'new_infected' => (int)($day['new_infected'] ?? 0) + $newInf,
         ];
-        // Forget sites that are gone; on the server history, note infected or suspicious ones in the feed
+        // Forget sites that are gone; on the server history, note every site with a known health status in the feed
         if (self::$scope === 'admin') {
             foreach (array_diff_key($h['last'], $statusByDomain) as $d => $prev) {
-                if (in_array($prev, ['infected', 'suspicious'], true)) VtEvents::gone((string)$d, $prev);
+                if (in_array($prev, ['clean', 'infected', 'suspicious'], true)) VtEvents::gone((string)$d, $prev);
             }
         }
         $h['last'] = array_intersect_key($h['last'], $statusByDomain);

@@ -6,7 +6,7 @@ require_once __DIR__ . '/VtDataDir.php';
  *
  * Stored in vt_events.json as an array of:
  *   { "domain": "example.com", "from": "clean", "to": "infected", "ts": 1234567890 }
- *   to = 'gone': a site that was infected or suspicious left the site list (deleted, disabled, suspended);
+ *   to = 'gone': a site that was clean, infected or suspicious left the site list (deleted, disabled, suspended);
  *   approx = true: the time is when the site was last seen, not when it left.
  *
  * Called from VtCache::set() on every scan result that is stored.
@@ -36,7 +36,7 @@ class VtEvents
         self::add([['domain' => $domain, 'from' => $from, 'to' => $to, 'ts' => time()]]);
     }
 
-    /** An infected or suspicious site left the site list (deleted, disabled or suspended in Plesk) */
+    /** A clean, infected or suspicious site left the site list (deleted, disabled or suspended in Plesk) */
     public static function gone(string $domain, string $from): void
     {
         self::add([['domain' => $domain, 'from' => $from, 'to' => 'gone', 'ts' => time()]]);
@@ -63,7 +63,7 @@ class VtEvents
             if (isset($state[$d]) && $state[$d] !== $st) $new[] = ['domain' => $d, 'from' => $state[$d], 'to' => $st, 'ts' => $ts];
             $state[$d] = $st; $seen[$d] = $ts;
         }
-        // Infected or suspicious sites that are no longer in the site list, since the daily history started
+        // Known-status sites that are no longer in the site list, since the daily history started
         $h = json_decode((string)@file_get_contents(VtDataDir::path('vt_history.json')), true);
         $list = json_decode((string)@file_get_contents(VtDataDir::path('vt_domains.json')), true);
         $list = is_array($list) ? array_flip($list) : [];
@@ -71,7 +71,7 @@ class VtEvents
             $real  = array_keys(array_filter($h['days'] ?? [], fn($v) => empty($v['demo'])));
             $start = $real ? strtotime(min($real)) : PHP_INT_MAX;
             foreach ($state as $d => $st) {
-                if (!isset($h['last'][$d]) && !isset($list[$d]) && in_array($st, ['infected', 'suspicious'], true) && $seen[$d] >= $start)
+                if (!isset($h['last'][$d]) && !isset($list[$d]) && in_array($st, self::TRACK, true) && $seen[$d] >= $start)
                     $new[] = ['domain' => $d, 'from' => $st, 'to' => 'gone', 'ts' => $seen[$d], 'approx' => true];
             }
         }

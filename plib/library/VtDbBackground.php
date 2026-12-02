@@ -10,7 +10,6 @@ class VtDbBackground
     }
     public static function registerTask(): array
     {
-        if(!self::available())return ['enabled'=>false];
         $scheduler=pm_Scheduler::getInstance();$task=null;
         foreach($scheduler->listTasks() as $existing)if(basename($existing->getCmd())==='database_scan.php'){$task=$existing;break;}
         if(!$task)$task=new pm_Scheduler_Task();

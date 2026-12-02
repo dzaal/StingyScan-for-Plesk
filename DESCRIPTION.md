@@ -18,8 +18,10 @@ Stingy Reputation Scanner keeps an eye on the reputation of every website on you
 
 - Customers and resellers see their own sites; the administrator sees everything.
 - E-mail notifications showing verdict changes, a dashboard widget, daily improvement/worsening charts, and orphan-database review/backups.
-- English, Dutch, German, French and Spanish interface. Scan Monitor shows detailed tasks and suspends its rendering when closed.
+- English, Dutch, German, French, Spanish, Italian and Turkish interface. Scan Monitor shows detailed tasks and suspends its rendering when closed.
 
 **Requirements:** Plesk Obsidian 18.0 or later on **Linux** (Plesk for Windows is not supported). A free VirusTotal API key.
 
 Free to use on any server you manage; the source code is public (see the license). Nothing is sent to Digizaal unless you switch on the optional installation statistics. Built by [Digizaal](https://www.digizaal.nl/stingy-scanner/), an Amsterdam web agency hosting 600+ websites on Plesk.
+
+Framework indicators identify local CMS, PHP and modern JavaScript applications, including Node.js deployments. Database applications are identified independently from schema metadata. Account-scoped Statistics show the framework distribution. Dashboard distinguishes local hosting from public DNS pointing elsewhere, shows HTTP response status, and verifies Cloudflare origins using temporary static-file challenges.

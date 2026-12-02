@@ -425,6 +425,8 @@ Stingy Scanner does not delete orphan databases or their tables. After you delet
 
 Click **Scan**, or choose **Rescan / Scan all** from a category dropdown. Category counts and actions follow the site search, including matching sites inside collapsed groups. Work runs serially, supports Stop and appears in Scan Monitor. No scan starts just by opening the overview, and no VirusTotal quota is used. Inventory loads independently of Dashboard startup, with the shared page-loading indicator.
 
+See the [Database scan review guide](docs/database-scan-guide.md) for a step-by-step spam review workflow, an actual saved **Amstelglorie spam-reply screenshot**, and the related **Tools → Frameworks** hosting application overview.
+
 ### Reading findings
 
 Click a site row or **Details** to expand its light-grey findings panel. Group, site and detail arrows point right when closed and down when open, rotating around their centre. The site list shows a slim progress line; detailed stages and counters are in Scan Monitor.
@@ -844,9 +846,9 @@ The collector itself (the service at stats.digizaal.nl) is in [`collector/`](col
 
 ## Interface languages
 
-The interface supports **English, Dutch, German, French and Spanish**, using the supported Plesk language or browser preference with English fallback. UI labels and developer-authored messages are translated locally; domains, account names, table/field identifiers and finding excerpts stay unchanged. No translation service receives site data.
+The interface supports **English, Dutch, German, French, Spanish, Italian and Turkish**, using the supported Plesk language or browser preference with English fallback. UI labels and developer-authored messages are translated locally; domains, account names, table/field identifiers and finding excerpts stay unchanged. No translation service receives site data.
 
-Reviewed translations live in `plib/locales/messages.tsv`. After edits, run `python3 tools/build-locales.py`; keep all five catalogs and `{placeholder}` names consistent. See [today’s preview notes](docs/juno-preview-2026-12-02.md) for the current documentation and language coverage, and [validation](docs/database-scan-validation.md) for checks.
+Reviewed translations live in `plib/locales/messages.tsv`. After edits, run `python3 tools/build-locales.py`; keep all seven catalogs and `{placeholder}` names consistent. See [today’s preview notes](docs/juno-preview-2026-12-02.md) for the current documentation and language coverage, and [validation](docs/database-scan-validation.md) for checks.
 
 ## Development
 
@@ -939,3 +941,7 @@ Want to do one of these? Just ask, via the [support page](https://www.digizaal.n
 **Dirk Zaal**, [Digizaal](https://www.digizaal.nl), Amsterdam · Support: [digizaal.nl/stingy-scanner](https://www.digizaal.nl/stingy-scanner/#support)
 
 Stingy Scanner is free. If it saves you time or catches a hacked site, you can [buy me a cup of coffee ($3)](https://www.paypal.com/paypalme/zirk020/3USD) ☕
+
+### Framework and public-hosting recognition
+
+Dashboard and Database show cached local application identities, full-colour SVGs and counted Framework filters. Statistics includes an account-scoped distribution chart. Public DNS/HTTP status is separate from local findings; Cloudflare origins can be verified with a temporary static-file challenge. See [detection architecture, limits, privacy and validation](docs/framework-detection.md).

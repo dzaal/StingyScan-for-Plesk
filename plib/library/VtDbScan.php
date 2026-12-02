@@ -200,11 +200,23 @@ REGEX;
         return ['sev'=>$sev,'sigs'=>array_keys($sigs),'hosts'=>array_values($hosts),'excerpt'=>$excerpt,'listed'=>$listed,'notes'=>array_values(array_unique($notes))];
     }
 
+    /** Whole-database metadata only. InnoDB row counts are estimates, never COUNT(*) tenant scans. */
+    public static function databaseInfo(PDO $pdo,string $db): ?array
+    {
+        if(!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/D',$db)||$pdo->getAttribute(PDO::ATTR_DRIVER_NAME)!=='mysql')return null;
+        try {
+            $q=$pdo->prepare('SELECT COUNT(*) AS tables_count, COALESCE(SUM(TABLE_ROWS),0) AS rows_estimate, COALESCE(SUM(DATA_LENGTH + INDEX_LENGTH),0) AS size_bytes FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = ?');
+            $q->execute([$db]);$row=$q->fetch(PDO::FETCH_ASSOC);$q->closeCursor();if(!$row)return null;
+            return ['tables'=>(int)$row['tables_count'],'rows_estimate'=>(int)$row['rows_estimate'],'size_bytes'=>(int)$row['size_bytes'],'checked_at'=>time()];
+        }catch(Throwable $e){return null;}
+    }
+
     public static function inspect(PDO $pdo, string $db, string $prefix, string $siteHost, array $allow = [], ?callable $progress = null, bool $allowEmailLinks = true, bool $includeMultisite = true): array
     {
         if (!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/', $db) || !preg_match('/^[a-zA-Z0-9_]{1,64}$/', $prefix)) throw new RuntimeException('Invalid database or table prefix');
         $started = microtime(true); $restore = []; $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
         $result = ['ok'=>true,'model_version'=>3,'ts'=>time(),'db'=>$db,'prefix'=>$prefix,'siteurl'=>'','home'=>'','verdict'=>'clean','counts'=>['high'=>0,'medium'=>0,'low'=>0],'checked'=>['options'=>0,'posts'=>0,'postmeta'=>0,'comments'=>0],'limited'=>false,'notes'=>[],'findings'=>[],'hosts'=>[],'category_totals'=>array_fill_keys(['keywords','scripts','links','phishing'],0)];
+        $result['database_info']=self::databaseInfo($pdo,$db);
         $note = static function(string $s) use (&$result): void { $result['limited'] = true; $result['notes'][$s] = $s; };
         if ($driver === 'mysql') foreach (['max_statement_time'=>20,'MAX_EXECUTION_TIME'=>20000] as $key => $limit) {
             try { $old = $pdo->query('SELECT @@SESSION.' . $key)->fetchColumn(); $pdo->exec('SET SESSION ' . $key . '=' . $limit); $restore[$key] = (float)$old; } catch (Throwable $e) {}

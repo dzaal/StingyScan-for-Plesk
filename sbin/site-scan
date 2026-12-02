@@ -458,6 +458,54 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
 // ── Main ───────────────────────────────────────────────────────
 
 $mode = $argv[1] ?? '';
+if ($mode === 'origin-probe') {
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtOriginProbe.php';
+    if(is_link($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))out(['error'=>'Origin verification unavailable']);
+    require_once $library;
+    out(VtOriginProbe::dispatch((string)($argv[2]??''),strtolower((string)($argv[3]??'')),(string)($argv[4]??'')));
+}
+// Targeted static recognition uses only installed, root-owned scanner code, never tenant code.
+if ($mode === 'framework' || $mode === 'frameworks') {
+    $library = '/usr/local/psa/admin/plib/modules/stingyscan/library/VtFramework.php';
+    $registry = dirname($library, 2).'/resources/frameworks.json';
+    foreach ([$library,$registry] as $trusted) if (is_link($trusted) || @fileowner($trusted)!==0 || ((int)@fileperms($trusted)&0022)) out(['error'=>'Framework detector unavailable']);
+    require_once $library;
+    $host = $mode==='framework' ? strtolower((string)($argv[2]??'')) : '';
+    if ($mode==='framework' && !preg_match('/^[a-z0-9][a-z0-9.-]*\.[a-z0-9-]+$/D',$host)) out(['error'=>'Invalid hostname']);
+    $offset = $mode==='frameworks' ? max(0,min(100000,(int)($argv[2]??0))) : 0;
+    $sql = "SELECT LOWER(d.name), h.www_root, su.home FROM hosting h JOIN domains d ON d.id=h.dom_id JOIN sys_users su ON su.id=h.sys_user_id WHERE d.htype='vrt_hst' AND d.status=0";
+    if ($host!=='') $sql .= " AND d.name='".$host."'";
+    $sql .= ' ORDER BY d.name LIMIT '.($host!==''?'1':$offset.',40');
+    $lines=explode("\n",trim((string)shell_exec('plesk db -Ne '.escapeshellarg($sql).' 2>/dev/null')));
+    $results=[];$roots=[];$processed=0;$started=microtime(true);$dir=root_dir().'/frameworks';
+    if (!is_dir($dir)) @mkdir($dir,0700);
+    if (is_link($dir)||@fileowner($dir)!==0) out(['error'=>'Unsafe detector cache']);
+    foreach($lines as $line) {
+        $parts=explode("\t",$line);if(count($parts)!==3)continue;
+        [$domain,$root,$home]=$parts;
+        if(!preg_match('/^[a-z0-9][a-z0-9.-]*\.[a-z0-9-]+$/D',$domain))continue;
+        $real=realpath($root);$boundary=realpath($home);
+        if(!$real||!$boundary||!str_starts_with($boundary.'/',VHOSTS)||!str_starts_with($real.'/',$boundary.'/')){$results[$domain]=VtFramework::result('unavailable');$processed++;continue;}
+        $indexes=[];
+        // Read generated Plesk vhost configuration only for DirectoryIndex/index directives.
+        foreach(['httpd.conf','nginx.conf'] as $name) {
+            $config=VHOSTS.'system/'.$domain.'/conf/'.$name;
+            $text=(string)@file_get_contents($config,false,null,0,131072);
+            if(preg_match('/^\s*(?:DirectoryIndex|index)\s+([^;\r\n#]+)/mi',$text,$m)){$indexes=preg_split('/\s+/',trim($m[1]));break;}
+        }
+        $cache=$dir.'/'.hash('sha256',$domain).'.json';
+        $old=$mode==='framework'?null:json_decode((string)@file_get_contents($cache),true);
+        try {
+            $detected=(new VtFramework())->detect($real,$boundary,$indexes,is_array($old)?$old:null);
+            save($cache,$detected);
+            $results[$domain]=VtFramework::publicResult($detected);
+            $roots[$domain]=substr($detected['_application_root']??$real,strlen(VHOSTS));
+        } catch(Throwable $e) { $results[$domain]=VtFramework::result('unavailable',['Static inspection unavailable']); }
+        $processed++;
+        if(microtime(true)-$started>30)break;
+    }
+    out(['websites'=>$results,'roots'=>$roots,'next'=>$processed===40||count($lines)>$processed?$offset+$processed:0]);
+}
 if ($mode === 'list') {
     // Every known scanner, installed or not, so the settings can show what was found
     $names = ['clamav' => 'ClamAV', 'maldet' => 'Maldet', 'imunify' => 'Imunify', 'drweb' => 'Dr.Web', 'sophos' => 'Sophos'];

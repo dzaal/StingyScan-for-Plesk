@@ -5,6 +5,8 @@ if (!is_dir($_vtLib)) {
     $_vtLib = realpath(dirname(__FILE__) . '/../library');
 }
 require_once $_vtLib . '/VtDataDir.php';
+require_once $_vtLib . '/VtFrameworkStore.php';
+require_once $_vtLib . '/VtHosting.php';
 require_once $_vtLib . '/VtSettings.php';
 require_once $_vtLib . '/VtCache.php';
 require_once $_vtLib . '/VtRateLimiter.php';
@@ -19,6 +21,7 @@ require_once $_vtLib . '/VtScanEngine.php';
 require_once $_vtLib . '/VtCommentSpam.php';
 if(VtHistory::databaseScannerAvailable()){
     require_once $_vtLib . '/VtDbScan.php';
+    require_once $_vtLib . '/VtDbTargets.php';
     require_once $_vtLib . '/VtDbPublic.php';
     if(is_file($_vtLib . '/VtDbBackground.php'))require_once $_vtLib . '/VtDbBackground.php';
     if(is_file($_vtLib . '/VtDbCleanup.php'))require_once $_vtLib . '/VtDbCleanup.php';
@@ -129,6 +132,7 @@ class IndexController extends pm_Controller_Action
 
         // force=1: bypass cache (used right after a manual rescan completes)
         $force = (bool)$this->_getParam('force', false);
+        if($force&&in_array($domain,PleskDomains::hostedForCurrentUser(false),true)){try{VtFrameworkStore::refreshWebsite($domain);}catch(Throwable $e){}}
         if ($cached && !$force && !$this->cache->isStale($domain)) {
             $this->respond($cached); return;
         }
@@ -232,6 +236,11 @@ class IndexController extends pm_Controller_Action
         $this->respond($this->api->getAnalysisStatus($id));
     }
 
+    private static function dbOrphanHostMap(array $domains): array
+    {
+        return class_exists('VtDbTargets')?VtDbTargets::cachedForDomains($domains,PleskDomains::databasesForCurrentUser()):[];
+    }
+
     public function domainsQuickAction(): void
     {
         // Fast path: just the domain list + budget — no results file, no history write.
@@ -240,6 +249,9 @@ class IndexController extends pm_Controller_Action
         $budgetInfo = $this->cache->budgetInfo();
         $budgetInfo['vt_quota_used'] = VtRateLimiter::todayCountForKey($this->effectiveApiKey);
         $this->respond([
+            'orphan_databases' => self::dbOrphanHostMap($domains),
+            'hosting' => VtHosting::forDomains($domains),
+            'frameworks' => VtFrameworkStore::websites($domains),
             'domains' => $domains,
             'count'   => count($domains),
             'budget'  => $budgetInfo,
@@ -264,6 +276,53 @@ class IndexController extends pm_Controller_Action
         }
     }
 
+    public function hostingVerifyAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        $domain=strtolower(trim((string)$this->_getParam('domain','')));
+        if(!in_array($domain,PleskDomains::forCurrentUser(false),true)){$this->respond(['error'=>'This site is not available in your account.']);return;}
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+        try{
+            if(!in_array($domain,PleskDomains::hostedForCurrentUser(false),true)){VtHosting::run([$domain],20,true);$this->respond(['hosting'=>VtHosting::forDomains([$domain])[$domain]??[]]);return;}
+            $this->respond(['hosting'=>VtHosting::verifyAndSave($domain)]);
+        }catch(Throwable $e){$this->respond(['error'=>'Live hosting verification unavailable']);}
+    }
+
+    /** Cached identity inventory only: no filesystem, schema or public network checks on opening. */
+    public function frameworkSitesAction(): void
+    {
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+        $domains=PleskDomains::forCurrentUser(false);$applications=VtFrameworkStore::websites($domains);$sites=[];
+        foreach($domains as $domain)$sites[]=['domain'=>$domain,'application'=>$applications[$domain]??array_replace(VtFramework::result('unavailable'),['framework_detected_at'=>0])];
+        $this->respond(['sites'=>$sites]);
+    }
+
+    public function frameworkStatusAction(): void
+    {
+        $domains=PleskDomains::forCurrentUser(false);
+        $this->respond(['orphan_databases'=>self::dbOrphanHostMap($domains),'frameworks'=>VtFrameworkStore::websites($domains),'hosting'=>VtHosting::forDomains($domains),'database_applications'=>VtFrameworkStore::databasesForCurrentUser(),'framework_distribution'=>VtFrameworkStore::distribution($domains)]);
+    }
+
+    /** Manual refresh is read-only, scoped exactly like hosted-site discovery. */
+    public function frameworkRefreshAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+        $domain=strtolower(trim((string)$this->_getParam('domain','')));
+        $database=(string)$this->_getParam('database','');
+        try {
+            if($database!=='') {
+                $allowed=array_column(VtFrameworkStore::databasesForCurrentUser(),null,'database');
+                if(!isset($allowed[$database])){$this->respond(['error'=>'Database is not available in your account']);return;}
+                $meta=PleskDomains::pleskDatabases()[$database]??[];if(($meta['type']??'mysql')!=='mysql'||($meta['local']??true)!==true)throw new RuntimeException('Schema metadata unavailable');
+                $pdo=PleskDomains::pdo();if(!$pdo)throw new RuntimeException('Schema metadata unavailable');
+                $this->respond(['application'=>VtFramework::publicResult(VtFrameworkStore::refreshDatabase($database,$pdo))]);return;
+            }
+            if(!in_array($domain,PleskDomains::hostedForCurrentUser(false),true)){$this->respond(['error'=>'This site is not available in your account.']);return;}
+            $this->respond(['framework'=>VtFrameworkStore::refreshWebsite($domain)]);
+        } catch(Throwable $e){$this->respond(['error'=>'Framework detection unavailable']);}
+    }
+
     public function allAction(): void
     {
         $domains    = PleskDomains::forCurrentUser($this->wpOnly());
@@ -280,6 +339,10 @@ class IndexController extends pm_Controller_Action
         $owners   = $this->role() === 'client' ? [] : PleskDomains::owners(array_merge($domains, $related));
         foreach ($external as $d) if ($this->role() !== 'client') $owners[$d] = ['c' => 'External sites', 'cl' => '', 'ct' => 'external', 'r' => '', 'rl' => ''];
         $this->respond([
+            'orphan_databases' => self::dbOrphanHostMap($domains),
+            'frameworks' => VtFrameworkStore::websites($domains),
+            'hosting' => VtHosting::forDomains($domains),
+            'database_applications' => VtFrameworkStore::databasesForCurrentUser(),
             'domains' => $domains,
             'related' => $related,
             'external' => $this->externalList(),
@@ -935,6 +998,7 @@ class IndexController extends pm_Controller_Action
             'completed_at' => array_intersect_key($q['completed_at'] ?? [], array_flip($done)),
             'dbcontent' => $database,
             'dbcontent_jobs' => $databaseJobs,
+            'detection_revision' => (string)@filemtime(VtDataDir::path('vt_frameworks.json')).':'.(string)@filesize(VtDataDir::path('vt_frameworks.json')).':'.(string)@filemtime(VtDataDir::path('vt_hosting.json')),
         ]);
     }
 
@@ -1972,10 +2036,17 @@ class IndexController extends pm_Controller_Action
         if (!$related) return [];
         $want    = array_flip($related);
         // A reseller or customer sees a database only when it is in one of their own subscriptions (never another customer's)
-        $mine    = $role === 'admin' ? null : array_flip(array_map('strtolower', PleskDomains::hostedForCurrentUser(false)));
+        $mine    = $role === 'admin' ? null : PleskDomains::databasesForCurrentUser();
         $configs = self::wpConfigs();
         $dbs     = PleskDomains::pleskDatabases();
         $scans   = self::loadDbScans();
+        // Subscription website names are search aliases, not claims that an orphan DB is connected.
+        $subscriptionHosts=[];$associations=class_exists('VtFrameworkStore')?(VtFrameworkStore::read()['associations']??[]):[];
+        foreach($dbs as $database=>$meta){
+            if($mine!==null&&!isset($mine[$database]))continue;
+            $subscription=(string)($meta['webspace_name']??'');
+            foreach($associations[$database]??[] as $host)$subscriptionHosts[$subscription][$host]=true;
+        }
         $out     = [];
         foreach (PleskDomains::wordPressSources() ?? [] as $s) {
             if (!isset($want[$s['host']])) continue;
@@ -1986,7 +2057,7 @@ class IndexController extends pm_Controller_Action
                 if ($c['prefix'] === $s['prefix']) $same = true;
             }
             $p  = $dbs[$s['db']] ?? null;
-            if ($mine !== null && (!$p || !isset($mine[strtolower((string)($p['webspace_name'] ?? ''))]))) continue;
+            if ($mine !== null && !isset($mine[$s['db']])) continue;
             $ws = $p['webspace'] ?? 0;
             $out[$s['host']][] = [
                 'content_target'=>'orphan:'.hash('sha256',$s['db'].'|'.$s['prefix']),
@@ -1994,6 +2065,7 @@ class IndexController extends pm_Controller_Action
                 'kind'      => $configs === null ? 'unknown' : ($same ? 'inuse' : ($usedBy ? 'tables' : 'database')),
                 'used_by'   => array_values(array_unique($usedBy)),
                 'webspace'  => $p['webspace_name'] ?? '',
+                'subscription_sites'=>array_keys($subscriptionHosts[$p['webspace_name']??'']??[]),
                 'in_plesk'  => (bool)$p,
                 'plesk_url' => !$ws ? '' : ($role === 'client' ? '/smb/database/list/domainId/' . $ws
                                                                : '/admin/subscription/login/id/' . $ws . '?pageUrl=/smb/database/list/domainId/' . $ws),
@@ -2163,7 +2235,8 @@ class IndexController extends pm_Controller_Action
             $db=(string)($o['db']??'');$prefix=(string)($o['prefix']??'');if(!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/',$db)||!preg_match('/^[a-zA-Z0-9_]{1,64}$/',$prefix))continue;
             $id='orphan:'.hash('sha256',$db.'|'.$prefix);$out[$id]=['domain'=>$id,'orphan'=>true,'db'=>$db,'prefix'=>$prefix,'origin'=>$host,'owner'=>(string)($o['webspace']??''),'owner_info'=>['c'=>(string)($o['webspace']??'Disconnected databases'),'cl'=>(string)($o['webspace']??'')]];
         }
-        return $this->dbContentOrphanCache=$out;
+        $disconnected=VtDbTargets::disconnected(PleskDomains::wordPressSources()??[],self::wpConfigs(),PleskDomains::databasesForCurrentUser());
+        return $this->dbContentOrphanCache=array_replace($out,$disconnected);
     }
     private static function dbContentDisconnected(PDO $pdo,array $r,array $target): array
     {
@@ -2273,9 +2346,14 @@ class IndexController extends pm_Controller_Action
         if(!class_exists('VtDbScan')||!class_exists('VtDbPublic')){$this->respond(['sites'=>[],'can_scan'=>false]);return;}
         if(session_status()===PHP_SESSION_ACTIVE)session_write_close(); // Read-only inventory must not freeze navigation while discovery runs.
         $domains = PleskDomains::hostedForCurrentUser(true); $owners = PleskDomains::owners($domains); $saved = self::loadDbContent(); $sites = [];
-        foreach ($domains as $d) $sites[] = ['domain'=>$d,'owner'=>(string)($owners[$d]['c']??''),'owner_info'=>$owners[$d]??[],'result'=>self::dbContentSummary($saved[$d]??null)];
-        foreach($this->dbContentOrphanTargets() as $id=>$target)$sites[]=$target+['result'=>self::dbContentSummary($saved[$id]??null)];
-        $this->respond(['sites'=>$sites,'can_scan'=>true,'threathosts'=>VtThreatHosts::status()]);
+        $orphanTargets=$this->dbContentOrphanTargets();$orphanHosts=array_flip(array_column($orphanTargets,'origin'));
+        $connected=VtDbTargets::connectedHosts(PleskDomains::wordPressSources()??[],self::wpConfigs());
+        foreach ($domains as $d){
+            if(isset($orphanHosts[$d])&&!isset($connected[$d]))continue;
+            $sites[] = ['domain'=>$d,'owner'=>(string)($owners[$d]['c']??''),'owner_info'=>$owners[$d]??[],'result'=>self::dbContentSummary($saved[$d]??null)];
+        }
+        foreach($orphanTargets as $id=>$target)$sites[]=$target+['result'=>self::dbContentSummary($saved[$id]??null)];
+        $this->respond(['sites'=>$sites,'database_applications'=>VtFrameworkStore::databasesForCurrentUser(),'can_scan'=>true,'threathosts'=>VtThreatHosts::status()]);
     }
 
     public function dbContentResultAction(): void
@@ -2860,7 +2938,7 @@ class IndexController extends pm_Controller_Action
     {
         $this->dbContentRecordHistory();
         VtHistory::scope($this->historyScope());
-        $this->respond(['days' => VtHistory::days(92), 'scope' => $this->role() === 'admin' ? 'server' : 'own','database_scanner_available'=>VtHistory::databaseScannerAvailable(),'timezone'=>date_default_timezone_get()]);
+        $this->respond(['framework_distribution'=>VtFrameworkStore::distribution(PleskDomains::hostedForCurrentUser(false)), 'days' => VtHistory::days(92), 'scope' => $this->role() === 'admin' ? 'server' : 'own','database_scanner_available'=>VtHistory::databaseScannerAvailable(),'timezone'=>date_default_timezone_get()]);
     }
 
     /** Recent per-domain status changes for the events feed in the Trend tab */

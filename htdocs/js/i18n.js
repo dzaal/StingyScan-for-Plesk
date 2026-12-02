@@ -5,7 +5,7 @@
   function decode(s){return s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi,(all,k)=>k[0]==='#'?String.fromCodePoint(k[1].toLowerCase()==='x'?parseInt(k.slice(2),16):Number(k.slice(1))):(entities[k]??all));}
   function escape(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function create(language,catalog){
-    language=['en','nl','de','fr','es'].includes(language)?language:'en';
+    language=['en','nl','de','fr','es','it','tr'].includes(language)?language:'en';
     catalog=catalog&&typeof catalog==='object'?catalog:{};
     const text=value=>{
       if(typeof value!=='string')return value;

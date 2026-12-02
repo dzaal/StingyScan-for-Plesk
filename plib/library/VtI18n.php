@@ -2,7 +2,7 @@
 /** Local translation catalogs; no text, account data or scan output is sent to a translation service. */
 class VtI18n
 {
-    public const LANGUAGES = ['en','nl','de','fr','es'];
+    public const LANGUAGES = ['en','nl','de','fr','es','it','tr'];
     private static array $catalogs = [];
 
     /** Inline runtime avoids execution-order races when Plesk injects the extension view. */

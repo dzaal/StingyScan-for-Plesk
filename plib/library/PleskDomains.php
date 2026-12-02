@@ -224,9 +224,12 @@ class PleskDomains
                 if (isset($set[implode('.', array_slice($parts, $i))])) { $add[] = $host; break; }
             }
         }
-        // A leftover WordPress database (an old copy or test site) can still name a hostname
-        // that no longer exists. Only keep hostnames that resolve in DNS: nobody can visit the rest.
-        foreach (self::resolving($add) as $host) $set[$host] = true;
+        // A database URL and DNS record do not prove an installed website exists.
+        // Only add inferred subsites backed by a discovered on-disk WordPress configuration.
+        $configs=json_decode((string)@file_get_contents(VtDataDir::path('vt_wpconfigs.json')),true);
+        require_once __DIR__.'/VtDbTargets.php';
+        $connected=VtDbTargets::connectedHosts(self::wordPressSources()??[],is_array($configs)?$configs:null);
+        foreach (self::resolving(array_values(array_filter($add,static fn($host)=>isset($connected[$host])))) as $host) $set[$host] = true;
         $all = array_keys($set);
         sort($all);
         return $all;
@@ -239,18 +242,10 @@ class PleskDomains
      */
     public static function relatedForCurrentUser(): array
     {
-        $set  = array_flip(self::forCurrentUser(false));
-        $skip = self::inactiveDomains();
-        $cand = [];
-        foreach (self::wordPressHosts() as $host) {
-            if (isset($set[$host]) || isset($skip[$host])) continue;
-            $parts = explode('.', $host);
-            for ($i = 1; $i < count($parts) - 1; $i++) {
-                if (isset($set[implode('.', array_slice($parts, $i))])) { $cand[] = $host; break; }
-            }
-        }
-        $ok  = array_flip(self::resolving($cand));
-        $out = array_values(array_filter($cand, fn($h) => !isset($ok[$h])));
+        require_once __DIR__.'/VtDbTargets.php';
+        $configs=json_decode((string)@file_get_contents(VtDataDir::path('vt_wpconfigs.json')),true);
+        $targets=VtDbTargets::disconnected(self::wordPressSources()??[],is_array($configs)?$configs:null,self::databasesForCurrentUser());
+        $out=array_values(array_unique(array_column($targets,'origin')));
         sort($out);
         return $out;
     }
@@ -439,15 +434,29 @@ class PleskDomains
         $pdo = self::pleskPdo();
         if (!$pdo) return [];
         try {
-            $rows = $pdo->query("SELECT b.name, b.id, COALESCE(NULLIF(d.webspace_id,0), d.id), LOWER(w.name)
-                                 FROM data_bases b JOIN domains d ON d.id = b.dom_id
+            $rows = $pdo->query("SELECT b.name, b.id, COALESCE(NULLIF(d.webspace_id,0), d.id), LOWER(w.name), b.type, s.host
+                                 FROM data_bases b JOIN domains d ON d.id = b.dom_id JOIN DatabaseServers s ON s.id=b.db_server_id
                                  JOIN domains w ON w.id = COALESCE(NULLIF(d.webspace_id,0), d.id)")->fetchAll(\PDO::FETCH_NUM);
         } catch (\PDOException $e) {
             return [];
         }
         $out = [];
-        foreach ($rows as [$name, $id, $ws, $wsName]) $out[$name] = ['id' => (int)$id, 'webspace' => (int)$ws, 'webspace_name' => $wsName];
+        foreach ($rows as [$name, $id, $ws, $wsName, $type, $server]) $out[$name] = ['id' => (int)$id, 'webspace' => (int)$ws, 'webspace_name' => $wsName, 'type'=>$type, 'local'=>in_array($server,['localhost','127.0.0.1','::1',''],true)];
         return $out;
+    }
+
+    /** Database ownership is independent of whether the subscription currently hosts a website. */
+    public static function databasesForCurrentUser(): array
+    {
+        $all=self::pleskDatabases();
+        try{
+            $client=pm_Session::getClient();if(!$client)return [];if($client->isAdmin())return $all;
+            $pdo=self::pleskPdo();if(!$pdo)return [];$login=$client->getLogin();
+            $sql='SELECT b.id FROM data_bases b JOIN domains d ON d.id=b.dom_id JOIN clients c ON c.id=d.cl_id WHERE c.login=?';$args=[$login];
+            if($client->isReseller()){$sql.=' OR c.parent_id IN (SELECT id FROM clients WHERE login=?)';$args[]=$login;}
+            $q=$pdo->prepare($sql);$q->execute($args);$ids=array_flip(array_map('strval',$q->fetchAll(PDO::FETCH_COLUMN)));
+            return array_filter($all,static fn($meta)=>isset($ids[(string)$meta['id']]));
+        }catch(\Throwable $e){return [];}
     }
 
     /** Hosted domains (plus WordPress subsites) owned by a login; null if unknown */

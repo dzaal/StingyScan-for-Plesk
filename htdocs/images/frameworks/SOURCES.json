@@ -1,0 +1,571 @@
+{
+  "wordpress": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/wordpress.svg",
+    "brand_source": "https://wordpress.org/about/logos",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#21759B"
+  },
+  "woocommerce": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/woocommerce.svg",
+    "brand_source": "https://woocommerce.com/style-guide",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#96588A"
+  },
+  "joomla": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/joomla.svg",
+    "brand_source": "https://docs.joomla.org/Joomla:Brand_Identity_Elements/Official_Logo",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colours": [
+      "#5090CD",
+      "#F44321",
+      "#F9A542",
+      "#7AC043"
+    ],
+    "reference": "Owner-supplied four-colour Joomla logo; existing licensed vector geometry separated into its four components."
+  },
+  "drupal": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/drupal.svg",
+    "brand_source": "https://www.drupal.org/about/media-kit/logos",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#0678BE"
+  },
+  "craft": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/craftcms.svg",
+    "brand_source": "https://craftcms.com/brand-resources",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#E5422B"
+  },
+  "typo3": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/typo3.svg",
+    "brand_source": "https://styleguide.typo3.com/styleguide/logo",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#FF8700"
+  },
+  "modx": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/modx.svg",
+    "brand_source": "https://docs.modx.com",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#102C53"
+  },
+  "contao": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/contao.svg",
+    "brand_source": "https://contao.org",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#F47C00"
+  },
+  "concrete": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "silverstripe": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "october": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/octobercms.svg",
+    "brand_source": "https://octobercms.com",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#DB6A26"
+  },
+  "winter": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "grav": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/grav.svg",
+    "brand_source": "https://getgrav.org/media",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#221E1F"
+  },
+  "processwire": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/processwire.svg",
+    "brand_source": "https://processwire.com",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#2480E6"
+  },
+  "wagtail": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/wagtail.svg",
+    "brand_source": "https://github.com/wagtail/wagtail/blob/e3e46e23b780aa2b1b521de081cb81872f77466d/wagtail/admin/static_src/wagtailadmin/images/wagtail-logo.svg",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#43B1B0"
+  },
+  "ghost": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/ghost.svg",
+    "brand_source": "https://github.com/TryGhost/Admin/blob/e3e1fa3353767c3729b1658ad42cc35f883470c5/public/assets/icons/icon.svg",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#15171A"
+  },
+  "laravel": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/laravel.svg",
+    "brand_source": "https://github.com/laravel/art/tree/5a8325b064634b900f25dbb6f1cafd888b2d2211",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#FF2D20",
+    "reference": "Owner-supplied Laravel outline reference matches the existing vector mark and #FF2D20 colour."
+  },
+  "symfony": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/symfony.svg",
+    "brand_source": "https://symfony.com/logo",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#000000"
+  },
+  "codeigniter": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/codeigniter.svg",
+    "brand_source": "https://www.codeigniter.com/help/legal",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#EF4223"
+  },
+  "cakephp": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/cakephp.svg",
+    "brand_source": "https://cakephp.org/logos",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#D33C43"
+  },
+  "yii": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/yii.svg",
+    "brand_source": "https://www.yiiframework.com",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#40B3D8"
+  },
+  "laminas": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "slim": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "magento": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/magento.svg",
+    "brand_source": "https://magento.com",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#EE672F"
+  },
+  "prestashop": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/prestashop.svg",
+    "brand_source": "https://prestashop.com/brand-book",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#DF0067"
+  },
+  "opencart": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "shopware": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/shopware.svg",
+    "brand_source": "https://www.shopware.com/en/press/press-material/",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#189EFF"
+  },
+  "oscommerce": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "zencart": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "phpbb": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/phpbb.svg",
+    "brand_source": "https://www.phpbb.com/about/logos",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#009BDF"
+  },
+  "vbulletin": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/vbulletin.svg",
+    "brand_source": "https://commons.wikimedia.org/wiki/File:VBulletin.svg",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#184D66"
+  },
+  "xenforo": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "mybb": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "smf": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "flarum": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "invision": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/invision.svg",
+    "brand_source": "https://www.invisionapp.com/resources/brand",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#FF3366"
+  },
+  "woltlab": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "discourse": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/discourse.svg",
+    "brand_source": "https://www.discourse.org",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#000000"
+  },
+  "moodle": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/moodle.svg",
+    "brand_source": "https://moodle.com/trademarks",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#F98012"
+  },
+  "mediawiki": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "dokuwiki": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "nextcloud": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/nextcloud.svg",
+    "brand_source": "https://nextcloud.com/press/",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#0082C9"
+  },
+  "owncloud": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/owncloud.svg",
+    "brand_source": "https://owncloud.com",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#041E42"
+  },
+  "roundcube": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/roundcube.svg",
+    "brand_source": "https://roundcube.net",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#37BEFF"
+  },
+  "matomo": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/matomo.svg",
+    "brand_source": "https://matomo.org/media/",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#3152A0"
+  },
+  "whmcs": {
+    "source": "https://www.whmcs.com/wp-content/uploads/2026/06/WHMCS-Logo.zip",
+    "brand_source": "https://www.whmcs.com/media/",
+    "asset": "WHMCS Logo/SVG/WHMCS Logo.svg",
+    "sha256": "3a193c6c47e0463965f114a5642e5f3b61771cfc291d5dbbba9a574460ab3be3",
+    "license": "Official WHMCS brand asset; WHMCS Ltd. retains trademark and copyright rights; used for product identification",
+    "generic": false
+  },
+  "phpmyadmin": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/phpmyadmin.svg",
+    "brand_source": "https://github.com/phpmyadmin/data/blob/b7d3bdb9bb973beff4726541b87d3a4c8a950b4b/brand/phpMyAdmin-Logo-Symbol.svg",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#6C78AF"
+  },
+  "adminer": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/adminer.svg",
+    "brand_source": "https://www.adminer.org",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#34567C"
+  },
+  "django": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/django.svg",
+    "brand_source": "https://www.djangoproject.com/community/logos/",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#092E20"
+  },
+  "flask": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/flask.svg",
+    "brand_source": "https://github.com/pallets/flask/blob/e6e75e55470a0682ee8370e6d68062e515a248b9/artwork/logo-full.svg",
+    "license": {
+      "type": "custom",
+      "url": "https://github.com/pallets/flask/blob/master/artwork/LICENSE.rst"
+    },
+    "colour": "#000000"
+  },
+  "rails": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/rubyonrails.svg",
+    "brand_source": "https://github.com/simple-icons/simple-icons/issues/9619#issuecomment-1735150580",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#D30001"
+  },
+  "aspnet": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/dotnet.svg",
+    "brand_source": "https://github.com/dotnet/brand/blob/defe0408e765b48223a434a0d9a94213edc062f8/logo/dotnet-logo.svg",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#512BD4"
+  },
+  "nextjs": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/nextdotjs.svg",
+    "brand_source": "https://vercel.com/design/brands#next-js",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#000000"
+  },
+  "nuxt": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/nuxtdotjs.svg",
+    "brand_source": "https://nuxt.com/design-kit",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#00DC82"
+  },
+  "sveltekit": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "react": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/react.svg",
+    "brand_source": "https://github.com/facebook/create-react-app/blob/282c03f9525fdf8061ffa1ec50dce89296d916bd/test/fixtures/relative-paths/src/logo.svg",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#61DAFB"
+  },
+  "angular": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/angular.svg",
+    "brand_source": "https://angular.dev/press-kit",
+    "license": {
+      "type": "CC-BY-4.0"
+    },
+    "colour": "#0F0F11"
+  },
+  "vue": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/vuedotjs.svg",
+    "brand_source": "https://github.com/vuejs/art/blob/a1c78b74569b70a25300925b4eacfefcc143b8f6/logo.svg",
+    "license": {
+      "type": "CC-BY-NC-SA-4.0"
+    },
+    "colour": "#4FC08D"
+  },
+  "svelte": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/svelte.svg",
+    "brand_source": "https://github.com/sveltejs/branding/blob/c4dfca6743572087a6aef0e109ffe3d95596e86a/svelte-logo.svg",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#FF3E00"
+  },
+  "hugo": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/hugo.svg",
+    "brand_source": "https://gohugo.io",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#FF4088"
+  },
+  "jekyll": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/jekyll.svg",
+    "brand_source": "https://github.com/jekyll/brand/blob/8302ad3ecf045054a095020729a8d2cc7005faf8/jekyll-logo-black.svg",
+    "license": {
+      "type": "CC-BY-4.0"
+    },
+    "colour": "#CC0000"
+  },
+  "astro": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/astro.svg",
+    "brand_source": "https://astro.build/press",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#BC52EE"
+  },
+  "gatsby": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/gatsby.svg",
+    "brand_source": "https://www.gatsbyjs.com/guidelines/logo",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#663399"
+  },
+  "html": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/html5.svg",
+    "brand_source": "https://www.w3.org/html/logo/",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#E34F26"
+  },
+  "php": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/php.svg",
+    "brand_source": "https://php.net/download-logos.php",
+    "license": {
+      "type": "CC-BY-SA-4.0"
+    },
+    "colour": "#777BB4"
+  },
+  "unknown": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "database": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "multiple": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "unavailable": {
+    "source": "Original generic identification artwork",
+    "license": "CC0-1.0",
+    "generic": true
+  },
+  "cloud-storage": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/nextcloud.svg",
+    "brand_source": "https://nextcloud.com/press/",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#0082C9"
+  },
+  "wotan": {
+    "source": "Owner-supplied double-headed axe artwork, adapted as an original compact vector identification icon.",
+    "license": {
+      "type": "Owner-supplied reference / original vector adaptation"
+    },
+    "colours": [
+      "#061D2C",
+      "#D88B35",
+      "#A9BFCE",
+      "#F3F8FC"
+    ],
+    "reference": "Double-headed silver axe with wooden/leather handle and central Nordic compass, supplied 2026-12-02."
+  },
+  "nodejs": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/nodedotjs.svg",
+    "brand_source": "https://nodejs.org/en/about/branding",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#5FA04E"
+  },
+  "express": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/express.svg",
+    "brand_source": "https://github.com/openjs-foundation/artwork/blob/ac43961d1157f973c54f210cf5e0c9c45e3d3f10/projects/express/express-icon-black.svg",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#000000"
+  },
+  "nestjs": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/nestjs.svg",
+    "brand_source": "https://nestjs.com",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#E0234E"
+  },
+  "fastify": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/fastify.svg",
+    "brand_source": "https://github.com/fastify/graphics/blob/91e8a3d4754807de3b69440f66c72a737a5fde94/fastify-1000px-square-02.svg",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#000000"
+  },
+  "shopify": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/shopify.svg",
+    "brand_source": "https://www.shopify.com/brand-assets",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#7AB55C"
+  },
+  "plesk": {
+    "source": "https://github.com/simple-icons/simple-icons/blob/13.21.0/icons/plesk.svg",
+    "brand_source": "https://www.plesk.com/brand/",
+    "license": {
+      "type": "CC0-1.0"
+    },
+    "colour": "#52BBE6"
+  }
+}

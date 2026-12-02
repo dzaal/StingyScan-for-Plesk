@@ -1,0 +1,176 @@
+{
+  "wordpress": {
+    "url": "https://raw.githubusercontent.com/WordPress/WordPress/master/wp-admin/includes/schema.php",
+    "verified": true,
+    "sha256": "777dada6fcb9e2b6e17c9084216e6e7349a1aa3cf14875b313407d975f68f907",
+    "bytes": 45638
+  },
+  "drupal": {
+    "url": "https://raw.githubusercontent.com/drupal/drupal/10.4.x/core/modules/node/node.install",
+    "verified": true,
+    "sha256": "0e9118b322a8b979bc661118a48b4b423069a2be37931967d27f305c8db4beb7",
+    "bytes": 5469
+  },
+  "craft": {
+    "url": "https://raw.githubusercontent.com/craftcms/cms/5.x/src/migrations/Install.php",
+    "verified": true,
+    "sha256": "79b6745ca31c6633f01ee29eb40fef7bf2934028fdab878a860c53e044b78b69",
+    "bytes": 71399
+  },
+  "phpbb": {
+    "url": "https://raw.githubusercontent.com/phpbb/phpbb/3.3.x/phpBB/install/schemas/schema_data.sql",
+    "verified": true,
+    "sha256": "8d1686c920f296f8bd2745e30631306a4bbbe9a99504e97175228dc3a5d955a7",
+    "bytes": 84081
+  },
+  "magento": {
+    "url": "https://raw.githubusercontent.com/magento/magento2/2.4-develop/app/code/Magento/Catalog/etc/db_schema.xml",
+    "verified": true,
+    "sha256": "77bb1f61f3db33378bf174446e9a1574af5fca68c300c5a104e15007213a6c91",
+    "bytes": 121216
+  },
+  "prestashop": {
+    "url": "https://raw.githubusercontent.com/PrestaShop/PrestaShop/8.2.x/install-dev/data/db_structure.sql",
+    "verified": true,
+    "sha256": "0907aa416cd36da081e87611cf615b29e9a22a0d800bd0be349b362465ef23ac",
+    "bytes": 110746
+  },
+  "opencart": {
+    "url": "https://raw.githubusercontent.com/opencart/opencart/4.0.2.3/upload/system/helper/db_schema.php",
+    "verified": true,
+    "sha256": "81e3ed09a6be16ec2f5ac77f96b8bf45cdc8688bb4d491233c397295bafe2191",
+    "bytes": 145043
+  },
+  "moodle": {
+    "url": "https://raw.githubusercontent.com/moodle/moodle/MOODLE_405_STABLE/lib/db/install.xml",
+    "verified": true,
+    "sha256": "5520d6e3fcfbee2d9d39725c3390f4c0187bdece4ca547ea686b467a84076d3d",
+    "bytes": 391038
+  },
+  "cloud-storage": {
+    "url": "https://raw.githubusercontent.com/nextcloud/server/stable30/core/Migrations/Version13000Date20170718121200.php",
+    "verified": true,
+    "sha256": "5c6b142aea909082e7bb42ba2828328894a0b5682197f656410342d364fd7be1",
+    "bytes": 28432
+  },
+  "woocommerce": {
+    "url": "https://raw.githubusercontent.com/woocommerce/woocommerce/trunk/plugins/woocommerce/includes/class-wc-install.php",
+    "verified": true,
+    "sha256": "063e37660f4e0b61e3403a51225f20ef012d5c8377146186f2b479849c319b5f",
+    "bytes": 119955
+  },
+  "mybb": {
+    "url": "https://raw.githubusercontent.com/mybb/mybb/mybb_1838/install/resources/mysql_db_tables.php",
+    "verified": true,
+    "sha256": "ed376ffea3ca5c98c30ef73920163a98f6d99bc484a2dcebe99965052d1f06f0",
+    "bytes": 44183
+  },
+  "flarum": {
+    "url": "https://raw.githubusercontent.com/flarum/framework/v1.8.9/framework/core/migrations/2015_02_24_000000_create_posts_table.php",
+    "verified": true,
+    "sha256": "136df1457fe959d6de280ab37212d078b3a247e0e9b7a5793f53edb85aa466a3",
+    "bytes": 1494
+  },
+  "ghost": {
+    "url": "https://raw.githubusercontent.com/TryGhost/Ghost/v5.100.0/ghost/core/core/server/data/schema/schema.js",
+    "verified": true,
+    "sha256": "36d042a3858e1c3b8b4291b2d1876709e21fec61b570ff5780c9a8cd2c4a36a8",
+    "bytes": 64470
+  },
+  "roundcube": {
+    "url": "https://raw.githubusercontent.com/roundcube/roundcubemail/1.6.9/SQL/mysql.initial.sql",
+    "verified": true,
+    "sha256": "f88d48cea3819ee50642d53fa6ef7894f0af03395881c5d902cbab8d0bf5486f",
+    "bytes": 9770
+  },
+  "concrete": {
+    "url": "https://raw.githubusercontent.com/concretecms/concretecms/9.3.8/concrete/config/db.xml",
+    "verified": true,
+    "sha256": "5edfe7f894cb1aec7995a2d636f10b2517a134c22527c04197395236fc453958",
+    "bytes": 102629
+  },
+  "processwire": {
+    "url": "https://raw.githubusercontent.com/processwire/processwire/master/wire/core/install.sql",
+    "verified": true,
+    "sha256": "3c2d300f9797692f5c240c2eea0ab21ff2583a7d6faf7f6468731c012d0c58dd",
+    "bytes": 30584
+  },
+  "modx": {
+    "url": "https://raw.githubusercontent.com/modxcms/revolution/3.x/core/model/schema/modx.mysql.schema.xml",
+    "verified": true,
+    "sha256": "f920df735e497cb23c38bd5ec2e01c497004ecd30ea19ec49c0b4e26098798d1",
+    "bytes": 109035
+  },
+  "phpmyadmin": {
+    "url": "https://raw.githubusercontent.com/phpmyadmin/phpmyadmin/RELEASE_5_2_1/sql/create_tables.sql",
+    "verified": true,
+    "sha256": "8adbe90f95990036772b387c0bb63a37b1ba8540dd877cc6fb248d41b97ab70b",
+    "bytes": 10949
+  },
+  "joomla": {
+    "url": "https://raw.githubusercontent.com/joomla/joomla-cms/5.2.0/installation/sql/mysql/base.sql",
+    "verified": true,
+    "sha256": "52ad1259fe84de81193b6428d7c5d440d048acc801b8d2ca72f28fc051e7c2cf",
+    "bytes": 98703
+  },
+  "smf": {
+    "url": "https://raw.githubusercontent.com/SimpleMachines/SMF/release-2.1/other/install_2-1_mysql.sql",
+    "verified": true,
+    "sha256": "889c18daa8fede8bd64fff83cdbdeedd1b239138a018cafedd7f7a73aa6c6589",
+    "bytes": 71172
+  },
+  "matomo": {
+    "url": "https://raw.githubusercontent.com/matomo-org/matomo/5.x-dev/core/Db/Schema/Mysql.php",
+    "verified": true,
+    "sha256": "6c3d1c58ad8b5dfab5ec510f77dd87b58d1d9dbbf921a69b52ef3c92d74b3ef5",
+    "bytes": 39695
+  },
+  "magento-sales": {
+    "url": "https://raw.githubusercontent.com/magento/magento2/2.4-develop/app/code/Magento/Sales/etc/db_schema.xml",
+    "verified": true,
+    "sha256": "603ab5c472ea702e8a2e5ec85e975c4fe4a008410f09d84bc849ecb2c1c20ceb",
+    "bytes": 154000
+  },
+  "drupal-user": {
+    "url": "https://raw.githubusercontent.com/drupal/drupal/10.4.x/core/modules/user/src/Entity/User.php",
+    "verified": true,
+    "sha256": "e2dbba34285bb86b3816523b57ca13029fffd429573f51cf18c9875421b68538",
+    "bytes": 17799
+  },
+  "drupal-config": {
+    "url": "https://raw.githubusercontent.com/drupal/drupal/10.4.x/core/lib/Drupal/Core/Config/DatabaseStorage.php",
+    "verified": true,
+    "sha256": "1b8b2aaab65d7e3b262dbaab96cbfd10f41ada37e363fe0f13661b878d7a2959",
+    "bytes": 10509
+  },
+  "drupal-keyvalue": {
+    "url": "https://raw.githubusercontent.com/drupal/drupal/10.4.x/core/lib/Drupal/Core/KeyValueStore/DatabaseStorage.php",
+    "verified": true,
+    "sha256": "35436a568d69234f76dba250356ddcd4dd3e9852ffc110f5e2613626904ed47b",
+    "bytes": 8766
+  },
+  "flarum-discussions": {
+    "url": "https://raw.githubusercontent.com/flarum/framework/v1.8.9/framework/core/migrations/2015_02_24_000000_create_discussions_table.php",
+    "verified": true,
+    "sha256": "00317ff9d05224c43c0157ae69e42321bb5ae87e8ad77b656aa290251989fb2d",
+    "bytes": 1043
+  },
+  "flarum-users": {
+    "url": "https://raw.githubusercontent.com/flarum/framework/v1.8.9/framework/core/migrations/2015_02_24_000000_create_users_table.php",
+    "verified": true,
+    "sha256": "4c60daa132cac8caa04949b6fbe384714ee8f90aa6305f2d7bb6ace842f5e292",
+    "bytes": 1031
+  },
+  "woocommerce-hpos": {
+    "url": "https://raw.githubusercontent.com/woocommerce/woocommerce/trunk/plugins/woocommerce/src/Internal/DataStores/Orders/OrdersTableDataStore.php",
+    "verified": true,
+    "sha256": "2d273af3fdae5410796b591f7985910dcbe5a3855c0a549fab038fd46112c255",
+    "bytes": 131617
+  },
+  "concrete-block": {
+    "url": "https://raw.githubusercontent.com/concretecms/concretecms/9.3.8/concrete/src/Entity/Block/BlockType/BlockType.php",
+    "verified": true,
+    "sha256": "a7bd7f6b7eef4cd1bbc8872a56eb986a3dbc7ea40929ca94b1920b4728a266e6",
+    "bytes": 20579
+  }
+}

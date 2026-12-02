@@ -59,6 +59,9 @@ try {
     log_msg('[pwned] check failed: ' . $e->getMessage());
 }
 
+require_once $plibDir . '/VtFrameworkStore.php';
+try { VtFrameworkStore::run(); } catch(Throwable $e) { log_msg('[framework] Detection pass unavailable'); }
+
 $settings = new VtSettings();
 $apiKey   = $settings->get('api_key');
 

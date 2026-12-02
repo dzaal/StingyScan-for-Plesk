@@ -12,5 +12,6 @@ class PackagedI18nTest(unittest.TestCase):
     php='<?php require '+repr(str(lib/'VtI18n.php'))+'; echo VtI18n::runtime();'
     runtime=subprocess.check_output(['php'],input=php,text=True)
     test='''const vm=require('vm'),assert=require('assert');const ctx={window:{}};vm.runInNewContext(require('fs').readFileSync(0,'utf8'),ctx);const t=ctx.window.StingyI18n.create('en',{});assert.equal(t.literal('Update'),'Update');assert.equal(t.format('Hi {name}',{name:'A'}),'Hi A');'''
+    if with_asset:test+="for(const lang of ['it','tr'])assert.equal(ctx.window.StingyI18n.create(lang,{}).language,lang);"
     subprocess.run(['node','-e',test],input=runtime,text=True,check=True)
 if __name__=='__main__':unittest.main()

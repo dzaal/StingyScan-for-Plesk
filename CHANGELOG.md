@@ -1,5 +1,58 @@
 # Changes
 
+## Unreleased follow-up — 2026-12-02
+
+- Add Italian and Turkish interface support, including local catalogs, automatic regional-language selection and header language choices. Complete database-review and framework tooltip translations across the supported languages.
+
+- Add a Database scan review guide with an actual saved Amstelglorie spam-reply capture, exposure/status explanations, selection and approval/Trash workflows, scan-limit notes and the Tools → Frameworks hosting application overview.
+
+- Match Dashboard VT/database verdict badge styling. Show VT-Score with its verdict and the same red attention circle for malicious plus suspicious VirusTotal vendors, preserving site-panel access.
+
+- Give every framework-chart label a logo and thin border; keep labels clickable and remove the separate bottom link row.
+- Recognize Craft bootstraps using literal path constants, including Craft5.11.5.1 at HetVaarbedrijf, without executing website code.
+- Prevent framework-chart label connectors crossing or touching the donut by routing them outside the ring in slice order.
+- Retry a busy framework worker without consuming the completed-batch limit.
+- Keep Dashboard shortcuts on one row; show white-on-green HTTP success or red failure directly beside the IP.
+- Load site favicons lazily in Tools → Frameworks, directly from the website.
+- Remove database-only inferred hostnames from Dashboard; include owned disconnected prefixes in Orphan databases independently of DNS, with subscription-site search aliases.
+- Add passive public WordPress (legacy and modern), Joomla and Craft recognition to the existing bounded homepage check, preserving local identities separately.
+- Add a responsive right-column database summary with table count, estimated rows, data/index size and actual scanned rows. Metadata-only lookup; no full-table counts.
+- Recognize active Wotan bootstrap v3/v4, document-root/ancestor expressions, local virtual-page routes and one-link HTML splash pages. All 16 supplied examples pass; two additional matches were approved. Cached identities populate the Wotan group in Tools → Frameworks.
+
+
+## 2.24.134 — 2026-12-02
+
+- Show disconnected WordPress databases from authorized subscriptions under their stored site address, including subscriptions with no matching on-disk configuration. Avoid a duplicate invalid live-scan row.
+- Authorize database access by database ID and account/reseller ownership independently of website hosting; preserve disconnected scan-only safeguards.
+- Make Database scan indicators 30px and logo-only. Hide known framework names in Dashboard while retaining unknown/unavailable labels and tooltips.
+
+
+## 2.24.133 — 2026-12-02
+
+- Add Tools → Frameworks: compact, searchable website lists grouped by cached framework, with counts, versions and account-scoped deep links.
+- Statistics framework names now link directly to the corresponding Frameworks tool group; the distribution chart sits below the other graphs and above History.
+- Keep the framework inventory independent of Dashboard startup and skip rendering when the tool is closed. Opening or refreshing the list reads cached results without running scans.
+
+
+## 2.24.131 — 2026-12-02
+
+- Fix quoted Plesk DirectoryIndex values and follow literal local redirects to the active application; add Wotan layout and legacy Joomla/WHMCS variants.
+- Add Plesk redirect and Shopify identities, with explicit account-owner public-application confirmations kept distinct from local filesystem evidence.
+- Remove the Dashboard Framework selector and inline hosting explanation; the explanation remains in a tooltip.
+- Avoid rendering hidden database/account/vendor tools; patch only changed administrator-risk rows, yielding between batches and filtering once. Keep secondary startup work in the progress indicator.
+- Show a red unresolved-domain error and cache identities before the first Dashboard row render.
+
+## 2.24.130 — 2026-12-02
+
+- Recognize website applications through bounded, static entry-point and local bootstrap analysis; no tenant code execution, network requests or VirusTotal credits.
+- Recognize database applications independently from read-only table/column metadata, including arbitrary prefixes and multiple installations.
+- Add cached framework indicators with local SVGs, evidence tooltips, counted filters and manual refresh. Dashboard indicators sit immediately left of the score.
+- Add an account-scoped framework distribution chart with connector labels and logos on major slices.
+- Show public DNS/local hosting differences and HTTP status; verify Cloudflare origins with temporary static challenges and automatic cleanup.
+- Include modern JavaScript frameworks and Node.js, Express, NestJS and Fastify; unrecognized PHP uses the PHP logo.
+- Reuse daily/five-minute scan workers and preserve existing scan caches through additive versioned detection storage.
+
+
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 

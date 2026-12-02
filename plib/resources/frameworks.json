@@ -1,0 +1,2411 @@
+{
+  "version": 1,
+  "applications": {
+    "wordpress": {
+      "id": "wordpress",
+      "name": "WordPress",
+      "category": "CMS",
+      "logo": "images/frameworks/wordpress.svg",
+      "required_files": [
+        "wp-settings.php",
+        "wp-includes/version.php"
+      ],
+      "optional_files": [],
+      "directories": [
+        "wp-admin"
+      ],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "wp-blog-header\\.php"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": [
+        "wp-includes/version.php",
+        "\\$wp_version\\s*=\\s*['\\\"]([0-9.]+)"
+      ],
+      "schema": [
+        {
+          "tables": {
+            "posts": [
+              "ID",
+              "post_content",
+              "post_type"
+            ],
+            "postmeta": [
+              "meta_id",
+              "post_id",
+              "meta_key"
+            ],
+            "options": [
+              "option_id",
+              "option_name",
+              "option_value"
+            ],
+            "users": [
+              "ID",
+              "user_login"
+            ],
+            "usermeta": [
+              "user_id",
+              "meta_key"
+            ],
+            "terms": [
+              "term_id",
+              "slug"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "woocommerce": {
+      "id": "woocommerce",
+      "name": "WooCommerce",
+      "category": "E-commerce",
+      "logo": "images/frameworks/woocommerce.svg",
+      "required_files": [
+        "wp-content/plugins/woocommerce/woocommerce.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "wp-content/plugins/woocommerce/woocommerce.php",
+          "pattern": "Plugin Name:\\s*WooCommerce"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 40,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "woocommerce_order_items": [
+              "order_item_id",
+              "order_item_type",
+              "order_id"
+            ],
+            "woocommerce_order_itemmeta": [
+              "order_item_id",
+              "meta_key"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        },
+        {
+          "tables": {
+            "wc_orders": [
+              "id",
+              "status",
+              "type"
+            ],
+            "wc_product_meta_lookup": [
+              "product_id",
+              "sku"
+            ],
+            "wc_order_addresses": [
+              "order_id",
+              "address_type"
+            ]
+          },
+          "versions": "WooCommerce HPOS"
+        }
+      ]
+    },
+    "joomla": {
+      "id": "joomla",
+      "name": "Joomla",
+      "category": "CMS",
+      "logo": "images/frameworks/joomla.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [
+        "libraries",
+        "administrator"
+      ],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "(?:Joomla|_JEXEC)"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 95,
+      "confidence": 95,
+      "version": [
+        "administrator/manifests/files/joomla.xml",
+        "<version>([0-9.]+)</version>"
+      ],
+      "schema": [
+        {
+          "tables": {
+            "content": [
+              "id",
+              "introtext",
+              "fulltext"
+            ],
+            "extensions": [
+              "extension_id",
+              "element"
+            ],
+            "assets": [
+              "id",
+              "rules"
+            ],
+            "menu": [
+              "id",
+              "menutype"
+            ],
+            "users": [
+              "id",
+              "username"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ],
+      "file_sets": [
+        [
+          "administrator/manifests/files/joomla.xml"
+        ],
+        [
+          "libraries/joomla/version.php",
+          "includes/defines.php"
+        ],
+        [
+          "libraries/cms/version/version.php",
+          "includes/defines.php"
+        ]
+      ],
+      "versions": [
+        [
+          "libraries/joomla/version.php",
+          "\\$RELEASE\\s*=\\s*['\\\"]([0-9.]+)"
+        ],
+        [
+          "libraries/cms/version/version.php",
+          "\\$RELEASE\\s*=\\s*['\\\"]([0-9.]+)"
+        ]
+      ]
+    },
+    "drupal": {
+      "id": "drupal",
+      "name": "Drupal",
+      "category": "CMS",
+      "logo": "images/frameworks/drupal.svg",
+      "required_files": [
+        "core/lib/Drupal.php",
+        "sites/default/settings.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "Drupal|autoload\\.php"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 95,
+      "confidence": 95,
+      "version": [
+        "core/lib/Drupal.php",
+        "const VERSION\\s*=\\s*['\\\"]([0-9.]+)"
+      ],
+      "schema": [
+        {
+          "tables": {
+            "config": [
+              "collection",
+              "name",
+              "data"
+            ],
+            "key_value": [
+              "collection",
+              "name",
+              "value"
+            ],
+            "node_field_data": [
+              "nid",
+              "type",
+              "langcode"
+            ],
+            "users_field_data": [
+              "uid",
+              "name"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "craft": {
+      "id": "craft",
+      "name": "Craft CMS",
+      "category": "CMS",
+      "logo": "images/frameworks/craft.svg",
+      "required_files": [
+        "craft",
+        "config/general.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [
+        "craftcms/cms"
+      ],
+      "packages": [],
+      "priority": 110,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "elements": [
+              "id",
+              "type",
+              "uid"
+            ],
+            "entries": [
+              "id",
+              "sectionId"
+            ],
+            "sections": [
+              "id",
+              "handle"
+            ],
+            "fields": [
+              "id",
+              "handle"
+            ],
+            "projectconfig": [
+              "path",
+              "value"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "typo3": {
+      "id": "typo3",
+      "name": "TYPO3",
+      "category": "CMS",
+      "logo": "images/frameworks/typo3.svg",
+      "required_files": [
+        "typo3/sysext/core/Classes/Core/Bootstrap.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "TYPO3|autoload"
+        }
+      ],
+      "composer": [
+        "typo3/cms-core"
+      ],
+      "packages": [],
+      "priority": 95,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "modx": {
+      "id": "modx",
+      "name": "MODX",
+      "category": "CMS",
+      "logo": "images/frameworks/modx.svg",
+      "required_files": [
+        "config.core.php",
+        "core/model/modx/modx.class.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "MODX_CORE_PATH|modX"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 95,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "site_content": [
+              "id",
+              "pagetitle",
+              "content"
+            ],
+            "site_templates": [
+              "id",
+              "templatename"
+            ],
+            "site_snippets": [
+              "id",
+              "snippet"
+            ],
+            "system_settings": [
+              "key",
+              "value"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "contao": {
+      "id": "contao",
+      "name": "Contao",
+      "category": "CMS",
+      "logo": "images/frameworks/contao.svg",
+      "required_files": [
+        "contao-manager.phar.php"
+      ],
+      "optional_files": [],
+      "directories": [
+        "system"
+      ],
+      "patterns": [],
+      "composer": [
+        "contao/core-bundle"
+      ],
+      "packages": [],
+      "priority": 95,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "concrete": {
+      "id": "concrete",
+      "name": "Concrete CMS",
+      "category": "CMS",
+      "logo": "images/frameworks/concrete.svg",
+      "required_files": [
+        "concrete/dispatcher.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "concrete/dispatcher\\.php"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 95,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "Pages": [
+              "cID",
+              "cParentID"
+            ],
+            "Blocks": [
+              "bID",
+              "btID"
+            ],
+            "BlockTypes": [
+              "btID",
+              "btHandle"
+            ],
+            "CollectionVersions": [
+              "cID",
+              "cvID",
+              "cvName"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "silverstripe": {
+      "id": "silverstripe",
+      "name": "Silverstripe",
+      "category": "CMS",
+      "logo": "images/frameworks/silverstripe.svg",
+      "required_files": [
+        "vendor/silverstripe/framework/src/Core/Core.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "SilverStripe|autoload"
+        }
+      ],
+      "composer": [
+        "silverstripe/framework"
+      ],
+      "packages": [],
+      "priority": 95,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "october": {
+      "id": "october",
+      "name": "October CMS",
+      "category": "CMS",
+      "logo": "images/frameworks/october.svg",
+      "required_files": [
+        "artisan",
+        "modules/system/Module.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [
+        "october/rain"
+      ],
+      "packages": [],
+      "priority": 110,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "winter": {
+      "id": "winter",
+      "name": "Winter CMS",
+      "category": "CMS",
+      "logo": "images/frameworks/winter.svg",
+      "required_files": [
+        "artisan",
+        "modules/system/Module.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [
+        "winter/storm"
+      ],
+      "packages": [],
+      "priority": 111,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "grav": {
+      "id": "grav",
+      "name": "Grav",
+      "category": "CMS",
+      "logo": "images/frameworks/grav.svg",
+      "required_files": [
+        "system/defines.php",
+        "system/src/Grav/Common/Grav.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "Grav"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 95,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "processwire": {
+      "id": "processwire",
+      "name": "ProcessWire",
+      "category": "CMS",
+      "logo": "images/frameworks/processwire.svg",
+      "required_files": [
+        "wire/core/ProcessWire.php",
+        "site/config.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "ProcessWire|wire/core"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 95,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "pages": [
+              "id",
+              "parent_id",
+              "templates_id"
+            ],
+            "templates": [
+              "id",
+              "name",
+              "fieldgroups_id"
+            ],
+            "fields": [
+              "id",
+              "name",
+              "type"
+            ],
+            "fieldgroups": [
+              "id",
+              "name"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "wagtail": {
+      "id": "wagtail",
+      "name": "Wagtail",
+      "category": "CMS",
+      "logo": "images/frameworks/wagtail.svg",
+      "required_files": [
+        "manage.py"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "requirements.txt",
+          "pattern": "(?mi)^wagtail(?:[=<>~\\[]|\\s|$)"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 95,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "ghost": {
+      "id": "ghost",
+      "name": "Ghost",
+      "category": "CMS",
+      "logo": "images/frameworks/ghost.svg",
+      "required_files": [
+        "core/boot.js"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [
+        "ghost"
+      ],
+      "priority": 95,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "posts": [
+              "id",
+              "uuid",
+              "mobiledoc",
+              "slug"
+            ],
+            "users": [
+              "id",
+              "name",
+              "slug"
+            ],
+            "settings": [
+              "id",
+              "key",
+              "value"
+            ],
+            "tags": [
+              "id",
+              "slug"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        },
+        {
+          "tables": {
+            "posts": [
+              "id",
+              "uuid",
+              "lexical",
+              "slug"
+            ],
+            "users": [
+              "id",
+              "name",
+              "slug"
+            ],
+            "settings": [
+              "id",
+              "key",
+              "value"
+            ],
+            "tags": [
+              "id",
+              "slug"
+            ]
+          },
+          "versions": "Ghost lexical model"
+        }
+      ]
+    },
+    "laravel": {
+      "id": "laravel",
+      "name": "Laravel",
+      "category": "PHP framework",
+      "logo": "images/frameworks/laravel.svg",
+      "required_files": [
+        "artisan",
+        "bootstrap/app.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [
+        "laravel/framework"
+      ],
+      "packages": [],
+      "priority": 60,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "symfony": {
+      "id": "symfony",
+      "name": "Symfony",
+      "category": "PHP framework",
+      "logo": "images/frameworks/symfony.svg",
+      "required_files": [
+        "bin/console",
+        "config/bundles.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [
+        "symfony/framework-bundle"
+      ],
+      "packages": [],
+      "priority": 60,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "codeigniter": {
+      "id": "codeigniter",
+      "name": "CodeIgniter",
+      "category": "PHP framework",
+      "logo": "images/frameworks/codeigniter.svg",
+      "required_files": [
+        "app/Config/Paths.php",
+        "spark"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [
+        "codeigniter4/framework"
+      ],
+      "packages": [],
+      "priority": 60,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "cakephp": {
+      "id": "cakephp",
+      "name": "CakePHP",
+      "category": "PHP framework",
+      "logo": "images/frameworks/cakephp.svg",
+      "required_files": [
+        "config/bootstrap.php",
+        "bin/cake"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [
+        "cakephp/cakephp"
+      ],
+      "packages": [],
+      "priority": 60,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "yii": {
+      "id": "yii",
+      "name": "Yii",
+      "category": "PHP framework",
+      "logo": "images/frameworks/yii.svg",
+      "required_files": [
+        "yii",
+        "config/web.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [
+        "yiisoft/yii2"
+      ],
+      "packages": [],
+      "priority": 60,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "laminas": {
+      "id": "laminas",
+      "name": "Laminas",
+      "category": "PHP framework",
+      "logo": "images/frameworks/laminas.svg",
+      "required_files": [
+        "config/application.config.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "Laminas\\\\Mvc|Application::init"
+        }
+      ],
+      "composer": [
+        "laminas/laminas-mvc"
+      ],
+      "packages": [],
+      "priority": 60,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "slim": {
+      "id": "slim",
+      "name": "Slim",
+      "category": "PHP framework",
+      "logo": "images/frameworks/slim.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "Slim\\\\Factory\\\\AppFactory|Slim\\\\App"
+        }
+      ],
+      "composer": [
+        "slim/slim"
+      ],
+      "packages": [],
+      "priority": 60,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "magento": {
+      "id": "magento",
+      "name": "Magento",
+      "category": "E-commerce",
+      "logo": "images/frameworks/magento.svg",
+      "required_files": [
+        "app/etc/env.php",
+        "bin/magento"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 110,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "catalog_product_entity": [
+              "entity_id",
+              "sku"
+            ],
+            "sales_order": [
+              "entity_id",
+              "increment_id"
+            ],
+            "store": [
+              "store_id",
+              "code"
+            ],
+            "eav_attribute": [
+              "attribute_id",
+              "attribute_code"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "prestashop": {
+      "id": "prestashop",
+      "name": "PrestaShop",
+      "category": "E-commerce",
+      "logo": "images/frameworks/prestashop.svg",
+      "required_files": [
+        "config/defines.inc.php",
+        "classes/PrestaShopAutoload.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "PS_|config/config.inc.php"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 105,
+      "confidence": 95,
+      "version": [
+        "config/defines.inc.php",
+        "_PS_VERSION_['\\\"]\\s*,\\s*['\\\"]([0-9.]+)"
+      ],
+      "schema": [
+        {
+          "tables": {
+            "product": [
+              "id_product",
+              "reference"
+            ],
+            "product_lang": [
+              "id_product",
+              "id_lang",
+              "name"
+            ],
+            "orders": [
+              "id_order",
+              "id_customer"
+            ],
+            "customer": [
+              "id_customer",
+              "email"
+            ],
+            "configuration": [
+              "id_configuration",
+              "name",
+              "value"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "opencart": {
+      "id": "opencart",
+      "name": "OpenCart",
+      "category": "E-commerce",
+      "logo": "images/frameworks/opencart.svg",
+      "required_files": [
+        "system/startup.php",
+        "catalog/controller/startup/startup.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "VERSION|start\\("
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 105,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "product": [
+              "product_id",
+              "model"
+            ],
+            "product_description": [
+              "product_id",
+              "language_id",
+              "name"
+            ],
+            "order": [
+              "order_id",
+              "customer_id"
+            ],
+            "setting": [
+              "setting_id",
+              "key",
+              "value"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "shopware": {
+      "id": "shopware",
+      "name": "Shopware",
+      "category": "E-commerce",
+      "logo": "images/frameworks/shopware.svg",
+      "required_files": [
+        "bin/console"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [
+        "shopware/core"
+      ],
+      "packages": [],
+      "priority": 110,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "oscommerce": {
+      "id": "oscommerce",
+      "name": "osCommerce",
+      "category": "E-commerce",
+      "logo": "images/frameworks/oscommerce.svg",
+      "required_files": [
+        "includes/application_top.php",
+        "includes/configure.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "includes/application_top.php",
+          "pattern": "osCommerce|PROJECT_VERSION"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "zencart": {
+      "id": "zencart",
+      "name": "Zen Cart",
+      "category": "E-commerce",
+      "logo": "images/frameworks/zencart.svg",
+      "required_files": [
+        "includes/application_top.php",
+        "includes/version.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "includes/version.php",
+          "pattern": "Zen Cart|PROJECT_VERSION_NAME"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 105,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "phpbb": {
+      "id": "phpbb",
+      "name": "phpBB",
+      "category": "Community",
+      "logo": "images/frameworks/phpbb.svg",
+      "required_files": [
+        "includes/constants.php",
+        "config.php"
+      ],
+      "optional_files": [],
+      "directories": [
+        "phpbb"
+      ],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "phpbb|IN_PHPBB"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "topics": [
+              "topic_id",
+              "forum_id",
+              "topic_title"
+            ],
+            "posts": [
+              "post_id",
+              "topic_id",
+              "post_text"
+            ],
+            "forums": [
+              "forum_id",
+              "forum_name"
+            ],
+            "users": [
+              "user_id",
+              "username"
+            ],
+            "config": [
+              "config_name",
+              "config_value"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "vbulletin": {
+      "id": "vbulletin",
+      "name": "vBulletin",
+      "category": "Community",
+      "logo": "images/frameworks/vbulletin.svg",
+      "required_files": [
+        "includes/class_core.php",
+        "includes/config.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "vBulletin|vB_"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "xenforo": {
+      "id": "xenforo",
+      "name": "XenForo",
+      "category": "Community",
+      "logo": "images/frameworks/xenforo.svg",
+      "required_files": [
+        "src/XF.php",
+        "src/config.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "XF::|XF.php"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "mybb": {
+      "id": "mybb",
+      "name": "MyBB",
+      "category": "Community",
+      "logo": "images/frameworks/mybb.svg",
+      "required_files": [
+        "inc/class_core.php",
+        "inc/config.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "IN_MYBB|MyBB"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "threads": [
+              "tid",
+              "fid",
+              "subject"
+            ],
+            "posts": [
+              "pid",
+              "tid",
+              "message"
+            ],
+            "forums": [
+              "fid",
+              "name"
+            ],
+            "users": [
+              "uid",
+              "username"
+            ],
+            "settings": [
+              "sid",
+              "name",
+              "value"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "smf": {
+      "id": "smf",
+      "name": "Simple Machines Forum",
+      "category": "Community",
+      "logo": "images/frameworks/smf.svg",
+      "required_files": [
+        "Sources/Subs.php",
+        "Settings.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "SMF|Simple Machines"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "topics": [
+              "id_topic",
+              "id_board"
+            ],
+            "messages": [
+              "id_msg",
+              "id_topic",
+              "body"
+            ],
+            "boards": [
+              "id_board",
+              "name"
+            ],
+            "members": [
+              "id_member",
+              "member_name"
+            ],
+            "settings": [
+              "variable",
+              "value"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "flarum": {
+      "id": "flarum",
+      "name": "Flarum",
+      "category": "Community",
+      "logo": "images/frameworks/flarum.svg",
+      "required_files": [
+        "flarum",
+        "config.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [
+        "flarum/core"
+      ],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "discussions": [
+              "id",
+              "title"
+            ],
+            "posts": [
+              "id",
+              "discussion_id",
+              "content"
+            ],
+            "users": [
+              "id",
+              "username"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "invision": {
+      "id": "invision",
+      "name": "Invision Community",
+      "category": "Community",
+      "logo": "images/frameworks/invision.svg",
+      "required_files": [
+        "init.php",
+        "conf_global.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "init.php",
+          "pattern": "IPS\\\\|Invision"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "woltlab": {
+      "id": "woltlab",
+      "name": "WoltLab Suite",
+      "category": "Community",
+      "logo": "images/frameworks/woltlab.svg",
+      "required_files": [
+        "wcf/lib/system/WCF.class.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "wcf|WCF"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "discourse": {
+      "id": "discourse",
+      "name": "Discourse",
+      "category": "Community",
+      "logo": "images/frameworks/discourse.svg",
+      "required_files": [
+        "config/application.rb"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "Gemfile",
+          "pattern": "discourse|rails"
+        },
+        {
+          "file": "config/application.rb",
+          "pattern": "Discourse"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "moodle": {
+      "id": "moodle",
+      "name": "Moodle",
+      "category": "Application",
+      "logo": "images/frameworks/moodle.svg",
+      "required_files": [
+        "version.php",
+        "lib/moodlelib.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "version.php",
+          "pattern": "MOODLE_INTERNAL|\\$release"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": [
+        "version.php",
+        "\\$release\\s*=\\s*['\\\"]([0-9.]+)"
+      ],
+      "schema": [
+        {
+          "tables": {
+            "course": [
+              "id",
+              "shortname",
+              "fullname"
+            ],
+            "course_modules": [
+              "id",
+              "course",
+              "module"
+            ],
+            "context": [
+              "id",
+              "contextlevel",
+              "instanceid"
+            ],
+            "user": [
+              "id",
+              "username"
+            ],
+            "config": [
+              "name",
+              "value"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "mediawiki": {
+      "id": "mediawiki",
+      "name": "MediaWiki",
+      "category": "Application",
+      "logo": "images/frameworks/mediawiki.svg",
+      "required_files": [
+        "includes/WebStart.php",
+        "LocalSettings.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "MediaWiki|MW_ENTRY_POINT"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "dokuwiki": {
+      "id": "dokuwiki",
+      "name": "DokuWiki",
+      "category": "Application",
+      "logo": "images/frameworks/dokuwiki.svg",
+      "required_files": [
+        "doku.php",
+        "inc/init.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "doku.php",
+          "pattern": "DokuWiki|DOKU_INC"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "nextcloud": {
+      "id": "nextcloud",
+      "name": "Nextcloud",
+      "category": "Application",
+      "logo": "images/frameworks/nextcloud.svg",
+      "required_files": [
+        "version.php",
+        "lib/base.php",
+        "occ"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "version.php",
+          "pattern": "OC_VersionString"
+        },
+        {
+          "file": "lib/base.php",
+          "pattern": "Nextcloud"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 110,
+      "confidence": 95,
+      "version": [
+        "version.php",
+        "OC_VersionString\\s*=\\s*['\\\"]([0-9.]+)"
+      ],
+      "schema": [],
+      "schema_family": "cloud-storage"
+    },
+    "owncloud": {
+      "id": "owncloud",
+      "name": "ownCloud",
+      "category": "Application",
+      "logo": "images/frameworks/owncloud.svg",
+      "required_files": [
+        "version.php",
+        "lib/base.php",
+        "occ"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "version.php",
+          "pattern": "OC_VersionString"
+        },
+        {
+          "file": "lib/base.php",
+          "pattern": "ownCloud"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 105,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "roundcube": {
+      "id": "roundcube",
+      "name": "Roundcube",
+      "category": "Application",
+      "logo": "images/frameworks/roundcube.svg",
+      "required_files": [
+        "program/include/iniset.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "Roundcube|rcmail"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "users": [
+              "user_id",
+              "username",
+              "mail_host"
+            ],
+            "identities": [
+              "identity_id",
+              "user_id",
+              "email"
+            ],
+            "contacts": [
+              "contact_id",
+              "user_id",
+              "vcard"
+            ],
+            "session": [
+              "sess_id",
+              "vars"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "matomo": {
+      "id": "matomo",
+      "name": "Matomo",
+      "category": "Application",
+      "logo": "images/frameworks/matomo.svg",
+      "required_files": [
+        "core/Piwik.php",
+        "matomo.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "Piwik|Matomo"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "site": [
+              "idsite",
+              "name",
+              "main_url"
+            ],
+            "log_visit": [
+              "idvisit",
+              "idsite",
+              "idvisitor"
+            ],
+            "log_action": [
+              "idaction",
+              "name",
+              "type"
+            ],
+            "option": [
+              "option_name",
+              "option_value"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "whmcs": {
+      "id": "whmcs",
+      "name": "WHMCS",
+      "category": "Application",
+      "logo": "images/frameworks/whmcs.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [
+        "includes"
+      ],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "(?i)WHMCS|ioncube"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "tblclients": [
+              "id",
+              "firstname",
+              "lastname"
+            ],
+            "tblhosting": [
+              "id",
+              "userid",
+              "domain"
+            ],
+            "tblinvoices": [
+              "id",
+              "userid",
+              "total"
+            ],
+            "tblproducts": [
+              "id",
+              "type",
+              "name"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ],
+      "file_sets": [
+        [
+          "init.php",
+          "configuration.php",
+          "clientarea.php",
+          "cart.php"
+        ],
+        [
+          "dbconnect.php",
+          "configuration.php",
+          "clientarea.php",
+          "cart.php"
+        ]
+      ]
+    },
+    "phpmyadmin": {
+      "id": "phpmyadmin",
+      "name": "phpMyAdmin",
+      "category": "Application",
+      "logo": "images/frameworks/phpmyadmin.svg",
+      "required_files": [
+        "libraries/classes/Config.php"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "PhpMyAdmin"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "bookmark": [
+              "id",
+              "dbase",
+              "query"
+            ],
+            "relation": [
+              "master_db",
+              "master_table",
+              "foreign_db"
+            ],
+            "table_info": [
+              "db_name",
+              "table_name",
+              "display_field"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "adminer": {
+      "id": "adminer",
+      "name": "Adminer",
+      "category": "Application",
+      "logo": "images/frameworks/adminer.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "(?i)Adminer"
+        },
+        {
+          "file": "index.php",
+          "pattern": "function adminer|class Adminer"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "django": {
+      "id": "django",
+      "name": "Django",
+      "category": "Web framework",
+      "logo": "images/frameworks/django.svg",
+      "required_files": [
+        "manage.py"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "manage.py",
+          "pattern": "django.core.management"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 55,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "flask": {
+      "id": "flask",
+      "name": "Flask",
+      "category": "Web framework",
+      "logo": "images/frameworks/flask.svg",
+      "required_files": [
+        "app.py"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "app.py",
+          "pattern": "from flask import Flask|import flask"
+        },
+        {
+          "file": "app.py",
+          "pattern": "Flask\\(__name__\\)"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 55,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "rails": {
+      "id": "rails",
+      "name": "Ruby on Rails",
+      "category": "Web framework",
+      "logo": "images/frameworks/rails.svg",
+      "required_files": [
+        "config/routes.rb",
+        "config/application.rb"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "Gemfile",
+          "pattern": "gem\\s+['\\\"]rails['\\\"]"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 55,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "aspnet": {
+      "id": "aspnet",
+      "name": "ASP.NET",
+      "category": "Web framework",
+      "logo": "images/frameworks/aspnet.svg",
+      "required_files": [
+        "web.config"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "web.config",
+          "pattern": "aspNetCore|System.Web|system.web"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 55,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "nextjs": {
+      "id": "nextjs",
+      "name": "Next.js",
+      "category": "JavaScript framework",
+      "logo": "images/frameworks/nextjs.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [
+        ".next"
+      ],
+      "patterns": [],
+      "composer": [],
+      "packages": [
+        "next"
+      ],
+      "priority": 85,
+      "confidence": 95,
+      "version": null,
+      "schema": [],
+      "entry_alternative": "__NEXT_DATA__|/_next/static/"
+    },
+    "nuxt": {
+      "id": "nuxt",
+      "name": "Nuxt",
+      "category": "JavaScript framework",
+      "logo": "images/frameworks/nuxt.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [
+        ".nuxt"
+      ],
+      "patterns": [],
+      "composer": [],
+      "packages": [
+        "nuxt"
+      ],
+      "priority": 85,
+      "confidence": 95,
+      "version": null,
+      "schema": [],
+      "entry_alternative": "__NUXT__|/_nuxt/"
+    },
+    "sveltekit": {
+      "id": "sveltekit",
+      "name": "SvelteKit",
+      "category": "JavaScript framework",
+      "logo": "images/frameworks/sveltekit.svg",
+      "required_files": [
+        "svelte.config.js"
+      ],
+      "optional_files": [],
+      "directories": [
+        ".svelte-kit"
+      ],
+      "patterns": [],
+      "composer": [],
+      "packages": [
+        "@sveltejs/kit"
+      ],
+      "priority": 85,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "react": {
+      "id": "react",
+      "name": "React",
+      "category": "JavaScript framework",
+      "logo": "images/frameworks/react.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [
+        "react"
+      ],
+      "priority": 75,
+      "confidence": 95,
+      "version": null,
+      "schema": [],
+      "entry_pattern": "data-reactroot|react-dom|createRoot\\(",
+      "asset_pattern": "react|/assets/",
+      "runtime_signatures": {
+        "entry": "<(?:div|main)[^>]+id=[\\'\\\"](?:root|app)[\\'\\\"]",
+        "assets": [
+          "__REACT_DEVTOOLS_GLOBAL_HOOK__|react-dom|react\\.production",
+          "react\\.element|react\\.transitional\\.element|createRoot"
+        ]
+      }
+    },
+    "angular": {
+      "id": "angular",
+      "name": "Angular",
+      "category": "JavaScript framework",
+      "logo": "images/frameworks/angular.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [
+        "@angular/core"
+      ],
+      "priority": 75,
+      "confidence": 95,
+      "version": null,
+      "schema": [],
+      "entry_pattern": "ng-version=|<app-root",
+      "asset_pattern": "main[.-].*\\.js",
+      "runtime_signatures": {
+        "entry": "<app-root",
+        "assets": [
+          "Angular|ng-version|ɵɵdefineComponent",
+          "bootstrapApplication|platformBrowserDynamic|ngDevMode"
+        ]
+      }
+    },
+    "vue": {
+      "id": "vue",
+      "name": "Vue.js",
+      "category": "JavaScript framework",
+      "logo": "images/frameworks/vue.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [
+        "vue"
+      ],
+      "priority": 75,
+      "confidence": 95,
+      "version": null,
+      "schema": [],
+      "entry_pattern": "data-v-app|createApp\\(|__vue",
+      "asset_pattern": "vue|/assets/",
+      "runtime_signatures": {
+        "entry": "<(?:div|main)[^>]+id=[\\'\\\"](?:root|app)[\\'\\\"]",
+        "assets": [
+          "__VUE__|__VUE_OPTIONS_API__|vue\\.runtime",
+          "createApp|__vueParentComponent|__vue_app__"
+        ]
+      }
+    },
+    "svelte": {
+      "id": "svelte",
+      "name": "Svelte",
+      "category": "JavaScript framework",
+      "logo": "images/frameworks/svelte.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [
+        "svelte"
+      ],
+      "priority": 75,
+      "confidence": 95,
+      "version": null,
+      "schema": [],
+      "entry_pattern": "svelte-[a-z0-9]+",
+      "asset_pattern": "/assets/|svelte",
+      "runtime_signatures": {
+        "entry": "<(?:div|main|body)",
+        "assets": [
+          "__svelte|svelte/internal",
+          "dispatch_dev|SvelteComponent|svelte/"
+        ]
+      }
+    },
+    "hugo": {
+      "id": "hugo",
+      "name": "Hugo",
+      "category": "Static generator",
+      "logo": "images/frameworks/hugo.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 75,
+      "confidence": 95,
+      "version": null,
+      "schema": [],
+      "entry_pattern": "<meta[^>]+(?:name=[\\\"\\x27]generator[\\\"\\x27][^>]+content=[\\\"\\x27]Hugo)"
+    },
+    "jekyll": {
+      "id": "jekyll",
+      "name": "Jekyll",
+      "category": "Static generator",
+      "logo": "images/frameworks/jekyll.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 75,
+      "confidence": 95,
+      "version": null,
+      "schema": [],
+      "entry_pattern": "<meta[^>]+content=[\\\"\\x27]Jekyll"
+    },
+    "astro": {
+      "id": "astro",
+      "name": "Astro",
+      "category": "Static generator",
+      "logo": "images/frameworks/astro.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 75,
+      "confidence": 95,
+      "version": null,
+      "schema": [],
+      "entry_pattern": "astro-island|data-astro-cid-|content=[\\\"\\x27]Astro",
+      "asset_pattern": "/_astro/"
+    },
+    "gatsby": {
+      "id": "gatsby",
+      "name": "Gatsby",
+      "category": "Static generator",
+      "logo": "images/frameworks/gatsby.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 75,
+      "confidence": 95,
+      "version": null,
+      "schema": [],
+      "entry_pattern": "___gatsby|content=[\\\"\\x27]Gatsby",
+      "asset_pattern": "/page-data/|/webpack-runtime-"
+    },
+    "html": {
+      "id": "html",
+      "name": "Plain HTML",
+      "category": "Fallback",
+      "logo": "images/frameworks/html.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 0,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "php": {
+      "id": "php",
+      "name": "Custom PHP",
+      "category": "Fallback",
+      "logo": "images/frameworks/php.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 0,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "unknown": {
+      "id": "unknown",
+      "name": "Unknown",
+      "category": "Fallback",
+      "logo": "images/frameworks/unknown.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 0,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "database": {
+      "id": "database",
+      "name": "Generic database",
+      "category": "Fallback",
+      "logo": "images/frameworks/database.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 0,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "multiple": {
+      "id": "multiple",
+      "name": "Multiple applications",
+      "category": "Fallback",
+      "logo": "images/frameworks/multiple.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 0,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "unavailable": {
+      "id": "unavailable",
+      "name": "Unavailable detection",
+      "category": "Fallback",
+      "logo": "images/frameworks/unavailable.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 0,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "cloud-storage": {
+      "id": "cloud-storage",
+      "name": "Nextcloud / ownCloud",
+      "category": "Application",
+      "logo": "images/frameworks/cloud-storage.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 90,
+      "confidence": 95,
+      "version": null,
+      "schema": [
+        {
+          "tables": {
+            "filecache": [
+              "fileid",
+              "storage",
+              "path_hash"
+            ],
+            "storages": [
+              "numeric_id",
+              "id"
+            ],
+            "appconfig": [
+              "appid",
+              "configkey",
+              "configvalue"
+            ],
+            "preferences": [
+              "userid",
+              "appid",
+              "configkey"
+            ]
+          },
+          "versions": "See docs/framework-detection.md; conservative intersection, no version inferred"
+        }
+      ]
+    },
+    "wotan": {
+      "id": "wotan",
+      "name": "Wotan",
+      "category": "CMS",
+      "logo": "images/frameworks/wotan.svg",
+      "required_files": [
+        "wotan/phpmod/basicfunc.php",
+        "wotan/phpmod/vardump.php"
+      ],
+      "optional_files": [],
+      "directories": [
+        "wotan/phpmod"
+      ],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 95,
+      "confidence": 95,
+      "version": null,
+      "schema": [],
+      "graph_pattern": "wotan/wotan(?:[34])?\\.php",
+      "file_sets": [
+        [
+          "wotan/wotan3.php"
+        ],
+        [
+          "wotan/wotan4.php"
+        ],
+        [
+          "wotan/wotan.php"
+        ]
+      ]
+    },
+    "nodejs": {
+      "id": "nodejs",
+      "name": "Node.js",
+      "category": "Node.js application",
+      "logo": "images/frameworks/nodejs.svg",
+      "required_files": [
+        "package.json"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "@startup",
+          "pattern": "(?:createServer|\\.listen\\s*\\()"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 35,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "express": {
+      "id": "express",
+      "name": "Express",
+      "category": "Node.js application",
+      "logo": "images/frameworks/express.svg",
+      "required_files": [
+        "package.json"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "@startup",
+          "pattern": "require\\s*\\([\\'\\\"]express[\\'\\\"]\\)|from\\s*[\\'\\\"]express[\\'\\\"]"
+        },
+        {
+          "file": "@startup",
+          "pattern": "\\.listen\\s*\\("
+        }
+      ],
+      "composer": [],
+      "packages": [
+        "express"
+      ],
+      "priority": 65,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "nestjs": {
+      "id": "nestjs",
+      "name": "NestJS",
+      "category": "Node.js application",
+      "logo": "images/frameworks/nestjs.svg",
+      "required_files": [
+        "package.json"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "@startup",
+          "pattern": "NestFactory"
+        },
+        {
+          "file": "@startup",
+          "pattern": "\\.create\\s*\\("
+        }
+      ],
+      "composer": [],
+      "packages": [
+        "@nestjs/core"
+      ],
+      "priority": 70,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "fastify": {
+      "id": "fastify",
+      "name": "Fastify",
+      "category": "Node.js application",
+      "logo": "images/frameworks/fastify.svg",
+      "required_files": [
+        "package.json"
+      ],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "@startup",
+          "pattern": "require\\s*\\([\\'\\\"]fastify[\\'\\\"]\\)|from\\s*[\\'\\\"]fastify[\\'\\\"]"
+        },
+        {
+          "file": "@startup",
+          "pattern": "\\.listen\\s*\\("
+        }
+      ],
+      "composer": [],
+      "packages": [
+        "fastify"
+      ],
+      "priority": 65,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "shopify": {
+      "id": "shopify",
+      "name": "Shopify",
+      "category": "E-commerce",
+      "logo": "images/frameworks/shopify.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [],
+      "composer": [],
+      "packages": [],
+      "priority": 100,
+      "confidence": 95,
+      "version": null,
+      "schema": []
+    },
+    "plesk": {
+      "id": "plesk",
+      "name": "Plesk",
+      "category": "Hosting panel redirect",
+      "logo": "images/frameworks/plesk.svg",
+      "required_files": [],
+      "optional_files": [],
+      "directories": [],
+      "patterns": [
+        {
+          "file": "index.php",
+          "pattern": "(?i)plesk|:8443"
+        }
+      ],
+      "composer": [],
+      "packages": [],
+      "priority": 110,
+      "confidence": 90,
+      "version": null,
+      "schema": [],
+      "entry_pattern": "(?i)header\\s*\\(\\s*[\\'\\\"]location:|http-equiv\\s*=\\s*[\\'\\\"]refresh|(?:window\\.)?location(?:\\.href)?\\s*="
+    }
+  }
+}

@@ -15,6 +15,19 @@ When a site is hacked, the damage does not stop when the malware is gone. Browse
 
 Made by **Dirk Zaal** of **[Digizaal](https://www.digizaal.nl)**, a web development and hosting company in Amsterdam. Product and support page: **[digizaal.nl/stingy-scanner](https://www.digizaal.nl/stingy-scanner/)**. *Stingy* because it is sparing with every API call. Stingy Scanner was called **VT Site Scanner** until version 1.35; see [Coming from VT Site Scanner](#coming-from-vt-site-scanner-1x).
 
+## What’s new in 2.24.138
+
+This release brings the Juno-tested improvements to the normal GitHub updater, including installations still on **2.24.75**.
+
+- **Database scan:** review suspicious WordPress content, spam comments and forum replies; inspect exposure, record details and timestamps; search findings and select records for approval or guarded Trash. Owned orphan databases remain clearly disconnected and read-only. See the [Amstelglorie spam-review guide](docs/database-scan-guide.md).
+- **Frameworks:** cached website and database application recognition with local SVG logos, a compact **Tools → Frameworks** inventory and a Statistics chart with linked labels and hover highlighting.
+- **CMS activity:** Wotan, Joomla, Drupal and Craft native logs or revision history where available, including Wotan/Joomla attempted usernames and separate historical failure lists.
+- **Hosting and routing:** clear DNS/HTTP observations, hosted-elsewhere explanations and labels for aliases, redirects and frame forwarding. Shared document roots keep their actual framework classification.
+- **Setup and languages:** startup instructions for the separate VirusTotal and abuse.ch keys; English, Dutch, German, French, Spanish, Italian and Turkish.
+
+Existing settings, keys and saved results are retained on update. For the complete changes, see [What’s New / changelog](CHANGELOG.md#224138--2026-12-02). [Install or update](#installation) using the release ZIPs, not GitHub’s source-code archive.
+
+
 > **Scans, lookups and breach checks read and report.** Content changes require an explicit action: file cleanup/quarantine, WordPress account actions, or the Database scan TRASH/DELETE controls. Some actions require confirmation; Database scan Trash runs immediately and saves a private backup first. Approval records a finding-specific exception without changing WordPress content. See the relevant sections for protections and recovery.
 
 > [!TIP]
@@ -107,6 +120,10 @@ Stingy Scanner was built to fix that:
 - **External sites:** watch the reputation of sites hosted elsewhere, in the same list (see [External sites](#external-sites)).
 - **Tools → Scan log** with a colour-coded scan log, and **log rotation** so the logs stay small (see [Settings](#settings)).
 - **About tab** about the maker, with a *Buy me a coffee* button.
+
+### Domain aliases and redirects
+
+Dashboard URL rows distinguish **Alias for …**, **301/302 redirect to …**, and **Frame redirect to …** when the relationship is configured in Plesk. The tooltip identifies configured Plesk routing versus a redirect observed from public HTTP. A shared document root alone is not treated as an alias and does not change framework detection. For an observed redirect to another domain, the destination is displayed without fetching that other website. Ordinary apex/`www` canonical redirects still use the final same-site HTTP response. Existing site discovery and account ownership remain unchanged; this does not add every forwarding-only domain to the website inventory.
 
 ## File scanners (ClamAV, maldet, Imunify)
 
@@ -227,6 +244,21 @@ Open any site's details (click anywhere on the row) and scroll to **WordPress ad
 - **Delete** (off by default, switch it on in *Settings → WordPress admin accounts → Show a Delete button for admin accounts*): removes the user via WP-CLI, run as the site's own user; posts and pages go to another administrator (hover the button to see who). Click it twice to confirm. Deleting cannot be undone; *Reset pwd* or *🛠 Fix* locks an account out without losing anything. Requires WP-CLI.
 - **🛠 Fix** (for a pwned address): opens the same Fix panel as in Pwned Admins, to warn the administrator by e-mail or reset the password in an emergency.
 - **Reset pwd** (other accounts): generates a strong random password via WP-CLI, shown once; copy it immediately.
+
+### Wotan, Joomla, Drupal and Craft activity
+
+The **Log** button beside a detected CMS administrator also reads native activity records, without executing website code:
+
+| CMS | Activity source | What is shown |
+| --- | --- | --- |
+| Wotan | `systemlog` or `system_log` | Recorded actions, login/logout events, timestamps, IPs and failed attempts targeting the exact username. |
+| Joomla | Prefixed `action_logs` table (when present) | User actions, successful/failed logins and logout events; the account's stored last-visit date remains a fallback. |
+| Drupal | Prefixed `watchdog` table, when Database Logging is available | Events attributed to the administrator UID, including recorded login/logout and content/system actions. |
+| Craft | Native `revisions` joined to `elements` | Revisions attributed to their creator, supporting `sourceId` and `canonicalId` schema variants, plus account login/failed-attempt fields. This is revision history, not a complete audit trail. |
+
+The panel identifies its source table and record IDs. It inspects at most the latest **2,000 source records**, with an explicit sampling notice when more exist. Missing tables, unavailable permissions or disabled logging are shown as **unavailable**, not proof of no activity. Historical records cannot be reconstructed if the CMS did not retain them. Craft's last login-attempt IP is labelled separately from a confirmed login IP.
+
+**Access log security scan** also shows Wotan/Joomla's retained failed-login usernames and IPs from the last 24 hours, separately from HTTP-log estimates. An expandable **Retained failed-login history** section also shows older retained attempts within the bounded sample, separately from current-day counts. Attempted names are targets, not proof those accounts exist or authenticated. Wotan request data is reduced to its username line in the database query; passwords, request bodies and session blobs are never returned to the interface. Joomla's core action-log plugin can omit unknown usernames, so an empty result is not proof of no attacks. It requires the relevant logging configuration; older Joomla versions may lack the action-log table entirely. See [Joomla's action-log implementation](https://github.com/joomla/joomla-cms/blob/5.4-dev/plugins/actionlog/joomla/src/Extension/Joomla.php) and [Drupal's watchdog schema](https://api.drupal.org/api/drupal/core!modules!dblog!dblog.install/function/dblog_schema/10).
 
 ### Settings
 

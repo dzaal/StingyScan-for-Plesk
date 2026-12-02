@@ -236,11 +236,6 @@ class IndexController extends pm_Controller_Action
         $this->respond($this->api->getAnalysisStatus($id));
     }
 
-    private static function dbOrphanHostMap(array $domains): array
-    {
-        return class_exists('VtDbTargets')?VtDbTargets::cachedForDomains($domains,PleskDomains::databasesForCurrentUser()):[];
-    }
-
     public function domainsQuickAction(): void
     {
         // Fast path: just the domain list + budget — no results file, no history write.
@@ -249,7 +244,7 @@ class IndexController extends pm_Controller_Action
         $budgetInfo = $this->cache->budgetInfo();
         $budgetInfo['vt_quota_used'] = VtRateLimiter::todayCountForKey($this->effectiveApiKey);
         $this->respond([
-            'orphan_databases' => self::dbOrphanHostMap($domains),
+            'routing' => PleskDomains::routing($domains),
             'hosting' => VtHosting::forDomains($domains),
             'frameworks' => VtFrameworkStore::websites($domains),
             'domains' => $domains,
@@ -300,7 +295,7 @@ class IndexController extends pm_Controller_Action
     public function frameworkStatusAction(): void
     {
         $domains=PleskDomains::forCurrentUser(false);
-        $this->respond(['orphan_databases'=>self::dbOrphanHostMap($domains),'frameworks'=>VtFrameworkStore::websites($domains),'hosting'=>VtHosting::forDomains($domains),'database_applications'=>VtFrameworkStore::databasesForCurrentUser(),'framework_distribution'=>VtFrameworkStore::distribution($domains)]);
+        $this->respond(['routing'=>PleskDomains::routing($domains),'frameworks'=>VtFrameworkStore::websites($domains),'hosting'=>VtHosting::forDomains($domains),'database_applications'=>VtFrameworkStore::databasesForCurrentUser(),'framework_distribution'=>VtFrameworkStore::distribution($domains)]);
     }
 
     /** Manual refresh is read-only, scoped exactly like hosted-site discovery. */
@@ -339,8 +334,8 @@ class IndexController extends pm_Controller_Action
         $owners   = $this->role() === 'client' ? [] : PleskDomains::owners(array_merge($domains, $related));
         foreach ($external as $d) if ($this->role() !== 'client') $owners[$d] = ['c' => 'External sites', 'cl' => '', 'ct' => 'external', 'r' => '', 'rl' => ''];
         $this->respond([
-            'orphan_databases' => self::dbOrphanHostMap($domains),
             'frameworks' => VtFrameworkStore::websites($domains),
+            'routing' => PleskDomains::routing($domains),
             'hosting' => VtHosting::forDomains($domains),
             'database_applications' => VtFrameworkStore::databasesForCurrentUser(),
             'domains' => $domains,
@@ -1740,6 +1735,14 @@ class IndexController extends pm_Controller_Action
                 $whmcsDb = $pdo ? VtWhmcsLogins::dbFor($domain, VtPwned::cmsConfigs(), $pdo) : '';
                 if ($whmcsDb !== '') $j['whmcs_logins'] = VtWhmcsLogins::inspect($pdo, $whmcsDb);
             } catch (\Throwable $e) {}
+            // Stored CMS failures identify attempted usernames; HTTP redirects alone do not.
+            try {
+                $pdo=PleskDomains::pdo();$config=$pdo?VtCmsAudit::configFor($domain,VtPwned::cmsConfigs()??[],$pdo):null;
+                if($config&&in_array($config['type'],['wotan','joomla'],true)){
+                    $audit=VtCmsAudit::read($pdo,$config);$j['cms_logins']=VtCmsAudit::failures($audit,ucfirst($config['type']));
+                    $j['cms_logins']['retained']=VtCmsAudit::failures($audit,ucfirst($config['type']),null,null);
+                }
+            }catch(\Throwable $e){}
             $report('complete',100);
             $this->respond($j);
         } catch (\Throwable $e) {

@@ -3,7 +3,7 @@ const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
 const fixture=source.replace(/const FRAMEWORK_APPS = [^\n]+;/,'const FRAMEWORK_APPS = '+JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync('plib/resources/frameworks.json','utf8')).applications).map(([id,a])=>[id,{name:a.name,logo:a.logo,category:a.category}])))+';').replace(/<\?= file_get_contents\(dirname\(__DIR__,3\)\.'\/library\/frameworks.js'\) \?>/,()=>fs.readFileSync('plib/library/frameworks.js','utf8'));
 const html=fixture.replace(/<\?= json_encode\(\(bool\)\$this->isAdmin\) \?>/g,'true').replace(/<\?php[\s\S]*?\?>/g,'').replace(/<\?=[\s\S]*?\?>/g,'""');
 let script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-script=script.slice(0,script.indexOf('// Restore the user\'s monitor visibility'))+'window.test={vtScoreBadge,dashboardOrphanSet,vtRenderScanners,rowHTML,fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML,vtSettingsValid,vtRenderOrphans,orphans,related};})();';
+script=script.slice(0,script.indexOf('// Restore the user\'s monitor visibility'))+'window.test={vtCmsActHTML,vtScoreBadge,dashboardOrphanSet,vtRenderScanners,rowHTML,fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML,vtSettingsValid,vtRenderOrphans,orphans,related};})();';
 
 function node(){return {style:{setProperty(){},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},toggle(){},contains(){return false}},addEventListener(){},setAttribute(){},querySelectorAll(){return []},querySelector(){return null},getBoundingClientRect(){return {height:0,width:100,left:0}},value:'80',innerHTML:'',textContent:'',checked:false};}
 const ids=new Set([...source.matchAll(/id="([\w-]+)"/g)].map(m=>m[1]));
@@ -130,3 +130,12 @@ assert.deepEqual(Array.from(t.dashboardOrphanSet(['voordeeldeco.nl','wadoesters.
 let scoreBadge=t.vtScoreBadge('score.example',{status:'infected',malicious:2,suspicious:3,total:92});assert.match(scoreBadge,/VT-Score:<\/b>/);assert.match(scoreBadge,/Infected/);assert.match(scoreBadge,/vt-review-circle">5<\/span>/);assert(!scoreBadge.includes('vt-sbar'));assert.match(scoreBadge,/vtWhyClick\('score.example'\)/);
 scoreBadge=t.vtScoreBadge('score.example',{status:'clean',malicious:0,suspicious:0,total:92});assert.match(scoreBadge,/Clean/);assert(!scoreBadge.includes('vt-review-circle'));
 scoreBadge=t.vtScoreBadge('score.example',{status:'suspicious',malicious:0,suspicious:2,total:92});assert.match(scoreBadge,/Suspicious/);assert.match(scoreBadge,/vt-review-circle">2<\/span>/);console.log('Compact VT verdict badge shares Database styling, counts malicious plus suspicious vendors, and preserves panel access');
+
+t.wpUserAct['cms.example|cms:reviewer']={cms:'Joomla',activity:{audit_available:true,audit_source:'prefix_action_logs',audit_sampled:true},actions:[{ts:123,text:'Failed login',ip:'203.0.113.1',record_id:77}]};
+h=t.vtCmsActHTML('cms.example','reviewer');assert(h.includes('prefix_action_logs')&&h.includes('2,000')&&h.includes('#77')&&h.includes('Failed login'));
+t.wpUserAct['cms.example|cms:reviewer']={cms:'Drupal',activity:{audit_available:false},actions:[]};h=t.vtCmsActHTML('cms.example','reviewer');assert(h.includes('older versions or disabled logging'));
+t.logSecData['site.example'].cms_logins={cms:'Wotan',available:true,checked:1,source:'systemlog',top_users:[{user:'<script>bad</script>',count:1}],top_ips:[],limited:true};h=t.vtLogSecHTML('site.example');assert(h.includes('Failed logins · Wotan (1)')&&h.includes('systemlog')&&h.includes('&lt;script&gt;bad')&&!h.includes('<script>bad'));
+console.log('CMS audit sources, missing logs, sampled limits and escaped attempted usernames passed');
+
+t.logSecData['site.example'].cms_logins.retained={checked:3,top_users:[{user:'historical',count:3}],top_ips:[]};h=t.vtLogSecHTML('site.example');assert(h.includes('Retained failed-login history (3)')&&h.includes('historical'));
+console.log('Retained CMS failures are labelled separately from daily counts');

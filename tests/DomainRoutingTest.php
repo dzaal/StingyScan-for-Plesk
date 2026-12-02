@@ -1,0 +1,14 @@
+<?php
+require_once __DIR__.'/../plib/library/VtDomainRouting.php';
+function routeAssert($ok,$msg){if(!$ok)throw new RuntimeException($msg);}
+$p=new PDO('sqlite::memory:');$p->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
+$p->exec('CREATE TABLE domains(id INTEGER,name TEXT,htype TEXT);CREATE TABLE domain_aliases(name TEXT,dom_id INTEGER,web TEXT,status INTEGER,seoRedirect TEXT);CREATE TABLE forwarding(dom_id INTEGER,redirect TEXT,http_code INTEGER)');
+$p->exec("INSERT INTO domains VALUES(1,'primary.example.com','vrt_hst'),(2,'redirect.example.com','std_fwd'),(3,'frame.example.com','frm_fwd'),(4,'foreign.example.com','std_fwd');INSERT INTO domain_aliases VALUES('alias.example.com',1,'true',0,'false'),('seo.example.com',1,'true',0,'true'),('mail.example.com',1,'false',0,'true'),('disabled.example.com',1,'true',1,'false');INSERT INTO forwarding VALUES(2,'https://destination.example.com/path?token=SECRET',301),(3,'https://frame-target.example.com/',0),(4,'https://private-owner.example.com/',302)");
+$names=['alias.example.com','seo.example.com','mail.example.com','disabled.example.com','redirect.example.com','frame.example.com','foreign.example.com'];$owned=['primary.example.com','redirect.example.com','frame.example.com'];
+$r=VtDomainRouting::read($p,$names,$owned);
+routeAssert(count($r)===4,'Inactive/mail-only or foreign records leaked');routeAssert($r['alias.example.com']['kind']==='alias'&&$r['alias.example.com']['code']===null,'Ordinary Plesk alias');routeAssert($r['seo.example.com']['code']===301,'SEO alias redirect');routeAssert($r['redirect.example.com']['code']===301&&$r['redirect.example.com']['target']==='https://destination.example.com/path','Redirect URL/code and query stripping');routeAssert($r['frame.example.com']['kind']==='frame','Frame forwarding must not be inferred from HTTP200');
+routeAssert(VtDomainRouting::read($p,['alias.example.com'],[])===[],'Alias parent must be owned');routeAssert(VtDomainRouting::read($p,['primary.example.com'],$owned)===[],'Shared/ordinary hosting is not automatically an alias');routeAssert(!str_contains(json_encode($r),'SECRET'),'Forwarding query token exposure');
+foreach(['javascript:alert(1)','https://user:password@example.com/','https://127.0.0.1/','https://[::1]/','https://localhost/','https://example.com/with space'] as $url)routeAssert(VtDomainRouting::target($url)===null,'Unsafe target accepted: '.$url);
+routeAssert(VtDomainRouting::target('www.example.com')==='https://www.example.com/','Bare configured target');
+$missing=new PDO('sqlite::memory:');$missing->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);routeAssert(VtDomainRouting::read($missing,['example.com'],['example.com'])===[],'Missing Plesk schema must degrade gracefully');
+echo "Plesk alias/SEO/standard/frame routing, owner scope, ordinary/shared hosting, safe targets and absent schema passed\n";

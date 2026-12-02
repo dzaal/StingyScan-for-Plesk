@@ -1,5 +1,5 @@
 // Shared cached website/database indicator. No tenant IO or polling during rendering.
-let websiteFrameworks={},databaseApplications=[];
+let websiteFrameworks={},databaseApplications=[],websiteRouting={};
 function frameworkTooltip(r){
   if(!r)return vtI18n.text('Unavailable detection');
   const lines=[r.framework_name||'Unknown',r.framework_category||''];
@@ -116,6 +116,16 @@ function publicFrameworkIcon(r,size=20){
   const app=FRAMEWORK_APPS[id],title=vtI18n.text('Public website')+': '+frameworkTooltip(r);
   return '<img class="vt-public-framework" src="'+vtEsc((typeof FRAMEWORK_ASSET_BASE==='string'?FRAMEWORK_ASSET_BASE:BASE)+app.logo)+'" alt="'+vtEsc(vtI18n.text('Public website')+': '+app.name)+'" title="'+vtEsc(title)+'" width="'+size+'" height="'+size+'" style="width:'+size+'px;height:'+size+'px;object-fit:contain;flex:0 0 '+size+'px">';
 }
+function domainRoutingHTML(domain){
+  const r=websiteRouting[domain]||websiteHosting[domain]?.redirect;if(!r||!['alias','redirect','frame'].includes(r.kind))return '';
+  let u;try{u=new URL(r.target);}catch{return '';}
+  if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return '';
+  const display=u.host+(u.pathname==='/'?'':u.pathname),link='<a href="'+vtEsc(u.origin+u.pathname)+'" target="_blank" rel="noopener">'+vtEsc(display)+'</a>';
+  const code=[301,302,303,307,308].includes(Number(r.code))?Number(r.code):null;
+  const key=r.kind==='frame'?'Frame redirect to {target}':r.kind==='alias'&&!code?'Alias for {target}':code?'{code} redirect to {target}':'Redirect to {target}';
+  const label=vtEsc(vtI18n.format(key,{code,target:'__VT_ROUTE_TARGET__'})).replace('__VT_ROUTE_TARGET__',link);
+  return '<div class="vt-domain-route" title="'+vtEsc(vtI18n.text(r.source==='plesk'?'Configured in Plesk':'Observed HTTP redirect'))+'">↪ '+label+'</div>';
+}
 function hostingIndicator(domain){
   const r=websiteHosting[domain];if(!r)return '';
   const names={local_verified:'LIVE HERE · Local origin verified',local_proxy:'LIVE HERE · Cloudflare origin verified',local:'DNS points to this server',elsewhere:'NOT LIVE HERE · Hosted elsewhere',mixed:'Mixed DNS · Partly hosted elsewhere',proxy:'Cloudflare proxy · Origin unverified',unresolved:'ERROR · Domain cannot be resolved',unknown:'Local hosting could not be verified'};
@@ -134,7 +144,8 @@ async function frameworkSyncRevision(revision){
     const data=await vtFetch('?action=framework-status');if(data.error)return;
     const changed=new Set();for(const d of Object.keys(data.frameworks||{}))if(JSON.stringify(websiteFrameworks[d])!==JSON.stringify(data.frameworks[d]))changed.add(d);
     for(const d of Object.keys(data.hosting||{}))if(JSON.stringify(websiteHosting[d])!==JSON.stringify(data.hosting[d]))changed.add(d);
-    websiteFrameworks=data.frameworks||{};websiteHosting=data.hosting||{};databaseApplications=data.database_applications||[];
+    for(const d of new Set([...Object.keys(websiteRouting),...Object.keys(data.routing||{})]))if(JSON.stringify(websiteRouting[d])!==JSON.stringify(data.routing?.[d]))changed.add(d);
+    websiteRouting=data.routing||{};websiteFrameworks=data.frameworks||{};websiteHosting=data.hosting||{};databaseApplications=data.database_applications||[];
     let patched=0;for(const domain of changed)if(document.getElementById('vtr-'+rid(domain))){updateRow(domain,results[domain]||null,false);if(++patched%8===0)await new Promise(resolve=>setTimeout(resolve,0));}
     frameworkRenderDatabases();
     if(document.getElementById('vtpanel-dashboard')?.classList.contains('active'))vtApplyFilter();

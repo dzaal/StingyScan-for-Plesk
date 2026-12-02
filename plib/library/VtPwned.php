@@ -2,6 +2,7 @@
 require_once __DIR__ . '/VtDataDir.php';
 require_once __DIR__ . '/VtSettings.php';
 require_once __DIR__ . '/PleskDomains.php';
+require_once __DIR__ . '/VtCmsAudit.php';
 
 /**
  * VtPwned: are the e-mail addresses of the WordPress administrators (and addresses added by hand)
@@ -342,7 +343,12 @@ class VtPwned
     {
         $file = VtDataDir::path('vt_wp_admins.json');
         $c    = json_decode((string)@file_get_contents($file), true);
-        if (!$fresh && is_array($c) && time() - (int)($c['t'] ?? 0) < self::ACCOUNTS_TTL && (int)($c['v'] ?? 1) >= 6) return $c['sites'] ?? [];
+        if (!$fresh && is_array($c) && time() - (int)($c['t'] ?? 0) < self::ACCOUNTS_TTL && (int)($c['v'] ?? 1) >= 6) {
+            $sites=$c['sites']??[];
+            // Craft can use email as the login; repair cached empty identities without a server-wide reread.
+            foreach($sites as &$list)foreach($list as &$account)if(($account['type']??'')==='craft'&&($account['login']??'')==='')$account['login']=$account['email']??'';
+            unset($list,$account);return $sites;
+        }
         $pdo = PleskDomains::pdo();
         if (!$pdo) return is_array($c) ? ($c['sites'] ?? []) : [];
         $hosted = array_flip(PleskDomains::hostedAll());
@@ -492,8 +498,8 @@ class VtPwned
                 $sql[] = 'SELECT id, name, email, UNIX_TIMESTAMP(created_at) FROM ' . $t('admins');
                 break;
             case 'craft':
-                $sql[] = 'SELECT id, username, email, dateCreated FROM ' . $t('users') . ' WHERE admin = 1 AND active = 1 AND suspended = 0';
-                $sql[] = 'SELECT id, username, email, dateCreated FROM ' . $t('users') . ' WHERE admin = 1 AND suspended = 0'; // Craft 3
+                $sql[] = "SELECT id, COALESCE(NULLIF(username,''),email), email, dateCreated FROM " . $t('users') . ' WHERE admin = 1 AND active = 1 AND suspended = 0';
+                $sql[] = "SELECT id, COALESCE(NULLIF(username,''),email), email, dateCreated FROM " . $t('users') . ' WHERE admin = 1 AND suspended = 0'; // Craft 3
                 break;
             case 'magento':
                 $sql[] = 'SELECT user_id, username, email, created FROM ' . $t('admin_user') . ' WHERE is_active = 1';
@@ -584,6 +590,11 @@ class VtPwned
         if (!$pdo || !$id || !preg_match('/^[A-Za-z0-9_\-\$.]{1,64}$/', $db) || !preg_match('/^[A-Za-z0-9_]{0,64}$/', $p)) return $out;
         $t = fn($n) => '`' . $db . '`.`' . $p . $n . '`';
         $one = function (string $sql) use ($pdo) { try { return $pdo->query($sql)->fetchColumn(); } catch (\PDOException $e) { return false; } };
+        if(in_array($type,['wotan','joomla','drupal','craft'],true)){
+            $audit=VtCmsAudit::read($pdo,$a);$known=VtCmsAudit::forAccount($audit,$a)['activity'];
+            $out=array_replace($out,$known);$out['audit_source']=$audit['source']??'';
+            if($type==='wotan')return $out;
+        }
         if ($type === 'wordpress') {
             // Login sessions WordPress keeps (login time and IP address of every session that has not expired)
             $raw = $one('SELECT meta_value FROM ' . $t('usermeta') . " WHERE user_id = $id AND meta_key = 'session_tokens' LIMIT 1");
@@ -606,8 +617,9 @@ class VtPwned
             try { $row = $pdo->query('SELECT COUNT(*), UNIX_TIMESTAMP(MAX(post_modified)) FROM ' . $t('posts') . " WHERE post_author = $id AND post_type IN ('post','page') AND post_status NOT IN ('auto-draft','trash','inherit')")->fetch(\PDO::FETCH_NUM); } catch (\PDOException $e) {}
             if ($row) { $out['posts'] = (int)$row[0]; if ($row[1]) $out['last_edit'] = (int)$row[1]; }
         } elseif ($type === 'joomla') {
-            $v = $one('SELECT UNIX_TIMESTAMP(lastvisitDate) FROM ' . $t('users') . " WHERE id = $id");
-            if ($v) $out['last_login'] = (int)$v;
+            $v = $one('SELECT lastvisitDate FROM ' . $t('users') . " WHERE id = $id");
+            $visit=self::ts($v,true);
+            if ($visit>(int)($out['last_login']??0)) {$out['last_login']=$visit;$out['last_ip']='';}
         } elseif ($type === 'whmcs') {
             // Admin log: time and IP address of the last login
             try {
@@ -617,7 +629,7 @@ class VtPwned
             } catch (\PDOException $e) {}
         } elseif ($type === 'drupal') {
             $v = $one('SELECT login FROM ' . $t('users_field_data') . " WHERE uid = $id") ?: $one('SELECT login FROM ' . $t('users') . " WHERE uid = $id");
-            if ($v) $out['last_login'] = (int)$v;
+            if ($v && (int)$v>(int)($out['last_login']??0)) {$out['last_login']=(int)$v;$out['last_ip']='';}
         } elseif (isset(self::CMS[$type])) {
             $out = self::cmsActivity($pdo, $type, $t, $id, $out);
         }
@@ -647,7 +659,7 @@ class VtPwned
         switch ($type) {
             case 'craft':
                 if ($r = $row('SELECT lastLoginDate, lastLoginAttemptIp, invalidLoginCount, lastInvalidLoginDate FROM ' . $t('users') . " WHERE id = $id")) {
-                    $set($out, 'last_login', self::ts($r[0], true)); $set($out, 'last_ip', (string)$r[1]);
+                    $set($out, 'last_login', self::ts($r[0], true)); $set($out, 'last_attempt_ip', (string)$r[1]);
                     $set($out, 'failed_logins', (int)$r[2]); $set($out, 'last_failed', self::ts($r[3], true));
                 }
                 // The date of a revision is that of its element
@@ -699,6 +711,7 @@ class VtPwned
         $pdo = PleskDomains::pdo();
         $db = (string)($a['db'] ?? ''); $p = (string)($a['prefix'] ?? ''); $id = (int)($a['id'] ?? 0); $type = (string)($a['type'] ?? '');
         if (!$pdo || !$id || !preg_match('/^[A-Za-z0-9_\-\$.]{1,64}$/', $db) || !preg_match('/^[A-Za-z0-9_]{0,64}$/', $p)) return [];
+        if(in_array($type,['wotan','joomla','drupal','craft'],true))return array_slice(VtCmsAudit::forAccount(VtCmsAudit::read($pdo,$a),$a)['actions'],0,max(1,min(50,$limit)));
         $t = fn($n) => '`' . $db . '`.`' . $p . $n . '`';
         $limit = max(1, min(50, $limit));
         $rows = function (string $sql) use ($pdo) { try { return $pdo->query($sql)->fetchAll(\PDO::FETCH_NUM); } catch (\PDOException $e) { return null; } };

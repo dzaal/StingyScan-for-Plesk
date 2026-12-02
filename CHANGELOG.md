@@ -1,5 +1,19 @@
 # Changes
 
+## 2.24.138 — 2026-12-02
+
+Publishes the Juno-tested database scanner, framework detection and interface improvements through the normal GitHub updater. This includes the preview work since the previous public release, 2.24.75.
+
+- Add native WordPress database review for injected content, suspicious links, spam comments and supported forum replies. Show record/table/field, timestamps, publication/moderation state and bounded public exposure evidence; filter findings, select individual/all matching records, approve exact findings and use guarded Trash with private backups. Settings use a separate protected DELETE action. Clearly label incomplete scans and disconnected, read-only orphan targets.
+- Schedule live WordPress database checks daily and show their independent status beside VirusTotal. Display scan stages in Scan Monitor; suspend closed-monitor rendering and avoid rebuilding site rows during progress updates.
+- Add static, cached website framework detection and independent database-schema application recognition with local SVG logos. Support active Wotan bootstraps, older WordPress/Joomla and Craft path constants; never execute website code. Tools → Frameworks provides a compact searchable inventory. Statistics labels link to it; slice and label hover share a subtle lift/shadow that survives unchanged refreshes.
+- Show public DNS/HTTP evidence separately from local installations, including hosted-elsewhere explanations and passive public CMS signatures. Canonical apex/www redirects display the final same-site response. Retry transient HTTP/redirect errors after five minutes while successful observations remain hourly.
+- Label account-scoped Plesk aliases, SEO/standard forwarding and frame forwarding beside Dashboard URLs. Record public cross-domain redirect destinations without fetching the other site. Shared document roots remain ordinary hosted websites with their actual framework.
+- Read Wotan systemlog/system_log, Joomla action_logs, Drupal watchdog and Craft revision activity, with per-account attribution, source tables, record IDs and explicit missing/sampled-history notices. Show Wotan/Joomla attempted usernames separately from HTTP estimates and separate retained history from current-day counts. Exclude raw request/session payloads; support Craft email-only logins and label its last-attempt IP accurately.
+- Improve compact Dashboard score/database badges, consistent review counts, readable findings, responsive controls, startup loading and access-log progress. Keep both gauge interactions consistent and prevent periodic refreshes replaying opening animations.
+- Explain both VirusTotal and abuse.ch keys at startup and in installation instructions, including what each enables and provider usage terms. Add Italian and Turkish, with 1,054 messages in each of seven supported languages.
+- Update the README and Database scan guide with a selected actual saved Amstelglorie spam-reply capture, review/cleanup safeguards, scan limits, CMS log coverage and routing explanations.
+
 ## 2.24.137 — 2026-12-02
 
 - Fix framework-chart slice and label hover using shared pointer/focus handling and global styles; preserve active hover on unchanged statistics refreshes and keep an immediate highlight with reduced motion.

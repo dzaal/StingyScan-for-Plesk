@@ -18,6 +18,8 @@ Stingy Reputation Scanner keeps an eye on the reputation of every website on you
 
 - Customers and resellers see their own sites; the administrator sees everything.
 - E-mail notifications showing verdict changes, a dashboard widget, daily improvement/worsening charts, and orphan-database review/backups.
+- Native administrator activity from Wotan/Joomla/Drupal logs and Craft revisions where available, with sources and sampling limits. Retained failed-login usernames remain separate from authenticated activity.
+- Dashboard labels identify configured aliases/forwarding and observed redirects without confusing shared document roots with aliases.
 - English, Dutch, German, French, Spanish, Italian and Turkish interface. Scan Monitor shows detailed tasks and suspends its rendering when closed.
 
 **Requirements:** Plesk Obsidian 18.0 or later on **Linux** (Plesk for Windows is not supported). A free VirusTotal API key.

@@ -2,6 +2,7 @@
 /** Public routing and HTTP observations; separate from local framework detection and VT reputation. */
 require_once __DIR__.'/VtDataDir.php';
 require_once __DIR__.'/VtPublicFramework.php';
+require_once __DIR__.'/VtDomainRouting.php';
 class VtHosting
 {
     private const CLOUDFLARE = ['173.245.48.0/20','103.21.244.0/22','103.22.200.0/22','103.31.4.0/22','141.101.64.0/18','108.162.192.0/18','190.93.240.0/20','188.114.96.0/20','197.234.240.0/22','198.41.128.0/17','162.158.0.0/15','104.16.0.0/13','104.24.0.0/14','172.64.0.0/13','131.0.72.0/22','2400:cb00::/32','2606:4700::/32','2803:f800::/32','2405:b500::/32','2405:8100::/32','2a06:98c0::/29','2c0f:f248::/32'];
@@ -42,7 +43,10 @@ class VtHosting
             $initial=$code;
             if(in_array($code,[301,302,303,307,308],true)&&!empty($r['location'])) {
                 $loc=$r['location'];
-                $url=str_starts_with($loc,'//')?$scheme.':'.$loc:(preg_match('~^https?://~i',$loc)?$loc:$scheme.'://'.$host.'/'.ltrim($loc,'/'));continue;
+                $url=str_starts_with($loc,'//')?$scheme.':'.$loc:(preg_match('~^https?://~i',$loc)?$loc:$scheme.'://'.$host.'/'.ltrim($loc,'/'));
+                $target=VtDomainRouting::target($url);$targetHost=strtolower((string)parse_url($target??'',PHP_URL_HOST));
+                if($target&&preg_replace('/^www\./','',$targetHost)!==preg_replace('/^www\./','',$domain))return ['http_status'=>$code,'http_checked_at'=>time(),'redirect'=>['kind'=>'redirect','code'=>$code,'target'=>$target,'source'=>'http']];
+                continue;
             }
             return ['http_status'=>$code,'http_checked_at'=>time(),'public_framework_model'=>VtPublicFramework::MODEL,'public_application'=>VtPublicFramework::detect((string)($r['body']??''),(array)($r['headers']??[]),$code)];
         }
@@ -117,6 +121,12 @@ class VtHosting
         }finally{flock($lock,LOCK_UN);fclose($lock);}
     }
     public static function forDomains(array $domains): array {return array_intersect_key(self::read(),array_flip($domains));}
+    /** Retry transient HTTP/redirect errors sooner than successful hourly observations. */
+    public static function due(array $cached, int $now): bool
+    {
+        $ttl=!empty($cached['http_error'])||(int)($cached['http_status']??0)>=500?300:3600;
+        return $now-(int)($cached['checked_at']??0)>=$ttl;
+    }
     public static function run(array $domains,float $budget=20,bool $force=false): void
     {
         try{pm_ApiCli::callSbin('site-scan',['origin-probe','cleanup'],pm_ApiCli::RESULT_FULL);}catch(Throwable $e){}
@@ -130,7 +140,7 @@ class VtHosting
             $a=self::read();$start=microtime(true);$external=class_exists('VtExternal')?array_flip(array_keys(VtExternal::all())):[];usort($domains,static fn($x,$y)=>($a[$x]['checked_at']??0)<=>($a[$y]['checked_at']??0));
             foreach($domains as $domain) {
                 if(microtime(true)-$start>$budget)break;
-                if(!$force&&time()-($a[$domain]['checked_at']??0)<3600)continue;
+                if(!$force&&!self::due($a[$domain]??[],time()))continue;
                 if(!preg_match('/^[a-z0-9][a-z0-9.-]*\.[a-z0-9-]+$/D',$domain))continue;
                 $previous=$a[$domain]??[];
                 $publicIps=self::resolve($domain);$a[$domain]=self::assess($publicIps,$ips)+self::status($domain,static fn($host)=>$host===$domain?$publicIps:self::resolve($host));

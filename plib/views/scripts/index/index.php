@@ -211,6 +211,7 @@ th.vt-sortable{cursor:pointer;user-select:none}th.vt-sortable:hover{color:var(--
 .vt-framework-domain{display:flex;align-items:center;gap:8px;min-width:0}.vt-framework-domain>div{min-width:0}.vt-framework-indicator{display:inline-flex;flex:0 0 62px;width:62px;align-items:center;justify-content:center;flex-direction:column;gap:1px;text-align:center;line-height:1.05;vertical-align:middle;background:transparent;color:var(--muted);border:0;box-shadow:none}.vt-framework-indicator .vt-fw-label{font-size:7.5px;letter-spacing:.04em}.vt-framework-indicator img{height:20px!important;width:auto!important;max-width:40px;object-fit:contain;display:block}.vt-framework-indicator .vt-fw-name{display:flex;align-items:center;justify-content:center;gap:2px;width:62px;font-size:8.5px;text-transform:uppercase;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vt-fw-name>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.vt-fw-more{flex:none;font-size:8px;font-weight:700;color:var(--heading)}.vt-framework-filter{max-width:190px;min-width:130px;padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)}.vt-fw-refresh{font-size:11px}.vt-db-app-list td{vertical-align:middle}@media(max-width:600px){.vt-framework-domain{gap:4px}.vt-framework-indicator{flex-basis:54px;width:54px}.vt-framework-filter{max-width:150px}}
 #vt-wrap #vt-fw-tool-filter{padding:3px 24px 3px 8px;height:30px;min-height:30px;font:inherit;font-size:13px;line-height:20px;width:240px;min-width:160px;max-width:260px}
 .vt-domain-name{display:inline-block;max-width:240px;white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:middle;font-weight:600;font-size:13px;color:var(--heading)}
+.vt-domain-route{font-size:11px;line-height:1.4;margin-top:3px;color:var(--muted);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vt-domain-route a{color:var(--blue)}
 .vt-domain-ip{font-size:11px;color:var(--muted);margin-top:1px}
 .vt-domain-ip{display:flex;align-items:center;gap:6px;white-space:nowrap}.vt-domain-ip .vt-hosting{display:inline-flex;align-items:center;gap:5px;margin:0;max-width:none;white-space:nowrap}.vt-domain-ip .vt-http{margin:0;padding:2px 6px;border-radius:4px;color:#fff;font-size:10px;font-weight:700;line-height:1.3}.vt-domain-ip .vt-http.good{background:#15803d;color:#fff}.vt-domain-ip .vt-http.bad{background:#b91c1c;color:#fff}.vt-hosting-elsewhere{color:#b91c1c;font-size:9px}
 .vt-ext{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;font-weight:600;margin-left:4px;vertical-align:middle;background:#eef1fd;color:#3346b8;border:1px solid #c5cdf3;cursor:help}
@@ -2092,7 +2093,7 @@ async function init(){
   // Phase 1 — fast: get domain list only, render table skeleton immediately
   vtLoadProgress(5,'Connecting to StingyScan…','Requesting domain list from server');
   const quick=await vtFetch('?action=domains-quick').catch(()=>({}));
-  websiteFrameworks=quick.frameworks||websiteFrameworks;websiteHosting=quick.hosting||websiteHosting;
+  websiteRouting=quick.routing||websiteRouting;websiteFrameworks=quick.frameworks||websiteFrameworks;websiteHosting=quick.hosting||websiteHosting;
   domains=quick.domains||[];
   budget=quick.budget||{};
   vtSet('vt-cnt-all',domains.length);
@@ -2113,7 +2114,7 @@ async function init(){
   vtLoadProgress(90,'Building dashboard…','Rendering site list and vendor data');
   dbsSummary=data.dbcontent||{};dbsEnabled=data.dbcontent_available!==false;dbsWpSites=new Set(data.wordpress_sites||[]);dbsUpdateBadges();
   external=data.external||[]; extSet=new Set(external.map(x=>x.domain)); vtRenderExternal();
-  websiteHosting=data.hosting||websiteHosting;websiteFrameworks=data.frameworks||websiteFrameworks;databaseApplications=data.database_applications||databaseApplications;
+  websiteRouting=data.routing||websiteRouting;websiteHosting=data.hosting||websiteHosting;websiteFrameworks=data.frameworks||websiteFrameworks;databaseApplications=data.database_applications||databaseApplications;
   panelUrl=data.panel||{}; domains=data.domains||domains; related=data.related||[]; relSet=dashboardOrphanSet(related,domains); orphans=data.orphans||{}; owners=data.owners||{}; results=data.results||{};
   for(const d of related) if(!results[d]) results[d]={status:'unchecked',domain:d}; budget=data.budget||budget; scanners=cfg.scanners?.buttons||data.scanners||[]; dbScanOk=!!data.dbscan; fileact=data.fileact||fileact; scans=data.scans||{}; reviews=data.reviews||{}; if(data.vendors?.vendors){ VENDORS=data.vendors.vendors; vendorSrc=data.vendors.source; } alertIds=data.alert_ids||{}; myEmail=data.my_email||''; reviewFrom=data.review_from||reviewFrom; histSites=new Set(data.history||[]); avast=data.avast||{products:[]}; gsb=data.gsb||{enabled:false}; infectedSince=data.detected_since||{};
   for(const d in scans) for(const id in scans[d]) if(fsBusy(d,id)) vtFsPoll(d,id);
@@ -3118,7 +3119,7 @@ function rowHTML(domain,data){
     +'<a href="#" data-copy="'+vtEsc(domain)+'" onclick="return vtCopyDomain(this)" title="Copy the domain name" aria-label="Copy the domain name">'+ICO.copy+'</a>'
     +(scSeesAccounts&&!extSet.has(domain)?'<a onclick="vtAdminClick(\''+vtEsca(domain)+'\')" title="Admin accounts — click to open" aria-label="Admin accounts">'+ICO.users+'</a>':'')
     +(extSet.has(domain)?'':'<button type="button" class="vt-row-btn vt-fw-refresh" data-domain="'+vtEsc(domain)+'" onclick="event.stopPropagation();vtFrameworkRefresh(this)" title="'+vtEsc(vtI18n.text('Refresh Framework Detection'))+'">↻</button>')
-    +'</span>'+ipHtml;
+    +'</span>'+ipHtml+domainRoutingHTML(domain);
   domainCell+=vtImunifyCountHTML(domain);
   if(relSet.has(domain)) domainCell+=orphanInfoHTML(domain);
 
@@ -6969,7 +6970,25 @@ function vtLogSecHTML(domain){
     }
     h+='</details>';
   }
-  if(!wf?.available&&!wh?.available&&d.top_users?.length){
+  const cms=d.cms_logins;
+  if(cms){
+    h+='<details class="vt-ls-users"'+(logSecListOpen[domain]?.cms?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'cms\')"><summary>'+vtEsc(vtI18n.format('Failed logins · {cms} ({count})',{cms:cms.cms,count:count(cms.checked)}))+' <span class="vt-ls-period">'+vtEsc(vtI18n.text('Last 24 hours'))+'</span></summary>';
+    if(!cms.available)h+='<p class="hint">'+vtEsc(vtI18n.text('Stored CMS activity log unavailable; older versions or disabled logging may have no records.'))+'</p>';
+    else{
+      h+='<p class="hint">'+vtEsc(vtI18n.text('Only retained CMS failures are shown; unknown usernames may not be recorded.'))+' '+vtEsc(vtI18n.text('Activity source'))+': <code>'+vtEsc(cms.source)+'</code></p>';
+      if(cms.top_users?.length)h+=userCloud(cms.top_users);
+      if(cms.top_ips?.length)h+=cms.top_ips.map(ip=>'<div class="vt-ls-comment"><strong>'+vtEsc(ip.ip)+'</strong>'+vtGeoSpan(ip.ip)+trustedOnly(ip.ip)+' · '+count(ip.count)+(ip.users?.length?'<div class="vt-ls-user-badges">'+ip.users.map(userBadge).join('')+'</div>':'')+'</div>').join('');
+      if(cms.retained?.checked>cms.checked){
+        h+='<details><summary>'+vtEsc(vtI18n.format('Retained failed-login history ({count})',{count:count(cms.retained.checked)}))+'</summary>';
+        if(cms.retained.top_users?.length)h+=userCloud(cms.retained.top_users);
+        if(cms.retained.top_ips?.length)h+=cms.retained.top_ips.map(ip=>'<div class="vt-ls-comment"><strong>'+vtEsc(ip.ip)+'</strong>'+vtGeoSpan(ip.ip)+trustedOnly(ip.ip)+' · '+count(ip.count)+(ip.users?.length?'<div class="vt-ls-user-badges">'+ip.users.map(userBadge).join('')+'</div>':'')+'</div>').join('');
+        h+='</details>';
+      }
+      if(cms.limited)h+='<p class="hint">'+vtEsc(vtI18n.text('Latest 2,000 activity records sampled; counts and history may be incomplete.'))+'</p>';
+    }
+    h+='</details>';
+  }
+  if(!wf?.available&&!wh?.available&&!cms?.available&&d.top_users?.length){
     h+='<details class="vt-ls-users"'+(logSecListOpen[domain]?.users?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'users\')"><summary>'+vtEsc(vtI18n.text('Attempted usernames'))+' <span class="vt-ls-period">'+vtEsc(vtI18n.text('Last 24 hours'))+'</span></summary>'
       +userCloud(d.top_users)
       +'<p class="hint">'+vtEsc(vtI18n.text('Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.'))+'</p></details>';
@@ -7836,9 +7855,14 @@ function vtCmsActHTML(domain,login){
   const a=d.activity||{}, ipHtml=ip=>ip?vtEsc(ip)+vtGeoSpan(ip)+vtTrustBadge(ip):'<span class="hint">'+vtEsc(vtI18n.text('IP not recorded'))+'</span>';
   const row=(label,val)=>'<div class="vt-sh-row"><div class="vt-sh-time" style="min-width:150px">'+vtEsc(vtI18n.text(label))+'</div><div class="vt-sh-text">'+val+'</div></div>';
   h+='<div style="font-weight:600;margin-bottom:4px">'+vtEsc(vtI18n.format('Account in {cms}',{cms:d.cms||'?'}))+'</div>';
+  if(a.audit_available===false)h+='<p class="hint">'+vtEsc(vtI18n.text('Stored CMS activity log unavailable; older versions or disabled logging may have no records.'))+'</p>';
+  if(a.audit_source)h+=row('Activity source','<code>'+vtEsc(a.audit_source)+'</code>');
+  if(a.audit_sampled)h+='<p class="hint">'+vtEsc(vtI18n.text('Latest 2,000 activity records sampled; counts and history may be incomplete.'))+'</p>';
+  if(d.cms==='Craft CMS'||d.cms==='Craft')h+='<p class="hint">'+vtEsc(vtI18n.text('Native revision history; this is not a complete audit trail.'))+'</p>';
   h+=row('Created',a.created?vtEsc(vtActDate(a.created)):'—');
   h+=row('Last login',a.last_login?vtEsc(vtActDate(a.last_login)):'<span class="hint">'+vtEsc(vtI18n.text('not recorded'))+'</span>');
   h+=row('Last IP address',ipHtml(a.last_ip||''));
+  if(a.last_attempt_ip)h+=row('Last login attempt IP',ipHtml(a.last_attempt_ip));
   if(a.logins) h+=row('Logins in total',vtEsc(String(a.logins)));
   if(a.failed_logins) h+=row('Failed logins',vtEsc(String(a.failed_logins))+(a.last_failed?' · '+vtEsc(vtI18n.format('latest {date}',{date:vtActDate(a.last_failed)})):''));
   if(a.posts!=null) h+=row('Actions recorded',vtEsc(String(a.posts))+(a.last_edit?' · '+vtEsc(vtI18n.format('latest {date}',{date:vtActDate(a.last_edit)})):''));
@@ -7846,7 +7870,7 @@ function vtCmsActHTML(domain,login){
   const acts=Array.isArray(d.actions)?d.actions:[];
   h+='<div style="font-weight:600;margin:8px 0 4px">'+vtEsc(vtI18n.text('Latest actions'))+'</div>';
   if(!acts.length) h+='<div class="hint">'+vtEsc(vtI18n.text('This system keeps no log of actions for this account, or there are none.'))+'</div>';
-  else h+=acts.map(x=>'<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(vtActDate(x.ts))+'</div><div class="vt-sh-text">'+vtEsc(x.text)+'</div><div class="vt-act-ip">'+(x.ip?ipHtml(x.ip):'')+'</div></div>').join('');
+  else h+=acts.map(x=>'<div class="vt-sh-row"><div class="vt-sh-time">'+vtEsc(vtActDate(x.ts))+'</div><div class="vt-sh-text">'+vtEsc(vtI18n.text(x.text))+(x.record_id?' · #'+Number(x.record_id):'')+'</div><div class="vt-act-ip">'+(x.ip?ipHtml(x.ip):'')+'</div></div>').join('');
   return h+'</div>';
 }
 function vtWpUserActHTML(domain,userId){

@@ -25,3 +25,16 @@ $ops=[];$r=VtHosting::verifyOrigin('site.example',$helper,$resolve,static functi
 $ops=[];$r=VtHosting::verifyOrigin('site.example',$helper,$resolve,static fn()=>['status'=>200,'body'=>'different site']);hostAssert(!$r['origin_verified'],'A normal HTTP 200 is not origin proof');
 $r=VtHosting::verifyOrigin('site.example',static fn($op)=>$op==='create'?['job'=>str_repeat('a',32),'file'=>'stingyscan-origin-'.str_repeat('a',32).'.txt','token'=>str_repeat('b',64)]:['ok'=>false],$resolve,static fn()=>['status'=>403]);hostAssert(!empty($r['origin_cleanup_pending']),'Cleanup problem reported');
 echo "Static nonce challenge, inconclusive outcomes, cleanup on success/failure and cleanup-pending reporting passed\n";
+
+$now=1800000000;
+hostAssert(!VtHosting::due(['checked_at'=>$now-301,'http_status'=>200],$now),'Successful checks remain hourly');
+hostAssert(VtHosting::due(['checked_at'=>$now-301,'http_status'=>301,'http_error'=>'Redirect limit reached'],$now),'Transient redirect failures retry in five minutes');
+hostAssert(!VtHosting::due(['checked_at'=>$now-299,'http_error'=>'Public request failed'],$now),'Failure retry remains bounded');
+hostAssert(VtHosting::due(['checked_at'=>$now-301,'http_status'=>503],$now),'Server errors retry sooner');
+$r=VtHosting::status('www.site.example',$resolve,static fn($url,$ips)=>str_contains($url,'www.')?['status'=>301,'location'=>'https://site.example/']:['status'=>200]);hostAssert($r['http_status']===200,'www-to-apex final status');
+$r=VtHosting::status('site.example',$resolve,static fn($url,$ips)=>str_contains($url,'www.')?['status'=>404]:['status'=>301,'location'=>'https://www.site.example/']);hostAssert($r['http_status']===404,'Canonical redirect must preserve a real final failure');
+echo "Canonical redirect final statuses and bounded transient retry schedule passed\n";
+$calls=[];$r=VtHosting::status('shared.example.com',$resolve,static function($url,$ips)use(&$calls){$calls[]=$url;return ['status'=>301,'location'=>'https://www.canonical.example.com/'];});
+hostAssert(count($calls)===1&&$r['http_status']===301&&$r['redirect']['target']==='https://www.canonical.example.com/'&&$r['redirect']['source']==='http','Cross-domain redirect recorded without fetching destination');
+hostAssert(!isset($r['public_application']),'A redirect is not a framework detection');
+echo "Observed cross-domain redirect retains source status/target without changing framework or fetching another website\n";

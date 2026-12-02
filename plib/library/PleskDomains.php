@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/VtDataDir.php';
 require_once __DIR__ . '/VtExternal.php';
+require_once __DIR__ . '/VtDomainRouting.php';
 
 /**
  * PleskDomains: every active domain and subdomain with web hosting in Plesk.
@@ -167,12 +168,12 @@ class PleskDomains
      * (resellers also get their direct clients' domains).
      * Returns null on failure, or a sorted list (possibly empty).
      */
-    private static function queryDomains(?string $login, bool $isReseller): ?array
+    private static function queryDomains(?string $login, bool $isReseller, bool $includeForwarding = false): ?array
     {
         $pdo = self::pleskPdo();
         if (!$pdo) return null;
 
-        $sql    = "SELECT LOWER(d.name) FROM domains d WHERE d.htype = 'vrt_hst' AND d.status = 0";
+        $sql    = "SELECT LOWER(d.name) FROM domains d WHERE ".($includeForwarding?'':"d.htype = 'vrt_hst' AND ")."d.status = 0";
         $params = [];
         try {
             if ($login !== null) {
@@ -465,6 +466,18 @@ class PleskDomains
         $own = self::queryDomains($login, $isReseller);
         if ($own === null) return null;
         return self::withExternal($own ? self::withWordPressSubsites($own) : [], VtExternal::forUser($login, $isReseller ? 'reseller' : 'client'));
+    }
+
+    /** Configured routing only, filtered to this account's active-domain ownership. */
+    public static function routing(array $domains): array
+    {
+        $pdo=self::pdo();if(!$pdo||!$domains)return [];
+        $login=null;$reseller=false;
+        if(class_exists('pm_Session')){
+            try{$client=pm_Session::getClient();if(!$client)return [];if(!$client->isAdmin()){$login=$client->getLogin();$reseller=$client->isReseller();}}
+            catch(\Throwable $e){return [];}
+        }
+        $owned=self::queryDomains($login,$reseller,true);return $owned===null?[]:VtDomainRouting::read($pdo,$domains,$owned);
     }
 
     /** Connection to Plesk's psa database (null when unavailable) */

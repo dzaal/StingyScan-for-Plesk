@@ -1,6 +1,8 @@
 # Changes
 
-## Unreleased follow-up — 2026-12-02
+## 2.24.136 — 2026-12-02
+
+- Explain both VirusTotal and abuse.ch account keys in installation steps and an all-tab startup setup panel; distinguish reputation/feed access from keyless local scans and preserve provider usage terms.
 
 - Add Italian and Turkish interface support, including local catalogs, automatic regional-language selection and header language choices. Complete database-review and framework tooltip translations across the supported languages.
 

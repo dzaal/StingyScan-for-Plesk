@@ -1018,5 +1018,12 @@
   "Orphaned database": "Orphaned database",
   "VirusTotal domain IP": "VirusTotal domain IP",
   "Public application confirmed by account owner; local copy identified separately": "Public application confirmed by account owner; local copy identified separately",
-  "Stored WordPress database without a connected local website. The public domain and its IP may belong to a different website.": "Stored WordPress database without a connected local website. The public domain and its IP may belong to a different website."
+  "Stored WordPress database without a connected local website. The public domain and its IP may belong to a different website.": "Stored WordPress database without a connected local website. The public domain and its IP may belong to a different website.",
+  "Set up both API keys": "Set up both API keys",
+  "Obtain two separate keys: VirusTotal for website reputation and abuse.ch for malicious-host lists used by Database scan.": "Obtain two separate keys: VirusTotal for website reputation and abuse.ch for malicious-host lists used by Database scan.",
+  "Create a VirusTotal account, copy your API key and save it under Settings → VirusTotal.": "Create a VirusTotal account, copy your API key and save it under Settings → VirusTotal.",
+  "Create an abuse.ch account, obtain an Auth-Key and ask the server administrator to save it under Settings → Native database malware scanner.": "Create an abuse.ch account, obtain an Auth-Key and ask the server administrator to save it under Settings → Native database malware scanner.",
+  "Free keys are available subject to provider usage terms. Local database checks still work without these keys; VirusTotal lookups and abuse.ch downloads each need their respective key.": "Free keys are available subject to provider usage terms. Local database checks still work without these keys; VirusTotal lookups and abuse.ch downloads each need their respective key.",
+  "VirusTotal needs a valid API key. Other local scans remain available.": "VirusTotal needs a valid API key. Other local scans remain available.",
+  "VirusTotal API key": "VirusTotal API key"
 }

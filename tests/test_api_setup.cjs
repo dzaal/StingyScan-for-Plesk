@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8'),ctx={};vm.createContext(ctx);
+for(const name of ['vtSettingsValid','vtApiSetupNeeded'])vm.runInContext(source.match(new RegExp('function '+name+'\\([^\\n]+'))[0],ctx);
+assert.equal(ctx.vtApiSetupNeeded({has_key:false,abusech_key_set:false},true),true);
+assert.equal(ctx.vtApiSetupNeeded({has_key:true,abusech_key_set:false},true),true,'Missing feed key must prompt even with VT configured');
+assert.equal(ctx.vtApiSetupNeeded({has_key:true,abusech_key_set:true},true),false);
+assert.equal(ctx.vtApiSetupNeeded({has_key:true,api_key_invalid:true,abusech_key_set:true},true),true);
+assert.equal(ctx.vtApiSetupNeeded({has_key:true},false),false,'Customers must not be asked to configure administrator feed credentials');
+assert.equal(ctx.vtApiSetupNeeded({has_key:false},false),true);
+assert.equal(ctx.vtApiSetupNeeded({error:'Unavailable'},true),false,'Unknown settings must not imply missing credentials');
+const banner=source.slice(source.indexOf('<section class="vt-card" id="vt-api-setup"'),source.indexOf('<!-- Scan Monitor:'));
+assert(banner.includes('https://www.virustotal.com/gui/my-apikey')&&banner.includes('https://auth.abuse.ch/'));
+assert(source.indexOf('id="vt-api-setup"')<source.indexOf('id="vtpanel-dashboard"'),'Guidance must be outside tab panels');
+assert(!banner.includes('type="password"'),'Setup guidance must not expose or duplicate credential fields');
+console.log('Startup API guidance: both keys, invalid VT, shared-key/customer scope, unknown settings and all-tab placement passed');

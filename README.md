@@ -616,7 +616,7 @@ Every API call is a domain report lookup (`GET /domains/{domain}`), a re-analysi
 
 - **Plesk Obsidian 18.0 or newer** on Linux, with root SSH access to the server
 - Websites hosted in Plesk. Every active domain and subdomain with web hosting is checked, whatever it runs (WordPress, Joomla, plain HTML, …), plus WordPress sites on a hostname under a hosted domain. Hostnames that only appear in a leftover WordPress database and no longer exist in DNS are listed separately under **Orphan databases** (see below). Forwarding-only domains, domains without hosting and suspended domains are skipped. The list is read from Plesk's own database. To check WordPress sites only, choose **Settings → Sites to scan → WordPress sites only**.
-- A **VirusTotal API key**. The free key is enough: create an account at [virustotal.com](https://www.virustotal.com), then open your profile menu → **API key**.
+- **Two separate API keys for the external services:** a **VirusTotal API key** for website reputation and an **abuse.ch Auth-Key** for Database scan’s malicious-host lists. Free keys are available subject to each provider’s usage terms; obtain both as described in Step 3. Local database scanning itself does not require either key.
 - Optional: a **Google API key** for Google Safe Browsing (free, non-commercial use; see [Google Safe Browsing](#google-safe-browsing-optional)).
 - Optional: **ClamAV** (recommended) or **maldet** for the file scans, and **ImunifyAV / Imunify360** for its results. None of them is required. A file scan uses one engine: ClamAV when installed, otherwise maldet if you enable it in **Settings → Internal serverside file scanners**.
 
@@ -649,14 +649,22 @@ Installing registers the nightly background scan automatically. You don't need t
 
 ### Step 2: Check the requirements for file scans (optional)
 
-The VirusTotal checks work right away. The **file scan** button in a site's details uses the scan engine already installed on the server (ClamAV, or Linux Malware Detect when ClamAV is missing), next to ImunifyAV / Imunify360's results; see [File scanners](#file-scanners-clamav-maldet-imunify). You can check what was found under **Settings → Internal serverside file scanners**.
+VirusTotal checks work after its key is configured. The **file scan** button in a site's details uses the scan engine already installed on the server (ClamAV, or Linux Malware Detect when ClamAV is missing), next to ImunifyAV / Imunify360's results; see [File scanners](#file-scanners-clamav-maldet-imunify). You can check what was found under **Settings → Internal serverside file scanners**.
 
-### Step 3: Add your VirusTotal API key
+### Step 3: Obtain and configure both API keys
 
-1. In Plesk, open **Stingy Scanner** in the left navigation (under **Links to Additional Services**; in the Power User view and for customers in the main menu), or under **Extensions → My Extensions**. Until you add a key, the sites show **Needs API key** and nothing is looked up.
-2. Go to the **Settings** tab. The VirusTotal API key is the first card.
-3. Paste your API key and click **Save settings**.
-4. Optional: choose **Sites to scan** (all hosted websites, or WordPress sites only), and adjust **Max calls / day** (500 for the free tier, higher if you have a premium key), the background/manual split with the slider, and how long results are cached. See [Settings](#settings).
+**Obtain two different keys: VirusTotal and abuse.ch.** Stingy Scanner does not supply these keys. At startup, a setup panel explains both services and links to their account pages and the corresponding Settings sections. It remains visible to the administrator while either key is missing (or the VirusTotal key is invalid), whichever tab is opened.
+
+| Key | How to obtain it | Where to save it | What it enables |
+| --- | --- | --- | --- |
+| **VirusTotal API key** | Create/sign in to a [VirusTotal account](https://www.virustotal.com/gui/join-us), then open [My API key](https://www.virustotal.com/gui/my-apikey). Copy the key from your profile. | **Settings → VirusTotal**, then **Save settings**. | Website reputation lookups and rescans. |
+| **abuse.ch Auth-Key** | Register/sign in at the [abuse.ch Authentication Portal](https://auth.abuse.ch/) and obtain your Auth-Key. | As server administrator, open **Settings → Native database malware scanner → abuse.ch Auth-Key**, paste it and **Save settings**. Use **Test** to verify access. | URLhaus malicious-host list downloads; optional ThreatFox indicators use the same key. |
+
+Free account keys are available, but eligibility depends on the provider's usage terms: [VirusTotal public API](https://docs.virustotal.com/reference/getting-started) excludes commercial products/services and business workflows; [URLhaus](https://urlhaus.abuse.ch/api/) is subject to fair use and commercial usage may require a subscription. Choose the appropriate service plan for your use.
+
+The keys are not interchangeable. Without a working VirusTotal key, reputation lookups show **Needs API key**. Without an abuse.ch key, no threat-list downloads start; existing local database signatures still work. Resellers/customers may use the administrator's VirusTotal key when sharing is enabled; the server administrator configures the shared abuse.ch feed key. Neither key is needed for local framework recognition.
+
+Open **Stingy Scanner** from Plesk’s navigation or **Extensions → My Extensions**. After saving the keys, choose **Sites to scan**, your VirusTotal daily budget and cache lifetime. See [Settings](#settings) and [Local malicious-host list](#local-malicious-host-list-abusech).
 
 ### Step 4: Check that it works
 

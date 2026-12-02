@@ -1018,5 +1018,12 @@
   "Orphaned database": "Base de datos huérfana",
   "VirusTotal domain IP": "IP del dominio según VirusTotal",
   "Public application confirmed by account owner; local copy identified separately": "Aplicación pública confirmada por el titular de la cuenta; copia local identificada por separado",
-  "Stored WordPress database without a connected local website. The public domain and its IP may belong to a different website.": "Base de datos WordPress almacenada sin un sitio local conectado. El dominio público y su IP pueden pertenecer a otro sitio."
+  "Stored WordPress database without a connected local website. The public domain and its IP may belong to a different website.": "Base de datos WordPress almacenada sin un sitio local conectado. El dominio público y su IP pueden pertenecer a otro sitio.",
+  "Set up both API keys": "Configurar ambas claves API",
+  "Obtain two separate keys: VirusTotal for website reputation and abuse.ch for malicious-host lists used by Database scan.": "Obtenga dos claves distintas: VirusTotal para la reputación de los sitios y abuse.ch para las listas de hosts maliciosos que usa el análisis de base de datos.",
+  "Create a VirusTotal account, copy your API key and save it under Settings → VirusTotal.": "Cree una cuenta de VirusTotal, copie su clave API y guárdela en Configuración → VirusTotal.",
+  "Create an abuse.ch account, obtain an Auth-Key and ask the server administrator to save it under Settings → Native database malware scanner.": "Cree una cuenta de abuse.ch, obtenga un Auth-Key y pida al administrador del servidor que lo guarde en Configuración → Analizador integrado de malware en bases de datos.",
+  "Free keys are available subject to provider usage terms. Local database checks still work without these keys; VirusTotal lookups and abuse.ch downloads each need their respective key.": "Hay claves gratuitas sujetas a las condiciones de uso de los proveedores. Las comprobaciones locales de base de datos funcionan sin estas claves; las consultas de VirusTotal y las descargas de abuse.ch necesitan cada una su propia clave.",
+  "VirusTotal needs a valid API key. Other local scans remain available.": "VirusTotal necesita una clave API válida. Los demás análisis locales siguen disponibles.",
+  "VirusTotal API key": "Clave API de VirusTotal"
 }

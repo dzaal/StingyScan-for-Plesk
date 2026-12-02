@@ -1018,5 +1018,12 @@
   "Orphaned database": "Sahipsiz veritabanı",
   "VirusTotal domain IP": "VirusTotal alan adı IP'si",
   "Public application confirmed by account owner; local copy identified separately": "Herkese açık uygulama hesap sahibi tarafından doğrulandı; yerel kopya ayrı tanımlanır",
-  "Stored WordPress database without a connected local website. The public domain and its IP may belong to a different website.": "Bağlı yerel web sitesi olmayan kayıtlı WordPress veritabanı. Herkese açık alan adı ve IP'si farklı bir web sitesine ait olabilir."
+  "Stored WordPress database without a connected local website. The public domain and its IP may belong to a different website.": "Bağlı yerel web sitesi olmayan kayıtlı WordPress veritabanı. Herkese açık alan adı ve IP'si farklı bir web sitesine ait olabilir.",
+  "Set up both API keys": "Her iki API anahtarını ayarlayın",
+  "Obtain two separate keys: VirusTotal for website reputation and abuse.ch for malicious-host lists used by Database scan.": "İki ayrı anahtar edinin: web sitesi itibarı için VirusTotal, veritabanı taramasında kullanılan kötü amaçlı sunucu listeleri için abuse.ch.",
+  "Create a VirusTotal account, copy your API key and save it under Settings → VirusTotal.": "Bir VirusTotal hesabı oluşturun, API anahtarınızı kopyalayın ve Ayarlar → VirusTotal bölümüne kaydedin.",
+  "Create an abuse.ch account, obtain an Auth-Key and ask the server administrator to save it under Settings → Native database malware scanner.": "Bir abuse.ch hesabı oluşturun, bir Auth-Key edinin ve sunucu yöneticisinden bunu Ayarlar → Yerleşik veritabanı kötü amaçlı yazılım tarayıcısı bölümüne kaydetmesini isteyin.",
+  "Free keys are available subject to provider usage terms. Local database checks still work without these keys; VirusTotal lookups and abuse.ch downloads each need their respective key.": "Sağlayıcıların kullanım koşullarına tabi ücretsiz anahtarlar mevcuttur. Yerel veritabanı kontrolleri bu anahtarlar olmadan da çalışır; VirusTotal sorguları ve abuse.ch indirmeleri için ilgili hizmetin kendi anahtarı gerekir.",
+  "VirusTotal needs a valid API key. Other local scans remain available.": "VirusTotal için geçerli bir API anahtarı gerekir. Diğer yerel taramalar kullanılabilir durumda kalır.",
+  "VirusTotal API key": "VirusTotal API anahtarı"
 }

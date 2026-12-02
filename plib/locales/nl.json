@@ -1018,5 +1018,12 @@
   "Orphaned database": "Verweesde database",
   "VirusTotal domain IP": "Domein-IP volgens VirusTotal",
   "Public application confirmed by account owner; local copy identified separately": "Openbare toepassing bevestigd door accounteigenaar; lokale kopie apart herkend",
-  "Stored WordPress database without a connected local website. The public domain and its IP may belong to a different website.": "Opgeslagen WordPress-database zonder gekoppelde lokale website. Het openbare domein en IP kunnen bij een andere website horen."
+  "Stored WordPress database without a connected local website. The public domain and its IP may belong to a different website.": "Opgeslagen WordPress-database zonder gekoppelde lokale website. Het openbare domein en IP kunnen bij een andere website horen.",
+  "Set up both API keys": "Beide API-sleutels instellen",
+  "Obtain two separate keys: VirusTotal for website reputation and abuse.ch for malicious-host lists used by Database scan.": "Vraag twee afzonderlijke sleutels aan: VirusTotal voor websitereputatie en abuse.ch voor de lijsten met schadelijke hosts die Database scan gebruikt.",
+  "Create a VirusTotal account, copy your API key and save it under Settings → VirusTotal.": "Maak een VirusTotal-account aan, kopieer uw API-sleutel en sla deze op onder Instellingen → VirusTotal.",
+  "Create an abuse.ch account, obtain an Auth-Key and ask the server administrator to save it under Settings → Native database malware scanner.": "Maak een abuse.ch-account aan, vraag een Auth-Key aan en vraag de serverbeheerder deze op te slaan onder Instellingen → Ingebouwde databasemalwarescanner.",
+  "Free keys are available subject to provider usage terms. Local database checks still work without these keys; VirusTotal lookups and abuse.ch downloads each need their respective key.": "Gratis sleutels zijn beschikbaar volgens de gebruiksvoorwaarden van de aanbieder. Lokale databasecontroles werken ook zonder deze sleutels; VirusTotal-opvragingen en abuse.ch-downloads vereisen elk hun eigen sleutel.",
+  "VirusTotal needs a valid API key. Other local scans remain available.": "VirusTotal heeft een geldige API-sleutel nodig. Andere lokale scans blijven beschikbaar.",
+  "VirusTotal API key": "VirusTotal API-sleutel"
 }

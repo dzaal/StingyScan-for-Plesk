@@ -1101,6 +1101,20 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
     <span id="vt-update-msg"></span>
   </div>
 
+  <section class="vt-card" id="vt-api-setup" style="display:none;margin:12px 0" aria-labelledby="vt-api-setup-title">
+    <h3 id="vt-api-setup-title"><?= VtI18n::htmlText('Set up both API keys', $vtLanguage) ?></h3>
+    <p><?= VtI18n::htmlText('Obtain two separate keys: VirusTotal for website reputation and abuse.ch for malicious-host lists used by Database scan.', $vtLanguage) ?></p>
+    <ol>
+      <li><a href="https://www.virustotal.com/gui/my-apikey" target="_blank" rel="noopener"><?= VtI18n::htmlText('VirusTotal API key', $vtLanguage) ?> ↗</a> — <?= VtI18n::htmlText('Create a VirusTotal account, copy your API key and save it under Settings → VirusTotal.', $vtLanguage) ?></li>
+      <li><a href="https://auth.abuse.ch/" target="_blank" rel="noopener"><?= VtI18n::htmlText('abuse.ch Auth-Key', $vtLanguage) ?> ↗</a> — <?= VtI18n::htmlText('Create an abuse.ch account, obtain an Auth-Key and ask the server administrator to save it under Settings → Native database malware scanner.', $vtLanguage) ?></li>
+    </ol>
+    <p class="hint"><?= VtI18n::htmlText('Free keys are available subject to provider usage terms. Local database checks still work without these keys; VirusTotal lookups and abuse.ch downloads each need their respective key.', $vtLanguage) ?></p>
+    <button type="button" class="vt-btn ghost" onclick="vtGoSetting(null,'vt-set-vt')">VirusTotal · <?= VtI18n::htmlText('Settings', $vtLanguage) ?></button>
+<?php if ($this->isAdmin): ?>
+    <button type="button" class="vt-btn ghost" onclick="vtGoSetting(null,'vt-set-dbscanner')">abuse.ch · <?= VtI18n::htmlText('Settings', $vtLanguage) ?></button>
+<?php endif; ?>
+  </section>
+
   <!-- Scan Monitor: fixed right panel, starts below the app header -->
   <div class="vt-queue" id="vt-queue">
     <div class="vt-q-head" onclick="vtQueueToggle(event)">
@@ -1155,7 +1169,7 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
       &mdash; <a onclick="vtShowTab('tools');vtToolSelect('adminwatch')" style="cursor:pointer">Review in Tools &rarr;</a>
     </div>
     <div class="vt-alert warn" id="vt-api-warning" style="display:none">
-      No valid API key configured or key is invalid (HTTP 401) &mdash; scans will not work.
+      <?= VtI18n::htmlText('VirusTotal needs a valid API key. Other local scans remain available.', $vtLanguage) ?>
       <a onclick="vtShowTab('settings')" style="cursor:pointer">Configure in Settings &rarr;</a>
     </div>
 
@@ -4924,8 +4938,11 @@ window.vtRetrySettings=async function(){
   const warning=document.getElementById('vt-api-warning');if(warning)warning.style.display=noKey?'flex':'none';
   vtToast('Saved settings loaded.','success');
 };
+function vtApiSetupNeeded(cfg,isAdmin){return vtSettingsValid(cfg)&&(!cfg.has_key||!!cfg.api_key_invalid||(isAdmin&&cfg.abusech_key_set===false));}
 function loadSettingsForm(cfg){
   if(!vtSettingsLoadState(cfg)) return false;
+  const setup=document.getElementById('vt-api-setup');
+  if(setup)setup.style.display=vtApiSetupNeeded(cfg,scIsAdmin)?'block':'none';
   document.getElementById('vt-av-card').style.display=scIsAdmin?'':'none';
   document.getElementById('vt-gsb-card').style.display=scIsAdmin?'':'none';
   const keyInput=document.getElementById('vt-s-apikey');

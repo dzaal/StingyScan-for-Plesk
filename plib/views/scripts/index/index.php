@@ -635,16 +635,21 @@ label.vt-tr-ext{display:inline-flex;align-items:center;gap:6px;font-size:12px;fo
 .vt-orphan-kind.live{color:#b91c1c;font-weight:600}
 .vt-orph-bar{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
 .vt-orph-q{width:340px;max-width:100%;padding:6px 9px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface);color:var(--text)}
-/* Orphan databases: columns size to their content (no fixed widths), long names wrap */
-.vt-orph-tbl{table-layout:auto;width:100%}
-.vt-orph-tbl th,.vt-orph-tbl td{width:auto!important;min-width:0;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
-.vt-orph-tbl th:first-child,.vt-orph-tbl td:first-child{min-width:300px;width:30%!important}
-.vt-orph-tbl th:nth-child(2),.vt-orph-tbl td:nth-child(2){min-width:260px;width:28%!important}
-.vt-orph-tbl .num{text-align:right;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+/* Keep the action column inside the card; scroll only on narrow screens. */
+#vt-rel .vt-tbl-wrap{overflow-x:auto}
+.vt-orph-tbl{table-layout:fixed;width:100%;min-width:800px}
+.vt-orph-tbl th,.vt-orph-tbl td{min-width:0;white-space:normal;overflow-wrap:anywhere;vertical-align:top;padding:9px 8px}
+.vt-orph-tbl th:first-child{width:24%}
+.vt-orph-tbl th:nth-child(2){width:23%}
+.vt-orph-tbl th:nth-child(3){width:6%}
+.vt-orph-tbl th:nth-child(4){width:8%}
+.vt-orph-tbl th:nth-child(5){width:12%}
+.vt-orph-tbl th:nth-child(6){width:11%}
+.vt-orph-tbl th:nth-child(7){width:16%}
+.vt-orph-tbl .num{text-align:right;font-variant-numeric:tabular-nums}
 .vt-orph-tbl .vt-orph-act{text-align:right}
-/* Action buttons stacked, one per line, all as wide as the widest */
-.vt-orph-tbl td.vt-orph-act .vt-orph-btns{display:inline-flex;flex-direction:column;align-items:stretch;gap:4px}
-.vt-orph-tbl td.vt-orph-act .vt-row-btn{margin:0;text-align:center;white-space:nowrap}
+.vt-orph-tbl td.vt-orph-act .vt-orph-btns{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}
+.vt-orph-tbl td.vt-orph-act .vt-row-btn{margin:0;text-align:center;white-space:normal;overflow-wrap:anywhere}
 .vt-clam{font-size:12px;line-height:1.4}
 .vt-clam.ok{color:#15803d}.vt-clam.bad{color:#b91c1c;font-weight:600}.vt-clam.none{color:var(--muted)}
 .vt-clam small{display:block;font-weight:400;color:var(--muted);font-size:11px}

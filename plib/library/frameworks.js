@@ -80,10 +80,6 @@ function frameworkPie(distribution){
       +'<path class="vt-fw-slice-hit" d="'+p.path+'" fill="transparent" stroke="none" pointer-events="all"/>'
       +'<g class="vt-fw-slice" data-pie-key="'+i+'"><path d="'+p.path+'" fill="'+p.colour+'" stroke="white" stroke-width="2"/>'+logo+'</g></a>';
   }).join('');
-  // CSS-only interaction: no timers, rendering loop or per-mousemove work. The
-  // stationary hit path keeps a lifted slice from flickering under the pointer.
-  const hoverRules=pieces.map((p,i)=>'.vt-framework-pie:has([data-pie-key="'+i+'"]:is(:hover,:focus-visible)) .vt-fw-slice[data-pie-key="'+i+'"]{transform:translate(var(--pie-lift-x),var(--pie-lift-y));filter:drop-shadow(0 2px 2px #0f172a30)}').join('');
-  const motionStyle='<style>.vt-framework-pie .vt-fw-slice{transform:translate(0,0);transition:transform .24s cubic-bezier(.2,.7,.25,1),filter .24s ease-out}.vt-framework-pie .vt-fw-piece-trigger,.vt-framework-pie .vt-fw-chart-link{cursor:pointer}'+hoverRules+'@media(prefers-reduced-motion:reduce){.vt-framework-pie .vt-fw-slice{transition:none!important;transform:none!important}}</style>';
   // Exit radially, then fan out beyond the donut's bounding box. Identical
   // source/label ordering on each side prevents crossing connector segments.
   const labels=pieces.map((p,i)=>{
@@ -98,9 +94,22 @@ function frameworkPie(distribution){
       +'<text x="'+(boxX+32)+'" y="'+(p.y-3)+'" class="vt-fw-chart-label" style="font-size:9.5px">'+vtEsc(name)+'</text>'
       +'<text x="'+(boxX+32)+'" y="'+(p.y+9)+'" class="vt-fw-chart-number" style="font-size:9px">'+p.count+' · '+(p.count/total*100).toFixed(1)+'%</text></a>';
   }).join('');
-  return '<svg class="vt-framework-pie" viewBox="-25 0 650 330" role="img" aria-label="'+vtEsc(vtI18n.text('Framework distribution'))+'">'+motionStyle+paths+'<circle cx="300" cy="165" r="'+inner+'" fill="white"/><text x="300" y="163" text-anchor="middle" class="vt-fw-chart-total">'+total+'</text><text x="300" y="182" text-anchor="middle" class="vt-fw-chart-number">'+vtEsc(vtI18n.text('Websites'))+'</text>'+labels+'</svg>';
+  return '<svg class="vt-framework-pie" viewBox="-25 0 650 330" role="img" aria-label="'+vtEsc(vtI18n.text('Framework distribution'))+'">'+paths+'<circle cx="300" cy="165" r="'+inner+'" fill="white"/><text x="300" y="163" text-anchor="middle" class="vt-fw-chart-total">'+total+'</text><text x="300" y="182" text-anchor="middle" class="vt-fw-chart-number">'+vtEsc(vtI18n.text('Websites'))+'</text>'+labels+'</svg>';
 }
-function frameworkRenderPie(distribution){const box=document.getElementById('vt-framework-chart');if(box)box.innerHTML=frameworkPie(distribution);}
+function frameworkRenderPie(distribution){
+  const box=document.getElementById('vt-framework-chart');if(!box)return;
+  const html=frameworkPie(distribution);
+  // Preserve the live SVG and hover state when periodic statistics are unchanged.
+  if(box._frameworkPieHTML!==html){box.innerHTML=html;box._frameworkPieHTML=html;}
+  if(box._frameworkPieBound)return;box._frameworkPieBound=true;
+  const keyOf=node=>{const target=node?.closest?.('[data-pie-key]');return target&&box.contains(target)?target.dataset.pieKey:null;};
+  const activate=key=>{for(const slice of box.querySelectorAll('.vt-fw-slice'))slice.classList.toggle('is-hovered',key!==null&&slice.dataset.pieKey===key);};
+  box.addEventListener('pointerover',event=>activate(keyOf(event.target)));
+  box.addEventListener('pointerout',event=>activate(keyOf(event.relatedTarget)));
+  box.addEventListener('pointerleave',()=>activate(null));
+  box.addEventListener('focusin',event=>activate(keyOf(event.target)));
+  box.addEventListener('focusout',event=>activate(keyOf(event.relatedTarget)));
+}
 let websiteHosting={};
 function publicFrameworkIcon(r,size=20){
   const id=r?.framework_id;if(!id||id==='unknown'||!Object.hasOwn(FRAMEWORK_APPS,id))return '';

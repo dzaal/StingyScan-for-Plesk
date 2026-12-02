@@ -373,3 +373,7 @@ Juno guarded deployment /private/tmp/stingy-docs-languages.zip installed13 files
 ### Version2.24.136 — 2026-12-02
 
 User requested a version bump, commit and push. Metadata now2.24.136; the former unreleased follow-up notes become its changelog entry. Includes both-key startup guidance and installation steps, translated into all seven languages (1,027 strings each). Startup tests cover missing keys, invalid VT, customer/admin scope, failed settings reads and visibility outside tabs. Prior Juno preview deployment retained2.24.134 with guarded view/catalog updates (backup /root/stingyscan-before-dbpublic-20261202-143048); this source bump does not itself change installed Juno metadata or publish a release from the feature branch.
+
+### Framework chart hover correction — 2026-12-02
+
+User reported missing framework hover. Replaced nested SVG CSS/:has linking with global styles and single delegated pointer/focus handlers on the chart container. Both labels and slices activate the same group; stationary hit paths retain pointer stability. Unchanged statistics preserve the live SVG and hover state. Reduced motion now uses an immediate lifted/shadow highlight rather than suppressing it entirely. No timers or idle rendering loops. Real Chrome pointer tests passed for labels, slices, release, unchanged refresh and reduced motion; automated shared-component tests cover event delegation and refresh identity. Deployed two files with hash guards; backup /root/stingyscan-before-dbpublic-20261202-151628. No metadata change.

@@ -36,3 +36,13 @@ for(const counts of [[261,74,27,15,2,2,1,1,1],[991,1,1,1,1,1,1,1,1,1],[10,10,10,
 console.log('Dense diagram labels: all connector segments stay outside the donut and never cross');
 
 html=c.frameworkPie(d);assert.equal((html.match(/class="vt-fw-chart-label-box"/g)||[]).length,3);assert.equal((html.match(/class="vt-fw-chart-label-logo"/g)||[]).length,3);assert(!html.includes('vt-fw-chart-list'));assert.match(html,/href="#\/tools\/frameworks\/laravel"/);assert.match(html,/viewBox="-25 0 650 330"/);console.log('Every chart label has its logo and border; labels remain links and the bottom link list is removed');
+
+// Hover is shared by labels/slices; unchanged polling must preserve the live SVG.
+const events={},hovered=[false,false],slices=hovered.map((_,i)=>({dataset:{pieKey:String(i)},classList:{toggle:(name,on)=>{assert.equal(name,'is-hovered');hovered[i]=on;}}}));let replacements=0;
+const chart={contains:node=>node.inside===true,querySelectorAll:()=>slices,addEventListener:(name,fn)=>{assert(!events[name],'Duplicate hover listener');events[name]=fn;},set innerHTML(value){replacements++;},get innerHTML(){return '';}};
+const priorGet=c.document.getElementById;c.document.getElementById=id=>id==='vt-framework-chart'?chart:priorGet(id);
+c.frameworkRenderPie(d);c.frameworkRenderPie(d);assert.equal(replacements,1,'Identical statistics must not reset hover');
+const target=i=>({closest:()=>({inside:true,dataset:{pieKey:String(i)}})});
+events.pointerover({target:target(0)});assert.deepEqual(hovered,[true,false]);events.pointerout({relatedTarget:target(0)});assert.deepEqual(hovered,[true,false]);events.pointerover({target:target(1)});assert.deepEqual(hovered,[false,true]);events.pointerleave();assert.deepEqual(hovered,[false,false]);events.focusin({target:target(0)});assert.deepEqual(hovered,[true,false]);events.focusout({relatedTarget:null});assert.deepEqual(hovered,[false,false]);
+assert(source.includes('.vt-fw-slice.is-hovered'));assert(!c.frameworkPie(d).includes('<style>'),'Injected SVG must not depend on nested CSS');
+console.log('Shared slice/label hover, keyboard focus, release and unchanged refresh preservation passed');

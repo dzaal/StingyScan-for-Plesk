@@ -2,7 +2,9 @@
 
 ## 2.24.137 — 2026-12-02
 
-- Increment the package version; application behaviour is unchanged from 2.24.136.
+- Fix framework-chart slice and label hover using shared pointer/focus handling and global styles; preserve active hover on unchanged statistics refreshes and keep an immediate highlight with reduced motion.
+
+- Increment the package version from 2.24.136.
 
 ## 2.24.136 — 2026-12-02
 

@@ -15,7 +15,7 @@ When a site is hacked, the damage does not stop when the malware is gone. Browse
 
 Made by **Dirk Zaal** of **[Digizaal](https://www.digizaal.nl)**, a web development and hosting company in Amsterdam. Product and support page: **[digizaal.nl/stingy-scanner](https://www.digizaal.nl/stingy-scanner/)**. *Stingy* because it is sparing with every API call. Stingy Scanner was called **VT Site Scanner** until version 1.35; see [Coming from VT Site Scanner](#coming-from-vt-site-scanner-1x).
 
-> **Nothing happens without your click.** Scans, lookups and breach checks only look and report. Changes are made only when the administrator clicks them, one at a time and with a confirmation: cleaning or quarantining a file (both can be undone), deleting a WordPress admin or resetting its password, and backing up an orphan database.
+> **Scans, lookups and breach checks read and report.** Content changes require an explicit action: file cleanup/quarantine, WordPress account actions, or the Database scan TRASH/DELETE controls. Some actions require confirmation; Database scan Trash runs immediately and saves a private backup first. Approval records a finding-specific exception without changing WordPress content. See the relevant sections for protections and recovery.
 
 > [!TIP]
 > **Beta testers wanted.** Do you run a Plesk server with many websites, as a hosting company, agency or sysadmin? Try Stingy Scanner for two weeks and tell us what you think. You get early access to new versions, direct contact with the developer, and a mention in this README if you like.
@@ -83,7 +83,7 @@ Stingy Scanner was built to fix that:
 
 - Dashboard with every website hosted on the server (WordPress or not): status (Infected / Suspicious / Clean / Queued / Error), detection score (e.g. `3/93` engines), IP address, domain age and danger tags (malware, phishing, …), with direct links to the site and to its VirusTotal page.
 - **Home page card** for the Plesk admin (Plesk 18.0.60 or newer): infected / suspicious / clean counts and the worst-scoring sites, styled like Plesk's own cards. It reads cached results only and never uses API calls. Show or hide it via **Home → Customize → Security → Stingy Scanner**.
-- **Scan Monitor**: a panel on the right that shows the VirusTotal lookups, file scans and Pwned? breach tests that are running, waiting and finished, each with its steps and result (blue = VirusTotal running, amber = file scan running, green = done and clean, red = failed or infected). The pause for VirusTotal's 4-requests-per-minute limit is waited out automatically instead of failing. Each entry that is still waiting has a **Skip** button to take just that one out of the queue. Click its header to open or close it.
+- **Scan Monitor**: a panel on the right that shows the VirusTotal lookups, file scans and Pwned? breach tests that are running, waiting and finished, each with its steps and result (blue = VirusTotal running, amber = file scan running, green = done and clean, red = failed or infected). The pause for VirusTotal's 4-requests-per-minute limit is waited out automatically instead of failing. Waiting entries have queue controls to reorder or remove them. Click the **Scan Monitor** button to open or close the panel with an animation; its header also supports collapsing. Closing stops its rendering, countdown timer and child animations. Reopening shows current task state. Live countdowns appear only below 1,000 seconds and update directly, without rebuilding every queue row. Database and access-log scans also appear here with their own progress details.
 - **Rescans keep going when you leave the page.** A rescan is also queued on the server, and a task that runs every 5 minutes finishes it if the browser was closed first.
 - **Group or Sort:** sites grouped by reseller and customer, or one flat list. Click the **Domain**, **Score** or **Last scan** header to sort (within each group in Group mode). Mode, sort column and direction are remembered. *Last scan* shows how long ago the site was checked, with the exact time on hover.
 - **Details per site:** click anywhere on a site's row (or its score) to open its details: the vendors that flag it with review links, Google Safe Browsing and AVG / Avast if switched on, and the history of the site. Click again to close.
@@ -358,15 +358,27 @@ Mail is sent with the server's own mail system (PHP `mail()` via sendmail), from
 
 **Plesk notifications (the bell).** Stingy Scanner can also put its news in Plesk's own notifications, with its logo: a site that became infected or suspicious, a site that is clean again, and admin rights that changed on a site. Choose the kinds in *Settings → Notifications → Plesk notifications* (default: infected, suspicious and admin changes). On each kind's line you also choose how it shows in Plesk, as a pop-up at the bottom and under the bell: **Alert** (red, stays on screen until you close it), **Warning** (orange) or **Information** (green); the last two close by themselves. The defaults: *infected* is an Alert, *suspicious* and *admin changes* a Warning, *clean again* Information. **Test** next to a kind sends one notification of that kind in the chosen style (and saves the style), so you see exactly how it will look. Several status changes are combined into one notification per kind within 5 minutes, and a click opens Stingy Scanner. Plesk can switch each kind off too (*Tools & Settings → Notifications → Panel*). These are for the administrator.
 
+## Access-log security scan
+
+Open **Dashboard → site details → Access log security scan** to read the site's retained access logs and review signals from the last 24 hours. The progress bar shows the current log file, files/bytes/lines read, recent requests and failed-login signals, followed by firewall, mail, Wordfence, stored-comment and WHMCS stages when available. The percentage represents stages; the log-reading portion is measured by bytes, not a time estimate. Request patterns are signals, not proof that a password was rejected or an attack succeeded.
+
+The same task appears in Scan Monitor. Progress updates replace only the small progress block; they do not rebuild the site list or findings on every poll. Polling pauses while both the scan panel and monitor are closed, or the browser tab is hidden; the scan request itself continues. Rescan logs starts a fresh read.
+
+The panel shows all-time WordPress spam-status totals, spam created in the last 24 hours, a bounded recent-comment preview and the latest native database finding summary. **Open Database scan** goes directly to that site's deep overview; **Scan database content** runs the native scan. These counts are separate from scanner findings and HTTP comment-submission attempts. A comment's recent period uses its creation date, not the date it was marked as spam.
+
+Both gauges share the same visual interaction. After the opening animation, hover over the front needle to point it toward the cursor, or over the rear counterweight to move the rear toward it. No click or drag is needed. The needle tracks smoothly within its stops and returns with a damped bounce when the mouse leaves. This changes only the visual angle, never the displayed measurement. A zero reading opens with a 100% → 0% sweep and an inward bounce, mirroring the full-scale end-stop bounce. Both visible needle sections are thicker, with enlarged invisible hit areas.
+
+Opening a section or receiving a new scan result may play the opening sweep once. Periodic refreshes of an already-open section do not replay gauge or section-body entry animations. Reduced-motion preferences are respected, and no spring animation loop runs after the needle settles.
+
 ## Statistics
 
 The **Statistics** tab shows how infections develop, per day, over the last **1, 2 or 3 months**. The administrator sees the whole server; a **reseller** sees only their own customers and sites, and a **customer** only their own sites:
 
 - **Infected** and **suspicious** sites per day, as lines.
-- **Sites cleaned per day**: sites that were infected or suspicious and are clean again, as bars.
+- **Daily changes in site health**: green bars for improvements (including infected → suspicious), red bars for worsening, and a seven-day average of improvements minus worsening. Each recorded transition counts once. Days use the server timezone, including changes just after midnight.
 - At the top: infected and suspicious now, with the change since the start of the period; how many sites were cleaned in the period; and the number of clean sites.
 - Hover over a day for its figures, or open **Show as table**.
-- **Recent status changes**, newest first, one line per change: the date (time), the status before and after as coloured badges with a solid arrow between them (green = better, red = worse), and the site, for example `20-11-2026 (11:10)  [Infected] ➡ [Suspicious]  flower-centrum.example`. Click the site to open its VirusTotal report. A site that was infected or suspicious and leaves the site list (deleted, disabled or suspended in Plesk) shows as *Left the list*. Changes from before this list existed are filled in once from the scan logs.
+- **Recent status changes**, newest first (newly added sites and sites that left the list are hidden by default; untick **Hide added and removed sites** to include them), one line per change: the date (time), the status before and after as coloured badges with a solid arrow between them (green = better, red = worse), and the site, for example `20-11-2026 (11:10)  [Infected] ➡ [Suspicious]  flower-centrum.example`. Click the site to open its VirusTotal report. A site that was infected or suspicious and leaves the site list (deleted, disabled or suspended in Plesk) shows as *Left the list*. Changes from before this list existed are filled in once from the scan logs.
 
 ![Statistics in 2.19: infected, suspicious and clean sites per day on a logarithmic scale (3 months, the shaded days are demo data), and sites cleaned per day](docs/screenshots/trend.png)
 
@@ -374,7 +386,7 @@ The **Statistics** tab shows how infections develop, per day, over the last **1,
 
 ![Recent status changes: VirusTotal status changes and AVG / Avast classifications per site](docs/screenshots/status-changes.png)
 
-The totals are saved once a day: by the nightly scan (for the server, every reseller and every customer), and whenever someone opens the dashboard. The history is kept for about a year in the data folder (`vt_history.json` for the server, `vt_history_r_<login>.json` per reseller, `vt_history_c_<login>.json` per customer). Demo data is only added when you run the demo script below.
+One snapshot is kept per server calendar day and refreshed by the nightly scan (for the server, every reseller and every customer), and whenever someone opens the dashboard. The history is kept for about a year in the data folder (`vt_history.json` for the server, `vt_history_r_<login>.json` per reseller, `vt_history_c_<login>.json` per customer). Demo data is only added when you run the demo script below.
 
 To see what the graph looks like before there is any history, you can fill the last 92 days with made-up example data (clearly marked as *demo*, shaded in the graph, and replaced by real totals day by day). The script is not part of the extension package; it is in [`tools/`](tools/seed_demo_history.php) in this repository. Copy it to the server and run it there:
 
@@ -396,26 +408,72 @@ Nobody can visit them, but VirusTotal often still has them on file, sometimes as
   - *No WordPress install on this server uses this database*: the whole database can go.
   - *Old tables inside a database a live site uses*: the old copy shares a database with a live site, under its own table prefix (for example `WzyRCpCbc_*`). **Delete only those tables, never the database**, or the live site goes down.
   - *A WordPress install on disk uses these tables*: check before deleting anything.
-- The VirusTotal **score**, **Why?** and **Rescan**, as for any other site. They are not looked up automatically, to save API calls. There is no file scan button, because there are no files.
+- **Scan database content** opens the native scan for that exact disconnected database/prefix, without a VirusTotal lookup or requests to its former site address. A separate ClamAV database-dump scan remains available when installed and permitted.
 
 Buttons (administrator only):
 
 - **Back up** makes a `.sql.gz` copy of the database, or only of the old tables, in the subscription's `private/vt-db-backups/` folder, owned by the subscription's user. Nothing is deleted.
 - **Delete in Plesk ↗** opens the subscription's **Databases** page in Plesk. Delete the database there, or use phpMyAdmin from that page to drop only the old tables.
 
-Stingy Scanner never deletes anything itself. After you delete a database, the hostname disappears from the list within a day, or right away with **Refresh site list** in the menu next to **All**.
+Stingy Scanner does not delete orphan databases or their tables. After you delete a database, the hostname disappears from the list within a day, or right away with **Refresh site list** in the menu next to **All**.
 
 ## Database scan
 
-**Tools → Database scan** reviews the live WordPress database for injected scripts, redirects, hidden spam links, suspicious scheduled hooks and a hijacked `siteurl`/`home` address. The same stored result appears under **Check the database** in the site's details. Only sites the current Plesk account may access are listed; external sites and orphan databases are excluded.
+**Tools → Database scan** checks accessible WordPress databases for injected scripts, redirects, hidden spam links, suspicious scheduled hooks and changed site addresses. It also lists account-authorized orphan database/prefix targets, clearly labelled **Not connected to a website**. External websites are excluded. Orphan Databases offers the same **Scan database content** command.
 
-Click **Scan** for one site, or filter by domain/customer and verdict and click **Scan all shown**. The browser scans one site at a time and continues past errors. **Stop** finishes the current scan and prevents the next batch item from starting. No scans run just because you open the page. These local checks use no VirusTotal quota.
+**Live WordPress sites are checked automatically each server day**, independently of VirusTotal keys or quota. A separate Plesk task checks for due sites every five minutes and processes them serially in bounded batches. A successful manual scan counts for that day; failed checks are retried after an hour. Sites without a live configuration and disconnected databases remain manual.
 
-Results include High / Medium / Low counts, escaped excerpts, external script/iframe hosts, and links to edit primary-site posts/options in WordPress. These are review signals: a legitimate script can trigger a signature. Low-risk inline scripts are shown as a count. The database verdict is separate from the site's VirusTotal reputation. Built-in trusted embed/CDN hosts reduce noise; administrators can add domain names under **Settings → File scanners → Allowed script hosts (database scan)**.
+Click **Scan**, or choose **Rescan / Scan all** from a category dropdown. Category counts and actions follow the site search, including matching sites inside collapsed groups. Work runs serially, supports Stop and appears in Scan Monitor. No scan starts just by opening the overview, and no VirusTotal quota is used. Inventory loads independently of Dashboard startup, with the shared page-loading indicator.
 
-The scanner reads options, posts, postmeta and comments, excludes transient/cache/revision noise, and checks up to 50 multisite blogs. Queries have statement time limits, at most 1,000 candidate rows per table and a 65,536-character value limit; the result retains at most 200 high/medium findings. Timeouts, skipped reads and caps are shown as **limited**, never as a complete clean bill of health. Read failures are not reported as clean. Excerpts and results stay in the extension's local data directory.
+### Reading findings
 
-A [server-wide nightly monitoring proposal](docs/proposals/database-scan-server-wide.md) describes a later phase; it is not implemented or scheduled.
+Click a site row or **Details** to expand its light-grey findings panel. Group, site and detail arrows point right when closed and down when open, rotating around their centre. The site list shows a slim progress line; detailed stages and counters are in Scan Monitor.
+
+The Dashboard shows a separate **Database** status beside the reputation score, with the last scan time in its tooltip and a link to the findings. It is separate from the VirusTotal verdict. Site-panel database, file and administrator section headers use matching red count circles and red **item(s) to review** text.
+
+Each finding identifies its record ID, database, table, field, WordPress type/status and available creation/modification timestamps. Metadata shows the parent post/page ID. GMT dates display in the browser's locale/timezone; a WordPress date without GMT is labelled **Site time**. Long titles are shortened with a full hover tooltip. Previews remove CSS clutter and highlight whole spam words; `cialis` matches, while `spécialisée` does not. This does not change the stored content.
+
+**Online** means evidence was matched in checked public HTML. **Stored only** means a finding is stored in the database but is not normally public, such as a draft or internal record; it is not a declaration that the content is safe. **Not observed** means evidence was not found on the pages checked. **Inconclusive** means the public check could not establish exposure. Public checks cover at most six same-site pages, use DNS-pinned bounded requests, and do not execute JavaScript or fetch external script hosts.
+
+The keyword box above findings filters the displayed records. Individual checkboxes, their surrounding labels and **Select all findings** select matching visible rows. Selection and compact **Approve / TRASH** actions are available above and below the table. The right-hand actions remain visible while scrolling a wide table. Approved findings collapse to one green summary line and can be expanded again.
+
+### Approvals and cleanup
+
+**Approve** records an exception for the exact finding; it does not change WordPress content, publication status or moderation status. Bulk approval validates every selected current fingerprint before saving the batch; already-approved findings are skipped. Changed content or new findings require review after the next scan, so an approved site can become flagged again. Source values up to 1 MiB support full-value approval fingerprints; the separate content-detection limit below still applies.
+
+**TRASH** moves the selected comment or whole post/page/reply into WordPress Trash immediately, without a scrolling confirmation or permanent-wipe option. Bulk Trash applies to selected comments and forum replies, not regular posts/pages or settings. Comments run in batches of at most 100; replies run serially with their own guarded plans. Explicit selections may include approved comments. Already-trashed items are excluded.
+
+For a **post-metadata** finding, TRASH targets the **parent post/page**, not just the metadata field. It can remove legitimate content along with the finding. WordPress Trash must be enabled; the homepage, posts index and pages with published children are protected. Incoming links may stop working. Restore the item in WordPress before its configured automatic Trash expiry.
+
+Primary options-table findings offer **DELETE**, which removes the **entire setting** through WordPress. Settings have no Trash; deleting a plugin/theme option can reset configuration or alter page layout. The setting name alone does not establish spam. Core URLs, active plugins/theme, roles and other protected configuration are refused. There is no bulk setting deletion.
+
+Only saved findings in the primary live installation are eligible for cleanup. The helper uses WP-CLI as the site user and checks the current database, prefix, content and status again before changing anything. Direct actions also verify the displayed fingerprint. Private backups are written first under root-only `/var/lib/stingyscan/`: complete selected comment rows/metadata, whole posts with associated metadata/comments, or the full option name/value/autoload. Backups remain local until the server administrator removes them; option recovery requires administrator assistance. Single-use cleanup plans expire after ten minutes. Partial failures report how many records changed. Purge any page cache and rescan after cleanup.
+
+### Scope, exclusions and limits
+
+The scanner streams all eligible rows in supported options, posts, postmeta and comments tables in 250-row pages, with no total-row cap. Transients, revisions/auto-drafts, trashed comments/posts and metadata belonging to trashed posts are excluded. Post SMTP sent-mail archives (`postman_sent_mail`) and their metadata are excluded because they can quote Wordfence/WAF alerts. Dedicated plugin/WAF log tables are outside the content-table allowlist. Ordinary pages and security settings remain scanned, even when their titles or values mention a security plugin. File scanning is separate and unchanged.
+
+The scan has a 95-second overall budget, a 20-second query limit and a 64 KiB inspection bound per field. The displayed high/medium finding list is capped at 200; counts include other matches. **Long values truncated** means only the bounded beginning of those fields was inspected, not that cleanup damaged them. Timeouts and other incomplete reads remain explicit; they are not a clean result. A fresh scan after cleanup refreshes totals and can reveal findings beyond the earlier display cap.
+
+Live installations may include up to 50 multisite blogs. Disconnected scans stay within the exact authorized prefix and do not follow other multisite prefixes. They do not contact old site addresses or offer WordPress edit, approval or cleanup controls. A stored address is shown as a previous address, not proof of a current connection or of offline exposure.
+
+### Encoded email links
+
+**Settings → Native database malware scanner → Allow encoded email links** is enabled by default. It recognises decimal `String.fromCharCode` email addresses inside plain links and simple `document.write` mailto anchors. No stored JavaScript is executed. Other payloads, redirects and mixed scripts remain subject to inspection. Disable this exception for strict matching and rescan after changing it.
+
+### Local malicious-host list (abuse.ch)
+
+Administrators can add their own **abuse.ch Auth-Key** beside **Allowed script hosts** in the **Native database malware scanner** section of Settings, below the internal file scanners. This built-in scanner needs no ClamAV/Maldet installation; its section explains the database and online stages and links directly to the tool. Get a key from [abuse.ch Authentication](https://auth.abuse.ch/); each server uses its own key. The password field never returns the saved key; blank keeps it, and **Remove stored abuse.ch key** disables the feature. **Test** makes a single, one-result URLhaus request without submitting a site URL. Both GitHub and Catalog editions require a configured key before downloading anything.
+
+The existing five-minute maintenance task attempts a refresh at most once per hour, including failed attempts. It downloads the documented [URLhaus recent CSV export](https://urlhaus.abuse.ch/api/) and retains only `url_status=online` rows. The CSV schema is `id,dateadded,url,url_status,last_online,threat,tags,urlhaus_link,reporter`; a missing/changed header, invalid rows, failed request or size/time limit preserves the previous list and records a `[threathosts]` Scan log message. Each download is bounded by the remaining 30-second refresh request budget and 32 MiB. The recent export covers recent additions, **not all historical active URLs**. Export details beyond the public sample require signing in to abuse.ch; no live feed was authenticated during development.
+
+**Also use ThreatFox domains** is off by default. When selected, the refresh merges domain and URL-host IOCs returned by [ThreatFox `get_iocs` for seven days](https://threatfox.abuse.ch/api/). A ThreatFox failure also keeps the previous complete list. Disabling ThreatFox excludes its cached entries immediately. Hostnames are normalized and deduplicated; IP-only entries are retained separately and are not matched as hostname suffixes. Local lookups include parents only down to the registrable domain, respecting the bundled [Public Suffix List](https://publicsuffix.org/list/) including private hosting suffixes (MPL 2.0; original notice retained in `plib/resources/public_suffix_list.dat`). No runtime PSL download is made.
+
+Listed external script/iframe hosts yield `urlhaus-host` (**High / infected**); plain links in posts/comments yield `urlhaus-link` (**Medium / suspicious**). Findings retain the actual source, threat and first-seen date; ThreatFox matches have their own badge rather than being attributed to URLhaus. Allowed hosts always override list-based findings and show an exemption note. Badges open the provider's browse page only when clicked. Lists do not establish that stored content is currently online; run **Scan** for public HTML evidence. Existing saved results need a new database scan to include list checks.
+
+Malicious-host data is provided by **abuse.ch URLhaus** and optionally **abuse.ch ThreatFox**. Use is subject to their [Terms of Use / fair-use principles](https://abuse.ch/faq/#tos), [URLhaus terms](https://urlhaus.abuse.ch/api/#tos), and [ThreatFox terms](https://threatfox.abuse.ch/api/#tos); commercial usage may require a subscription. No feed, credentials or customer inventory is shipped with Stingy Scanner.
+
+Daily native monitoring is implemented. The [server-wide monitoring proposal](docs/proposals/database-scan-server-wide.md) retains further ideas that are not enabled, such as configurable nightly budgets and additional notifications.
 
 ## Cleaned, but still red?
 
@@ -668,7 +726,7 @@ rm -rf /usr/local/psa/var/modules/stingyscan
 ## FAQ
 
 **Does the database scan change my database?**
-No. It only reads WordPress data and stores a local report in Stingy Scanner. It does not edit or delete database content. **Edit in WordPress** opens the normal WordPress editor; you decide what to change there.
+Scanning and approving findings do not change WordPress content. Explicit **TRASH** and **DELETE** actions do: TRASH moves a comment or whole post/page to WordPress Trash; DELETE removes an entire eligible setting. Both save private backups and apply safeguards. Metadata TRASH targets the parent post/page. See [Approvals and cleanup](#approvals-and-cleanup). **Edit in WordPress** opens the normal editor.
 
 **Who decides whether a site is infected or suspicious?**
 VirusTotal, not Stingy Scanner. Stingy Scanner shows VirusTotal's verdict: a single vendor that calls the site *malicious* makes it **infected** (red); vendors that only call it *suspicious* make it **suspicious** (orange); otherwise it is **clean**. The file scanners (ClamAV, Maldet, Imunify) are separate: they look at the files on the server and never change this status. Google Safe Browsing and AVG / Avast show their own result next to it.
@@ -683,10 +741,10 @@ Each vendor updates its own blocklist on its own schedule: some within hours, ot
 Only in AVG's own Web Shield: open the site with AVG installed and Web Shield on; the block page shows the ID. It is not derived from the address or the detection name (`URF…`) that Stingy Scanner shows, so the extension cannot work it out for you. Web Shield blocks the page, so opening it this way is safe.
 
 **Does Stingy Scanner change or delete anything by itself?**
-No. Cleaning, quarantine, password resets and deleting an account only happen when you click them (and some only after a second click or a setting). Database backups are copies; Stingy Scanner never deletes a database or a backup. The only thing it deletes is its own temporary dump after a ClamAV scan of an orphan database.
+No. Cleaning, quarantine, password resets and deleting an account only happen when you click them (and some only after a second click or a setting). Database backups are copies; Stingy Scanner never deletes a database or a backup. The only thing it deletes automatically is its own temporary dump after a ClamAV scan of an orphan database.
 
 **Why are orphan databases not checked by VirusTotal?**
-Their hostnames no longer exist in DNS, so nobody can visit them and a VirusTotal check would only use quota that the real sites need. You can scan their data with ClamAV in Tools → Orphan databases.
+Their hostnames no longer exist in DNS, so nobody can visit them and a VirusTotal check would only use quota that the real sites need. You can use the native **Scan database content** command in Tools → Orphan databases, or the separate ClamAV dump scan when available.
 
 **Which sites are checked, and when?**
 Three things start a VirusTotal check:
@@ -783,6 +841,12 @@ No domain names, customer information, API keys or scan results are ever sent.
 The collector itself (the service at stats.digizaal.nl) is in [`collector/`](collector/README.md) in this repository. It is not part of the extension package.
 
 ---
+
+## Interface languages
+
+The interface supports **English, Dutch, German, French and Spanish**, using the supported Plesk language or browser preference with English fallback. UI labels and developer-authored messages are translated locally; domains, account names, table/field identifiers and finding excerpts stay unchanged. No translation service receives site data.
+
+Reviewed translations live in `plib/locales/messages.tsv`. After edits, run `python3 tools/build-locales.py`; keep all five catalogs and `{placeholder}` names consistent. See [today’s preview notes](docs/juno-preview-2026-12-02.md) for the current documentation and language coverage, and [validation](docs/database-scan-validation.md) for checks.
 
 ## Development
 

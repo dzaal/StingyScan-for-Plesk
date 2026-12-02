@@ -1,0 +1,15 @@
+<?php
+require __DIR__.'/../plib/library/VtDbScan.php';require __DIR__.'/../plib/library/VtDbPublic.php';
+function logCheck($ok,$message){if(!$ok)throw new RuntimeException($message);}
+$p=new PDO('sqlite::memory:');$p->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
+$p->exec('CREATE TABLE wp_options(option_id INTEGER,option_name TEXT,option_value TEXT)');$p->exec("INSERT INTO wp_options VALUES(1,'home','https://site.test'),(2,'siteurl','https://site.test')");
+$p->exec("CREATE TABLE wp_posts(ID INTEGER,post_type TEXT,post_status TEXT,post_content TEXT,post_title TEXT,post_password TEXT DEFAULT '',post_date TEXT,post_date_gmt TEXT,post_modified TEXT,post_modified_gmt TEXT)");
+$p->exec('CREATE TABLE wp_postmeta(meta_id INTEGER,meta_key TEXT,meta_value TEXT,post_id INTEGER)');
+$payload='<script>eval(atob("payload"))</script>';$q=$p->prepare('INSERT INTO wp_posts(ID,post_type,post_status,post_content,post_title) VALUES(?,?,?,?,?)');$q->execute([7231,'postman_sent_mail','private',$payload,'Wordfence activity report']);$q->execute([7232,'page','publish',$payload,'Wordfence activity report']);$q=$p->prepare('INSERT INTO wp_postmeta VALUES(?,?,?,?)');$q->execute([119962,'original_message',$payload,7231]);$q->execute([119963,'original_message',$payload,7232]);
+// Dedicated WAF/activity log tables are outside the exact content-table allowlist.
+foreach(['wfHits','wfIssues','itsec_logs','aiowps_audit_log','cerber_log','activity_log'] as $suffix){$p->exec("CREATE TABLE wp_$suffix(payload TEXT)");$p->prepare("INSERT INTO wp_$suffix VALUES(?)")->execute([$payload]);}
+$q=$p->prepare('INSERT INTO wp_options VALUES(?,?,?)');$q->execute([3,'wordfence_settings',$payload]);
+$r=VtDbScan::inspect($p,'main','wp_','site.test');$ids=array_column($r['findings'],'id');logCheck(!in_array(7231,$ids,true)&&!in_array(119962,$ids,true),'Mail log/archive metadata scanned');logCheck(in_array(7232,$ids,true)&&in_array(119963,$ids,true),'Title or meta-key broadly exempted normal content');logCheck(in_array(3,$ids,true),'Security configuration broadly exempted');logCheck(count($r['findings'])===3,'Dedicated log tables entered content scan');
+$cached=['ok'=>true,'db'=>'main','prefix'=>'wp_','counts'=>['high'=>1,'medium'=>0,'low'=>0],'category_totals'=>['scripts'=>1],'findings'=>[['id'=>119962,'table'=>'wp_postmeta','field'=>'meta_value','sev'=>'high','sigs'=>['eval-decode'],'excerpt'=>$payload]]];$described=VtDbPublic::describe($p,$cached,'site.test');logCheck($described['findings']===[]&&$described['counts']['high']===0,'Existing saved mail-log finding retained');
+$cached['findings'][0]['source']=['post_type'=>'postman_sent_mail'];logCheck(VtDbPublic::applyApprovals($cached,[])['findings']===[],'Cached summary retained known mail log');
+logCheck((int)$p->query('SELECT COUNT(*) FROM wp_posts')->fetchColumn()===2,'Log exclusion mutated content');echo "Mail logs and parent metadata excluded; dedicated WAF tables out of scope; settings/ordinary content retained; cached findings pruned read-only\n";

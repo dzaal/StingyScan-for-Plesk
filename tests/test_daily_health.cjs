@@ -1,0 +1,1 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');const src=fs.readFileSync('plib/views/scripts/index/index.php','utf8');assert(!src.includes('vt-db-health'));assert(!src.includes('vtDbHealthRender'));assert(src.includes('function vtTrendDraw('));console.log('Experimental daily score removed; existing Statistics chart retained');

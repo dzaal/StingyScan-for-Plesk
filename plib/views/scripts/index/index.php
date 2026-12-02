@@ -50,10 +50,12 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 @media (max-width:640px){.vt-about-hero,.vt-coffee{flex-direction:column;align-items:flex-start}}
 
 /* Brand header */
-.vt-brand{display:grid;grid-template-columns:96px minmax(160px,1fr) minmax(150px,1.4fr);align-items:center;gap:14px;padding:14px 18px;margin-bottom:14px;border-radius:var(--radius);background:linear-gradient(135deg,#eff6ff 0%,#fff 60%);border:1px solid #dbe5f5}
-.vt-brand-logo{width:96px;height:96px;flex-shrink:0;filter:drop-shadow(0 2px 4px rgba(37,99,235,.25))}
-.vt-brand-text{flex:1 1 240px;min-width:0}
-.vt-brand-name{font-size:16px;font-weight:700;color:var(--heading);line-height:1.3}
+.vt-brand{display:grid;grid-template-columns:48px minmax(160px,1fr) minmax(150px,1.4fr);align-items:center;gap:10px;padding:8px 12px;margin-bottom:8px;border-radius:var(--radius);background:linear-gradient(135deg,#eff6ff 0%,#fff 60%);border:1px solid #dbe5f5}
+.vt-brand-logo{width:48px;height:48px;flex-shrink:0;filter:drop-shadow(0 2px 4px rgba(37,99,235,.25))}
+.vt-brand-text{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;min-width:0}.vt-brand-text .vt-update-tools,.vt-brand-text .vt-language{margin:0}.vt-brand-text .vt-brand-tag{flex-basis:100%}#vt-wrap:not([data-tab="dashboard"]) .vt-brand{grid-template-columns:28px minmax(0,1fr);gap:8px;padding:6px 10px}
+#vt-wrap:not([data-tab="dashboard"]) .vt-brand-logo{width:28px;height:28px;max-width:28px;max-height:28px}
+#vt-wrap:not([data-tab="dashboard"]) .vt-brand-tag{display:none}
+.vt-brand-name{flex:1 1 240px;font-size:16px;font-weight:700;color:var(--heading);line-height:1.3}
 .vt-brand-ver{font-size:11px;font-weight:600;color:var(--blue);background:#dbeafe;border-radius:10px;padding:1px 7px;vertical-align:2px;margin-left:4px}
 .vt-brand-tag{font-size:12px;color:var(--muted);margin-top:2px}
 @media (max-width:640px){.vt-brand-tag{display:none}}
@@ -92,7 +94,7 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 .vt-bc-mlbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-right:3px}
 @media (max-width:1250px){.vt-bc-sep,.vt-bc-meta{display:none}}
 
-@media (max-width:640px){.vt-brand{grid-template-columns:96px minmax(0,1fr)}.vt-budget{grid-column:1/-1;justify-content:flex-start;gap:10px}.vt-bc-name{display:none}}
+@media (max-width:640px){.vt-brand{grid-template-columns:48px minmax(0,1fr)}.vt-budget{grid-column:1/-1;justify-content:flex-start;gap:10px}.vt-bc-name{display:none}}
 .vt-b-fill{height:100%;background:var(--green);border-radius:2px;transition:width .4s}
 .vt-b-fill.warn{background:var(--yellow)}.vt-b-fill.crit{background:var(--red)}
 
@@ -129,6 +131,7 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 .vt-q-controls button:hover:not(:disabled){background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
 .vt-q-controls button:last-child:hover:not(:disabled){background:var(--red-bg);border-color:var(--red);color:var(--red)}
 .vt-q-controls button:disabled{opacity:.3;cursor:default}
+.vt-q-countdown[hidden]{display:none!important}
 .vt-q-countdown{display:table;margin-left:auto;padding:2px 9px;border-radius:999px;background:#2563eb;color:#fff;font-size:15px;font-weight:750;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#vt-wrap .vt-queue-add{transition:none}#vt-wrap .vt-queue-add.animating{animation:none;--queue-fill:35%}}
 
@@ -197,7 +200,7 @@ th.vt-sortable{cursor:pointer;user-select:none}th.vt-sortable:hover{color:var(--
 .vt-badge.loading,.vt-badge.unchecked,.vt-badge.error,.vt-badge.ratelimit,.vt-badge.quota_exceeded,.vt-badge.budget_exceeded{background:var(--gray-bg);color:var(--gray);border:1px solid var(--border)}
 .vt-fs-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:10px;background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);cursor:pointer;margin-top:3px;white-space:nowrap}
 .vt-fs-badge:hover{background:var(--red);color:#fff}
-.vt-domain-name{font-weight:600;font-size:13px;color:var(--heading)}
+.vt-domain-name{display:inline-block;max-width:240px;white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:middle;font-weight:600;font-size:13px;color:var(--heading)}
 .vt-domain-ip{font-size:11px;color:var(--muted);margin-top:1px}
 .vt-ext{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;font-weight:600;margin-left:4px;vertical-align:middle;background:#eef1fd;color:#3346b8;border:1px solid #c5cdf3;cursor:help}
 .vt-pw-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
@@ -345,6 +348,10 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-queue{position:fixed;right:0;top:var(--vt-header-h,56px);width:50vw;max-height:calc(100vh - var(--vt-header-h,56px));
   overflow-y:auto;z-index:900;background:var(--surface);border:1px solid var(--blue-border);border-right:none;
   border-radius:10px 0 0 10px;box-shadow:-4px 0 24px rgba(0,0,0,.13);display:none}
+.vt-queue.vt-q-suspended *{animation-play-state:paused!important;transition:none!important}
+.vt-queue.vt-q-closing{animation:vtMonitorClose .18s ease-in both;pointer-events:none}
+@keyframes vtMonitorClose{to{opacity:0;transform:translateY(-12px)}}
+@media(prefers-reduced-motion:reduce){.vt-queue.vt-q-closing{animation:none}}
 .vt-queue.vt-q-collapsed{max-height:none;overflow:visible}
 .vt-queue.vt-q-collapsed .vt-q-body{display:none}
 .vt-q-head{display:flex;align-items:center;gap:8px;padding:9px 13px;background:var(--blue-bg);border-bottom:1px solid var(--blue-border);position:sticky;top:0;z-index:1;cursor:grab;touch-action:none;user-select:none}
@@ -496,6 +503,7 @@ tr.vt-fs-row>td{background:#f3f4f6;border-top:0;padding:10px 13px 12px 50px;
 .vt-geoflag{width:16px;height:12px;vertical-align:-1px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12);object-fit:cover}
 .vt-trust{font-size:10px;font-weight:700;padding:1px 4px;border-radius:3px;margin-left:3px;white-space:nowrap;vertical-align:middle}
 .vt-trust.ok{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0}
+.vt-trust.cloudflare{background:#fff0df;color:#a34b08;border:1px solid #f5c99d}
 .vt-trust.warn{background:#fef9c3;color:#a16207;border:1px solid #fde68a}
 .vt-fs-bar{height:6px;border-radius:3px;margin-top:8px;background:repeating-linear-gradient(45deg,var(--blue) 0 10px,#93c5fd 10px 20px);background-size:28px 28px;animation:vtFsMove 1s linear infinite;opacity:.8}
 .vt-fs-prog{height:8px;border-radius:4px;margin-top:8px;background:#e2e8f0;overflow:hidden}
@@ -646,9 +654,10 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:flex-start}.vt-ls-side{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px}.vt-ls-side>.vt-ls-card{flex:0 0 auto;box-sizing:border-box;width:100%}.vt-ls-card{flex:1 1 280px;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:6px;padding:12px;background:transparent}.vt-ls-card h4{font-size:14px;margin:0 0 12px}.vt-ls-card p{font-size:12px;line-height:1.6;margin:8px 0}.vt-ls-key{display:flex;align-items:center;justify-content:space-between;gap:8px}.vt-ls-key>div:first-child{min-width:0}.vt-ls-card .vt-ls-val.vt-ls-secondary{margin-top:12px;color:var(--text)}.vt-ls-key strong{font-size:13px}.vt-ls-val{font-size:30px;font-weight:700;line-height:1.25;margin-bottom:5px;font-variant-numeric:tabular-nums}.vt-ls-card.danger{border-top:3px solid #c1322c}.vt-ls-card.warn{border-top:3px solid #c68100}.vt-ls-card.danger .vt-ls-val{color:#ad201d}.vt-ls-card.warn .vt-ls-val{color:#8a5900}
 .vt-ls-alert{background:transparent;border:0;border-left:4px solid #667788;padding:6px 12px;margin:10px 0}.vt-ls-alert strong{font-size:16px;display:block}.vt-ls-alert small{display:block;font-size:12px;margin:5px 0;line-height:1.6}.vt-ls-alert.danger{border-color:#c1322c}.vt-ls-alert.warn{border-color:#c68100}.vt-ls-alert.danger strong{color:#ad201d}.vt-ls-alert.warn strong{color:#8a5900}.vt-ls-alert-period{font-size:11px}
 @keyframes vtLsNeedleSettle{0%{transform:rotate(var(--needle-start))}65%{transform:rotate(var(--needle-over))}80%{transform:rotate(var(--needle-under))}91%{transform:rotate(var(--needle-settle))}100%{transform:rotate(var(--needle-end))}}
-@keyframes vtLsNeedleEndStop{0%{transform:rotate(var(--needle-start));animation-timing-function:cubic-bezier(.55,0,1,.55)}60%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}73%{transform:rotate(calc(var(--needle-end) - 6.666667deg));animation-timing-function:ease-in}84%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}92%{transform:rotate(calc(var(--needle-end) - 2deg));animation-timing-function:ease-in}100%{transform:rotate(var(--needle-end))}}
+@keyframes vtLsNeedleEndStop{0%{transform:rotate(var(--needle-start));animation-timing-function:cubic-bezier(.55,0,1,.55)}56%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}70%{transform:rotate(calc(var(--needle-end) + var(--needle-rebound) * 9deg));animation-timing-function:ease-in}82%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}89%{transform:rotate(calc(var(--needle-end) + var(--needle-rebound) * 3deg));animation-timing-function:ease-in}95%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}98%{transform:rotate(calc(var(--needle-end) + var(--needle-rebound) * .8deg));animation-timing-function:ease-in}100%{transform:rotate(var(--needle-end))}}
 @keyframes vtLsEaseOutBounce{0%{transform:rotate(var(--needle-start));animation-timing-function:cubic-bezier(.5,0,1,.65)}52%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}65%{transform:rotate(calc(var(--needle-end) - clamp(0deg,calc((var(--needle-end) - var(--needle-start)) * .08),6.666667deg)));animation-timing-function:ease-in}76%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}84%{transform:rotate(calc(var(--needle-end) - clamp(0deg,calc((var(--needle-end) - var(--needle-start)) * .024),2.0deg)));animation-timing-function:ease-in}91%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}96%{transform:rotate(calc(var(--needle-end) - clamp(0deg,calc((var(--needle-end) - var(--needle-start)) * .0064),0.533333deg)));animation-timing-function:ease-in}100%{transform:rotate(var(--needle-end))}}
 @keyframes vtLsEaseOutElastic{0%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.00000000),225deg))}1%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.08735602),225deg))}2%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.20471249),225deg))}3%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.34287401),225deg))}4%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.49289383),225deg))}5%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.64644661),225deg))}6%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.79612482),225deg))}7%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.93565518),225deg))}8%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.06003584),225deg))}9%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.16559811),225deg))}10%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.25000000),225deg))}11%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.31216047),225deg))}12%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.35214510),225deg))}13%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.37101474),225deg))}14%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.37064863),225deg))}15%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.35355339),225deg))}16%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.32266837),225deg))}17%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.28117660),225deg))}18%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.23232912),225deg))}19%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.17928911),225deg))}20%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.12500000),225deg))}21%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.07208076),225deg))}22%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.02274933),225deg))}23%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.97877413),225deg))}24%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.94145223),225deg))}25%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.91161165),225deg))}26%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.88963461),225deg))}27%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.87549791),225deg))}28%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.86882648),225deg))}29%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.86895592),225deg))}30%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.87500000),225deg))}31%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.88591950),225deg))}32%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.90058906),225deg))}33%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.91785925),225deg))}34%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.93661173),225deg))}35%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.95580583),225deg))}36%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.97451560),225deg))}37%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99195690),225deg))}38%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00750448),225deg))}39%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.02069976),225deg))}40%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.03125000),225deg))}41%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.03902006),225deg))}42%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.04401814),225deg))}43%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.04637684),225deg))}44%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.04633108),225deg))}45%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.04419417),225deg))}46%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.04033355),225deg))}47%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.03514707),225deg))}48%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.02904114),225deg))}49%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.02241114),225deg))}50%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.01562500),225deg))}51%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00901010),225deg))}52%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00284367),225deg))}53%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99734677),225deg))}54%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99268153),225deg))}55%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.98895146),225deg))}56%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.98620433),225deg))}57%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.98443724),225deg))}58%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.98360331),225deg))}59%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.98361949),225deg))}60%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.98437500),225deg))}61%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.98573994),225deg))}62%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.98757363),225deg))}63%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.98973241),225deg))}64%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99207647),225deg))}65%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99447573),225deg))}66%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99681445),225deg))}67%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99899461),225deg))}68%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00093806),225deg))}69%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00258747),225deg))}70%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00390625),225deg))}71%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00487751),225deg))}72%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00550227),225deg))}73%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00579711),225deg))}74%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00579138),225deg))}75%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00552427),225deg))}76%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00504169),225deg))}77%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00439338),225deg))}78%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00363014),225deg))}79%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00280139),225deg))}80%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00195312),225deg))}81%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00112626),225deg))}82%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00035546),225deg))}83%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99966835),225deg))}84%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99908519),225deg))}85%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99861893),225deg))}86%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99827554),225deg))}87%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99805465),225deg))}88%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99795041),225deg))}89%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99795244),225deg))}90%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99804688),225deg))}91%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99821749),225deg))}92%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99844670),225deg))}93%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99871655),225deg))}94%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99900956),225deg))}95%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99930947),225deg))}96%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99960181),225deg))}97%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 0.99987433),225deg))}98%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00011726),225deg))}99%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00032343),225deg))}100%{transform:rotate(clamp(-45deg,calc(var(--needle-start) + (var(--needle-end) - var(--needle-start)) * 1.00000000),225deg))}}
+.vt-ls-needle-hit{fill:none;stroke:transparent;stroke-width:20;stroke-linecap:round;pointer-events:stroke;cursor:default}.vt-ls-pointer-tip,.vt-ls-counterweight{pointer-events:none;stroke:#1a1d23;stroke-width:2px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .vt-ls-needle-motion{transform-box:view-box;transform-origin:110px 110px;transform:rotate(var(--needle-end));animation:var(--needle-animation,vtLsNeedleSettle) var(--needle-duration,1.15s) var(--needle-easing,ease-out) both}
 @media(prefers-reduced-motion:reduce){.vt-ls-needle-motion{animation:none}}
 .vt-ls-card h4>.vt-ls-period{display:block;width:fit-content;margin:6px 0 0;padding:3px 7px;border:1px solid var(--border);border-radius:4px;font-size:13px;font-weight:700;color:var(--heading)}.vt-ls-traffic{display:flex;flex-wrap:wrap;gap:12px 24px;margin:12px 0;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}.vt-ls-traffic b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}.vt-ls-traffic span{font-size:12px}.vt-ls-period{display:inline-block;font-size:10px;font-weight:500;white-space:nowrap;margin-left:4px;color:var(--muted)}.vt-ls-ipbox{max-width:100%;overflow-x:hidden;margin-top:12px}.vt-ls-ipbox summary,.vt-ls-comments summary,.vt-ls-users summary,.vt-ls-spam summary{cursor:pointer;font-size:12px;font-weight:600}.vt-ls-ipbox table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:7px}.vt-ls-ipbox th,.vt-ls-ipbox td{padding:4px;font-size:11px;text-align:left;white-space:nowrap;word-break:normal;overflow-wrap:normal}.vt-ls-ipbox th:last-child,.vt-ls-ipbox td:last-child{text-align:right;width:65px;vertical-align:top;font-weight:700}.vt-ls-ip-address{display:block;white-space:nowrap;overflow-x:auto;max-width:100%}.vt-ls-ip-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;margin-top:3px}.vt-ls-ban{display:inline-block;font-size:10px;color:#8a5900;margin-top:3px;white-space:normal}
@@ -665,7 +674,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-cloud>span{font-weight:700;color:#9f1d1d;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;cursor:default}
 .vt-ls-cloud>span small{font-size:10px;font-weight:600;color:var(--muted);margin-left:2px;vertical-align:super;font-family:inherit}
 .vt-ls-rescan{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-4px 0 8px}.vt-ls-users{margin-top:10px;font-size:12px}.vt-ls-spam{border-top:1px solid var(--border);padding-top:10px;margin-top:10px;font-size:12px}.vt-ls-comments{margin-top:12px}.vt-ls-comment{padding:8px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.vt-ls-counts{margin:0}.vt-ls-counts>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--border);padding:8px 0}.vt-ls-counts dt{font-size:12px;line-height:1.5}.vt-ls-counts dd{margin:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.vt-ls-meter-wrap{flex:0 0 110px;min-width:0;display:flex;flex-direction:column;align-items:center;background:transparent;padding:0}.vt-ls-meter-wrap{cursor:pointer;border-radius:8px}.vt-ls-meter-wrap:focus-visible{outline:2px solid var(--blue);outline-offset:4px}.vt-ls-meter-wrap svg{display:block;width:110px;max-width:100%;height:auto;overflow:visible}.vt-ls-meter-title{font-size:11px;font-weight:600;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading{font-size:16px;font-weight:700;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading small{font-size:10px;font-weight:500;margin-left:4px}.vt-ls-meter-sub{font-size:11px;line-height:1.4;color:var(--muted);margin-top:3px;text-align:center}
+.vt-ls-meter-wrap{flex:0 0 110px;min-width:0;display:flex;flex-direction:column;align-items:center;background:transparent;padding:0}.vt-ls-meter-wrap{cursor:default;border-radius:8px}.vt-ls-meter-wrap:focus-visible{outline:2px solid var(--blue);outline-offset:4px}.vt-ls-meter-wrap svg{display:block;width:110px;max-width:100%;height:auto;overflow:visible}.vt-ls-meter-title{font-size:11px;font-weight:600;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading{font-size:16px;font-weight:700;line-height:1.4;text-align:center;margin-top:3px}.vt-ls-meter-reading small{font-size:10px;font-weight:500;margin-left:4px}.vt-ls-meter-sub{font-size:11px;line-height:1.4;color:var(--muted);margin-top:3px;text-align:center}
 
 .vt-sh-row{display:flex;align-items:center;gap:12px;padding:6px 2px;border-bottom:1px solid var(--border);font-size:12.5px;flex-wrap:wrap}
 .vt-sh-row:last-child{border-bottom:none}
@@ -810,6 +819,14 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-tool-host>h3{display:flow-root}
 #vt-pw-list,.vt-tool-host .vt-tbl-wrap,#vt-vnd-box,#vt-log-pre,#vt-aw-box .vt-aw-toolbar~*{clear:left}
 @media(max-width:800px){.vt-tool-hero,.vt-tool-hero svg{width:4em;height:4em}}
+#vtool-dbscan .vt-tool-hero,#vtool-dbscan .vt-tool-hero svg{width:4em;height:4em}
+@media(max-width:800px){#vtool-dbscan .vt-tool-hero,#vtool-dbscan .vt-tool-hero svg{width:2em;height:2em}}
+#vtool-dbscan>.vt-card.vt-tool-host{display:grid;grid-template-columns:4em minmax(0,1fr);column-gap:12px;align-items:start}
+#vtool-dbscan .vt-tool-hero{float:none;margin:0;grid-column:1;grid-row:1}
+#vtool-dbscan>.vt-tool-host>h3{grid-column:2;grid-row:1;align-self:center;display:flex}
+#vtool-dbscan>.vt-tool-host>:not(.vt-tool-hero):not(h3){grid-column:1/-1;min-width:0}
+#vtool-dbscan>.vt-tool-host::after{display:none}
+@media(max-width:800px){#vtool-dbscan>.vt-card.vt-tool-host{grid-template-columns:2em minmax(0,1fr)}}
 
 /* Settings: no text lighter than rgb(32,32,32) */
 #vtpanel-settings{--muted:#202020;color:#202020}
@@ -921,9 +938,15 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-collapsible>summary:hover,.vt-wu-collapsible>summary:hover{background:#e9eef6}
 .vt-collapsible[open]>summary,.vt-wu-collapsible[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
 .vt-collapsible>summary::-webkit-details-marker,.vt-wu-collapsible>summary::-webkit-details-marker{display:none}
-.vt-collapsible>summary::before,.vt-wu-collapsible>summary::before{content:'›';font-size:28px;font-weight:700;color:#475569;flex-shrink:0;width:15px;text-align:center;line-height:1;transition:transform .2s;display:inline-block}
+/* A fixed square keeps the chevron's pivot at its geometric centre. */
+.vt-collapsible>summary::before,.vt-wu-collapsible>summary::before,.vt-dbs-help>summary::before,.vt-dbs-approved-comment>summary::before,.vt-dbs-disclosure{content:'';display:inline-block;width:16px;height:16px;flex:0 0 16px;vertical-align:middle;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 2 L11 8 L5 14' fill='none' stroke='%23475569' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px 16px no-repeat;transform:rotate(0deg);transform-origin:8px 8px;transform-box:border-box;transition:transform .2s ease-out}
+.vt-dbs-disclosure{margin-right:7px;pointer-events:none}
+.vt-dbs-help>summary{list-style:none;display:flex;align-items:center;gap:6px}.vt-dbs-help>summary::-webkit-details-marker{display:none}
+.vt-dbs-help[open]>summary::before,.vt-dbs-approved-comment[open]>summary::before,[aria-expanded="true"]>.vt-dbs-disclosure{transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){.vt-collapsible>summary::before,.vt-wu-collapsible>summary::before,.vt-dbs-help>summary::before,.vt-dbs-approved-comment>summary::before,.vt-dbs-disclosure{transition:none}}
+
 .vt-collapsible[open]>summary::before,.vt-wu-collapsible[open]>summary::before{transform:rotate(90deg)}
-.vt-collapsible>:not(summary),.vt-wu-collapsible>:not(summary){animation:vtSlideDown .18s ease;border:1px solid var(--border);border-top:none;border-radius:0 0 6px 6px;padding:12px;background:#f1f3f5}
+.vt-collapsible>:not(summary),.vt-wu-collapsible>:not(summary){border:1px solid var(--border);border-top:none;border-radius:0 0 6px 6px;padding:12px;background:#f1f3f5}
 /* WordPress admin user scan */
 .vt-wu-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
 .vt-wu-tbl th{text-align:left;padding:4px 8px;border-bottom:2px solid var(--border);font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
@@ -967,7 +990,40 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
   .vt-dlinks a:nth-child(n+3){display:none}
 }
 #vtool-dbscan>.vt-card{max-width:none;min-width:0}#vtool-dbscan .vt-tbl-wrap,.vt-dbs-coll .vt-tbl-wrap{overflow-x:auto}.vt-dbs-table td,.vt-dbs-table td:last-child,.vt-dbs-coll .vt-fs-tbl td{font-family:inherit;color:var(--text);white-space:normal;word-break:normal}.vt-dbs-hosts .bad{color:var(--red);font-weight:600}.vt-dbs-coll .vt-sc-result{min-width:0}
-.vt-dbs-table{min-width:620px;width:100%}.vt-dbs-actions,.vt-dbs-filters{display:flex;flex-wrap:wrap;gap:6px}.vt-dbs-filters .active{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}.vt-dbs-detail{padding:12px;background:var(--gray-bg)}.vt-dbs-excerpt{white-space:pre-wrap;overflow-wrap:anywhere;display:block;min-width:180px;max-width:440px}.vt-dbs-hosts{display:flex;flex-wrap:wrap;gap:8px 16px}.vt-dbs-result-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.vt-dbs-limited{color:#92400e;background:#fffbeb;padding:8px;border:1px solid #fde68a;border-radius:4px}.vt-dbs-coll{margin-top:12px}.vt-dbs-coll .vt-sc-widget{margin:10px}.vt-dbs-detail code,.vt-dbs-coll code{overflow-wrap:anywhere}
+.vt-dbscanner-heading{display:flex;align-items:center;gap:8px}.vt-dbscanner-logo{object-fit:contain;flex-shrink:0}#vt-set-dbscanner .vt-dbscanner-logo{width:32px;height:32px}#vtool-dbscan .vt-dbscanner-logo{width:20px;height:20px}
+.vt-btn.vt-dbs-trash,.vt-btn.vt-dbs-action{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:72px;height:24px;padding:3px 6px;font-size:11px;line-height:1.2;white-space:nowrap;vertical-align:middle}.vt-dbs-trash svg{flex-shrink:0}
+.vt-dbs-approved-row>td{padding:0!important;background:#dcfce7!important}.vt-dbs-approved-comment{border-left:3px solid #22c55e;background:#dcfce7;color:#166534}.vt-dbs-approved-comment>summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:7px 10px;white-space:nowrap;list-style:none}.vt-dbs-approved-comment>summary::-webkit-details-marker{display:none}.vt-dbs-approved-comment>summary strong{color:#166534}.vt-dbs-approved-excerpt{max-width:100ch;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;font-size:12px}.vt-dbs-approved-more{font-size:11px;font-weight:600}.vt-dbs-approved-body{padding:8px;background:#f0fdf4;overflow:auto}.vt-dbs-approved-body table{width:100%;margin:0}.vt-dbs-approved-comment>summary .vt-sh-pill{flex-shrink:0}
+.vt-dbs-url-summary{display:grid;grid-template-columns:minmax(160px,1fr) minmax(100px,.7fr) minmax(210px,1.5fr) minmax(90px,.6fr) auto;gap:12px;align-items:center}.vt-dbs-url-progress .vt-dbs-progress{margin:8px 0 0;padding:10px 0 0;background:transparent;border:0;border-top:1px solid #0002;border-radius:0}.vt-dbs-url-progress .vt-dbs-stage{background:transparent}.vt-dbs-url-cell{background:inherit!important}.vt-dbs-post-cleanup[hidden]{display:none}
+.vt-dbs-slim{height:3px;width:100%;overflow:hidden;background:#0001;border-radius:2px}.vt-dbs-slim>span{display:block;height:100%;background:var(--blue);transition:width .25s}.vt-dbs-slim>span.busy{background-image:linear-gradient(110deg,transparent 25%,#ffffff66 50%,transparent 75%);background-size:120px 100%;animation:vt-dbs-flow 1.2s linear infinite}.vt-dbs-url-progress{margin-top:7px}.vt-q-database .vt-q-main{min-width:0;width:100%}.vt-q-database .vt-dbs-progress{margin:5px 0;padding:7px;font-size:11px}.vt-q-database .vt-dbs-stage{margin-top:7px}.vt-q-database .vt-dbs-progress-track{height:4px}.vt-dbs-filters .vt-fgroup[data-dbs-category="infected"]{--filter-color:#d03b3b}.vt-dbs-filters .vt-fgroup[data-dbs-category="suspicious"]{--filter-color:#d08a00}.vt-dbs-filters .vt-fgroup:is([data-dbs-category="clean"],[data-dbs-category="approved"]){--filter-color:#2f8f5b}.vt-dbs-filters .vt-fcaret{background:color-mix(in srgb,var(--filter-color,var(--surface)) 40%,transparent);border-color:var(--filter-color,var(--border));color:color-mix(in srgb,var(--filter-color,var(--muted)) 72%,#000)}.vt-dbs-filters .vt-fbtn.active+.vt-fcaret{background:var(--filter-color,var(--blue));border-color:var(--filter-color,var(--blue));color:#fff}@media(prefers-reduced-motion:reduce){.vt-dbs-slim>span{animation:none!important;transition:none}}
+.vt-dbs-findings{border:1px solid #94a3b8;border-collapse:collapse;color:#111827}.vt-dbs-findings>thead>tr>th{background:#e2e8f0;color:#0f172a;border-bottom:2px solid #94a3b8;font-weight:700}.vt-dbs-findings>tbody>tr>td{padding:10px;border-bottom:1px solid #cbd5e1;vertical-align:top;background:#fff;color:#111827}.vt-dbs-findings>tbody>tr[data-dbs-severity="high"]>td{background:#efefef}.vt-dbs-findings>tbody>tr[data-dbs-severity="medium"]>td{background:#efefef}.vt-dbs-findings>tbody>tr[data-dbs-severity="high"]>td:nth-child(2){border-left:4px solid #b91c1c;color:#991b1b;font-weight:700}.vt-dbs-findings>tbody>tr[data-dbs-severity="medium"]>td:nth-child(2){border-left:4px solid #b45309;color:#78350f;font-weight:700}.vt-dbs-findings .hint{color:#334155}.vt-dbs-findings .vt-dbs-excerpt{background:#fff;border:1px solid #cbd5e1;border-radius:4px;padding:8px;color:#111827;line-height:1.55}.vt-dbs-approved-body td{color:#14532d!important;background:#f0fdf4!important}
+.vt-dbs-comment-bulk{display:flex;align-items:center;gap:12px;padding:8px 0}.vt-dbs-comment-bulk label{display:inline-flex;align-items:center;gap:5px}.vt-dbs-comment-select{width:18px!important;height:18px;margin:0;flex-shrink:0}
+.vt-dbs-findings>thead>tr>th:nth-child(3),.vt-dbs-findings>tbody>tr>td:nth-child(3){min-width:230px;width:18%}.vt-dbs-source>strong{white-space:nowrap}.vt-dbs-source code{display:inline-block;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.vt-dbs-source>div:not(.hint){white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis}.vt-dbs-findings>thead>tr>th:nth-child(6),.vt-dbs-findings>tbody>tr>td:nth-child(6){min-width:342px;width:38%}.vt-dbs-hit{background:#a71925;color:#fff;padding:1px 3px;border-radius:2px;font-weight:700}
+.vt-dbs-cleanup{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:6px;background:#fff}.vt-dbs-cleanup-list{max-height:300px;overflow:auto;margin:10px 0;border:1px solid var(--border)}.vt-dbs-cleanup-list label{display:block;padding:8px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
+.vt-dbs-table{min-width:620px;width:100%}.vt-dbs-actions,.vt-dbs-filters{display:flex;flex-wrap:wrap;gap:6px}.vt-dbs-filters .active{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}.vt-dbs-detail{padding:12px;background:var(--gray-bg)}.vt-dbs-excerpt{white-space:pre-wrap;overflow-wrap:anywhere;display:block;min-width:342px;max-width:836px}.vt-dbs-hosts{display:flex;flex-wrap:wrap;gap:8px 16px}.vt-dbs-result-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.vt-dbs-limited{color:#92400e;background:#fffbeb;padding:8px;border:1px solid #fde68a;border-radius:4px}.vt-dbs-coll{margin-top:12px}.vt-dbs-coll .vt-sc-widget{margin:10px}.vt-dbs-detail code,.vt-dbs-coll code{overflow-wrap:anywhere}
+
+.vt-dbs-filters [data-dbs-filter="infected"]{--filter-color:#d03b3b}.vt-dbs-filters [data-dbs-filter="suspicious"]{--filter-color:#d08a00}.vt-dbs-filters [data-dbs-filter="clean"],.vt-dbs-filters [data-dbs-filter="approved"]{--filter-color:#2f8f5b}
+.vt-dbs-filters :is([data-dbs-filter="infected"],[data-dbs-filter="suspicious"],[data-dbs-filter="clean"],[data-dbs-filter="approved"]){background:color-mix(in srgb,var(--filter-color) 40%,transparent);border-color:var(--filter-color);color:color-mix(in srgb,var(--filter-color) 72%,#000)}
+.vt-dbs-filters .vt-fbtn.active{background:var(--filter-color,var(--blue));border-color:var(--filter-color,var(--blue));color:#fff;box-shadow:inset 0 0 0 2px #0003}
+.vt-dbs-listed{display:inline-block;background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c!important;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:700;white-space:nowrap}.vt-dbs-urgent{border-left:4px solid #d03b3b;background:color-mix(in srgb,#d03b3b 6%,var(--surface))}.vt-dbs-alert{display:block;color:#b91c1c;font-size:11px;font-weight:700;margin-top:5px}
+.vt-dbs-progress{margin:14px 0;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--gray-bg)}.vt-dbs-progress[hidden]{display:none}.vt-dbs-progress-head,.vt-dbs-progress-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.vt-dbs-progress-meta{font-size:11px;color:var(--muted);margin-top:7px}.vt-dbs-progress-track{height:9px;overflow:hidden;border-radius:20px;background:var(--border);margin-top:9px}.vt-dbs-progress-fill{height:100%;background:var(--blue);transition:width .25s}.vt-dbs-progress-track.busy .vt-dbs-progress-fill{background-image:linear-gradient(110deg,transparent 25%,#ffffff66 50%,transparent 75%);background-size:120px 100%;animation:vt-dbs-flow 1.2s linear infinite}@keyframes vt-dbs-flow{to{background-position:120px 0}}@media(prefers-reduced-motion:reduce){.vt-dbs-progress-fill{animation:none!important;transition:none}}
+
+.vt-dbs-view-controls{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap;font-size:12px}.vt-dbs-view-controls label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}#vtool-dbscan .vt-dbs-view-controls input{width:auto;max-width:none;padding:0}.vt-dbs-help{font-size:11px;color:var(--muted);margin:0 0 6px}.vt-dbs-help summary{cursor:pointer;width:fit-content}#vtool-dbscan>.vt-card{padding:12px 16px}#vtool-dbscan h3{margin-bottom:6px;padding-bottom:6px}#vt-dbs-threat-status{margin:4px 0 8px}#vtool-dbscan .vt-tool-find{gap:8px;margin-bottom:8px}
+#vtool-dbscan>.vt-card.vt-tool-host{grid-template-columns:4em minmax(160px,1fr) minmax(220px,1.3fr)}#vtool-dbscan>.vt-tool-host>details.vt-dbs-help{grid-column:3;grid-row:1;align-self:start;justify-self:end;max-width:560px;margin:0;color:#334155}#vtool-dbscan .vt-dbs-help>summary{margin-left:auto}#vtool-dbscan .vt-dbs-help p{line-height:1.55;color:#334155}@media(max-width:700px){#vtool-dbscan>.vt-card.vt-tool-host{grid-template-columns:2em minmax(0,1fr)}#vtool-dbscan>.vt-tool-host>details.vt-dbs-help{grid-column:2;grid-row:2;justify-self:stretch;max-width:none}#vtool-dbscan .vt-dbs-help>summary{margin-left:0}}
+.vt-dbs-detail-row>td{padding:0!important}.vt-dbs-detail[data-status]{padding:14px;background:#f3f4f6;border:0;border-bottom:1px solid #d7dce3;box-shadow:inset 0 3px 6px rgba(17,24,39,.12)}.vt-dbs-site-row{cursor:pointer}.vt-dbs-site-row:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}.vt-dbs-site-row.vt-dbs-open>td{position:relative;z-index:1;border-bottom-color:transparent;box-shadow:0 5px 7px -4px rgba(17,24,39,.4),inset 0 1px 0 rgba(255,255,255,.75)}.vt-dbs-site-row.vt-dbs-open>td:first-child{border-top-left-radius:5px}.vt-dbs-site-row.vt-dbs-open>td:last-child{border-top-right-radius:5px}
+.vt-dbs-table{font-size:14px}.vt-dbs-table>tbody>tr>td:first-child>strong{font-size:13px;font-weight:600;color:var(--heading)}#vtool-dbscan .vt-dbs-table>tbody>tr.vt-dbs-urgent>td{background:#fee2e2}#vtool-dbscan .vt-dbs-table>tbody>tr.vt-dbs-urgent>td:first-child{box-shadow:inset 4px 0 #b91c1c}.vt-dbs-critical-pill{display:block;width:fit-content;margin-top:6px;padding:5px 9px;border-radius:6px;background:#b91c1c;color:#fff;font-size:11px;font-weight:800;line-height:1.4;max-width:230px}.vt-dbs-critical{display:flex;flex-direction:column;gap:5px;background:#b91c1c;color:#fff;border:2px solid #7f1d1d;border-radius:6px;padding:12px 14px;margin-bottom:12px}.vt-dbs-critical strong{color:#fff;font-size:15px}.vt-dbs-critical span{font-size:12px}
+/* Finding surfaces stay neutral; severity is communicated by labels and borders. */
+.vt-dbs-findings tr[data-dbs-severity]>td{background:#efefef!important}.vt-dbs-detail .vt-dbs-findings>tbody>tr[data-dbs-severity]>td,.vt-dbs-coll .vt-dbs-findings tr[data-dbs-severity]>td{background:#efefef!important}
+/* Keep expanded panels neutral, independent of site verdict/hover colours. */
+tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-status],.vt-dbs-coll>.vt-sc-widget{background:#efefef!important;color:#1f2937}.vt-dbs-coll>.vt-sc-widget{border:1px solid #d1d5db;box-shadow:inset 0 2px 5px #11182712}.vt-dbs-detail-row>td{border-bottom:1px solid #cbd0d8}
+.vt-dbs-findings .vt-dbs-checkcell{box-sizing:border-box;width:36px;min-width:36px;max-width:36px;text-align:center;padding:10px 8px;position:sticky;left:0;z-index:2;background:#efefef}.vt-dbs-findings th.vt-dbs-checkcell{background:#e2e8f0}.vt-dbs-findings .vt-dbs-comment-select,.vt-dbs-findings [data-dbs-select-all]{width:18px;height:18px;min-width:18px;margin:0;cursor:pointer;accent-color:#315bdc;vertical-align:middle}
+.vt-dbs-disconnected{display:block;color:#92400e;background:#fef3c7;border:1px solid #d97706;border-radius:4px;padding:4px 7px;font-size:12px;margin:5px 0}
+.vt-dbs-finding-search{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.vt-dbs-finding-search input{width:240px;max-width:100%}.vt-dbs-finding-search span{font-size:12px;color:#374151}
+.vt-dbs-findings td.vt-dbs-checkcell{padding:0}.vt-dbs-select-label{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:36px;width:100%;padding:9px 8px;cursor:pointer}.vt-dbs-findings .vt-dbs-record-actions,.vt-dbs-findings>thead>tr>th:last-child{position:sticky;right:0;z-index:2;min-width:170px;background:#efefef;box-shadow:-3px 0 5px #11182714}.vt-dbs-findings>thead>tr>th:last-child{background:#e2e8f0}
+.vt-review-count{display:inline-flex;align-items:center;gap:6px;color:#b91c1c;font-size:12px;font-weight:600;white-space:nowrap}.vt-review-circle{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;border-radius:50%;background:#c1322c;color:#fff;font-size:11px;font-weight:700}.vt-dbs-dashboard .vt-review-count{margin-left:2px}.vt-dbs-dashboard .vt-review-count>span:last-child{display:none}
+.vt-dbs-dashboard{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:max-content;max-width:210px;margin-top:6px;padding:2px 5px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--muted);font:inherit;font-size:10px;cursor:pointer;white-space:nowrap}.vt-dbs-dashboard .vt-badge{font-size:10px;padding:2px 4px}.vt-dbs-dashboard:hover{border-color:var(--blue)}
+.vt-dbs-group-flagged{color:#b91c1c;font-weight:700}
+.vt-dbs-group-alert{display:inline-block;margin-left:8px;border-radius:4px;padding:2px 6px;background:#b91c1c;color:#fff;font-size:11px;font-weight:700}
+.vt-dbs-categories{display:grid;gap:3px;min-width:210px;font-size:11px;margin:6px 0}.vt-dbs-category{display:grid;grid-template-columns:104px 28px 42px 28px auto;align-items:baseline;gap:4px}.vt-dbs-category>span{color:var(--muted)}.vt-dbs-category.bad>strong{color:var(--red)}.vt-dbs-category .good,.vt-dbs-detail .good{color:#047857}.vt-dbs-sort,.vt-dbs-group-toggle{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left}.vt-dbs-group-toggle{display:block;width:100%;padding:0;font:inherit;color:inherit}.vt-dbs-progress-row>td{padding:0 12px!important}.vt-dbs-stage{margin-top:12px}.vt-dbs-stage .hint{margin:5px 0 0}.vt-dbs-progress-row .vt-dbs-progress{margin:8px 0 12px}.vt-dbs-group-toggle:focus-visible,.vt-dbs-sort:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.vt-dbs-table>tbody>tr.vt-grp-r>td{background:#e8edf5;font-size:13px;font-weight:700;padding:8px 12px!important;border-top:2px solid #cbd5e1;color:#1f2937}.vt-dbs-table>tbody>tr.vt-grp-c>td{background:#f8fafc;font-size:12.5px;padding:6px 12px!important;color:#374151;font-weight:600}.vt-dbs-table>tbody>tr.vt-grp-c:hover>td{background:#f1f5f9}.vt-dbs-table>tbody>tr>td:first-child{min-width:165px}.vt-dbs-detail .vt-fs-tbl td:last-child{min-width:150px}.vt-tool-find select{max-width:100%;padding:6px;border:1px solid var(--border);border-radius:5px}
 </style>
 
 <div id="vt-wrap" lang="<?= htmlspecialchars($vtLanguage) ?>" data-tab="dashboard">
@@ -1060,12 +1116,18 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
     <a class="vt-tab" id="vtab-trend" href="#/statistics" onclick="event.preventDefault();vtNavigate('statistics')"><?= VtI18n::htmlText('Statistics', $vtLanguage) ?></a>
     <a class="vt-tab" id="vtab-settings" href="#/settings" onclick="event.preventDefault();vtNavigate('settings')"><?= VtI18n::htmlText('Settings', $vtLanguage) ?></a>
     <div style="flex:1"></div>
-    <button class="vt-qopen-btn" id="vt-qopen-btn" onclick="vtQueueOpen()" title="Open Scan Monitor">
+    <button class="vt-qopen-btn" id="vt-qopen-btn" onclick="vtQueueButtonToggle()" title="Scan Monitor">
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><?= VtI18n::htmlText('
       Scan Monitor
     ', $vtLanguage) ?></button>
     <a class="vt-tab" id="vtab-about" href="#/about" onclick="event.preventDefault();vtNavigate('about')"><?= VtI18n::htmlText('About', $vtLanguage) ?></a>
   </div>
+
+    <div id="vt-load-bar" role="status" aria-live="polite">
+      <div id="vt-load-msg">Connecting to StingyScan…</div>
+      <div id="vt-load-sub"></div>
+      <div class="vt-load-row"><div class="vt-load-track"><div class="vt-load-fill ticking" id="vt-load-fill"></div></div><div id="vt-load-pct">0%</div></div>
+    </div>
 
   <!-- Dashboard -->
   <div class="vt-panel active" id="vtpanel-dashboard">
@@ -1087,7 +1149,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
     </div>
 
     <div class="vt-toolbar">
-      <input class="vt-search" type="search" id="vt-search" placeholder="Search domain or customer..." oninput="vtApplyFilter()" aria-label="<?= VtI18n::htmlText('Search domain or customer', $vtLanguage) ?>">
+      <input class="vt-search" type="search" id="vt-search" placeholder="Search domain or customer..." oninput="vtApplyFilter()" aria-label="<?= VtI18n::htmlText('Search domain, database or customer', $vtLanguage) ?>">
       <div class="vt-filters">
         <div class="vt-fgroup" data-f="all">
           <button class="vt-fbtn active" data-f="all" onclick="vtSetFilter('all')"><?= VtI18n::htmlText('All ', $vtLanguage) ?><strong id="vt-cnt-all">—</strong></button>
@@ -1132,11 +1194,6 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <span class="vt-status-txt" id="vt-scan-status"></span>
     </div>
 
-    <div id="vt-load-bar">
-      <div id="vt-load-msg">Connecting to StingyScan…</div>
-      <div id="vt-load-sub"></div>
-      <div class="vt-load-row"><div class="vt-load-track"><div class="vt-load-fill" id="vt-load-fill"></div></div><div id="vt-load-pct">0%</div></div>
-    </div>
     <div class="vt-prog-wrap"><div class="vt-prog-fill" id="vt-prog"></div></div>
 
     <div class="vt-tbl-wrap">
@@ -1177,7 +1234,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
           <div class="vt-fs-note" id="vt-tr-note"></div>
           <details class="vt-tr-table"><summary><?= VtI18n::htmlText('Show as table', $vtLanguage) ?></summary><div id="vt-tr-table"></div></details>
           <div class="vt-ev-wrap">
-            <div class="vt-tr-title" style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><?= VtI18n::htmlText('Recent status changes', $vtLanguage) ?> <span class="hint"><?= VtI18n::htmlText('(per site, newest first)', $vtLanguage) ?></span><label style="display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:12px;font-weight:400;cursor:pointer"><input type="checkbox" id="vt-ev-hide-new" checked onchange="vtEvHideNew(this.checked)"> <?= VtI18n::htmlText('Hide newly added sites', $vtLanguage) ?></label></div>
+            <div class="vt-tr-title" style="display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap"><?= VtI18n::htmlText('Recent status changes', $vtLanguage) ?> <span class="hint"><?= VtI18n::htmlText('(per site, newest first)', $vtLanguage) ?></span><label style="display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:12px;font-weight:400;cursor:pointer"><input type="checkbox" id="vt-ev-hide-new" checked onchange="vtEvHideNew(this.checked)"> <?= VtI18n::htmlText('Hide added and removed sites', $vtLanguage) ?></label></div>
             <div id="vt-ev-list"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
           </div>
         </div>
@@ -1284,7 +1341,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       </div>
     </div><!-- end vt-tools-home -->
 
-    <div class="vt-tool-section" id="vtool-dbscan"><div class="vt-card"><h3><?= VtI18n::htmlText('Database scan', $vtLanguage) ?></h3><p class="hint"><?= VtI18n::htmlText('Signals for review, not proof of infection. No database content was changed.', $vtLanguage) ?></p><div class="vt-tool-find"><input type="search" id="vt-dbs-search" placeholder="<?= VtI18n::htmlText('Search domain or customer', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Search domain or customer', $vtLanguage) ?>" oninput="dbsRender()"><button type="button" class="vt-btn primary" id="vt-dbs-all" onclick="vtDbsBatch()"><?= VtI18n::htmlText('Scan all shown', $vtLanguage) ?></button><button type="button" class="vt-btn" id="vt-dbs-stop" style="display:none" onclick="dbsStop=true"><?= VtI18n::htmlText('Stop', $vtLanguage) ?></button></div><div class="vt-dbs-filters"><button type="button" class="vt-btn ghost" data-dbs-filter="all" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('All', $vtLanguage) ?></button><button type="button" class="vt-btn ghost" data-dbs-filter="infected" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Infected', $vtLanguage) ?></button><button type="button" class="vt-btn ghost" data-dbs-filter="suspicious" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Suspicious', $vtLanguage) ?></button><button type="button" class="vt-btn ghost" data-dbs-filter="review" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Review', $vtLanguage) ?></button><button type="button" class="vt-btn ghost" data-dbs-filter="clean" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Clean', $vtLanguage) ?></button><button type="button" class="vt-btn ghost" data-dbs-filter="not-scanned" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Not scanned', $vtLanguage) ?></button></div><p id="vt-dbs-progress" role="status" aria-live="polite"></p><p id="vt-dbs-error" class="bad" role="alert" style="display:none"></p><div class="vt-tbl-wrap"><table class="vt-fs-tbl vt-dbs-table"><thead><tr><th><?= VtI18n::htmlText('Site', $vtLanguage) ?></th><th><?= VtI18n::htmlText('Customer', $vtLanguage) ?></th><th><?= VtI18n::htmlText('Verdict', $vtLanguage) ?></th><th><?= VtI18n::htmlText('High / Medium / Low', $vtLanguage) ?></th><th><?= VtI18n::htmlText('Last scan', $vtLanguage) ?></th><th><?= VtI18n::htmlText('Actions', $vtLanguage) ?></th></tr></thead><tbody id="vt-dbs-rows"></tbody></table></div></div></div>
+    <div class="vt-tool-section" id="vtool-dbscan"><div class="vt-card"><h3 class="vt-dbscanner-heading"><?= VtI18n::htmlText('Database scan', $vtLanguage) ?></h3><details class="vt-dbs-help"><summary><?= VtI18n::htmlText('About this scan', $vtLanguage) ?></summary><p class="hint"><?= VtI18n::htmlText('Signals for review, not proof of infection. Scanning does not change content. Trash runs only when selected.', $vtLanguage) ?></p><p class="hint"><?= VtI18n::htmlText('Online means matched in public HTML. Drafts, spam comments and internal form submissions are separated. A failed or partial public check is not proof that a finding is offline.', $vtLanguage) ?></p></details><p class="hint" id="vt-dbs-threat-status" role="status"></p><div class="vt-tool-find"><button type="button" class="vt-btn" id="vt-dbs-stop" style="display:none" onclick="dbsStop=true"><?= VtI18n::htmlText('Stop', $vtLanguage) ?></button><div class="vt-dbs-view-controls"><div class="vt-seg" id="vt-dbs-view"><button type="button" data-mode="group" onclick="vtDbsGroup('client')"><?= VtI18n::htmlText('Grouped', $vtLanguage) ?></button><button type="button" data-mode="sort" onclick="vtDbsGroup('none')"><?= VtI18n::htmlText('Sort', $vtLanguage) ?></button></div><span id="vt-dbs-collapse-wrap"><label><input type="checkbox" id="vt-dbs-collapse" onchange="vtDbsCollapse(this.checked)"> <?= VtI18n::htmlText('Collapsed', $vtLanguage) ?></label></span></div></div><div class="vt-toolbar vt-dbs-filter-toolbar"><input class="vt-search" type="search" id="vt-dbs-search" placeholder="<?= VtI18n::htmlText('Search domain, database or customer', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Search domain, database or customer', $vtLanguage) ?>" oninput="dbsRender()"><div class="vt-dbs-filters vt-filters"><div class="vt-fgroup" data-dbs-category="all"><button type="button" class="vt-fbtn" data-dbs-filter="all" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('All', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="all" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-all"><button type="button" data-dbs-scan="all" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="infected"><button type="button" class="vt-fbtn" data-dbs-filter="infected" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Infected', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="infected" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-infected"><button type="button" data-dbs-scan="infected" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="suspicious"><button type="button" class="vt-fbtn" data-dbs-filter="suspicious" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Suspicious', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="suspicious" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-suspicious"><button type="button" data-dbs-scan="suspicious" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="review"><button type="button" class="vt-fbtn" data-dbs-filter="review" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Review', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="review" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-review"><button type="button" data-dbs-scan="review" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="clean"><button type="button" class="vt-fbtn" data-dbs-filter="clean" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Clean', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="clean" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-clean"><button type="button" data-dbs-scan="clean" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="stored-only"><button type="button" class="vt-fbtn" data-dbs-filter="stored-only" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Stored only', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="stored-only" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-stored-only"><button type="button" data-dbs-scan="stored-only" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="approved"><button type="button" class="vt-fbtn" data-dbs-filter="approved" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Approved', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="approved" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-approved"><button type="button" data-dbs-scan="approved" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="not-scanned"><button type="button" class="vt-fbtn" data-dbs-filter="not-scanned" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Not scanned', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="not-scanned" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-not-scanned"><button type="button" data-dbs-scan="not-scanned" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Scan all', $vtLanguage) ?></button></div></div></div></div><div id="vt-dbs-progress" class="vt-dbs-progress" role="status" aria-live="polite" hidden></div><p id="vt-dbs-error" class="bad" role="alert" style="display:none"></p><div class="vt-tbl-wrap"><table class="vt-dbs-table"><thead><tr><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('domain')"><?= VtI18n::htmlText('Site / database', $vtLanguage) ?> ↕</button></th><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('verdict')"><?= VtI18n::htmlText('Verdict', $vtLanguage) ?> ↕</button></th><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('online')"><?= VtI18n::htmlText('Findings / confirmed online', $vtLanguage) ?> ↕</button></th><th><?= VtI18n::htmlText('Last scan', $vtLanguage) ?></th><th><?= VtI18n::htmlText('Actions', $vtLanguage) ?></th></tr></thead><tbody id="vt-dbs-rows"></tbody></table></div></div></div>
 
     <!-- ── Tool sections ─────────────────────────────────────────── -->
 
@@ -1621,12 +1678,22 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
       <h3 style="display:flex;align-items:center;gap:10px"><?= VtI18n::htmlText('Internal serverside file scanners
         ', $vtLanguage) ?><div style="flex:1"></div>
         <button class="vt-btn ghost" type="button" onclick="vtDetectScanners()" id="vt-sc-detect"><?= VtI18n::htmlText('Re-detect engines', $vtLanguage) ?></button></h3>
-<?php if ($this->isAdmin): ?><div class="vt-field wide" style="margin:12px 0"><label for="vt-dbs-allow"><?= VtI18n::htmlText('Allowed script hosts (database scan)', $vtLanguage) ?></label><textarea id="vt-dbs-allow" rows="4" style="width:100%;max-width:640px" placeholder="cdn.example.org"></textarea><div class="hint"><?= VtI18n::htmlText('One host per line. Trusted hosts and their subdomains are excluded from external script and iframe warnings.', $vtLanguage) ?></div></div><?php endif; ?>
+
       <div class="hint" style="margin-bottom:10px">A file scan uses one engine, chosen automatically: ClamAV when it is installed (with Maldet installed too, ClamAV already uses the Maldet signatures), otherwise Maldet if you enable it. File scans run one at a time and only when you click the button in a site's details. The rate limits how often a scan can start. Imunify only reads existing results.</div>
       <div id="vt-sc-list"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
       <span class="vt-smsg" id="vt-sc-msg"></span>
       <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button><span class="hint">Scanner switches save immediately. Save settings to apply request limits.</span></div>
     </div>
+
+<?php if ($this->isAdmin): ?>
+    <div class="vt-card" id="vt-set-dbscanner" data-toc="<?= VtI18n::htmlText('Native database malware scanner', $vtLanguage) ?>">
+      <h3 class="vt-dbscanner-heading"><img class="vt-dbscanner-logo" src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'images/logo-128.png') ?>" alt="" width="32" height="32"><?= VtI18n::htmlText('Native database malware scanner', $vtLanguage) ?></h3>
+      <p class="hint"><?= VtI18n::htmlText('Scans WordPress database content for injected scripts, redirects, hidden spam links and suspicious links. The same Scan action checks whether findings are visible on public pages. Nothing in WordPress is changed.', $vtLanguage) ?></p>
+      <p class="hint"><?= VtI18n::htmlText('Built into Stingy Scanner; no ClamAV or Maldet installation is needed. Optional URLhaus and ThreatFox lists improve malicious-host detection. Matching happens locally; your database content is not sent to abuse.ch.', $vtLanguage) ?> <span><?= VtI18n::htmlText('Live WordPress sites are checked daily in the background. Disconnected databases remain manual.', $vtLanguage) ?></span></p>
+<div class="vt-field wide" style="margin:12px 0"><label><input type="checkbox" id="vt-dbs-email-links"> <?= VtI18n::htmlText('Allow encoded email links', $vtLanguage) ?></label><div class="hint"><?= VtI18n::htmlText('Whitelist recognised email-hiding links only. Other encoded code, redirects and suspicious scripts are still checked. Rescan after changing this setting.', $vtLanguage) ?></div></div><div class="vt-field wide" style="margin:12px 0"><label for="vt-dbs-allow"><?= VtI18n::htmlText('Allowed script hosts (database scan)', $vtLanguage) ?></label><textarea id="vt-dbs-allow" rows="4" style="width:100%;max-width:640px" placeholder="cdn.example.org"></textarea><div class="hint"><?= VtI18n::htmlText('One host per line. Trusted hosts and their subdomains are excluded from external script and iframe warnings.', $vtLanguage) ?></div></div><div class="vt-field wide" style="margin:12px 0"><label for="vt-abusech-key"><?= VtI18n::htmlText('abuse.ch Auth-Key', $vtLanguage) ?></label><div class="vt-dbs-actions"><input type="password" id="vt-abusech-key" autocomplete="new-password" spellcheck="false" style="max-width:350px;width:100%"><button type="button" class="vt-btn ghost" onclick="vtThreatKeyTest(this)"><?= VtI18n::htmlText('Test', $vtLanguage) ?></button><span id="vt-abusech-test" role="status" aria-live="polite"></span></div><p class="hint"><a href="https://auth.abuse.ch/" target="_blank" rel="noopener"><?= VtI18n::htmlText('Get an abuse.ch key', $vtLanguage) ?></a> · <?= VtI18n::htmlText('Each server needs its own key. Nothing is downloaded before a key is saved.', $vtLanguage) ?></p><label><input type="checkbox" id="vt-threatfox-on"> <?= VtI18n::htmlText('Also use ThreatFox domains', $vtLanguage) ?></label><br><label><input type="checkbox" id="vt-abusech-clear"> <?= VtI18n::htmlText('Remove stored abuse.ch key', $vtLanguage) ?></label></div><div id="vt-abusech-downloads" style="margin-top:16px" aria-live="polite"></div><button type="button" class="vt-btn ghost" onclick="vtThreatStatusRefresh(this)"><?= VtI18n::htmlText('Refresh download status', $vtLanguage) ?></button>
+      <div class="vt-save-row"><button type="button" class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button><a class="vt-btn ghost" href="#/tools/dbscan" onclick="event.preventDefault();vtNavigate('tools/dbscan')"><?= VtI18n::htmlText('Open Database scan', $vtLanguage) ?> →</a></div>
+    </div>
+<?php endif; ?>
 
     <div class="vt-card" id="vt-ban-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="<?= VtI18n::htmlText('IP blocking', $vtLanguage) ?>">
       <h3><?= VtI18n::htmlText('IP blocking', $vtLanguage) ?></h3>
@@ -1921,6 +1988,13 @@ const DOT_CLS={infected:'dot-r',suspicious:'dot-y',clean:'dot-g',pending:'dot-b'
 const DANGER_TAGS=['malware','phishing','spam','ransomware','trojan','malicious','phishing-site','malware-site'];
 
 // ── Init ──────────────────────────────────────────────────────
+let vtPageLoadCount=0,vtLoadHideTimer=null;
+function vtPageLoadStart(label){
+  vtPageLoadCount++;if(vtLoadHideTimer){clearTimeout(vtLoadHideTimer);vtLoadHideTimer=null;}
+  document.getElementById('vt-load-bar')?.classList.remove('vt-load-done');vtLoadProgress(10,label||vtI18n.text('Loading…'),'');document.getElementById('vt-load-fill')?.classList.add('ticking');
+  let done=false;return ()=>{if(done)return;done=true;vtPageLoadCount=Math.max(0,vtPageLoadCount-1);if(!vtPageLoadCount){vtStopLoadTick();vtLoadProgress(100,vtI18n.text('Ready'),'');}else document.getElementById('vt-load-fill')?.classList.add('ticking');};
+}
+function vtTrackPageLoad(promise,label){if(!promise?.then)return promise;const done=vtPageLoadStart(label);promise.then(done,done);return promise;}
 function vtLoadProgress(pct,msg,sub){
   const bar=document.getElementById('vt-load-bar');
   if(!bar) return;
@@ -1928,7 +2002,8 @@ function vtLoadProgress(pct,msg,sub){
   if(sub!==undefined){ const el=document.getElementById('vt-load-sub'); if(el) el.textContent=sub; }
   document.getElementById('vt-load-fill').style.width=Math.min(pct,100)+'%';
   document.getElementById('vt-load-pct').textContent=Math.min(pct,100)+'%';
-  if(pct>=100) setTimeout(()=>bar.classList.add('vt-load-done'),600);
+  if(pct<100){if(vtLoadHideTimer)clearTimeout(vtLoadHideTimer);bar.classList.remove('vt-load-done');}
+  if(pct>=100&&!vtPageLoadCount)vtLoadHideTimer=setTimeout(()=>{if(!vtPageLoadCount)bar.classList.add('vt-load-done');},600);
 }
 
 const VT_LOAD_STEPS=[
@@ -1957,6 +2032,19 @@ function vtStopLoadTick(){
   document.getElementById('vt-load-fill')?.classList.remove('ticking');
 }
 
+let vtDashboardInitPromise=null;
+function vtEnsureDashboardInit(){
+  if(!vtDashboardInitPromise){const done=vtPageLoadStart(vtI18n.text('Loading Stingy Scanner…'));vtDashboardInitPromise=init().then(()=>{vtRouteReady=true;vtApplyRoute(true);}).catch(e=>{console.error('Stingy Scanner dashboard initialization failed',e);}).finally(done);}
+  return vtDashboardInitPromise;
+}
+function vtStartApp(){
+  const route=vtParseRoute();
+  if(route?.tab==='tools'&&route.tool==='dbscan'){
+    vtRouteReady=true;vtApplyRoute(true);
+    return Promise.resolve();
+  }
+  return vtEnsureDashboardInit();
+}
 async function init(){
   // Phase 1 — fast: get domain list only, render table skeleton immediately
   vtLoadProgress(5,'Connecting to StingyScan…','Requesting domain list from server');
@@ -1979,7 +2067,7 @@ async function init(){
   ]);
   vtStopLoadTick();
   vtLoadProgress(90,'Building dashboard…','Rendering site list and vendor data');
-  dbsSummary=data.dbcontent||{};dbsWpSites=new Set(data.wordpress_sites||[]);dbsUpdateBadges();
+  dbsSummary=data.dbcontent||{};dbsEnabled=data.dbcontent_available!==false;dbsWpSites=new Set(data.wordpress_sites||[]);dbsUpdateBadges();
   external=data.external||[]; extSet=new Set(external.map(x=>x.domain)); vtRenderExternal();
   panelUrl=data.panel||{}; domains=data.domains||domains; related=data.related||[]; relSet=new Set(related); orphans=data.orphans||{}; owners=data.owners||{}; results=data.results||{};
   for(const d of related) if(!results[d]) results[d]={status:'unchecked',domain:d}; budget=data.budget||budget; scanners=cfg.scanners?.buttons||data.scanners||[]; dbScanOk=!!data.dbscan; fileact=data.fileact||fileact; scans=data.scans||{}; reviews=data.reviews||{}; if(data.vendors?.vendors){ VENDORS=data.vendors.vendors; vendorSrc=data.vendors.source; } alertIds=data.alert_ids||{}; myEmail=data.my_email||''; reviewFrom=data.review_from||reviewFrom; histSites=new Set(data.history||[]); avast=data.avast||{products:[]}; gsb=data.gsb||{enabled:false}; infectedSince=data.detected_since||{};
@@ -2086,7 +2174,7 @@ function vtParseRoute(hash=location.hash){
   if(first==='statistics'||first==='trend')return {tab:'trend'};
   if(first==='settings')return {tab:'settings',section:/^[a-z0-9-]+$/.test(path[1]||'')?path[1]:null};
   if(first==='about')return {tab:'about'};
-  if(first==='tools')return {tab:'tools',tool:['vendors','pwned','adminwatch','orphan','dbscan','log'].includes(path[1])?path[1]:null};
+  if(first==='tools')return {tab:'tools',tool:['vendors','pwned','adminwatch','orphan','dbscan','log'].includes(path[1])?path[1]:null,target:path[1]==='dbscan'?path[2]||null:null};
   if(first==='log')return {tab:'tools',tool:'log'};
   if(first==='scan-monitor')return {tab:'dashboard',filter:'all',monitor:true};
   return {tab:'dashboard',filter:'all'};
@@ -2135,12 +2223,12 @@ function vtApplyRoute(force=false){
       if(route.monitor&&vtRouteReady)vtQueueOpen();
     }else if(route.tab==='tools'){
       const tool=route.tool&&document.getElementById('vtool-'+route.tool)?route.tool:null;
-      if(vtRouteReady)vtToolSelect(tool);
+      if(vtRouteReady){vtToolSelect(tool);if(tool==='dbscan'&&route.target)vtDbsLoad().then(()=>vtDbsReveal(route.target));}
     }else if(route.tab==='trend'){
       if(vtRouteReady)vtLoadTrend();
     }else if(route.tab==='settings'&&route.section&&vtRouteReady){
       requestAnimationFrame(()=>{
-        const aliases={virustotal:'vt','api-key':'vt','review-requests':'review','admin-accounts':'wp','file-scanners':'scanners',notifications:'notify'};
+        const aliases={virustotal:'vt','api-key':'vt','review-requests':'review','admin-accounts':'wp','file-scanners':'scanners','database-scanner':'dbscanner',notifications:'notify'};
         const target=document.getElementById('vt-set-'+(aliases[route.section]||route.section));
         if(target&&target.style.display!=='none')target.scrollIntoView({block:'start',behavior:'auto'});
       });
@@ -2157,6 +2245,7 @@ window.addEventListener('popstate',()=>vtApplyRoute());
 
 // ── Tabs ──────────────────────────────────────────────────────
 window.vtShowTab=function(name){
+  if(name!=='tools')vtEnsureDashboardInit();
   document.querySelectorAll('.vt-tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.vt-panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('vtab-'+name)?.classList.add('active');
@@ -2186,6 +2275,7 @@ let currentTool=null;
   });
 })();
 window.vtToolSelect=function(name){
+  if(name!=='dbscan')vtEnsureDashboardInit();
   currentTool=name;vtRouteSync();
   document.querySelectorAll('.vt-tool-card').forEach(c=>c.classList.remove('active'));
   document.querySelectorAll('.vt-tool-section').forEach(s=>s.classList.remove('active'));
@@ -2197,11 +2287,11 @@ window.vtToolSelect=function(name){
   document.getElementById('vtcard-'+name)?.classList.add('active');
   document.getElementById('vtool-'+name)?.classList.add('active');
   document.getElementById('vtnav-'+name)?.classList.add('active');
-  if(name==='pwned')      vtLoadPwned();
-  if(name==='adminwatch') vtAwLoad();
+  if(name==='pwned')      vtTrackPageLoad(vtLoadPwned(),vtI18n.text('Loading…'));
+  if(name==='adminwatch') vtTrackPageLoad(vtAwLoad(),vtI18n.text('Loading…'));
   if(name==='vendors')    vtVendorsRender();
   if(name==='dbscan')     vtDbsLoad();
-  if(name==='log')        vtLoadLog();
+  if(name==='log')        vtTrackPageLoad(vtLoadLog(),vtI18n.text('Loading…'));
 };
 function vtToolsBadge(){
   const badge=document.getElementById('vt-tools-badge'); if(!badge) return;
@@ -2601,11 +2691,11 @@ function vtRenderOrphans(){
   });
   const rows=orphEntries().map(({domain,o})=>{
     const e=vtEsca(domain);
-    const dcell='<span class="vt-domain-name">'+vtEsc(domain)+'</span>'+(o&&o.webspace&&o.webspace!==domain?'<div class="hint" style="font-size:11px">in '+vtEsc(o.webspace)+'</div>':'');
+    const dcell='<span class="vt-domain-name">'+vtDomainHTML(domain)+'</span>'+(o&&o.webspace&&o.webspace!==domain?'<div class="hint" style="font-size:11px">in '+vtEsc(o.webspace)+'</div>':'');
     const search=(domain+' '+(o?[o.db,o.prefix,o.webspace,...(o.used_by||[])].join(' '):'')).toLowerCase();
     if(!o) return '<tr data-domain="'+vtEsc(domain)+'" data-q="'+vtEsc(search)+'"><td>'+dcell+'</td><td colspan="4" class="hint">No database details: the database is not in one of your subscriptions</td><td></td><td></td></tr>';
     const k=ORPHAN_KIND[o.kind]||ORPHAN_KIND.unknown, canDb=o.kind==='database'||o.kind==='tables';
-    let act='';
+    let act=canDb&&o.content_target?'<button class="vt-row-btn" data-content-target="'+vtEsc(o.content_target)+'" onclick="vtDbsOpenTarget(this.dataset.contentTarget,true)">'+vtEsc(vtI18n.text('Scan database content'))+'</button>':'';
     if(canDb&&o.manage!==false){
       act+='<button class="vt-row-btn" title="Make a .sql.gz copy in the private folder of the subscription" onclick="vtDumpDb(\''+e+'\',\''+vtEsca(o.db)+'\',this)">Back up</button>';
       if(dbScanOk) act+=o.scanning
@@ -2954,7 +3044,7 @@ function rowHTML(domain,data){
   const ipHtml=data?.ip?'<div class="vt-domain-ip">'+vtEsc(data.ip)+'</div>':'';
   const vtId=btoa('https://'+domain).replace(/=/g,'');
   const extHtml=extSet.has(domain)?vtI18n.literal('<span class="vt-ext" title="Not hosted on this server: only the online reputation services check it">External</span>'):'';
-  let domainCell='<span class="vt-domain-name">'+vtEsc(domain)+'</span>'+extHtml+ageHtml+'<span class="vt-dlinks">'
+  let domainCell='<span class="vt-domain-name">'+vtDomainHTML(domain)+'</span>'+extHtml+ageHtml+'<span class="vt-dlinks">'
     +'<a href="https://'+vtEsc(domain)+'" target="_blank" rel="noopener" title="Open the website" aria-label="Open the website">'+ICO.site+'</a>'
     +'<a href="https://www.virustotal.com/gui/domain/'+vtEsc(domain)+'/detection" target="_blank" rel="noopener" title="VirusTotal report" aria-label="VirusTotal report"><img src="'+BRAND_IMG+'virustotal.png" alt="" width="14" height="14"></a>'
     +(panelUrl[domain]?'<a href="'+vtEsc(panelUrl[domain])+'" target="_blank" rel="noopener" title="Open this site in Plesk (Websites &amp; Domains)" aria-label="Open in Plesk">'+ICO.panel+'</a>':'')
@@ -3004,6 +3094,7 @@ function rowHTML(domain,data){
   if(!relSet.has(domain)&&!score.includes('vt-why-btn')){
     score='<button type="button" class="vt-why-btn'+(fsOpen[domain]==='vt'?' open':'')+'" onclick="vtWhyClick(\''+vtEsca(domain)+'\')">'+score+'<span class="vt-why-lbl">'+vtI18n.literal('Details')+' ▾</span></button>';
   }
+  score+=dbsDashboardBadge(domain);
   let scanDate='—';
   if(data?.cached_at){
     const _ago=vtAgo(data.cached_at);
@@ -3037,11 +3128,7 @@ function rowHTML(domain,data){
   const own=owners[domain];
   return '<tr id="vtr-'+rid(domain)+'" data-domain="'+vtEsc(domain)+'" data-status="'+st+'"'+(inQueue(domain)?' data-job="1"':'')
     +(own?' data-grp="'+vtEsc(grpKey(own))+'" data-own="'+vtEsc((own.c+' '+own.cl+' '+own.r).toLowerCase())+'"':'')+'>'
-    +'<td>'+statusCell+'</td>'
-    +'<td>'+domainCell+'</td>'
-    +'<td>'+score+'</td>'
-    +'<td style="font-size:12px;color:var(--muted)">'+scanDate+'</td>'
-    +'<td style="text-align:right;white-space:nowrap">'+actionBtn+'</td>'
+    +((typeof dbsSiteProgress!=='undefined'&&dbsSiteProgress.has(domain))?dbsProgressCells(domain,[statusCell,domainCell,score,'<span class="hint">'+scanDate+'</span>',actionBtn]):'<td>'+statusCell+'</td><td>'+domainCell+'</td><td>'+score+'</td><td style="font-size:12px;color:var(--muted)">'+scanDate+'</td><td style="text-align:right;white-space:nowrap">'+actionBtn+'</td>')
     +'</tr>'+fsRowHTML(domain,st);
 }
 
@@ -3050,6 +3137,11 @@ const TR_COL={infected:'#d03b3b',suspicious:'#d08a00',clean:'#2f8f5b',cleaned:'#
 let trDays=[], trRange=+localStorage.getItem('vt_tr_range')||61, trPin=null; // 2 months by default
 // Lines in the chart: click one in the legend to hide or show it; the scale follows the visible lines
 const TR_SERIES=[['infected',vtI18n.text('Infected')],['suspicious',vtI18n.text('Suspicious')],['clean',vtI18n.text('Clean sites')]];
+let trTimeZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+function trEventDate(ts){
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:trTimeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(ts*1000));
+  const value=Object.fromEntries(parts.map(p=>[p.type,p.value]));return value.year+'-'+value.month+'-'+value.day;
+}
 let trShow={infected:true,suspicious:true,clean:true};
 let trLog=localStorage.getItem('vt_tr_log')!=='0'; // logarithmic scale by default: the small red line stays readable next to the clean sites
 window.vtTrendLog=function(on){
@@ -3228,15 +3320,18 @@ window.vtLoadUsage=async function(){
     +(b.server_time?' · '+vtI18n.format('server time {time}',{time:b.server_time+' '+(b.server_tz||'')}):''));
 };
 window.vtLoadTrend=async function(){
-  vtLoadUsage();
+  const done=vtPageLoadStart(vtI18n.text('Loading statistics…'));try{
   const [r,ev]=await Promise.all([
     vtFetch('?action=history').catch(()=>null),
     vtFetch('?action=events').catch(()=>null),
+    vtLoadUsage(),
   ]);
   trDays=r?.days||[];
+  if(r?.timezone){try{new Intl.DateTimeFormat('en',{timeZone:r.timezone});trTimeZone=r.timezone;}catch{}}
   document.getElementById('vt-tr-h').textContent=vtI18n.text(r?.scope==='own'?'Infections on your sites':'Infections on this server');
   vtRenderEvents(ev?.events||[]);
   vtTrendRange(trRange);
+  }finally{done();}
 };
 let evAll=[],evShowAll=false,evHideNew=localStorage.getItem('vt_ev_hide_new')!=='0';
 let infectedSince={}; // domain -> first-detected timestamp (from VtSiteLog via allAction)
@@ -3262,8 +3357,8 @@ function vtRenderEvents(events){
   const badge=st=>'<span class="vt-badge '+(LBL[st]?st:'unchecked')+'">'
     +(st==='gone'?'':'<span class="vt-dot" style="background:currentColor"></span>')+vtEsc(LBL[st]||st||vtI18n.text('unknown'))+'</span>';
   const pad=n=>String(n).padStart(2,'0');
-  const filtered=evHideNew?evAll.filter(event=>!vtEventIsFirstAppearance(event)):evAll;
-  if(!filtered.length){el.innerHTML='<span class="hint">'+vtEsc(vtI18n.text('No status changes remain after hiding newly added sites.'))+'</span>';return;}
+  const filtered=evHideNew?evAll.filter(event=>!vtEventIsFirstAppearance(event)&&event.to!=='gone'):evAll;
+  if(!filtered.length){el.innerHTML='<span class="hint">'+vtEsc(vtI18n.text('No status changes remain after hiding added and removed sites.'))+'</span>';return;}
   const shown=evShowAll?filtered:filtered.slice(0,50);
   el.innerHTML=shown.map(e=>{
     const d=new Date(e.ts*1000);
@@ -3441,13 +3536,13 @@ function vtTrendDraw(onlyLines){
       // An external service: a classification appearing is worse, disappearing is better; its first check is not a change
       if(!e.ts||e.observed||!extOn.has(e.product)) continue;
       const was=!!e.from, now=!!e.to; if(was===now) continue;
-      const aDate=new Date(e.ts*1000).toISOString().slice(0,10);
+      const aDate=trEventDate(e.ts);
       if(!evByDate[aDate]) evByDate[aDate]={worse:0,better:0,wEvs:[],bEvs:[]};
       if(now){evByDate[aDate].worse++;evByDate[aDate].wEvs.push(e);} else {evByDate[aDate].better++;evByDate[aDate].bEvs.push(e);}
       continue;
     }
     if(!e.ts||!e.from||!e.to) continue;
-    const eDate=new Date(e.ts*1000).toISOString().slice(0,10);
+    const eDate=trEventDate(e.ts);
     if(!evByDate[eDate]) evByDate[eDate]={worse:0,better:0,wEvs:[],bEvs:[]};
     if(evIsWorse(e.from,e.to)){evByDate[eDate].worse++;evByDate[eDate].wEvs.push(e);}
     else if(evIsBetter(e.from,e.to)){evByDate[eDate].better++;evByDate[eDate].bEvs.push(e);}
@@ -3735,8 +3830,21 @@ function vtQueueStartSeconds(j){
   return Math.max(0,Math.ceil((Math.max(next,0)+index*PUMP_DELAY-Date.now())/1000));
 }
 function vtQueueCountdown(seconds,estimated=true){
-  const label=vtI18n.format(estimated?'Estimated start in {seconds}s':'Starts in {seconds}s',{seconds});
-  return '<div class="vt-q-countdown" title="'+vtEsc(label)+'" aria-label="'+vtEsc(label)+'">'+seconds+'s</div>';
+  seconds=Math.max(0,Math.ceil(Number(seconds)||0));
+  const visible=seconds<1000,label=visible?vtI18n.format(estimated?'Estimated start in {seconds}s':'Starts in {seconds}s',{seconds}):'';
+  return '<div class="vt-q-countdown" data-queue-until="'+(Date.now()+seconds*1000)+'" data-estimated="'+(estimated?'1':'0')+'"'+(visible?'':' hidden')+' title="'+vtEsc(label)+'" aria-label="'+vtEsc(label)+'">'+(visible?seconds+'s':'')+'</div>';
+}
+function vtTickQueueCounters(){
+  if(queueDismissed||document.visibilityState==='hidden')return;
+  const now=Date.now();
+  document.querySelectorAll('#vt-q-list [data-queue-until]').forEach(node=>{
+    const seconds=Math.max(0,Math.ceil((Number(node.dataset.queueUntil)-now)/1000));
+    if(seconds>=1000)return; // Long waits have no per-second DOM writes.
+    const label=vtI18n.format(node.dataset.estimated==='1'?'Estimated start in {seconds}s':'Starts in {seconds}s',{seconds});
+    if(node.hidden)node.hidden=false;
+    if(node.textContent!==seconds+'s'){node.textContent=seconds+'s';node.title=label;node.setAttribute('aria-label',label);}
+  });
+  vtQueuePauseTick();
 }
 function vtQueueControlsHTML(kind,key,canMove,canRemove=canMove){
   const actions=[['up','↑','Move up one place'],['down','↓','Move down one place'],['top','⇈','Move to top'],['remove','×','Remove from queue']];
@@ -3971,6 +4079,7 @@ function vtPatchQueueNode(current,next){
   while(current.childNodes.length>next.childNodes.length)current.lastChild.remove();
 }
 function vtRenderQueueItems(html){
+  if(queueDismissed||document.visibilityState==='hidden')return;
   const list=document.getElementById('vt-q-list');if(!list)return;
   const template=document.createElement('template');template.innerHTML=html;
   const keyed=new Map([...list.children].filter(node=>node.dataset.queueId).map(node=>[node.dataset.queueId,node]));
@@ -4098,18 +4207,23 @@ window.vtClearFinished=function(){
   renderQueue();
 };
 
+function stopQTicker(){if(qTicker){clearInterval(qTicker);qTicker=null;}}
 function startQTicker(){
-  if(qTicker) return;
+  if(queueDismissed||document.visibilityState==='hidden'||qTicker) return;
   qTicker=setInterval(()=>{
-    // Auto-prune finished/failed jobs older than 30s
+    if(queueDismissed||document.visibilityState==='hidden'){stopQTicker();return;}
+    // Structural updates only when a completed task expires, never for a countdown tick.
     const cut=Date.now()-30000;
-    jobs=jobs.filter(j=>ACTIVE.has(j.state)||!j.endedAt||(j.endedAt>cut));
-    fsJobs=fsJobs.filter(j=>!j.endedAt||(j.endedAt>cut));
-    pwJobs=pwJobs.filter(j=>!j.endedAt||(j.endedAt>cut));
-    logSecJobs=logSecJobs.filter(j=>!j.endedAt||(j.endedAt>cut));
-    renderQueue();
+    const expired=[jobs,fsJobs,pwJobs,logSecJobs,dbJobs,geoJobs].some(list=>list.some(j=>j.endedAt&&j.endedAt<=cut));
+    if(expired){
+      jobs=jobs.filter(j=>ACTIVE.has(j.state)||!j.endedAt||j.endedAt>cut);
+      fsJobs=fsJobs.filter(j=>!j.endedAt||j.endedAt>cut);
+      pwJobs=pwJobs.filter(j=>!j.endedAt||j.endedAt>cut);
+      logSecJobs=logSecJobs.filter(j=>!j.endedAt||j.endedAt>cut);
+      renderQueue();
+    }else vtTickQueueCounters();
     const fsIdle=!fsJobs.some(j=>!j.endedAt)&&!pwJobs.some(j=>!j.endedAt)&&!logSecJobs.some(j=>!j.endedAt);
-    if(!jobs.some(j=>ACTIVE.has(j.state))&&!pumpRunning&&fsIdle&&!serverQueue.length&&!pwJobs.length){clearInterval(qTicker);qTicker=null;}
+    if(!jobs.some(j=>ACTIVE.has(j.state))&&!pumpRunning&&fsIdle&&!serverQueue.length&&!pwJobs.length&&!dbJobs.some(j=>!j.endedAt)&&!geoJobs.some(j=>j.state==='running')){clearInterval(qTicker);qTicker=null;}
   },1000);
 }
 
@@ -4251,6 +4365,7 @@ function vtPlaceQueue(){
   },true);
 })();
 window.addEventListener('resize',vtPlaceQueue);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopQTicker();else if(!queueDismissed){renderQueue();startQTicker();}});
 
 let queueCollapsed=localStorage.getItem('vt_q_collapsed')==='1';
 let queueDismissed=localStorage.getItem('vt_q_closed')==='1'; // only an explicit close hides the monitor
@@ -4261,19 +4376,28 @@ window.vtQueueToggle=function(e){
   applyQueueCollapse();
   vtSyncQueueBtn();
 };
+let queueCloseTimer=null;
+window.vtQueueButtonToggle=function(){
+  const box=document.getElementById('vt-queue');
+  if(!queueDismissed&&box&&box.style.display!=='none')vtQueueClose();else vtQueueOpen();
+};
 window.vtQueueClose=function(){
   queueDismissed=true;
+  stopQTicker();
   localStorage.setItem('vt_q_closed','1');
   const box=document.getElementById('vt-queue');
-  if(box) box.style.display='none';
+  if(queueCloseTimer!==null)clearTimeout(queueCloseTimer);
+  if(box){box.classList.add('vt-q-suspended');box.classList.add('vt-q-closing');queueCloseTimer=setTimeout(()=>{queueCloseTimer=null;if(queueDismissed){box.style.display='none';box.classList.remove('vt-q-closing');}},180);}
   vtSyncQueueBtn();
 };
 window.vtQueueOpen=function(){
+  if(queueCloseTimer!==null){clearTimeout(queueCloseTimer);queueCloseTimer=null;}
+  document.getElementById('vt-queue')?.classList.remove('vt-q-closing','vt-q-suspended');
   queueDismissed=false;
   localStorage.setItem('vt_q_closed','0');
   // Opening it from the button always shows the whole monitor, never just its collapsed header
   queueCollapsed=false; localStorage.setItem('vt_q_collapsed','0');
-  renderQueue(); applyQueueCollapse();
+  renderQueue(); applyQueueCollapse();startQTicker();
 };
 function vtSyncQueueBtn(){
   const btn=document.getElementById('vt-qopen-btn');
@@ -4282,11 +4406,11 @@ function vtSyncQueueBtn(){
   btn.setAttribute('aria-expanded',String(!queueDismissed&&!queueCollapsed));
   btn.setAttribute('aria-controls','vt-queue');
   const busy=pumpRunning&&(pumpCurrent||scanQueue.length);
-  const anyActive=jobs.length||fsJobs.length||pwJobs.length||busy||serverQueue.length||geoJobs.some(j=>j.state==='running')||logSecJobs.some(j=>!j.endedAt);
+  const anyActive=jobs.length||fsJobs.length||pwJobs.length||busy||serverQueue.length||geoJobs.some(j=>j.state==='running')||logSecJobs.some(j=>!j.endedAt)||dbJobs.some(j=>!j.endedAt);
   btn.classList.toggle('active',true);
   // How many requests are being made or wait their turn (VirusTotal, file scans, breach, AVG / Avast, server queue)
   const n=jobs.filter(j=>ACTIVE.has(j.state)&&!j.hiddenFromMonitor).length+scanQueue.length+(pumpCurrent?1:0)
-    +fsJobs.filter(j=>!j.endedAt).length+pwJobs.filter(j=>!j.endedAt&&!j.skipped).length+serverQueue.length+logSecJobs.filter(j=>!j.endedAt).length;
+    +fsJobs.filter(j=>!j.endedAt).length+pwJobs.filter(j=>!j.endedAt&&!j.skipped).length+serverQueue.length+logSecJobs.filter(j=>!j.endedAt).length+dbJobs.filter(j=>!j.endedAt).length;
   let cnt=btn.querySelector('.vt-qopen-cnt');
   if(n&&!cnt){cnt=document.createElement('span'); cnt.className='vt-qopen-cnt'; btn.appendChild(cnt);}
   if(cnt){ if(n){cnt.textContent=n; cnt.title=n+' waiting or running';} else cnt.remove(); }
@@ -4327,6 +4451,7 @@ async function vtPollServerQueue(){
     }
     const queueRevision=vtQueueRevision;
     const data=await vtFetch('?action=queue-status');
+    if(data.dbcontent||data.dbcontent_jobs)dbsSyncServerStatus(data.dbcontent,data.dbcontent_jobs);
     const inBrowser=new Set(jobs.filter(j=>ACTIVE.has(j.state)).map(j=>j.domain));
     const prev=serverQueue.slice(), prevCur=serverCurrent?.domain||'';
     serverQueue=(data.pending||[]).filter(d=>!inBrowser.has(d)&&!(Date.now()-(srvSkipped[d]||0)<60000));
@@ -4428,6 +4553,7 @@ window.vtResolveTrustedHosts=async function(){
   }
 };
 // ── Geo IP lookup jobs in the Scan Monitor (first priority) ───────────────
+let dbJobs=[];
 let geoJobs=[], geoSeq=0;
 function geoJobHTML(){
   const active=geoJobs.filter(j=>j.state==='running');
@@ -4475,10 +4601,10 @@ function logSecJobHTML(j){
       ?'<span class="vt-badge infected"><span class="vt-dot dot-r"></span>'+r.failed_logins+' failed</span>'
       :vtI18n.literal('<span class="vt-badge clean"><span class="vt-dot dot-g"></span>Clean</span>'));
   }
-  return '<div class="vt-q-item vt-q-fs '+j.state+'">'+icon
+  return '<div data-queue-id="'+vtEsc(j.id)+'" class="vt-q-item vt-q-fs '+j.state+'">'+icon
     +'<div class="vt-q-main"><div class="vt-q-dom">'+vtEsc(j.domain)
     +'<span class="vt-q-kind" style="background:#fef3c7;border-color:#fde68a;color:#92400e">Log Scan</span></div>'
-    +'<div class="vt-q-msg">'+vtEsc(msg)+'</div></div>'
+    +'<div class="vt-q-msg">'+vtEsc(msg)+'</div>'+(j.state==='running'?vtLogSecProgressHTML(j.domain):'')+'</div>'
     +'<div class="vt-q-right">'+right+'</div></div>';
 }
 
@@ -4647,55 +4773,9 @@ window.vtAvRecheckAll=async function(vendor){
   }
 };
 
-function renderQueue(){
-  const box=document.getElementById('vt-queue');
-  if(!box) return;
-  const pumpBusy=pumpRunning&&(pumpCurrent||scanQueue.length);
-  // Expire geo/logsec done items older than 30s
-  const geoCutoff=Date.now()-30000;
-  geoJobs=geoJobs.filter(j=>j.state==='running'||j.endedAt>geoCutoff);
-  logSecJobs=logSecJobs.filter(j=>!j.endedAt||(j.endedAt>geoCutoff));
-  if(queueDismissed){box.style.display='none';vtSyncQueueBtn();return;}
-  box.style.display='block';
-  applyQueueCollapse();
-  vtSyncQueueBtn();
-  if(pumpBusy) startQTicker();
-
-  const running=jobs.filter(j=>ACTIVE.has(j.state)&&j.state!=='queued');
-  const waiting=jobs.filter(j=>j.state==='queued');
-  const finished=jobs.filter(j=>!ACTIVE.has(j.state)&&!j.hiddenFromMonitor).sort((a,b)=>b.endedAt-a.endedAt);
-  const fsActive=fsJobs.filter(j=>j.state==='running'||j.state==='queued');
-  const fsDone=fsJobs.filter(j=>j.state==='done'||j.state==='failed').sort((a,b)=>b.endedAt-a.endedAt);
-  const pwActive=pwJobs.filter(j=>!j.endedAt&&!j.hiddenFromMonitor);
-  const pwDone=pwJobs.filter(j=>j.endedAt&&!j.hiddenFromMonitor);
-  const geoActive=geoJobs.filter(j=>j.state==='running');
-  const geoDone=geoJobs.filter(j=>j.state!=='running');
-  const lsActive=logSecJobs.filter(j=>!j.endedAt);
-  const lsDone=logSecJobs.filter(j=>j.endedAt);
-  const allFinished=[...finished,...fsDone,...pwDone,...lsDone].sort((a,b)=>b.endedAt-a.endedAt).slice(0,8);
-  // Server-queue: domains pushed to server but not in any active in-browser job
-  const inBrowserDomains=new Set([...jobs.filter(j=>ACTIVE.has(j.state)).map(j=>j.domain),...(pumpCurrent?[pumpCurrent]:[])]);
-  const srvItems=serverQueue.filter(d=>!inBrowserDomains.has(d)).sort((a,b)=>srvBusy(b)-srvBusy(a)); // the one the server checks now first
-  const srvRunning=srvItems.filter(srvBusy).length, srvWaiting=srvItems.length-srvRunning;
-  const hasActive=pumpCurrent||running.length||waiting.length||fsActive.length||srvItems.length||pwActive.length||geoActive.length||lsActive.length;
-
-  // Geo IP first (first priority), then other active items, then completed
-  let html='';
-  if(geoActive.length||geoDone.length) html+=geoJobHTML();
-  if(pumpCurrent) html+=liveHTML(pumpCurrent);
-  running.forEach(j=>{ html+=jobHTML(j); });
-  fsActive.forEach(j=>{ html+=fsJobHTML(j); });
-  pwActive.forEach(j=>{ html+=pwJobHTML(j); });
-  lsActive.forEach(j=>{ html+=logSecJobHTML(j); });
-  waiting.forEach(j=>{ html+=jobHTML(j); });
-  scanQueue.forEach((domain,index)=>{ html+=autoWaitingHTML(domain,index); });
-  srvItems.forEach(d=>{ html+=serverJobHTML(d); });
-  if(allFinished.length&&hasActive) html+=vtI18n.literal('<div class="vt-q-divider">Completed</div>');
-  allFinished.forEach(j=>{ html+=(j.logsec?logSecJobHTML(j):j.pw?pwJobHTML(j):j.scanner?fsJobHTML(j):jobHTML(j)); });
-  vtRenderQueueItems(html||'<div class="vt-q-divider" style="padding:18px">'+vtEsc(vtI18n.text('Queued'))+': 0</div>');
-
+function vtQueuePauseTick(){
   // Pause bar
-  const now=Date.now(), rw=running.find(j=>j.state==='ratewait');
+  const now=Date.now(), rw=jobs.find(j=>j.state==='ratewait');
   let from=0, until=0, limit=false;
   if(rw){ from=rw.waitFrom||now; until=rw.until; limit=true; }
   else if(pumpPauseUntil>now){ from=pumpPauseFrom; until=pumpPauseUntil; limit=pumpPauseLimit; }
@@ -4711,11 +4791,67 @@ function renderQueue(){
     bar.style.display='none';
   }
 
-  const left=waiting.length+scanQueue.length;
+}
+
+function renderQueue(){
+  if(queueDismissed||document.visibilityState==='hidden'){vtSyncQueueBtn();return;}
+  const box=document.getElementById('vt-queue');
+  if(!box) return;
+  const pumpBusy=pumpRunning&&(pumpCurrent||scanQueue.length);
+  // Expire geo/logsec done items older than 30s
+  const geoCutoff=Date.now()-30000;
+  geoJobs=geoJobs.filter(j=>j.state==='running'||j.endedAt>geoCutoff);
+  logSecJobs=logSecJobs.filter(j=>!j.endedAt||(j.endedAt>geoCutoff));
+  dbJobs=dbJobs.filter(j=>!j.endedAt||j.endedAt>geoCutoff);
+  if(queueDismissed){if(!box.classList.contains('vt-q-closing'))box.style.display='none';vtSyncQueueBtn();return;}
+  box.style.display='block';
+  applyQueueCollapse();
+  vtSyncQueueBtn();
+  startQTicker();
+
+  const running=jobs.filter(j=>ACTIVE.has(j.state)&&j.state!=='queued');
+  const waiting=jobs.filter(j=>j.state==='queued');
+  const finished=jobs.filter(j=>!ACTIVE.has(j.state)&&!j.hiddenFromMonitor).sort((a,b)=>b.endedAt-a.endedAt);
+  const fsActive=fsJobs.filter(j=>j.state==='running'||j.state==='queued');
+  const fsDone=fsJobs.filter(j=>j.state==='done'||j.state==='failed').sort((a,b)=>b.endedAt-a.endedAt);
+  const pwActive=pwJobs.filter(j=>!j.endedAt&&!j.hiddenFromMonitor);
+  const pwDone=pwJobs.filter(j=>j.endedAt&&!j.hiddenFromMonitor);
+  const geoActive=geoJobs.filter(j=>j.state==='running');
+  const geoDone=geoJobs.filter(j=>j.state!=='running');
+  const lsActive=logSecJobs.filter(j=>!j.endedAt);
+  const lsDone=logSecJobs.filter(j=>j.endedAt);
+  const dbActive=dbJobs.filter(j=>!j.endedAt),dbDone=dbJobs.filter(j=>j.endedAt);
+  const allFinished=[...finished,...fsDone,...pwDone,...lsDone,...dbDone].sort((a,b)=>b.endedAt-a.endedAt).slice(0,8);
+  // Server-queue: domains pushed to server but not in any active in-browser job
+  const inBrowserDomains=new Set([...jobs.filter(j=>ACTIVE.has(j.state)).map(j=>j.domain),...(pumpCurrent?[pumpCurrent]:[])]);
+  const srvItems=serverQueue.filter(d=>!inBrowserDomains.has(d)).sort((a,b)=>srvBusy(b)-srvBusy(a)); // the one the server checks now first
+  const srvRunning=srvItems.filter(srvBusy).length, srvWaiting=srvItems.length-srvRunning;
+  const hasActive=pumpCurrent||running.length||waiting.length||fsActive.length||srvItems.length||pwActive.length||geoActive.length||lsActive.length||dbActive.length;
+
+  // Geo IP first (first priority), then other active items, then completed
+  let html='';
+  if(geoActive.length||geoDone.length) html+=geoJobHTML();
+  if(typeof dbsMonitorBatchHTML==='function')html+=dbsMonitorBatchHTML();
+  dbActive.forEach(j=>{html+=dbsMonitorJobHTML(j);});
+  if(pumpCurrent) html+=liveHTML(pumpCurrent);
+  running.forEach(j=>{ html+=jobHTML(j); });
+  fsActive.forEach(j=>{ html+=fsJobHTML(j); });
+  pwActive.forEach(j=>{ html+=pwJobHTML(j); });
+  lsActive.forEach(j=>{ html+=logSecJobHTML(j); });
+  waiting.forEach(j=>{ html+=jobHTML(j); });
+  scanQueue.forEach((domain,index)=>{ html+=autoWaitingHTML(domain,index); });
+  srvItems.forEach(d=>{ html+=serverJobHTML(d); });
+  if(allFinished.length&&hasActive) html+=vtI18n.literal('<div class="vt-q-divider">Completed</div>');
+  allFinished.forEach(j=>{ html+=(j.database?dbsMonitorJobHTML(j):j.logsec?logSecJobHTML(j):j.pw?pwJobHTML(j):j.scanner?fsJobHTML(j):jobHTML(j)); });
+  vtRenderQueueItems(html||'<div class="vt-q-divider" style="padding:18px">'+vtEsc(vtI18n.text('Queued'))+': 0</div>');
+
+  vtQueuePauseTick();
+
+  const left=waiting.length+scanQueue.length+dbActive.filter(j=>j.phase==='queued').length;
   const parts=[];
   // Breach and AVG / Avast checks that wait for their turn or a request limit count as queued, not as checking
   const pwWaiting=pwActive.filter(j=>j.state==='queued').length;
-  const checking=running.length+fsActive.length+(pwActive.length-pwWaiting)+lsActive.length+(pumpCurrent?1:0)+srvRunning;
+  const checking=running.length+fsActive.length+(pwActive.length-pwWaiting)+lsActive.length+dbActive.filter(j=>j.phase!=='queued').length+(pumpCurrent?1:0)+srvRunning;
   if(geoActive.length) parts.push(geoActive.length+' geo IP lookup'+(geoActive.length===1?'':'s'));
   if(checking) parts.push('checking '+checking);
   if(left+pwWaiting+srvWaiting) parts.push((left+pwWaiting+srvWaiting)+' queued'+(srvWaiting?' ('+(left+pwWaiting?srvWaiting+' ':'')+'on server)':''));
@@ -4826,7 +4962,10 @@ function loadSettingsForm(cfg){
   if(cfg.clean_ttl_days)    document.getElementById('vt-s-clean-ttl').value=cfg.clean_ttl_days;
   if(cfg.infected_ttl_days) document.getElementById('vt-s-inf-ttl').value  =cfg.infected_ttl_days;
   checkRates=cfg.check_rates||{};
+  const dbEmail=document.getElementById('vt-dbs-email-links');if(dbEmail)dbEmail.checked=cfg.dbscan_allow_email_links!==false;
   const dbAllow=document.getElementById('vt-dbs-allow');if(dbAllow)dbAllow.value=(cfg.dbscan_allow_hosts||[]).join('\n');
+  const ak=document.getElementById('vt-abusech-key');if(ak){ak.value='';ak.placeholder=vtI18n.text(cfg.abusech_key_set?'Key stored — leave blank to keep':'No key configured');document.getElementById('vt-threatfox-on').checked=!!cfg.threatfox_domains;document.getElementById('vt-abusech-clear').checked=false;}
+  vtThreatDownloadsRender(cfg.abusech_downloads);
   vtRenderScanners(cfg.scanners||[],scIsAdmin);
   { const av=+((cfg.avast_products||[])[0]||0); document.querySelectorAll('input[name=vt-av]').forEach(r=>r.checked=(+r.value===av)); } // one of AVG / Avast, or off
   for(const id of [146,147]) vtSet('vt-av-calls-'+id,(cfg.avast_calls||{})[id]??0);
@@ -5136,7 +5275,7 @@ window.vtSaveSettings=async function(){
   }
   if(document.getElementById('vt-av-card').style.display!=='none') payload.avast_products=document.querySelector('input[name=vt-av]:checked')?.value||'0';
 
-  const dbAllow=document.getElementById('vt-dbs-allow');if(scIsAdmin&&dbAllow)payload.dbscan_allow_hosts=dbAllow.value;
+  const dbAllow=document.getElementById('vt-dbs-allow');if(scIsAdmin&&dbAllow){payload.dbscan_allow_email_links=document.getElementById('vt-dbs-email-links').checked?'true':'false';payload.dbscan_allow_hosts=dbAllow.value;payload.abusech_auth_key=document.getElementById('vt-abusech-key').value.trim();payload.threatfox_domains=document.getElementById('vt-threatfox-on').checked?'true':'false';payload.abusech_clear_key=document.getElementById('vt-abusech-clear').checked?'true':'false';}
   const body=new URLSearchParams(payload);
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   vtSaveBtns('busy');
@@ -5621,109 +5760,484 @@ async function vtRefreshImunifyCounts(){
 }
 setInterval(()=>{if(document.visibilityState!=='hidden') vtRefreshImunifyCounts();},60000);
 
-// Read-only database content review. Every scan starts from a click and uses one shared browser queue.
-let dbsSites=[],dbsSummary={},dbsResults={},dbsWpSites=new Set(),dbsPending=new Map(),dbsLoading=new Set(),dbsExpanded=new Set(),dbsCollOpen={};
+// Read-only database content review. Scans share one serial browser queue; cleanup requires a separate confirmation.
+const dbsSelectedComments=new Map(),dbsTrashChains=new Map(),dbsFindingQueries=new Map();
+let dbsSites=[],dbsSummary={},dbsResults={},dbsWpSites=new Set(),dbsEnabled=true,dbsPending=new Map(),dbsLoading=new Set(),dbsExpanded=new Set(),dbsCollOpen={};
+let dbsGroup='client',dbsClosed=new Set(),dbsSort='domain',dbsDirection=1;try{dbsGroup=localStorage.getItem('vt_dbs_group')==='none'?'none':'client';}catch{}
+let dbsCollapse=false,dbsManual=new Set();try{dbsCollapse=localStorage.getItem('vt_dbs_collapsed')==='1';}catch{}
+const dbsSiteProgress=new Map();
+const dbsDetailMotion=new Map();
+let dbsThreatStatus=null;
+let dbsProgress=null;
 let dbsFilter='all',dbsListError='',dbsBatchBusy=false,dbsStop=false,dbsStatus='',dbsChain=Promise.resolve();
-const DBS_SIGS={fromcharcode:'Encoded character payload','eval-decode':'Decoded code execution','doc-write-unescape':'Encoded document write','js-redirect':'Script redirect','meta-refresh':'External refresh redirect','hex-blob':'Long hexadecimal payload','php-in-db':'Encoded PHP execution','ext-script':'Unknown external script','ext-iframe':'Unknown external iframe','hidden-links':'Hidden links','spam-words':'Spam wording with links','event-handler':'HTML event handler','bad-tld-script':'Script on unusual domain suffix','inline-script':'Inline script for review','site-host-mismatch':'Site address host mismatch','odd-cron-hook':'Unusual scheduled hook'};
-function dbsBadgeCount(){return Object.values(dbsSummary).filter(r=>r?.ok&&['infected','suspicious'].includes(r.verdict)).length;}
-function dbsUpdateBadges(){const n=dbsBadgeCount();for(const id of ['vttb-dbscan','vtnb-dbscan']){const el=document.getElementById(id);if(el){el.textContent=n;el.style.display=n?'':'none';}}vtToolsBadge();}
-function dbsVerdict(r){const raw=r?.verdict||'not-scanned',value=['infected','suspicious','review','clean','error','not-scanned'].includes(raw)?raw:'error',label={infected:'Infected',suspicious:'Suspicious',review:'Review',clean:'Clean',error:'Error','not-scanned':'Not scanned'}[value]||'Error';return '<span class="vt-badge '+(value==='review'?'suspicious':value==='not-scanned'?'unchecked':value)+'">'+vtEsc(vtI18n.text(label))+'</span>';}
-function dbsVisible(){const q=(document.getElementById('vt-dbs-search')?.value||'').trim().toLowerCase();return dbsSites.filter(s=>(dbsFilter==='all'||(dbsSummary[s.domain]?.verdict||'not-scanned')===dbsFilter)&&(!q||(s.domain+' '+s.owner).toLowerCase().includes(q)));}
-window.vtDbsFilter=function(value){dbsFilter=value;dbsRender();};
-window.vtDbsLoad=async function(){
-  dbsListError='';
-  try{const data=await vtFetch('?action=db-content-scans');if(data.error||!Array.isArray(data.sites))throw new Error(data.error||vtI18n.text('Request failed'));dbsSites=data.sites;dbsWpSites=new Set(data.sites.map(s=>s.domain));dbsSummary={};for(const s of dbsSites)if(s.result)dbsSummary[s.domain]=s.result;}
-  catch(e){dbsListError=e.message||vtI18n.text('Request failed');}
-  dbsUpdateBadges();dbsRender();
+const DBS_SIGS={fromcharcode:'Encoded character payload','eval-decode':'Decoded code execution','doc-write-unescape':'Encoded document write','js-redirect':'Script redirect','meta-refresh':'External refresh redirect','hex-blob':'Long hexadecimal payload','php-in-db':'Encoded PHP execution','ext-script':'Unknown external script','ext-iframe':'Unknown external iframe','hidden-links':'Hidden links','spam-words':'Spam wording with links','event-handler':'HTML event handler','bad-tld-script':'Script on unusual domain suffix','inline-script':'Inline script for review','site-host-mismatch':'Site address host mismatch','odd-cron-hook':'Unusual scheduled hook','phishing-form':'External password form','urlhaus-host':'Listed malicious script or iframe host','urlhaus-link':'Link to a listed malicious host'};
+const dbsBackgroundJobs=new Map();
+function vtReviewCount(count){
+  count=Math.max(0,Number(count)||0);if(!count)return '';
+  return '<span class="vt-review-count"><span class="vt-review-circle">'+count+'</span><span>'+vtEsc(vtI18n.text(count===1?'item to review':'items to review'))+'</span></span>';
+}
+function dbsDashboardBadge(domain){
+  if(!dbsEnabled||relSet.has(domain)||extSet.has(domain)||(!dbsWpSites.has(domain)&&!dbsSummary[domain]))return '';
+  const r=dbsSummary[domain],busy=dbsPending.has(domain)||!!dbsBackgroundJobs.get(domain),status=busy?'<span class="vt-badge unchecked"><span class="vt-spin"></span> '+vtEsc(vtI18n.text('Scanning…'))+'</span>':dbsVerdict(r);
+  const tip=vtI18n.text('Database scan')+' · '+(r?.ts?new Date(r.ts*1000).toLocaleString(vtI18n.language):vtI18n.text('Not scanned'));
+  return '<button type="button" class="vt-dbs-dashboard" data-dbs-dashboard="'+vtEsc(domain)+'" title="'+vtEsc(tip)+'" onclick="event.stopPropagation();vtDbsOpenTarget(this.dataset.dbsDashboard)"><b>'+vtEsc(vtI18n.text('Database'))+'</b> '+status+vtReviewCount((r?.pending_counts?.high??r?.counts?.high??0)+(r?.pending_counts?.medium??r?.counts?.medium??0))+'</button>';
+}
+function dbsRefreshDashboardBadges(){
+  document.querySelectorAll('[data-dbs-dashboard]').forEach(node=>{const html=dbsDashboardBadge(node.dataset.dbsDashboard);if(node.outerHTML!==html)node.outerHTML=html;});
+}
+function dbsSummaryStamp(r){return JSON.stringify([r?.ts,r?.ok,r?.verdict,r?.limited,r?.error,r?.approved_count,r?.attention_counts,r?.pending_counts,r?.counts,r?.public_checked_at,r?.online_comment_alerts,r?.online_malware_comments]);}
+function dbsSyncServerStatus(summaries,background){
+  if(document.visibilityState==='hidden')return;
+  const activeTool=document.getElementById('vtool-dbscan')?.classList.contains('active');let changed=false;
+  for(const [domain,r]of Object.entries(summaries||{})){
+    if(dbsSummaryStamp(dbsSummary[domain])===dbsSummaryStamp(r))continue;
+    dbsSummary[domain]=r;changed=true;
+    if(Object.prototype.hasOwnProperty.call(dbsResults,domain)){delete dbsResults[domain];if(activeTool&&dbsExpanded.has(domain))dbsFetchResult(domain);}
+  }
+  dbsBackgroundJobs.clear();
+  for(const item of background||[]){
+    let p=dbJobs.find(j=>j.background&&j.job===item.job);if(!p){p={...item,id:'database-daily-'+item.job,database:true};dbJobs.push(p);}else Object.assign(p,item);
+    dbsApplyProgress(p,item);
+    if(!item.endedAt)dbsBackgroundJobs.set(item.domain,p);
+  }
+  if(changed){dbsUpdateBadges();if(activeTool)dbsRender();}else dbsRefreshDashboardBadges();
+}
+function dbsBadgeCount(){return Object.values(dbsSummary).filter(r=>r?.ok&&((r.attention_counts?.high??r.pending_counts?.high??r.counts?.high??0)+(r.attention_counts?.medium??r.pending_counts?.medium??r.counts?.medium??0)>0)).length;}
+function dbsUpdateBadges(){const n=dbsBadgeCount();for(const id of ['vttb-dbscan','vtnb-dbscan']){const el=document.getElementById(id);if(el){el.textContent=n;el.style.display=n?'':'none';}}vtToolsBadge();dbsRefreshDashboardBadges();}
+function dbsOnlineComments(r){return Number(r?.online_comment_alerts??(r?.findings||[]).filter(f=>!f.approved&&['high','medium'].includes(f.sev)&&f.public?.state==='online'&&String(f.source?.comment_approved??'1')==='1'&&/_comments$/.test(f.table||'')).length);}
+function dbsMalwareComments(r){return Number(r?.online_malware_comments??(r?.findings||[]).filter(f=>!f.approved&&f.public?.state==='online'&&String(f.source?.comment_approved??'1')==='1'&&/_comments$/.test(f.table||'')&&(f.sev==='high'||(f.sigs||[]).some(id=>['urlhaus-host','urlhaus-link'].includes(id)))).length);}
+function dbsCriticalPill(r){return '<span class="vt-dbs-critical-pill">⚠ '+vtEsc(vtI18n.text(dbsMalwareComments(r)?'ONLINE MALWARE':'HARMFUL COMMENTS ONLINE'))+' · '+dbsOnlineComments(r)+'</span>';}
+function dbsCriticalBanner(r){const n=dbsOnlineComments(r);return n?'<div class="vt-dbs-critical" role="note"><strong>⚠ '+vtEsc(vtI18n.text(dbsMalwareComments(r)?'Malware signals in public comments':'Harmful comments confirmed online'))+' · '+n+'</strong><span>'+vtEsc(vtI18n.text('Review these public comments immediately. Use Edit in WordPress below.'))+'</span></div>':'';}
+function dbsEffectiveVerdict(r){if(dbsOnlineComments(r)>0)return 'infected';const c=r?.pending_counts||r?.counts||{},a=r?.attention_counts||c;if(r?.ok&&r.approved_count&&!((c.high||0)+(c.medium||0)))return 'approved';if(r?.ok&&!((a.high||0)+(a.medium||0))&&c.medium>0)return 'stored-only';return r?.verdict||'not-scanned';}
+function dbsVerdict(r){const c=r?.pending_counts||r?.counts||{},n=(c.high||0)+(c.medium||0),approved=!!r?.approved_count&&!n;const raw=dbsEffectiveVerdict(r),value=['infected','suspicious','review','clean','error','not-scanned','approved','stored-only'].includes(raw)?raw:'error';let label={infected:'Infected',suspicious:'Suspicious',review:'Review',clean:'Clean',error:'Error','not-scanned':'Not scanned',approved:'Approved','stored-only':'Stored only'}[value]||'Error';if(value==='review'&&r?.limited&&!n&&!c.low)label='No hits (limited)';const dot=['infected','suspicious','clean','approved'].includes(value)?'<span class="vt-dot '+(value==='infected'?'dot-r':value==='suspicious'?'dot-y':'dot-g')+'"></span>':'';return '<span class="vt-badge '+(value==='approved'?'clean':value==='review'||value==='not-scanned'||value==='stored-only'?'unchecked':value)+'">'+dot+vtEsc(vtI18n.text(label))+'</span>';}
+
+function vtDomainHTML(domain){return vtEsc(domain).replace(/\./g,'.<wbr>');}
+function dbsTargetLabel(domain){const target=dbsSites.find(s=>s.domain===domain);return target?.orphan?target.db+' · '+target.prefix+'*':domain;}
+window.vtDbsReveal=async function(domain){
+  const site=dbsSites.find(s=>s.domain===domain);if(!site){vtToast(vtI18n.text('This site is not available in your account.'),'warn');return;}
+  const search=document.getElementById('vt-dbs-search');if(search)search.value='';dbsFilter='all';const owner=dbsOwner(site),keys=['r:'+(owner.rl||'-'),'c:'+dbsCustomerKey(site)];for(const key of keys){dbsClosed.delete(key);dbsManual.add(key);}dbsExpanded.add(domain);dbsRender();await dbsFetchResult(domain);document.getElementById(dbsPanelId(domain))?.scrollIntoView?.({block:'nearest'});
 };
+window.vtDbsOpenTarget=async function(domain,scan=false){vtNavigate('tools/dbscan/'+encodeURIComponent(domain));await vtDbsLoad();await vtDbsReveal(domain);if(scan)return vtDbsScan(domain);};
+function dbsMatchingSites(){const q=(document.getElementById('vt-dbs-search')?.value||'').trim().toLowerCase();return dbsSites.filter(s=>!q||(s.domain+' '+(s.db||'')+' '+(s.prefix||'')+' '+(s.origin||'')+' '+s.owner+' '+(s.owner_info?.r||'')+' '+(s.owner_info?.cl||'')).toLowerCase().includes(q));}
+function dbsFilterCounts(){const counts={all:0};for(const s of dbsMatchingSites()){counts.all++;const key=dbsEffectiveVerdict(dbsSummary[s.domain]);counts[key]=(counts[key]||0)+1;}return counts;}
+function dbsVisible(){return dbsMatchingSites().filter(s=>dbsFilter==='all'||dbsEffectiveVerdict(dbsSummary[s.domain])===dbsFilter).sort((a,b)=>{const A=dbsSort==='owner'?a.owner:dbsSort==='verdict'?dbsEffectiveVerdict(dbsSummary[a.domain]):dbsSort==='online'?Object.values(dbsSummary[a.domain]?.categories||{}).reduce((n,c)=>n+(c.online_unapproved||0),0):a.domain;const B=dbsSort==='owner'?b.owner:dbsSort==='verdict'?dbsEffectiveVerdict(dbsSummary[b.domain]):dbsSort==='online'?Object.values(dbsSummary[b.domain]?.categories||{}).reduce((n,c)=>n+(c.online_unapproved||0),0):b.domain;return (typeof A==='number'?A-B:String(A||'').localeCompare(String(B||'')))*dbsDirection;});}
+window.vtDbsFilter=function(value){dbsFilter=value;dbsRender();};
+let dbsListPromise=null,dbsListLoadedAt=0;
+window.vtDbsLoad=function(){
+  if(dbsListPromise)return dbsListPromise;
+  if(dbsListLoadedAt&&Date.now()-dbsListLoadedAt<30000){dbsRender();return Promise.resolve();}
+  const complete=typeof vtPageLoadStart==='function'?vtPageLoadStart(vtI18n.text('Loading database inventory…')):()=>{};
+  dbsListError='';
+  const rows=document.getElementById('vt-dbs-rows');if(rows&&!dbsSites.length)rows.innerHTML='<tr><td colspan="5"><span class="vt-spin"></span> '+vtEsc(vtI18n.text('Loading…'))+'</td></tr>';
+  dbsListPromise=(async()=>{
+    try{const data=await vtFetch('?action=db-content-scans');if(data.error||!Array.isArray(data.sites))throw new Error(data.error||vtI18n.text('Request failed'));dbsThreatStatus=data.threathosts||null;dbsThreatStatusRender();dbsSites=data.sites;dbsWpSites=new Set(data.sites.map(s=>s.domain));dbsSummary={};for(const s of dbsSites)if(s.result)dbsSummary[s.domain]=s.result;dbsListLoadedAt=Date.now();}
+    catch(e){dbsListError=e.message||vtI18n.text('Request failed');}
+    finally{dbsListPromise=null;dbsUpdateBadges();dbsRender();complete();}
+  })();
+  return dbsListPromise;
+};
+const dbsArrowTurns=new Map();
+function dbsArrowTurn(key,wasOpen){dbsArrowTurns.set(key,{from:wasOpen?90:0,to:wasOpen?0:90,at:Date.now()});}
+function dbsAnimateArrows(){
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  document.querySelectorAll('.vt-dbs-disclosure[data-arrow-key]').forEach(node=>{
+    const key=node.dataset.arrowKey,turn=dbsArrowTurns.get(key);if(!turn)return;
+    const elapsed=Date.now()-turn.at;if(reduced||elapsed>=200||!node.animate){dbsArrowTurns.delete(key);return;}
+    const from=turn.from+(turn.to-turn.from)*Math.max(0,elapsed)/200;
+    const animation=node.animate([{transform:'rotate('+from+'deg)'},{transform:'rotate('+turn.to+'deg)'}],{duration:200-Math.max(0,elapsed),easing:'ease-out'});
+    animation.onfinish=()=>{if(dbsArrowTurns.get(key)===turn)dbsArrowTurns.delete(key);};
+  });
+}
 function dbsRender(){
   const box=document.getElementById('vt-dbs-rows');if(!box)return;
-  document.querySelectorAll('[data-dbs-filter]').forEach(b=>b.classList.toggle('active',b.dataset.dbsFilter===dbsFilter));
+  const filterCounts=dbsFilterCounts(),filterLabels={all:'All',infected:'Infected',suspicious:'Suspicious',review:'Review',clean:'Clean','stored-only':'Stored only',approved:'Approved','not-scanned':'Not scanned'};
+  document.querySelectorAll('[data-dbs-filter]').forEach(b=>{const key=b.dataset.dbsFilter;b.classList.toggle('active',key===dbsFilter);b.textContent=vtI18n.text(filterLabels[key]||key)+' ('+Number(filterCounts[key]||0).toLocaleString(vtI18n.language)+')';});
+
   const all=document.getElementById('vt-dbs-all'),stop=document.getElementById('vt-dbs-stop');if(all)all.disabled=dbsBatchBusy||!!dbsListError;if(stop)stop.style.display=dbsBatchBusy?'':'none';
-  const status=document.getElementById('vt-dbs-progress');if(status)status.textContent=dbsStatus;
+  document.querySelectorAll('[data-dbs-scan]').forEach(b=>b.disabled=dbsBatchBusy||!filterCounts[b.dataset.dbsScan]);
+  dbsRenderProgress();
+  const collapse=document.getElementById('vt-dbs-collapse');if(collapse)collapse.checked=dbsCollapse;const collapseWrap=document.getElementById('vt-dbs-collapse-wrap');if(collapseWrap)collapseWrap.hidden=dbsGroup==='none';
+  document.querySelectorAll('#vt-dbs-view [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===(dbsGroup==='none'?'sort':'group')));
   const error=document.getElementById('vt-dbs-error');if(error){error.textContent=dbsListError;error.style.display=dbsListError?'':'none';}
-  box.innerHTML=dbsVisible().map(s=>{
+  box.innerHTML=dbsGroupRows(dbsVisible(),s=>{
     const d=s.domain,r=dbsSummary[d],busy=dbsPending.get(d),open=dbsExpanded.has(d),counts=r?.counts||{};
-    return '<tr><td><strong>'+vtEsc(d)+'</strong></td><td>'+vtEsc(s.owner||'—')+'</td><td>'+dbsVerdict(r)+'</td><td>'+(r?.counts?[counts.high||0,counts.medium||0,counts.low||0].join(' / '):'—')+'</td><td>'+(r?.ts?vtEsc(new Date(r.ts*1000).toLocaleString(vtI18n.language)):'—')+'</td><td><div class="vt-dbs-actions"><button type="button" class="vt-btn" data-domain="'+vtEsc(d)+'" onclick="vtDbsScan(this.dataset.domain)" '+(busy?'disabled':'')+'>'+(busy?'<span class="vt-spin"></span> '+vtEsc(vtI18n.text(busy==='running'?'Scanning…':'Queued')):vtEsc(vtI18n.text('Scan')))+'</button><button type="button" class="vt-btn ghost" data-domain="'+vtEsc(d)+'" onclick="vtDbsDetails(this.dataset.domain)" aria-expanded="'+open+'">'+vtEsc(vtI18n.text('Details'))+'</button></div></td></tr>'
-      +(open?'<tr><td colspan="6"><div class="vt-dbs-detail">'+dbsResultBody(d)+'</div></td></tr>':'');
-  }).join('')||'<tr><td colspan="6" class="hint">'+vtEsc(vtI18n.text(dbsListError?'Request failed':'No matching WordPress sites'))+'</td></tr>';
+    const disconnected=s.orphan?'<strong>'+vtEsc(s.db)+'</strong><div><code>'+vtEsc(s.prefix)+'*</code></div><strong class="vt-dbs-disconnected">'+vtEsc(vtI18n.text('Not connected to a website'))+'</strong><div class="hint">'+vtEsc(vtI18n.text('Previous site address'))+': '+vtEsc(s.origin||'')+'</div>':null;
+    const cells=[
+      '<span class="vt-dbs-disclosure" data-arrow-key="'+vtEsc('s:'+d)+'" aria-hidden="true" style="transform:rotate('+(open?90:0)+'deg)"></span>'+(disconnected||'<strong class="vt-domain-name">'+vtDomainHTML(d)+'</strong>'),
+      dbsVerdict(r)+(dbsOnlineComments(r)?dbsCriticalPill(r):''),
+      r?dbsCategoryHTML(r):'—',r?.ts?vtEsc(dbsDate(r.ts)):'—',
+      '<div class="vt-dbs-actions"><button type="button" class="vt-btn" data-domain="'+vtEsc(d)+'" onclick="vtDbsScan(this.dataset.domain)" '+(busy?'disabled':'')+'>'+(busy?'<span class="vt-spin"></span> '+vtEsc(vtI18n.text(busy==='public'?'Checking public pages…':busy==='running'?'Scanning…':'Queued')):vtEsc(vtI18n.text('Scan')))+'</button><button type="button" class="vt-btn ghost" data-domain="'+vtEsc(d)+'" onclick="vtDbsDetails(this.dataset.domain)" aria-expanded="'+open+'">'+vtEsc(vtI18n.text('Details'))+'</button></div>'
+    ];
+    return '<tr data-dbs-domain="'+vtEsc(d)+'" data-status="'+dbsDetailTone(r)+'" class="vt-dbs-site-row'+(open?' vt-dbs-open':'')+(dbsOnlineComments(r)?' vt-dbs-urgent':'')+'" tabindex="0" aria-expanded="'+open+'" aria-controls="'+vtEsc(dbsPanelId(d))+'" onclick="vtDbsRowToggle(event,this.dataset.dbsDomain)" onkeydown="vtDbsRowToggle(event,this.dataset.dbsDomain)">'
+      +(dbsSiteProgress.has(d)?dbsProgressCells(d,cells):cells.map(x=>'<td>'+x+'</td>').join(''))+'</tr>'
+      +(open?'<tr class="vt-dbs-detail-row"><td colspan="5"><div id="'+vtEsc(dbsPanelId(d))+'" class="vt-dbs-detail" data-status="'+dbsDetailTone(r)+'">'+dbsResultBody(d)+'</div></td></tr>':'');
+  })||'<tr><td colspan="5" class="hint">'+vtEsc(vtI18n.text(dbsListError?'Request failed':'No matching WordPress sites'))+'</td></tr>';
+  dbsAnimateArrows();
 }
+function dbsMonitorUpdate(domain,p){
+  if(typeof dbJobs==='undefined')return;
+  if(!dbJobs.includes(p))dbJobs.push(p);
+  p.domain=domain;p.database=true;p.id='database-'+p.job;p.startedAt=p.startedAt||Date.now();
+  if(['complete','partial','error'].includes(p.phase))p.endedAt=p.endedAt||Date.now();
+  dbsRefreshDashboardBadges();
+  if(typeof renderQueue==='function')renderQueue();
+}
+function dbsMonitorJobHTML(p){
+  return '<div class="vt-q-item vt-q-database" data-queue-id="'+vtEsc(p.id)+'"><div class="vt-q-main"><div class="vt-q-dom">'+vtEsc(dbsTargetLabel(p.domain))+' <span class="vt-q-kind">'+vtEsc(vtI18n.text('Database scan'))+'</span></div>'+dbsSiteProgressHTML(p.domain,p)+'<div class="hint">'+vtEsc(vtI18n.text('Findings'))+': '+Number(p.findings||0)+(p.counts?' · '+['high','medium','low'].map(k=>vtEsc(vtI18n.text({high:'High',medium:'Medium',low:'Low'}[k]))+': '+Number(p.counts[k]||0)).join(' · '):'')+' · '+vtEsc(vtI18n.text('Elapsed'))+': '+Math.max(0,Math.round(((p.endedAt||Date.now())-p.startedAt)/1000))+'s</div></div></div>';
+}
+function dbsMonitorBatchHTML(){
+  if(!dbsProgress||!dbsBatchBusy)return '';
+  const p=dbsProgress;return '<div class="vt-q-item" data-queue-id="database-batch"><div class="vt-q-main"><strong>'+vtEsc(vtI18n.text('Database scan batch'))+'</strong><div>'+Number(p.done)+' / '+Number(p.total)+' · '+vtEsc(vtI18n.text('Errors'))+': '+Number(p.errors||0)+'</div><small>'+vtEsc(p.domain?dbsTargetLabel(p.domain):'')+'</small></div></div>';
+}
+function dbsSlimProgressHTML(domain){
+  const p=dbsSiteProgress.get(domain);if(!p)return '';
+  const pct=['complete','partial','error'].includes(p.phase)?100:p.phase==='public'?60+(p.publicTotal?Math.min(1,p.publicDone/p.publicTotal)*38:10):p.phase==='metadata'?58:p.phase==='database'?(p.dbTotal?Math.min(1,p.dbDone/p.dbTotal)*55:15):0;
+  return '<div data-dbs-progress-domain="'+vtEsc(domain)+'" class="vt-dbs-slim" role="progressbar" aria-label="'+vtEsc(vtI18n.text('Database scan'))+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'" title="'+vtEsc(p.phase)+'"><span class="'+(p.running?'busy':'')+'" style="width:'+pct+'%;'+(p.phase==='error'?'background:#b91c1c':'')+'"></span></div>';
+}
+// Progress polling must not rebuild large findings tables or reset inputs/scroll position.
+function dbsPatchProgress(domain){
+  if(document.visibilityState==='hidden')return;
+  const p=dbsSiteProgress.get(domain);if(!p)return;
+  const pct=['complete','partial','error'].includes(p.phase)?100:p.phase==='public'?60+(p.publicTotal?Math.min(1,p.publicDone/p.publicTotal)*38:10):p.phase==='metadata'?58:p.phase==='database'?(p.dbTotal?Math.min(1,p.dbDone/p.dbTotal)*55:15):0;
+  document.querySelectorAll('[data-dbs-progress-domain]').forEach(node=>{
+    if(node.dataset.dbsProgressDomain!==domain||node.getClientRects?.().length===0)return;
+    node.setAttribute('aria-valuenow',String(Math.round(pct)));node.title=p.phase;
+    const fill=node.firstElementChild;if(fill)fill.style.width=pct+'%';
+  });
+}
+window.vtDbsToggleMenu=function(event,filter){
+  event.stopPropagation();const menu=document.getElementById('vt-fmenu-dbs-'+filter),open=menu?.classList.contains('open');
+  document.querySelectorAll('.vt-fmenu.open').forEach(x=>x.classList.remove('open'));
+  document.querySelectorAll('[data-dbs-menu]').forEach(x=>x.setAttribute('aria-expanded','false'));
+  if(menu&&!open){menu.classList.add('open');event.currentTarget?.setAttribute('aria-expanded','true');}
+};
+window.vtDbsCategoryScan=function(filter){document.querySelectorAll('.vt-fmenu.open').forEach(x=>x.classList.remove('open'));document.querySelectorAll('[data-dbs-menu]').forEach(x=>x.setAttribute('aria-expanded','false'));return vtDbsBatch(filter);};
+
+function dbsProgressCells(domain,cells){return '<td colspan="5" class="vt-dbs-url-cell"><div class="vt-dbs-url-summary">'+cells.map(x=>'<div>'+x+'</div>').join('')+'</div><div class="vt-dbs-progress-row vt-dbs-url-progress">'+dbsSlimProgressHTML(domain)+'</div></td>';}
 function dbsResultBody(domain){if(dbsLoading.has(domain))return '<span class="vt-spin"></span> '+vtEsc(vtI18n.text('Loading…'));return dbsFindingsHTML(dbsResults[domain],domain);}
-window.vtDbsDetails=async function(domain){if(dbsExpanded.has(domain)){dbsExpanded.delete(domain);dbsRender();return;}dbsExpanded.add(domain);await dbsFetchResult(domain);dbsRender();};
+function dbsDate(ts){if(!Number.isFinite(Number(ts))||!ts)return '—';const date=new Date(Number(ts)*1000);if(!Number.isFinite(date.getTime()))return '—';const parts=new Intl.DateTimeFormat(vtI18n.language,{day:'numeric',month:'short',year:'2-digit'}).formatToParts(date),get=type=>parts.find(p=>p.type===type)?.value||'';return get('day')+' '+get('month').replace(/\.$/,'').toLocaleLowerCase(vtI18n.language)+' '+get('year');}
+function dbsPanelId(domain){return 'vt-dbs-detail-'+encodeURIComponent(domain);}
+function dbsDetailTone(r){const value=dbsEffectiveVerdict(r);return value==='infected'?'infected':value==='suspicious'?'suspicious':['clean','approved'].includes(value)?'clean':'neutral';}
+window.vtDbsRowToggle=function(event,domain){
+  if(event.target.closest?.('button,a,input,select,textarea,label,summary'))return;
+  if(event.type==='keydown'){if(!['Enter',' '].includes(event.key))return;event.preventDefault();}
+  return vtDbsDetails(domain);
+};
+window.vtDbsDetails=async function(domain){
+  const old=dbsDetailMotion.get(domain);if(old){old.cancel();if(old.dbsClosing)dbsExpanded.delete(domain);dbsDetailMotion.delete(domain);}
+  const open=dbsExpanded.has(domain),reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  dbsArrowTurn('s:'+domain,open);
+  if(open){const panel=document.getElementById(dbsPanelId(domain));if(panel?.animate&&!reduced){const animation=panel.animate([{height:panel.scrollHeight+'px',opacity:1,overflow:'hidden'},{height:'0px',opacity:0,overflow:'hidden',paddingTop:'0px',paddingBottom:'0px'}],{duration:180,easing:'ease-out'});animation.dbsClosing=true;dbsDetailMotion.set(domain,animation);animation.onfinish=()=>{dbsDetailMotion.delete(domain);dbsExpanded.delete(domain);dbsRender();};}else{dbsExpanded.delete(domain);dbsRender();}return;}
+  dbsExpanded.add(domain);dbsRender();await dbsFetchResult(domain);if(!dbsExpanded.has(domain))return;const panel=document.getElementById(dbsPanelId(domain));if(panel?.animate&&!reduced){const animation=panel.animate([{height:'0px',opacity:0,overflow:'hidden',paddingTop:'0px',paddingBottom:'0px'},{height:panel.scrollHeight+'px',opacity:1,overflow:'hidden'}],{duration:240,easing:'cubic-bezier(.2,.7,.2,1)'});dbsDetailMotion.set(domain,animation);animation.onfinish=()=>{if(dbsDetailMotion.get(domain)===animation)dbsDetailMotion.delete(domain);animation.cancel();};}
+};
 async function dbsFetchResult(domain){
   if(dbsLoading.has(domain)||Object.prototype.hasOwnProperty.call(dbsResults,domain))return;
   dbsLoading.add(domain);dbsRender();
-  try{const data=await vtFetch('?action=db-content-result&domain='+encodeURIComponent(domain));if(data.error)throw new Error(data.error);dbsResults[domain]=data.result||null;}
+  try{const data=await vtFetch('?action=db-content-result&domain='+encodeURIComponent(domain));if(data.error)throw new Error(data.error);dbsResults[domain]=data.result||null;if(data.result){dbsSummary[domain]=data.result;dbsUpdateBadges();}}
   catch(e){dbsResults[domain]={ok:false,error:e.message||vtI18n.text('Request failed')};}
   finally{dbsLoading.delete(domain);dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);}
 }
-window.vtDbsScan=function(domain){
+window.vtDbsScan=function(domain){return dbsQueueWork(domain);};
+function dbsApplyProgress(p,state){
+  p.phase=state.phase||p.phase;if(state.rows!==undefined)p.rows=state.rows;if(state.pages!==undefined)p.pages=state.pages;
+  if(p.phase==='database'){p.table=state.table||'';p.dbDone=state.done||0;p.dbTotal=state.total||0;}
+  if(p.phase==='public'){p.publicDone=state.done||0;p.publicTotal=state.total||0;}
+}
+async function dbsPollProgress(domain,p){
+  if(!p.running)return;
+  try{const data=await vtFetch('?action=db-content-progress&domain='+encodeURIComponent(domain)+'&progress_id='+p.job);if(p.running&&dbsSiteProgress.get(domain)===p&&data.progress){dbsApplyProgress(p,data.progress);dbsMonitorUpdate(domain,p);dbsPatchProgress(domain);}}catch{}
+  if(p.running&&typeof setTimeout==='function')p.timer=setTimeout(()=>dbsPollProgress(domain,p),900);
+}
+function dbsQueueWork(domain){
   if(dbsPending.has(domain))return dbsPending.get(domain+'|promise')||Promise.resolve();
-  dbsPending.set(domain,'queued');dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);
+  const p={phase:'queued',rows:0,pages:0,dbDone:0,dbTotal:0,publicDone:0,publicTotal:0,running:false,job:Date.now().toString(16).padStart(16,'0')+Math.random().toString(16).slice(2).padEnd(16,'0')};
+  dbsSiteProgress.set(domain,p);dbsPending.set(domain,'queued');dbsMonitorUpdate(domain,p);if(!dbsBatchBusy&&typeof vtQueueOpen==='function')vtQueueOpen();dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);
   const task=dbsChain.then(async()=>{
-    dbsPending.set(domain,'running');dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);
+    dbsPending.set(domain,'running');p.running=true;p.phase='database';dbsMonitorUpdate(domain,p);if(!dbsBatchBusy)dbsProgress=null;dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);
+    if(typeof setTimeout==='function')p.timer=setTimeout(()=>dbsPollProgress(domain,p),400);
     let r;
-    try{r=await vtPostAct('db-content-scan',{domain});if(!r||(!r.ok&&!r.error))throw new Error(vtI18n.text('Request failed'));}
+    try{r=await vtPostAct('db-content-scan',{domain,progress_id:p.job});if(!r||(!r.ok&&!r.error))throw new Error(vtI18n.text('Request failed'));}
     catch(e){r={ok:false,verdict:'error',ts:Date.now()/1000,error:e.message||vtI18n.text('Request failed')};}
+    p.running=false;if(p.timer&&typeof clearTimeout==='function')clearTimeout(p.timer);
+    p.phase=r.ok?(r.public_error?'partial':'complete'):'error';p.error=r.public_error||r.error||'';p.rows=Object.values(r.checked||{}).reduce((a,b)=>a+Number(b||0),0);p.pages=Number(r.public_pages_checked||0);p.findings=(r.findings||[]).length;p.limited=!!r.limited;p.counts=r.pending_counts||r.counts||{};dbsMonitorUpdate(domain,p);
     if(!r.ok)r={...r,verdict:'error'};
     dbsResults[domain]=r;dbsSummary[domain]=r;delete siteHist[domain];
     if(!r.ok)vtToast(r.error||vtI18n.text('Request failed'),'error');
+    if(dbsProgress){dbsProgress.done++;if(!r.ok||r.public_error)dbsProgress.errors++;}
     return r;
-  }).finally(()=>{dbsPending.delete(domain);dbsPending.delete(domain+'|promise');dbsUpdateBadges();dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);else updateRow(domain,results[domain]||null);});
+  }).finally(()=>{if(typeof setTimeout==='function')p.hideTimer=setTimeout(()=>{if(dbsSiteProgress.get(domain)!==p||p.running)return;dbsSiteProgress.delete(domain);dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);},2000);p.running=false;if(p.timer&&typeof clearTimeout==='function')clearTimeout(p.timer);dbsPending.delete(domain);dbsPending.delete(domain+'|promise');dbsUpdateBadges();dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);else updateRow(domain,results[domain]||null);});
   dbsPending.set(domain+'|promise',task);dbsChain=task.catch(()=>{});return task;
 };
-window.vtDbsBatch=async function(){
-  if(dbsBatchBusy)return;const shown=dbsVisible().map(s=>s.domain);dbsBatchBusy=true;dbsStop=false;
-  try{for(let i=0;i<shown.length;i++){if(dbsStop)break;dbsStatus=vtI18n.format('Scanning {index} of {total}: {domain}',{index:i+1,total:shown.length,domain:shown[i]});dbsRender();await vtDbsScan(shown[i]);}}
-  finally{dbsBatchBusy=false;dbsStatus=vtI18n.text(dbsStop?'Stopped after the current scan':'Database scans completed');dbsRender();}
+function dbsStageBar(label,description,state,done,total){
+  const complete=state==='complete',active=state==='active',pct=complete?100:total?Math.min(100,Math.round(done/total*100)):0;
+  return '<div class="vt-dbs-stage"><div class="vt-dbs-progress-head"><strong>'+vtEsc(vtI18n.text(label))+'</strong><span>'+vtEsc(vtI18n.text(complete?'Completed':active?'In progress':state==='skipped'?'Not checked':state==='error'?'Error':'Waiting'))+(active&&total?' · '+done+' / '+total:'')+'</span></div><div class="vt-dbs-progress-track'+(active?' busy':'')+'" role="progressbar" aria-label="'+vtEsc(vtI18n.text(label))+'" aria-valuemin="0" aria-valuemax="100"'+(active&&!total?'':' aria-valuenow="'+pct+'"')+'><div class="vt-dbs-progress-fill" style="width:'+(active&&!total?'35':pct)+'%"></div></div><p class="hint">'+vtEsc(description)+'</p></div>';
+}
+function dbsSiteProgressHTML(domain,progress=null){
+  const p=progress||dbsSiteProgress.get(domain);if(!p)return '';const afterDb=['metadata','public','complete','partial'].includes(p.phase),finished=['complete','partial','error'].includes(p.phase);
+  const dbDescription=afterDb?vtI18n.format('{count} database rows checked',{count:p.rows}):p.phase==='queued'?vtI18n.text('Waiting for the previous site to finish'):vtI18n.format('Reading {table} · {count} rows checked',{table:vtI18n.text(p.table||'WordPress tables'),count:p.rows});
+  const disconnected=dbsSites.some(s=>s.domain===domain&&s.orphan);const onlineDescription=disconnected?vtI18n.text('Database content only; online exposure is not checked.'):p.phase==='partial'?vtI18n.text('Public check failed; database results kept'):p.phase==='error'?vtI18n.text('Not started because the database check failed'):p.phase==='complete'?vtI18n.format('{count} public pages checked; unmatched or untested findings remain explicit',{count:p.pages}):p.phase==='public'?vtI18n.format('Matching findings against public HTML · {count} pages checked (up to 6)',{count:p.pages}):p.phase==='metadata'?vtI18n.text('Checking publication status and preparing public page checks'):vtI18n.text('Automatically starts after the database check; drafts and private entries are separated');
+  return '<section class="vt-dbs-progress" aria-label="'+vtEsc(domain)+'"><div class="vt-dbs-progress-head"><strong>'+vtEsc(dbsTargetLabel(domain))+'</strong><span>'+vtEsc(vtI18n.text(p.phase==='complete'?(disconnected?'Database scan completed':'Database and online scan completed'):p.phase==='partial'?'Database checked; online check needs attention':p.phase==='error'?'Scan failed':p.phase==='queued'?'Queued':'Database and online scan'))+'</span></div>'+dbsStageBar('1. Database content',dbDescription,afterDb?'complete':p.phase==='error'?'error':p.phase==='queued'?'waiting':'active',p.dbDone,p.dbTotal)+dbsStageBar('2. Online exposure',onlineDescription,disconnected?'skipped':p.phase==='complete'?'complete':p.phase==='partial'?'error':['public','metadata'].includes(p.phase)?'active':'waiting',p.publicDone,p.publicTotal)+(p.error?'<p class="bad">'+vtEsc(dbsText(p.error))+'</p>':'')+(finished&&p.limited?'<p class="hint">'+vtEsc(vtI18n.text('Limited scan: review the notes; this is not a full clean bill of health.'))+'</p>':'')+'</section>';
+}
+window.vtDbsBatch=async function(category=null){
+  if(dbsBatchBusy)return;const shown=(category?dbsMatchingSites().filter(s=>category==='all'||dbsEffectiveVerdict(dbsSummary[s.domain])===category):dbsVisible().filter(s=>!dbsGroupHidden(s))).map(s=>s.domain);dbsBatchBusy=true;dbsStop=false;dbsProgress={mode:'scan',total:shown.length,done:0,errors:0,domain:'',started:Date.now()};
+  if(typeof vtQueueOpen==='function')vtQueueOpen();
+  try{for(let i=0;i<shown.length;i++){if(dbsStop)break;dbsProgress.domain=shown[i];dbsStatus=vtI18n.format('Scanning {index} of {total}: {domain}',{index:i+1,total:shown.length,domain:shown[i]});dbsRender();if(typeof renderQueue==='function')renderQueue();await vtDbsScan(shown[i]);}}
+  finally{dbsBatchBusy=false;const completed=dbsProgress;if(typeof setTimeout==='function')setTimeout(()=>{if(!dbsBatchBusy&&dbsProgress===completed){dbsProgress=null;dbsRender();}},2000);if(dbsProgress)dbsProgress.stopped=dbsStop;dbsStatus=vtI18n.text(dbsStop?'Stopped after the current scan':'Database scans completed');dbsRender();if(typeof renderQueue==='function')renderQueue();}
 };
+function dbsRenderProgress(){const el=document.getElementById('vt-dbs-progress');if(el)el.hidden=true;}
+
 function dbsText(message){
   const text=String(message||'');
+  const allow=text.match(/^Allowlist overrides (urlhaus|threatfox) listing for (.+)$/);if(allow)return vtI18n.format('Allowlist overrides {source} listing for {host}',{source:allow[1]==='threatfox'?'ThreatFox':'URLhaus',host:allow[2]});
+  const http=text.match(/^abuse.ch returned HTTP (\d+)$/);if(http)return vtI18n.format('abuse.ch returned HTTP {code}',{code:http[1]});
   if(text.startsWith('Database scan failed: '))return vtI18n.format('Database scan failed: {error}',{error:vtI18n.text(text.slice(22))});
   const parts=text.match(/^([a-zA-Z0-9_]+): (.*)$/);
   return parts?vtI18n.format('Table {table}: {note}',{table:parts[1],note:vtI18n.text(parts[2])}):vtI18n.text(text);
 }
+function dbsCommentStatus(f,disconnected=false){
+  if(!/_comments$/.test(f.table||''))return '';
+  const value=String(f.source?.comment_approved??''),labels={'1':'Online','0':'Waiting for approval',spam:'Spam',trash:'Trashed','post-trashed':'Trashed with post'};
+  const label=disconnected&&value==='1'?'Approved in stored data':labels[value]||'Status unavailable',tone=value==='1'?'good':value==='spam'?'bad':'';
+  return '<span class="vt-sh-pill '+tone+'" title="'+vtEsc(vtI18n.text('WordPress comment status. Public-page verification is shown separately.'))+'">'+vtEsc(vtI18n.text(label))+'</span> ';
+}
+function dbsPreviewText(value){
+  let text=String(value||'');
+  text=text.replace(/<style\b[^>]*>[\s\S]*?(?:<\/style\s*>|$)/gi,'');
+  text=text.replace(/<[a-z][^>]*(?:>|$)/gi,tag=>tag.replace(/\sstyle\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>"']+)/gi,'').replace(/\sstyle\s*=\s*(?:"[^"]*$|'[^']*$)/gi,''));
+  const css='(?:font(?:-[a-z-]+)?|margin(?:-[a-z-]+)?|padding(?:-[a-z-]+)?|background(?:-[a-z-]+)?|border(?:-[a-z-]+)?|color|line-height|text-[a-z-]+|display|visibility|position|left|right|top|bottom|width|height|overflow|float|clear|white-space|vertical-align|opacity|box-shadow)';
+  text=text.replace(new RegExp('^(?:\\s*'+css+'\\s*:[^;<>]*(?:;|$))+','i'),'');
+  return text.trim();
+}
+function dbsExcerptHTML(f){
+  const text=dbsPreviewText(f.excerpt),terms=new Map();
+  for(const word of f.keywords||[])if(typeof word==='string'&&word.length>=3&&word.length<=80)terms.set(word.toLowerCase(),{kind:'word',label:vtI18n.text('Matched keyword')});
+  if((f.sigs||[]).includes('spam-words'))for(const m of text.matchAll(/(?<![\p{L}\p{M}\p{N}_])(?:casino|slot gacor|viagra|cialis|payday loan|porn|escort|replica watches)(?![\p{L}\p{M}\p{N}_])/giu))terms.set(m[0].toLowerCase(),{kind:'word',label:vtI18n.text('Matched keyword')});
+  for(const item of dbsListedEntries(f.listed))terms.set(item.host.toLowerCase(),{kind:'host',label:item.source==='threatfox'?'ThreatFox':'URLhaus'});
+  if((f.sigs||[]).includes('fromcharcode'))terms.set('string.fromcharcode',{kind:'code',label:vtI18n.text('Matched signature')});
+  if(!terms.size)return vtEsc(text);
+  const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),rx=new RegExp([...terms.keys()].sort((a,b)=>b.length-a.length).map(escape).join('|'),'gi');let out='',at=0;
+  for(const m of text.matchAll(rx)){const item=terms.get(m[0].toLowerCase()),before=Array.from(text.slice(0,m.index)).pop()||'',after=Array.from(text.slice(m.index+m[0].length))[0]||'';
+    if(item.kind==='word'&&(/[\p{L}\p{M}\p{N}_]/u.test(before)||/[\p{L}\p{M}\p{N}_]/u.test(after)))continue;
+    if(item.kind==='host'&&(/[\w.-]/.test(before)||/[\w.-]/.test(after)))continue;
+    out+=vtEsc(text.slice(at,m.index))+'<mark class="vt-dbs-hit" title="'+vtEsc(item.label)+'">'+vtEsc(m[0])+'</mark>';at=m.index+m[0].length;
+  }
+  return out+vtEsc(text.slice(at));
+}
+
+function dbsSourceDates(f){
+  const source=f.source||{},comment=/_comments$/.test(f.table||''),items=comment?[['Created','comment_date']]:[['Created','post_date'],['Modified','post_modified']];let h='';
+  for(const [label,key] of items){const utc=source[key+'_gmt'],local=source[key],valid=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)&&!value.startsWith('0000-');
+    if(valid(utc)){const date=new Date(utc.replace(' ','T')+'Z');if(!Number.isNaN(date.getTime()))h+='<div class="hint">'+vtEsc(vtI18n.text(label))+': <time datetime="'+vtEsc(date.toISOString())+'" title="'+vtEsc(utc+' UTC')+'">'+vtEsc(date.toLocaleString(vtI18n.language))+'</time></div>';}
+    else if(valid(local))h+='<div class="hint">'+vtEsc(vtI18n.text(label))+': '+vtEsc(local)+' · '+vtEsc(vtI18n.text('Site time'))+'</div>';
+  }
+  return h;
+}
+function dbsFindingSourceHTML(r,f,domain,base,edit){
+  const kind=/_comments$/.test(f.table||'')?'comment':/_posts$/.test(f.table||'')?'post':/_postmeta$/.test(f.table||'')?'meta':/_options$/.test(f.table||'')?'option':'record';
+  const type=f.source?.post_type,labels={comment:'WordPress comment',post:type==='page'?'WordPress page':type==='post'?'WordPress post':type==='reply'?'WordPress forum reply':'WordPress record',meta:'WordPress post metadata',option:'WordPress setting',record:'Database record'};
+  let h='<strong>'+vtEsc(vtI18n.text(labels[kind]))+' · '+vtEsc(vtI18n.text('Record ID'))+': '+Number(f.id||0)+'</strong>';
+  if(f.source?.post_title)h+='<div title="'+vtEsc(f.source.post_title)+'">'+vtEsc(dbsSummaryText(f.source.post_title,70))+'</div>';
+  if(f.source?.option_name)h+='<div><code>'+vtEsc(f.source.option_name)+'</code></div>';
+  h+='<div class="hint">'+vtEsc(vtI18n.text('Database / table'))+': <code title="'+vtEsc((r.db?r.db+'.':'')+(f.table||''))+'">'+vtEsc((r.db?r.db+'.':'')+(f.table||''))+'</code><br>'+vtEsc(vtI18n.text('Field'))+': <code>'+vtEsc(f.field||'')+'</code></div>';
+  if(kind==='meta'&&Number(f.source?.post_id)>0)h+='<div>'+vtEsc(vtI18n.text('Parent post/page ID'))+': '+Number(f.source.post_id)+'</div>';
+  h+=dbsSourceDates(f);
+  if(edit)h+='<a href="'+vtEsc(base+edit)+'" target="_blank" rel="noopener">'+vtEsc(vtI18n.text('Edit in WordPress'))+' ↗</a>';
+  const primary=f.table===r.prefix+'posts'||f.table===r.prefix+'postmeta'||f.table===r.prefix+'comments',id=kind==='post'?Number(f.id):Number(f.source?.post_id);
+  if(!r.orphan&&primary&&id>0&&['publish','inherit'].includes(f.source?.post_status)&&!Number(f.source?.protected)){
+    const page=base.replace(/wp-admin\/$/,'')+'?p='+id+(kind==='comment'?'#comment-'+Number(f.id):'');
+    h+=' <a href="'+vtEsc(page)+'" target="_blank" rel="noopener">'+vtEsc(vtI18n.text('View on site'))+' ↗</a>';
+  }
+  return '<div class="vt-dbs-source">'+h+'</div>';
+}
+
+function dbsSummaryText(value,max){const chars=Array.from(String(value||'').replace(/\s+/g,' ').trim());return chars.length>max?chars.slice(0,max-1).join('')+'…':chars.join('');}
+function dbsVisibleFindings(r,domain){const query=(dbsFindingQueries.get(domain)||'').trim().toLowerCase();return (r?.findings||[]).filter(f=>!query||[f.id,f.ref,f.table,f.field,f.excerpt,...(f.sigs||[]).map(id=>DBS_SIGS[id]||id),...(f.hosts||[]),...Object.values(f.source||{})].join(' ').toLowerCase().includes(query));}
+window.vtDbsFindingSearch=function(input){
+  const domain=input.dataset.domain,start=input.selectionStart,end=input.selectionEnd,host=input.closest('[data-dbs-finding-scope]');dbsFindingQueries.set(domain,input.value);if(!host)return;
+  const parent=host.parentNode,index=Array.from(parent.children).indexOf(host);host.outerHTML=dbsFindingsHTML(dbsResults[domain],domain);const next=parent.children[index]?.querySelector('[data-dbs-finding-search]');next?.focus?.({preventScroll:true});try{next?.setSelectionRange(start,end);}catch{}dbsSyncCommentSelection(domain);
+};
 function dbsFindingsHTML(r,domain){
   if(!r)return '<p class="hint">'+vtEsc(vtI18n.text('Not scanned. Click Scan to read the database.'))+'</p>';
   if(!r.ok)return '<p class="bad">'+vtEsc(dbsText(r.error||'Request failed'))+'</p>';
+  const visibleFindings=dbsVisibleFindings(r,domain),selected=dbsCommentSelection(domain),eligible=new Set(visibleFindings.map(f=>dbsSelectableKey(r,f)).filter(k=>k!==null));for(const id of selected)if(!eligible.has(id))selected.delete(id);
   const c=r.counts||{},checked=r.checked||{};
-  let h='<div class="vt-dbs-result-head">'+dbsVerdict(r)+' <strong>'+vtEsc(vtI18n.text('High / Medium / Low'))+': '+[c.high||0,c.medium||0,c.low||0].join(' / ')+'</strong></div>'
-    +'<p class="hint">'+vtEsc(vtI18n.text('Signals for review, not proof of infection. No database content was changed.'))+'</p>'
+  let h=(r.orphan?'<p class="vt-dbs-disconnected">'+vtEsc(vtI18n.text('Not connected to a website'))+' · '+vtEsc(vtI18n.text('Database content only; online exposure is not checked.'))+'</p>':'')+dbsCriticalBanner(r)+'<div class="vt-dbs-result-head">'+dbsVerdict(r)+' <strong>'+vtEsc(vtI18n.text('High / Medium / Low'))+': '+[c.high||0,c.medium||0,c.low||0].join(' / ')+'</strong></div>'
+    +dbsCategoryHTML(r)+'<p class="hint">'+vtEsc(vtI18n.text('Signals for review, not proof of infection. Scanning does not change content. Trash runs only when selected.'))+'</p>'
     +'<div><strong>siteurl:</strong> <code>'+vtEsc(r.siteurl||'')+'</code> · <strong>home:</strong> <code>'+vtEsc(r.home||'')+'</code></div>'
-    +'<p class="hint">'+vtEsc(vtI18n.text('Candidate rows checked'))+': '+Object.entries(checked).map(([k,v])=>vtEsc(k)+': '+Number(v||0)).join(' · ')+' · '+Number(r.secs||0)+'s</p>';
+    +'<p class="hint">'+vtEsc(vtI18n.text('Database rows checked'))+': '+Object.entries(checked).map(([k,v])=>vtEsc(k)+': '+Number(v||0)).join(' · ')+' · '+Number(r.secs||0)+'s</p>';
+  h+='<div class="vt-dbs-finding-search"><input type="search" class="vt-search" data-dbs-finding-search data-domain="'+vtEsc(domain)+'" placeholder="'+vtEsc(vtI18n.text('Search findings'))+'" aria-label="'+vtEsc(vtI18n.text('Search findings'))+'" value="'+vtEsc(dbsFindingQueries.get(domain)||'')+'" oninput="vtDbsFindingSearch(this)"><span role="status">'+vtEsc(vtI18n.format('Matching records: {matched} / {total}',{matched:visibleFindings.length,total:(r.findings||[]).length}))+'</span></div>';
+  const cleanupCandidates=visibleFindings.some(f=>dbsSelectableKey(r,f)!==null);
+  const bulkHTML=cleanupCandidates?'<div class="vt-dbs-comment-bulk"><label><input type="checkbox" data-dbs-select-all data-domain="'+vtEsc(domain)+'" onchange="vtDbsSelectAllComments(this)"> '+vtEsc(vtI18n.text('Select all findings'))+'</label> <button type="button" class="vt-btn danger vt-dbs-trash" title="'+vtEsc(vtI18n.text('Trash selected comments'))+'" data-dbs-trash-selected data-domain="'+vtEsc(domain)+'" onclick="vtDbsTrashSelected(this)" '+(dbsSelectedTrashCount(domain)?'':'disabled')+'>'+vtEsc(vtI18n.text('TRASH'))+' ('+dbsSelectedTrashCount(domain)+')</button> <button type="button" class="vt-btn ghost vt-dbs-action" data-dbs-approve-selected data-domain="'+vtEsc(domain)+'" title="'+vtEsc(vtI18n.text('Approve selected findings'))+'" onclick="vtDbsApproveSelected(this)" '+(dbsSelectedApprovable(domain).length?'':'disabled')+'>'+vtEsc(vtI18n.text('Approve'))+'</button></div>':'';h+=bulkHTML;
+  if(r.cleanup)h+='<p class="hint">'+vtEsc(vtI18n.text(r.cleanup.kind==='post'?'Last post cleanup':'Last comment cleanup'))+': '+Number(r.cleanup.changed)+' · '+vtEsc(r.cleanup.operation)+' · '+vtEsc(r.cleanup.backup||'')+'. '+vtEsc(vtI18n.text('Purge any page cache and rescan to verify.'))+'</p>';
+  if(r.public_error)h+='<p class="bad">'+vtEsc(dbsText(r.public_error))+'</p>';
+  if(r.public_checked_at)h+='<p class="hint">'+vtEsc(vtI18n.text('Public HTML last checked'))+': '+vtEsc(new Date(r.public_checked_at*1000).toLocaleString(vtI18n.language))+' · '+Number(r.public_pages_checked||0)+' '+vtEsc(vtI18n.text('pages checked'))+'</p>';
   if(r.limited)h+='<p class="vt-dbs-limited">'+vtEsc(vtI18n.text('Limited scan: review the notes; this is not a full clean bill of health.'))+'</p>';
   if(r.notes?.length)h+='<ul>'+r.notes.map(n=>'<li>'+vtEsc(dbsText(n))+'</li>').join('')+'</ul>';
-  if(r.findings?.length){
-    h+='<div class="vt-tbl-wrap"><table class="vt-fs-tbl"><thead><tr>'+['Severity','Where','Signatures','Hosts','Excerpt'].map(t=>'<th>'+vtEsc(vtI18n.text(t))+'</th>').join('')+'</tr></thead><tbody>';
-    for(const f of r.findings){
+  if(visibleFindings.length){
+    h+='<div class="vt-tbl-wrap"><table class="vt-fs-tbl vt-dbs-findings"><thead><tr><th class="vt-dbs-checkcell">'+(cleanupCandidates?'<input type="checkbox" data-dbs-select-all data-domain="'+vtEsc(domain)+'" aria-label="'+vtEsc(vtI18n.text('Select all findings'))+'" title="'+vtEsc(vtI18n.text('Select all findings'))+'" onchange="vtDbsSelectAllComments(this)" '+(eligible.size&&selected.size===eligible.size?'checked':'')+'>':'')+'</th>'+['Severity','Where','Signatures','Hosts','Excerpt','Public / approval'].map(t=>'<th>'+vtEsc(vtI18n.text(t))+'</th>').join('')+'</tr></thead><tbody>';
+    for(const f of visibleFindings){
       // Only link the primary installation; a multisite row ID may refer to another blog.
-      let edit='';if(f.table===r.prefix+'posts'&&Number.isInteger(f.id)&&f.id>0)edit='post.php?post='+f.id+'&action=edit';else if(f.table===r.prefix+'options')edit='options.php';
+      let edit='';if(!r.orphan&&f.table===r.prefix+'posts'&&Number.isInteger(f.id)&&f.id>0)edit='post.php?post='+f.id+'&action=edit';else if(!r.orphan&&f.table===r.prefix+'options')edit='options.php';
+      if(!r.orphan&&f.table===r.prefix+'comments'&&Number.isInteger(f.id)&&f.id>0)edit='comment.php?action=editcomment&c='+f.id;if(!r.orphan&&f.table===r.prefix+'postmeta'&&Number(f.source?.post_id)>0)edit='post.php?post='+Number(f.source.post_id)+'&action=edit';
       let base='https://'+domain+'/wp-admin/';try{const u=new URL(r.siteurl);if(u.hostname.replace(/^www\./,'')===domain.replace(/^www\./,''))base='https://'+domain+u.pathname.replace(/\/$/,'')+'/wp-admin/';}catch{}
-      h+='<tr><td>'+vtEsc(vtI18n.text({high:'High',medium:'Medium',low:'Low'}[f.sev]||'Review'))+'</td><td>'+vtEsc(f.ref||'')+'<br><code>'+vtEsc(f.table||'')+'.'+vtEsc(f.field||'')+'</code>'+(edit?'<br><a href="'+vtEsc(base+edit)+'" target="_blank" rel="noopener">'+vtEsc(vtI18n.text('Edit in WordPress'))+' ↗</a>':'')+'</td><td>'+(f.sigs||[]).map(id=>vtEsc(vtI18n.text(DBS_SIGS[id]||id))).join('<br>')+'</td><td>'+(f.hosts||[]).map(vtEsc).join('<br>')+'</td><td><code class="vt-dbs-excerpt">'+vtEsc(f.excerpt||'')+'</code></td></tr>';
+      const findingRow='<tr data-dbs-severity="'+vtEsc(f.sev||'review')+'"><td class="vt-dbs-checkcell">'+dbsCommentCheckbox(r,f,domain)+'</td><td>'+vtEsc(vtI18n.text(dbsOnlineComments({findings:[f]})?'Urgent: harmful comments online':{high:'High',medium:'Medium',low:'Low'}[f.sev]||'Review'))+'</td><td>'+dbsFindingSourceHTML(r,f,domain,base,edit)+'</td><td>'+(f.sigs||[]).map(id=>vtEsc(vtI18n.text(DBS_SIGS[id]||id))).join('<br>')+dbsListedReasonsHTML(f.listed)+'</td><td>'+(f.hosts||[]).map(host=>vtEsc(host)+dbsListedBadge(host,dbsListedTuple(f.listed,host))).join('<br>')+'</td><td><code class="vt-dbs-excerpt">'+dbsExcerptHTML(f)+'</code>'+(f.decoded_emails?.length?'<div class="hint">'+vtEsc(vtI18n.text('Decoded email'))+': <code>'+f.decoded_emails.map(vtEsc).join(', ')+'</code></div>':'')+'</td><td class="vt-dbs-record-actions">'+dbsCommentStatus(f,r.orphan)+dbsPublicBadge(f,domain)+(f.source?'<p class="hint">'+vtEsc([f.source.post_type,f.source.post_status].filter(Boolean).join(' · '))+'</p>':'')+(f.approved?'<p class="good">'+vtEsc(vtI18n.text('Finding approved'))+(f.approval?' · '+vtEsc(f.approval.by||'')+' · '+vtEsc(new Date(f.approval.ts*1000).toLocaleString(vtI18n.language)):'')+'</p>':'')+(!r.orphan&&f.key&&f.can_approve?'<button type="button" class="vt-btn ghost vt-dbs-action" title="'+vtEsc(vtI18n.text(f.approved?'Undo approval':'Approve'))+'" data-domain="'+vtEsc(domain)+'" data-key="'+vtEsc(f.key)+'" data-fingerprint="'+vtEsc(f.fingerprint)+'" data-approved="'+(f.approved?'0':'1')+'" onclick="vtDbsApprove(this)">'+vtEsc(vtI18n.text(f.approved?'Revert':'Approve'))+'</button>':'')+(!r.orphan&&((f.table===r.prefix+'posts'&&Number.isInteger(f.id)&&f.id>0)||(f.table===r.prefix+'postmeta'&&Number(f.source?.post_id)>0))&&['post','page','reply'].includes(f.source?.post_type)?' <button type="button" class="vt-btn danger vt-dbs-trash" data-domain="'+vtEsc(domain)+'" title="'+vtEsc(vtI18n.text('Trash whole post/page'))+'" data-post-id="'+Number(f.table===r.prefix+'postmeta'?f.source.post_id:f.id)+'" onclick="vtDbsPostTrash(this)" '+(f.source?.post_status==='trash'?'disabled':'')+'>'+vtEsc(vtI18n.text('TRASH'))+'</button>':'')+(!r.orphan&&f.table===r.prefix+'options'&&Number.isInteger(f.id)&&f.id>0?' <button type="button" class="vt-btn danger vt-dbs-trash" data-domain="'+vtEsc(domain)+'" data-option-id="'+f.id+'" title="'+vtEsc(vtI18n.text('Delete entire setting; a private backup is saved. Plugin or theme behaviour may change.'))+'" onclick="vtDbsOptionDelete(this)">'+vtEsc(vtI18n.text('DELETE'))+'</button>':'')+(!r.orphan&&f.table===r.prefix+'comments'&&Number.isInteger(f.id)&&f.id>0?' <button type="button" class="vt-btn danger vt-dbs-trash" data-domain="'+vtEsc(domain)+'" title="'+vtEsc(vtI18n.text('Trash comment'))+'" data-comment-id="'+Number(f.id)+'" onclick="vtDbsCommentTrash(this)" '+(['trash','post-trashed'].includes(String(f.source?.comment_approved))?'disabled':'')+'>'+vtEsc(vtI18n.text('TRASH'))+'</button>':'')+'</td></tr>';
+      if(f.approved){
+        h+='<tr class="vt-dbs-approved-row"><td class="vt-dbs-checkcell">'+dbsCommentCheckbox(r,f,domain)+'</td><td colspan="6"><details class="vt-dbs-approved-comment"><summary><strong>✓ '+vtEsc(vtI18n.text('Finding approved'))+'</strong><span>'+vtEsc(dbsSummaryText(f.source?.post_title||f.ref||'#'+Number(f.id||0),60))+'</span>'+dbsCommentStatus(f,r.orphan)+'<span class="vt-dbs-approved-excerpt">'+vtEsc(dbsSummaryText(dbsPreviewText(f.excerpt),100))+'</span><span class="vt-dbs-approved-more">'+vtEsc(vtI18n.text('Details'))+'</span></summary><div class="vt-dbs-approved-body"><table class="vt-fs-tbl"><tbody>'+findingRow+'</tbody></table></div></details></td></tr>';
+      }else h+=findingRow;
     }
-    h+='</tbody></table></div>';
+    h+='</tbody></table></div>';h+=bulkHTML;
   }
-  if(r.hosts?.length)h+='<h4>'+vtEsc(vtI18n.text('External script and iframe hosts'))+'</h4><div class="vt-dbs-hosts">'+r.hosts.map(x=>'<span class="'+(x.allowed?'':'bad')+'"><code>'+vtEsc(x.host)+'</code> × '+Number(x.count||0)+'</span>').join('')+'</div>';
-  return h;
+  if(r.hosts?.length)h+='<h4>'+vtEsc(vtI18n.text('External script and iframe hosts'))+'</h4><div class="vt-dbs-hosts">'+r.hosts.map(x=>'<span class="'+(x.allowed?'':'bad')+'"><code>'+vtEsc(x.host)+'</code>'+dbsListedBadge(x.host,x.listed)+(x.allowed&&x.listed?.length?' <small>'+vtEsc(vtI18n.text('Allowlist wins'))+'</small>':'')+' × '+Number(x.count||0)+'</span>').join('')+'</div>';
+  return '<div data-dbs-finding-scope data-domain="'+vtEsc(domain)+'">'+h+'</div>';
 }
 function dbScanCollHTML(domain){
   if(relSet.has(domain)||extSet.has(domain)||!dbsWpSites.has(domain))return '';
-  const busy=dbsPending.get(domain),r=dbsSummary[domain],counts=r?.counts||{},n=(counts.high||0)+(counts.medium||0);
-  return '<details class="vt-collapsible vt-dbs-coll" data-domain="'+vtEsc(domain)+'" '+(dbsCollOpen[domain]?'open':'')+' ontoggle="vtDbsCollToggle(this.dataset.domain,this.open)"><summary>'+vtEsc(vtI18n.text('Check the database'))+(n?' <span class="vt-fs-n">'+n+'</span>':'')+'</summary><section class="vt-sc-widget"><h4>'+vtEsc(vtI18n.text('Database scan'))+'</h4><button type="button" class="vt-btn" data-domain="'+vtEsc(domain)+'" onclick="vtDbsScan(this.dataset.domain)" '+(busy?'disabled':'')+'>'+(busy?'<span class="vt-spin"></span> '+vtEsc(vtI18n.text(busy==='running'?'Scanning…':'Queued')):vtEsc(vtI18n.text(r?'Scan again':'Scan')))+'</button><div class="vt-sc-result">'+dbsResultBody(domain)+'</div></section></details>';
+  const busy=dbsPending.get(domain),r=dbsSummary[domain],counts=r?.pending_counts||r?.counts||{},n=(counts.high||0)+(counts.medium||0);
+  return '<details class="vt-collapsible vt-dbs-coll" data-domain="'+vtEsc(domain)+'" '+(dbsCollOpen[domain]?'open':'')+' ontoggle="vtDbsCollToggle(this.dataset.domain,this.open)"><summary>'+vtEsc(vtI18n.text('Check the database'))+vtReviewCount(n)+'</summary><section class="vt-sc-widget"><h4>'+vtEsc(vtI18n.text('Database scan'))+'</h4><button type="button" class="vt-btn" data-domain="'+vtEsc(domain)+'" onclick="vtDbsScan(this.dataset.domain)" '+(busy?'disabled':'')+'>'+(busy?'<span class="vt-spin"></span> '+vtEsc(vtI18n.text(busy==='public'?'Checking public pages…':busy==='running'?'Scanning…':'Queued')):vtEsc(vtI18n.text(r?'Scan again':'Scan')))+'</button><div class="vt-sc-result">'+dbsResultBody(domain)+'</div></section></details>';
 }
 window.vtDbsCollToggle=function(domain,open){dbsCollOpen[domain]=open;if(open)dbsFetchResult(domain);};
+
+function vtThreatDownloadsHTML(s){
+  if(!s)return '<p class="hint">'+vtEsc(vtI18n.text('No download status available.'))+'</p>';
+  const date=n=>n?vtEsc(new Date(Number(n)*1000).toLocaleString(vtI18n.language)):'—';
+  const count=n=>Number.isFinite(n)?Number(n).toLocaleString(vtI18n.language):'—';
+  const bytes=n=>Number.isFinite(n)?(n>=1048576?(n/1048576).toFixed(2)+' MiB':n>=1024?(n/1024).toFixed(1)+' KiB':n+' B'):'—';
+  const field=(label,value)=>'<div><strong>'+vtEsc(vtI18n.text(label))+'</strong><br>'+value+'</div>';
+  return '<h4>'+vtEsc(vtI18n.text('abuse.ch downloads on this server'))+'</h4><p class="hint">'+vtEsc(vtI18n.text('The key enables URLhaus access and optional ThreatFox access. These downloads contain threat indicators, not malware files or antivirus signatures.'))+'</p>'
+    +'<div class="vt-dbs-hosts">'+field('Last successful download',date(s.updated))+field('Last attempt',date(s.attempted))+field('Next eligible update',date(s.next_attempt>3600?s.next_attempt:0))+field('Domains used for matching',count(s.count))+field('Local cache size',bytes(s.cache_bytes))+'</div>'
+    +'<p class="hint">'+vtEsc(vtI18n.text('Version / snapshot ID (SHA-256)'))+': <code title="'+vtEsc(s.snapshot||'')+'">'+vtEsc(s.snapshot?s.snapshot.slice(0,16):'—')+'</code> · '+vtEsc(vtI18n.text('Live feeds, identified here by download time and content checksum.'))+'</p>'
+    +'<div class="vt-tbl-wrap"><table class="vt-fs-tbl"><thead><tr>'+['Feed','Status','Downloaded records','Retained records','Unique domains','IP indicators','Download size'].map(x=>'<th>'+vtEsc(vtI18n.text(x))+'</th>').join('')+'</tr></thead><tbody>'
+    +['urlhaus','threatfox'].map(key=>{const f=s.feeds?.[key]||{};return '<tr><td><strong>'+(key==='urlhaus'?'URLhaus':'ThreatFox')+'</strong> · '+vtEsc(f.format||'')+'<br><small>'+vtEsc(vtI18n.text(f.scope||''))+'</small>'+(f.sha256?'<br><code title="'+vtEsc(f.sha256)+'">'+vtEsc(f.sha256.slice(0,16))+'</code>':'')+'</td><td>'+vtEsc(vtI18n.text(f.enabled?'Enabled':'Disabled'))+'</td><td>'+count(f.records)+'</td><td>'+count(f.selected_records)+'</td><td>'+count(f.domains)+'</td><td>'+count(f.ips)+'</td><td>'+bytes(f.download_bytes)+'</td></tr>';}).join('')+'</tbody></table></div>'
+    +'<p class="hint">'+vtEsc(vtI18n.text('Downloads are checked hourly. Missing size and record details appear after the next successful download. Feed counts can overlap; only domains are used for matching.'))+'</p>'
+    +(s.error?'<p class="bad">'+vtEsc(s.error)+' · '+vtEsc(vtI18n.text('Previous successful download kept.'))+'</p>':'');
+}
+function vtThreatDownloadsRender(status){const el=document.getElementById('vt-abusech-downloads');if(el)el.innerHTML=vtThreatDownloadsHTML(status);}
+window.vtThreatStatusRefresh=async function(button){
+  button.disabled=true;const r=await vtFetch('?action=threat-hosts-status');button.disabled=false;
+  if(r.status)vtThreatDownloadsRender(r.status);else vtToast(r.error||vtI18n.text('Request failed'),'error');
+};
+
+window.vtThreatKeyTest=async function(button){
+  const status=document.getElementById('vt-abusech-test');button.disabled=true;status.textContent=vtI18n.text('Testing…');
+  try{const data=await vtPostAct('threat-hosts-test',{key:document.getElementById('vt-abusech-key').value.trim()});status.textContent=data.ok?'OK':dbsText(data.error||'Request failed');status.className=data.ok?'good':'bad';}catch(e){status.textContent=vtI18n.text('Request failed');status.className='bad';}finally{button.disabled=false;}
+};
+function dbsThreatStatusRender(){const el=document.getElementById('vt-dbs-threat-status'),s=dbsThreatStatus;if(!el||!s)return;
+  el.textContent=vtI18n.text('Malicious-host list')+': '+(!s.enabled?vtI18n.text('not configured — add an abuse.ch key in Settings'):s.error?dbsText(s.error)+(s.updated?' · '+vtI18n.text('Previous list kept'):''):s.updated?vtI18n.format('{count} hosts, updated {time} ({source})',{count:Number(s.count||0).toLocaleString(vtI18n.language),time:new Date(s.updated*1000).toLocaleTimeString(vtI18n.language,{hour:'2-digit',minute:'2-digit'}),source:s.source?.includes('threatfox')?'URLhaus + ThreatFox':'URLhaus'}):vtI18n.text('Waiting for the scheduled refresh'));
+}
+// Plesk can provide legacy enumerable Array helpers: never enumerate an empty JSON list as metadata.
+function dbsListedEntries(value){
+  if(!value||typeof value!=='object'||Array.isArray(value))return [];
+  const entries=[];for(const host in value){if(!Object.prototype.hasOwnProperty.call(value,host))continue;const m=value[host];
+    if(!m||typeof m!=='object'||Array.isArray(m)||!['urlhaus','threatfox'].includes(m.source)||typeof m.threat!=='string'||!m.threat.trim()||typeof m.first_seen!=='string'||!m.first_seen.trim())continue;
+    entries.push({host,source:m.source,threat:m.threat,first_seen:m.first_seen});
+  }return entries;
+}
+function dbsListedTuple(value,host){const m=dbsListedEntries(value).find(m=>m.host===host);return m?[m.source,m.threat,m.first_seen]:[];}
+function dbsListedReasonsHTML(value){const seen=new Set();return dbsListedEntries(value).filter(m=>{const key=JSON.stringify([m.source,m.threat,m.first_seen]);if(seen.has(key))return false;seen.add(key);return true;}).map(m=>'<p class="hint">'+vtEsc(vtI18n.format('Listed by {source}: {threat} since {date}',{source:m.source==='threatfox'?'ThreatFox':'URLhaus',threat:m.threat,date:m.first_seen}))+'</p>').join('');}
+function dbsListedBadge(host,listed){if(!Array.isArray(listed)||!['urlhaus','threatfox'].includes(listed[0])||typeof listed[1]!=='string'||!listed[1].trim()||typeof listed[2]!=='string'||!listed[2].trim())return '';const fox=listed[0]==='threatfox';return ' <a class="vt-dbs-listed" href="'+(fox?'https://threatfox.abuse.ch/browse.php?search=':'https://urlhaus.abuse.ch/browse.php?search=')+vtEsc(encodeURIComponent(host))+'" target="_blank" rel="noopener" title="'+vtEsc(String(listed[1]||'')+' · '+String(listed[2]||''))+'">'+(fox?'ThreatFox':'URLhaus')+'</a>';}
+function dbsCategoryHTML(r){
+  const groups=r?.categories||{},labels={keywords:'Keywords',scripts:'Scripts',links:'Links to review',phishing:'Phishing signals'};
+  return '<div class="vt-dbs-categories">'+Object.entries(labels).map(([key,label])=>{const c=groups[key]||{},n=Number(c.total||0),unknown=Number(c.unknown||0),assessed=c.assessed??(key!=='phishing'||(r?.model_version||1)>=2),online=!assessed||unknown===n&&n>0?'—':Number(c.online||0);return '<div class="vt-dbs-category'+(c.online_unapproved?' bad':'')+'" title="'+vtEsc(assessed?vtI18n.format('{count} not checked or inconclusive',{count:unknown}):vtI18n.text('Rescan to include phishing-form checks'))+'"><span>'+vtEsc(vtI18n.text(label))+'</span><strong>'+(assessed?n:'—')+'</strong><span>'+vtEsc(vtI18n.text('Online'))+'</span><strong>'+online+(unknown&&online!=='—'?' ?':'')+'</strong>'+(c.approved?'<small class="good">'+vtEsc(vtI18n.text('Approved'))+' '+Number(c.approved)+'</small>':'')+'</div>';}).join('')+'</div>';
+}
+function dbsOwner(s){return s.owner_info||{c:s.owner||'',cl:s.owner||'',rl:'',r:'',ct:'client'};}
+function dbsCustomerKey(s){const o=dbsOwner(s);return (o.rl||'-')+'|'+(o.cl||o.c||'');}
+function dbsIsClosed(key){return dbsClosed.has(key)||(dbsCollapse&&key.startsWith('c:')&&!dbsManual.has(key));}
+window.vtDbsCollapse=function(on){dbsCollapse=!!on;dbsManual.clear();dbsClosed.clear();dbsGroup='client';try{localStorage.setItem('vt_dbs_collapsed',on?'1':'0');localStorage.setItem('vt_dbs_group','client');}catch{}dbsRender();};
+function dbsGroupHidden(s){return dbsGroup!=='none'&&(dbsIsClosed('r:'+(dbsOwner(s).rl||'-'))||dbsGroup==='client'&&dbsIsClosed('c:'+dbsCustomerKey(s)));}
+window.vtDbsGroup=function(value){dbsGroup=value==='none'?'none':'client';try{localStorage.setItem('vt_dbs_group',value);}catch{}dbsRender();};
+window.vtDbsGroupToggle=function(key){dbsArrowTurn('g:'+key,!dbsIsClosed(key));if(dbsIsClosed(key))dbsClosed.delete(key);else dbsClosed.add(key);dbsManual.add(key);dbsRender();};
+window.vtDbsSort=function(key){if(dbsSort===key)dbsDirection*=-1;else{dbsSort=key;dbsDirection=1;}dbsRender();};
+function dbsGroupRows(items,row){
+  if(dbsGroup==='none')return items.map(row).join('');
+  const groups=new Map();for(const s of items){const o=dbsOwner(s),rk=o.rl||'-';if(!groups.has(rk))groups.set(rk,{owner:o,sites:[]});groups.get(rk).sites.push(s);}
+  let h='';const header=(key,label,sites,kind)=>{const urgent=sites.filter(s=>dbsOnlineComments(dbsSummary[s.domain])>0).length,flagged=sites.filter(s=>['infected','suspicious'].includes(dbsEffectiveVerdict(dbsSummary[s.domain]))).length;return '<tr class="'+kind+'"><td colspan="5"><button type="button" class="vt-dbs-group-toggle" data-key="'+vtEsc(key)+'" onclick="vtDbsGroupToggle(this.dataset.key)" aria-expanded="'+!dbsIsClosed(key)+'">'+'<span class="vt-dbs-disclosure" data-arrow-key="'+vtEsc('g:'+key)+'" aria-hidden="true"></span>'+vtEsc(label)+' <span class="hint">('+sites.length+')</span>'+(flagged?' <span class="bad vt-dbs-group-flagged">· '+vtEsc(vtI18n.format('{count} flagged',{count:flagged}))+'</span>':'')+(urgent?' <span class="vt-dbs-group-alert" title="'+vtEsc(vtI18n.text('Harmful comments confirmed online'))+'">⚠ '+vtEsc(vtI18n.format('Urgent sites: {count}',{count:urgent}))+'</span>':'')+'</button></td></tr>';};
+  for(const [rk,g] of [...groups].sort((a,b)=>(a[1].owner.r||'').localeCompare(b[1].owner.r||''))){const key='r:'+rk;h+=header(key,g.owner.r||vtI18n.text('Customers of the administrator'),g.sites,'vt-grp-r');if(dbsIsClosed(key))continue;const cs=new Map();for(const s of g.sites){const ck=dbsCustomerKey(s);if(!cs.has(ck))cs.set(ck,[]);cs.get(ck).push(s);}for(const [ck,sites] of [...cs].sort((a,b)=>(dbsOwner(a[1][0]).c||'').localeCompare(dbsOwner(b[1][0]).c||''))){const key='c:'+ck;h+=header(key,dbsOwner(sites[0]).c||vtI18n.text('Customer'),sites,'vt-grp-c');if(!dbsIsClosed(key))h+=sites.map(row).join('');}}
+  return h;
+}
+function dbsPublicBadge(f,domain){const p=f.public||{};if(f.approved&&(!p.state||p.state==='not_checked'))return '';const labels={online:'Online',not_public:'Not normally public',not_observed:'Not observed',unknown:'Inconclusive',not_checked:'Not checked'};const label=vtI18n.text(labels[p.state]||'Not checked'),title=vtEsc(vtI18n.text(p.reason||'Public pages have not been checked'));let h='<span class="vt-sh-pill '+(p.state==='online'?(f.approved?'good':'bad'):'')+'" title="'+title+'">'+vtEsc(label)+'</span>';if(p.url&&/^https?:\/\//i.test(p.url)){try{const u=new URL(p.url);if(!u.username&&!u.password&&u.hostname.replace(/^www\./,'')===domain.replace(/^www\./,''))h='<a href="'+vtEsc(u.href)+'" target="_blank" rel="noopener">'+h+' ↗</a>';}catch{}}if(p.checked_at)h+='<small class="hint"> '+vtEsc(new Date(p.checked_at*1000).toLocaleString(vtI18n.language))+'</small>';return h;}
+window.vtDbsApprove=async function(button){
+  const domain=button.dataset.domain;button.disabled=true;
+  const data=await vtPostAct('db-content-approve',{domain,key:button.dataset.key,fingerprint:button.dataset.fingerprint,approved:button.dataset.approved});
+  if(data.result){dbsResults[domain]=data.result;dbsSummary[domain]=data.result;dbsUpdateBadges();dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);}else{vtToast(data.error||vtI18n.text('Request failed'),'error');button.disabled=false;}
+};
+function dbsSelectableKey(r,f){
+  if(r.orphan||!Number.isInteger(f.id)||f.id<1)return null;
+  if(f.table===r.prefix+'comments'&&!['trash','post-trashed'].includes(String(f.source?.comment_approved)))return f.id;
+  if(f.table===r.prefix+'posts'&&f.source?.post_type==='reply'&&f.source?.post_status!=='trash')return 'reply:'+f.id;
+  if(f.key&&f.fingerprint&&f.can_approve)return 'finding:'+f.key;
+  return null;
+}
+function dbsSelectionValue(value){return /^\d+$/.test(value)?Number(value):value;}
+function dbsSelectedApprovable(domain){const r=dbsResults[domain],selected=dbsCommentSelection(domain);return (r?.findings||[]).filter(f=>!f.approved&&f.can_approve&&f.key&&f.fingerprint&&selected.has(dbsSelectableKey(r,f)));}
+function dbsSelectedTrashCount(domain){return [...dbsCommentSelection(domain)].filter(k=>typeof k==='number'||k.startsWith('reply:')).length;}
+function dbsCommentSelection(domain){if(!dbsSelectedComments.has(domain))dbsSelectedComments.set(domain,new Set());return dbsSelectedComments.get(domain);}
+function dbsCommentCheckbox(r,f,domain){
+  const key=dbsSelectableKey(r,f);if(key===null)return '';
+  return '<label class="vt-dbs-select-label" onclick="event.stopPropagation()"><input type="checkbox" class="vt-dbs-comment-select" data-dbs-comment="'+key+'" data-domain="'+vtEsc(domain)+'" aria-label="'+vtEsc(vtI18n.text('Select finding'))+' '+f.id+'" onclick="event.stopPropagation()" onchange="vtDbsCommentSelect(this)" '+(dbsCommentSelection(domain).has(key)?'checked':'')+'></label>';
+}
+function dbsSyncCommentSelection(domain){
+  const selected=dbsCommentSelection(domain),r=dbsResults[domain],available=new Set(dbsVisibleFindings(r,domain).map(f=>dbsSelectableKey(r,f)).filter(k=>k!==null));
+  for(const key of selected)if(!available.has(key))selected.delete(key);
+  document.querySelectorAll('[data-dbs-comment]').forEach(x=>{if(x.dataset.domain===domain){const key=dbsSelectionValue(x.dataset.dbsComment);x.checked=selected.has(key);}});
+  document.querySelectorAll('[data-dbs-select-all]').forEach(x=>{if(x.dataset.domain===domain){x.checked=available.size>0&&selected.size===available.size;x.indeterminate=selected.size>0&&selected.size<available.size;}});
+  document.querySelectorAll('[data-dbs-approve-selected]').forEach(x=>{if(x.dataset.domain===domain)x.disabled=!dbsSelectedApprovable(domain).length;});
+  document.querySelectorAll('[data-dbs-trash-selected]').forEach(x=>{if(x.dataset.domain===domain){const count=dbsSelectedTrashCount(domain);x.disabled=!count;x.textContent=vtI18n.text('TRASH')+' ('+count+')';}});
+}
+window.vtDbsApproveSelected=async function(button){
+  const domain=button.dataset.domain,selectedKeys=[...dbsCommentSelection(domain)],findings=dbsSelectedApprovable(domain).slice(0,200);if(!findings.length)return;
+  button.disabled=true;
+  try{const items=Object.fromEntries(findings.map(f=>[f.key,f.fingerprint])),data=await vtPostAct('db-content-approve',{domain,items:JSON.stringify(items),approved:'1'});
+    if(!data.result)throw new Error(data.error||vtI18n.text('Request failed'));
+    for(const key of selectedKeys)dbsCommentSelection(domain).delete(key);
+    dbsResults[domain]=data.result;dbsSummary[domain]=data.result;dbsUpdateBadges();dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);
+    vtToast(vtI18n.format('Findings approved: {count}',{count:data.approved??findings.length}));
+  }catch(e){vtToast(e.message,'error');}
+  finally{button.disabled=false;dbsSyncCommentSelection(domain);}
+};
+window.vtDbsCommentSelect=function(input){const selected=dbsCommentSelection(input.dataset.domain),key=dbsSelectionValue(input.dataset.dbsComment);if(input.checked)selected.add(key);else selected.delete(key);dbsSyncCommentSelection(input.dataset.domain);};
+window.vtDbsSelectAllComments=function(input){const domain=input.dataset.domain,selected=dbsCommentSelection(domain),r=dbsResults[domain];selected.clear();if(input.checked)for(const f of dbsVisibleFindings(r,domain)){const key=dbsSelectableKey(r,f);if(key!==null)selected.add(key);}dbsSyncCommentSelection(domain);};
+function dbsTrashExpected(domain,ids,kind){const out={},r=dbsResults[domain];for(const id of ids){const f=(r?.findings||[]).find(f=>(kind==='option'?(f.id===id&&f.table===r.prefix+'options'):(kind==='post'?((f.id===id&&f.table===r.prefix+'posts')||(Number(f.source?.post_id)===id&&f.table===r.prefix+'postmeta')):(f.id===id&&f.table===r.prefix+'comments')))&&f.key&&f.fingerprint);if(f)out[f.key]=f.fingerprint;}return out;}
+window.vtDbsOptionDelete=button=>dbsTrashNow(button,button.dataset.domain,[Number(button.dataset.optionId)],'option');
+window.vtDbsCommentTrash=button=>dbsTrashNow(button,button.dataset.domain,[Number(button.dataset.commentId)],'comment');
+window.vtDbsPostTrash=button=>dbsTrashNow(button,button.dataset.domain,[Number(button.dataset.postId)],'post');
+window.vtDbsTrashSelected=async function(button){
+  const domain=button.dataset.domain,keys=[...dbsCommentSelection(domain)],comments=keys.filter(k=>typeof k==='number'),replies=keys.filter(k=>typeof k==='string'&&k.startsWith('reply:')).map(k=>Number(k.slice(6)));
+  if(comments.length)await dbsTrashNow(button,domain,comments,'comment');
+  if(replies.length)await dbsTrashNow(button,domain,replies,'post');
+};
+function dbsTrashNow(button,domain,ids,kind){
+  button.disabled=true;const before=dbsTrashChains.get(domain)||Promise.resolve(),task=before.catch(()=>{}).then(()=>dbsTrashRun(button,domain,ids,kind));dbsTrashChains.set(domain,task);task.finally(()=>{if(dbsTrashChains.get(domain)===task)dbsTrashChains.delete(domain);});return task;
+}
+async function dbsTrashRun(button,domain,ids,kind){
+  if(!ids.length)return;button.disabled=true;let changed=0,error='';
+  try{
+    for(let i=0,chunk=kind==='post'?1:100;i<ids.length;i+=chunk){
+      const part=ids.slice(i,i+chunk),params={domain,stage:'preview',operation:kind==='option'?'delete-option':'trash',direct:'1',expected:JSON.stringify(dbsTrashExpected(domain,part,kind))};
+      if(kind==='option')params.option_id=part[0];else if(kind==='post')params.post_id=part[0];else params.comment_ids=part.join(',');
+      const prepared=await vtPostAct('db-content-cleanup',params);
+      if(!prepared.preview)throw new Error(prepared.error||vtI18n.text('Request failed'));
+      if(!prepared.preview.items.length)throw new Error(vtI18n.text('No eligible items selected'));
+      const data=await vtPostAct('db-content-cleanup',{domain,stage:'apply',operation:kind==='option'?'delete-option':'trash',token:prepared.preview.token,ids:prepared.preview.items.map(x=>x.id).join(',')});
+      const done=data.changed||[];changed+=done.length;for(const id of done)dbsCommentSelection(domain).delete(kind==='post'?'reply:'+Number(id):Number(id));
+      if(data.result){dbsResults[domain]=data.result;dbsSummary[domain]=data.result;}
+      if(data.error)throw new Error(data.error);
+    }
+  }catch(e){error=e.message;}
+  finally{dbsUpdateBadges();dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);button.disabled=false;dbsSyncCommentSelection(domain);}
+  if(error)vtToast(error,'error');else vtToast(vtI18n.format(kind==='option'?'Settings deleted: {count}':'Moved to Trash: {count}',{count:changed}));
+}
+
+window.vtDbsPublic=window.vtDbsScan;
 
 function fsGet(d,id){return scans[d]?.[id]||null;}
 function fsBusy(d,id){return ['running','queued'].includes(fsGet(d,id)?.status);}
 function fsName(id){return scanners.find(x=>x.id===id)?.name||id;}
 /** Small mark on a site's Details button: a file scan is running, or found infected files */
 function fsMarkHTML(domain){
-  const dc=dbsSummary[domain]?.counts||{},dn=(dc.high||0)+(dc.medium||0);
-  const dbMark=dn?' <span class="vt-fs-n" title="'+vtEsc(vtI18n.text('Database findings to review'))+'">DB '+dn+'</span>':'';
-  if(!scanners.length) return dbMark;
-  if(scanners.some(sc=>fsBusy(domain,sc.id))) return dbMark+' <span class="vt-spin"></span>';
+  if(!scanners.length) return '';
+  if(scanners.some(sc=>fsBusy(domain,sc.id))) return ' <span class="vt-spin"></span>';
   const n=scanners.filter(sc=>sc.id!=='imunify').reduce((t,sc)=>{const r=fsGet(domain,sc.id);return t+(r?.status==='done'?(r.infected||0):0);},0);
-  return dbMark+(n?' <span class="vt-fs-n" title="Infected files found by the file scanners">'+n+'</span>':'');
+  return n?' <span class="vt-fs-n" title="Infected files found by the file scanners">'+n+'</span>':'';
 }
 function fsToolsHTML(domain){
   if(!scanners.length||relSet.has(domain)||extSet.has(domain)) return '';
@@ -5735,7 +6249,7 @@ function fsScanCollHTML(domain){
   if(!scanners.length||relSet.has(domain)||extSet.has(domain)) return '';
   const e=vtEsca(domain), isOpen=!!fsScanCollOpen[domain];
   return '<details class="vt-collapsible"'+(isOpen?' open':'')+' ontoggle="vtFsScanCollToggle(this,\''+e+'\')">'
-    +vtI18n.literal('<summary>Check the files on the server</summary>')
+    +'<summary>'+vtEsc(vtI18n.text('Check the files on the server'))+vtReviewCount(scanners.reduce((n,sc)=>n+Number(fsGet(domain,sc.id)?.infected||0),0))+'</summary>'
     +'<div class="vt-sc-widgets">'+scanners.map(sc=>{
       const id=sc.id, r=fsGet(domain,id);
       const control=sc.disabled?'<span class="hint">'+vtEsc(vtI18n.text(sc.message||'Unavailable'))+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+vtI18n.literal('\')">Enable scanner</button>'):''):'<button type="button" class="vt-btn sm" '+(fsBusy(domain,id)?'disabled ':'')+'onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(sc.instant?vtI18n.literal('Refresh findings'):r?vtI18n.literal('Scan again'):vtI18n.literal('Start scan'))+'</button>';
@@ -6164,54 +6678,131 @@ let avChecking={};
 /** Google Safe Browsing as its own vendor row in the details: official API, checked live and every night */
 let gsbChecking={};
 // ── Access log security stats (logsec) ───────────────────────────────────
-const logSecData={}, logSecOpen={}, logSecListOpen={};
+const logSecData={}, logSecOpen={}, logSecListOpen={},logSecProgress={};
+const logSecMeterSeen=new WeakSet();
+function vtLogSecProgressBody(domain){
+  const j=logSecProgress[domain],p=j?.progress||{phase:'discover',percent:0};
+  const labels={discover:'Finding access log files',logs:'Reading access log files',firewall:'Checking firewall status',mail:'Checking mail activity',records:'Reading stored security records',wordfence:'Checking Wordfence login records',comments:'Counting stored comments and spam',whmcs:'Checking WHMCS login records',complete:'Completed',error:'Error'};
+  const pct=Math.max(0,Math.min(100,Number(p.percent)||0)),num=n=>Number(n||0).toLocaleString(vtI18n.language),meta=[];
+  if(p.files_total)meta.push(vtI18n.format('Log files: {done} / {total}',{done:num(p.files_done),total:num(p.files_total)}));
+  if(p.lines!==undefined)meta.push(vtI18n.format('Lines read: {count}',{count:num(p.lines)}));
+  if(p.requests!==undefined)meta.push(vtI18n.format('Requests in last 24h: {count}',{count:num(p.requests)}));
+  if(p.failed!==undefined)meta.push(vtI18n.format('Failed-login signals: {count}',{count:num(p.failed)}));
+  if(p.bytes_total)meta.push((Number(p.bytes||0)/1048576).toFixed(1)+' / '+(Number(p.bytes_total)/1048576).toFixed(1)+' MB');
+  return '<div class="vt-dbs-progress-head"><strong>'+vtEsc(vtI18n.text(labels[p.phase]||labels.discover))+'</strong><span>'+Math.round(pct)+'%</span></div><div class="vt-dbs-progress-track" role="progressbar" aria-label="'+vtEsc(vtI18n.text('Access log security scan'))+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><div class="vt-dbs-progress-fill" style="width:'+pct+'%"></div></div>'+(p.file?'<div class="hint"><code>'+vtEsc(p.file)+'</code></div>':'')+'<div class="vt-dbs-progress-meta">'+meta.map(vtEsc).join(' · ')+'</div><p class="hint">'+vtEsc(vtI18n.text('Stage progress; log reading is measured by bytes. Login signals are not confirmed attacks.'))+'</p>';
+}
+function vtLogSecProgressHTML(domain){return '<div class="vt-dbs-progress" data-ls-progress-domain="'+vtEsc(domain)+'">'+vtLogSecProgressBody(domain)+'</div>';}
+async function vtPollLogSecProgress(j){
+  if(j.endedAt||logSecProgress[j.domain]!==j)return;
+  if(document.visibilityState!=='hidden'&&(logSecOpen[j.domain]||!queueDismissed)){
+    try{const r=await vtFetch('?action=site-log-sec-progress&domain='+encodeURIComponent(j.domain)+'&progress_id='+j.job);if(!j.endedAt&&logSecProgress[j.domain]===j&&r.progress){
+      j.progress=r.progress;
+      if(document.visibilityState!=='hidden')document.querySelectorAll('[data-ls-progress-domain]').forEach(node=>{if(node.dataset.lsProgressDomain!==j.domain)return;if(node.closest('#vt-queue')?queueDismissed:!logSecOpen[j.domain])return;node.innerHTML=vtLogSecProgressBody(j.domain);});
+    }}catch{}
+  }
+  if(!j.endedAt&&logSecProgress[j.domain]===j)j.progressTimer=setTimeout(()=>vtPollLogSecProgress(j),1000);
+}
+
 window.vtLogSecListToggle=function(el,domain,list){if(el.isConnected===false)return;(logSecListOpen[domain]??={})[list]=el.open;};
-// The same mouse-follow and return behavior is used by both gauges.
+// Needle-only hover: one spring per instrument, no persistent animation loop when settled.
 let vtGaugeActive=null;
+const vtGaugeStates=new WeakMap();
+function vtGaugePoint(svg,event){
+  const matrix=svg.getScreenCTM?.();if(!matrix)return null;
+  const point=svg.createSVGPoint();point.x=event.clientX;point.y=event.clientY;
+  try{return point.matrixTransform(matrix.inverse());}catch{return null;}
+}
+function vtGaugeInside(state,point){
+  if(!point)return false;
+  const a=state.angle*Math.PI/180,dx=point.x-110,dy=point.y-110;
+  const x=dx*Math.cos(a)+dy*Math.sin(a),y=-dx*Math.sin(a)+dy*Math.cos(a);
+  return state.side==='front'?x>=-91&&x<=-8&&Math.abs(y)<=12:x>=8&&x<=42&&Math.abs(y)<=13;
+}
+function vtGaugeAngle(point,side,current){
+  let angle=Math.atan2(point.y-110,point.x-110)*180/Math.PI+(side==='front'?180:0);
+  angle+=Math.round((current-angle)/360)*360;
+  return Math.max(-45,Math.min(225,angle));
+}
+function vtGaugePaint(state){state.needle.style.transform='rotate('+state.angle+'deg)';}
+function vtGaugeEndReturn(state,now){
+  const motion=state.endReturn;if(motion.at===null)motion.at=now;
+  const t=(now-motion.at)/1000,inward=state.rest===-45?1:-1;
+  if(t<0.42){const u=t/0.42;state.angle=motion.from+(state.rest-motion.from)*u*u;return false;}
+  let after=t-0.42;
+  for(const [duration,scale]of [[0.24,1],[0.18,0.32],[0.14,0.09]]){
+    if(after<duration){const u=after/duration;state.angle=state.rest+inward*motion.bounce*scale*4*u*(1-u);return false;}after-=duration;
+  }
+  state.angle=state.rest;state.velocity=0;state.endReturn=null;state.time=null;return true;
+}
+function vtGaugeSpring(state){
+  if(state.frame)return;
+  const frame=now=>{
+    state.frame=0;
+    if(!state.needle.isConnected||document.visibilityState==='hidden'){
+      if(vtGaugeActive===state)vtGaugeActive=null;
+      state.angle=state.rest;state.velocity=0;state.following=false;vtGaugePaint(state);return;
+    }
+    if(!state.following&&state.endReturn){const done=vtGaugeEndReturn(state,now);vtGaugePaint(state);if(!done)state.frame=requestAnimationFrame(frame);return;}
+    let elapsed=Math.min(1/30,Math.max(1/240,(now-(state.time??now-16))/1000));state.time=now;
+    const target=state.following?state.target:state.rest,k=state.following?900:150,damping=state.following?52:9;
+    while(elapsed>0){const dt=Math.min(elapsed,1/120);state.velocity+=((target-state.angle)*k-state.velocity*damping)*dt;state.angle+=state.velocity*dt;elapsed-=dt;
+      if(state.angle < -45||state.angle > 225){state.angle=Math.max(-45,Math.min(225,state.angle));state.velocity*=-0.2;}}
+    vtGaugePaint(state);
+    if(state.following&&!vtGaugeInside(state,state.point)){vtGaugeReturn();return;}
+    if(Math.abs(target-state.angle)<0.025&&Math.abs(state.velocity)<0.08){state.angle=target;state.velocity=0;state.time=null;vtGaugePaint(state);return;}
+    state.frame=requestAnimationFrame(frame);
+  };
+  state.frame=requestAnimationFrame(frame);
+}
 window.vtGaugeReturn=function(){
-  const active=vtGaugeActive;vtGaugeActive=null;
-  if(!active) return;
-  const {needle,angle}=active;
-  needle.style.removeProperty('transform');
-  needle.style.setProperty('--needle-start',angle+'deg');
-  if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-  void needle.getBoundingClientRect();
-  needle.style.removeProperty('animation');
+  const state=vtGaugeActive;vtGaugeActive=null;if(!state)return;
+  state.following=false;state.time=null;
+  state.endReturn=(state.rest===-45||state.rest===225)&&Math.abs(state.angle-state.rest)>0.05?{at:null,from:state.angle,bounce:Math.max(4,Math.min(12,Math.abs(state.angle-state.rest)*0.18))}:null;
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){if(state.frame)cancelAnimationFrame(state.frame);state.frame=0;state.angle=state.rest;state.velocity=0;vtGaugePaint(state);return;}
+  vtGaugeSpring(state);
 };
 window.vtGaugeFollow=function(event){
-  const svg=event.target.closest?.('.vt-ls-meter-wrap svg');
-  if(!svg){vtGaugeReturn();return;}
-  const needle=svg.querySelector('.vt-ls-needle-motion');if(!needle)return;
-  const box=svg.getBoundingClientRect();
-  if(!box.width||!box.height)return;
-  const dx=event.clientX-(box.left+box.width/2),dy=event.clientY-(box.top+box.height/2);
-  if(Math.hypot(dx,dy)<3)return; // The pivot itself has no direction.
-  let angle=Math.atan2(dy,dx)*180/Math.PI+180;
-  if(angle>270)angle-=360;
-  angle=Math.max(-45,Math.min(225,angle));
-  if(vtGaugeActive&&vtGaugeActive.needle!==needle)vtGaugeReturn();
-  if(!vtGaugeActive){needle.getAnimations().forEach(a=>a.cancel());needle.style.animation='none';}
-  needle.style.transform='rotate('+angle+'deg)';
-  vtGaugeActive={svg,needle,angle};
+  if(event.pointerType&&event.pointerType!=='mouse')return;
+  if(document.visibilityState==='hidden')return;
+  let state=vtGaugeActive;
+  if(state){
+    const point=vtGaugePoint(state.svg,event);
+    if(!vtGaugeInside(state,point)){vtGaugeReturn();return;}
+    state.point=point;state.target=vtGaugeAngle(point,state.side,state.angle);
+  }else{
+    const hit=event.target.closest?.('[data-gauge-side]'),needle=hit?.closest('.vt-ls-needle-motion'),svg=needle?.ownerSVGElement;
+    if(!svg||!needle)return;
+    const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    if(needle.dataset.gaugeReady!=='1'&&!reduced){
+      const animations=needle.getAnimations?.();if(!animations||animations.some(a=>a.playState!=='finished'))return;
+    }
+    const rest=parseFloat(needle.style.getPropertyValue('--needle-end'));if(!Number.isFinite(rest))return;
+    state=vtGaugeStates.get(needle);
+    if(!state){state={svg,needle,rest,angle:rest,velocity:0,frame:0,time:null};vtGaugeStates.set(needle,state);}
+    state.side=hit.dataset.gaugeSide;const point=vtGaugePoint(svg,event);if(!vtGaugeInside(state,point))return;
+    needle.dataset.gaugeReady='1';needle.style.animation='none';state.point=point;state.target=vtGaugeAngle(point,state.side,state.angle);state.following=true;state.endReturn=null;state.time=null;vtGaugeActive=state;
+  }
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){state.angle=state.target;state.velocity=0;vtGaugePaint(state);}else vtGaugeSpring(state);
 };
+document.addEventListener('animationend',event=>{if(event.target.matches?.('.vt-ls-needle-motion')&&event.animationName.startsWith('vtLs'))event.target.dataset.gaugeReady='1';});
 document.addEventListener('pointerover',vtGaugeFollow);
 document.addEventListener('pointermove',vtGaugeFollow);
 document.addEventListener('pointerout',event=>{
-  if(vtGaugeActive&&!vtGaugeActive.svg.contains(event.relatedTarget))vtGaugeReturn();
+  const state=vtGaugeActive;if(state&&(!state.svg.contains(event.relatedTarget)||!vtGaugeInside(state,vtGaugePoint(state.svg,event))))vtGaugeReturn();
 });
 document.addEventListener('pointercancel',()=>vtGaugeReturn());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')vtGaugeReturn();});
 window.addEventListener('blur',()=>vtGaugeReturn());
-function vtLsMeter(value,total,gaugeLabel,meterSub=null,dailyLogins=false){
+function vtLsMeter(value,total,gaugeLabel,meterSub=null,dailyLogins=false,animate=true){
   if(dailyLogins) total=44;
   const available=value!=null&&total!=null&&Number.isFinite(Number(value))&&Number.isFinite(Number(total))&&Number(total)>0;
   const rawPct=available?Math.max(0,Number(value)/Number(total)*100):0;
   const pct=Math.min(rawPct,100), cx=110,cy=110,ro=73,ri=64;
   const needleEnd=-45+pct*2.7, zero=available&&pct===0;
   const bounce=zero?6:Math.min(7,pct*2.7*.08);
-  // At zero, sweep from full scale down to the stop using easeOutElastic.
-  const openingAnimation=rawPct>100?'vtLsEaseOutBounce':pct>0&&pct<100?'vtLsEaseOutElastic':pct===100?'vtLsNeedleEndStop':'vtLsEaseOutElastic';
-  const sampledEasing=rawPct!==100;
-  const needleStyle=available?` class="vt-ls-needle vt-ls-needle-motion" style="--needle-animation:${openingAnimation};--needle-easing:${sampledEasing?'linear':'ease-out'};--needle-duration:${rawPct>100?.72:pct===100?.65:pct>0?2.3:1.15}s;--needle-start:${zero?225:-45}deg;--needle-end:${needleEnd}deg;--needle-over:${zero?-45:Math.min(225,needleEnd+bounce)}deg;--needle-under:${zero?-45+bounce:Math.max(-45,needleEnd-bounce*.5)}deg;--needle-settle:${zero?-45:Math.min(225,needleEnd+bounce*.2)}deg"`:' class="vt-ls-needle"';
+  // At either end stop, accelerate into the stop and rebound inward.
+  const openingAnimation=pct===0||pct===100?'vtLsNeedleEndStop':'vtLsEaseOutElastic';
+  const needleStyle=available?` class="vt-ls-needle vt-ls-needle-motion" data-gauge-ready="${animate?0:1}" style="--needle-animation:${openingAnimation};--needle-easing:linear;--needle-duration:${pct===0||pct===100?.95:2.3}s;--needle-rebound:${zero?1:-1};--needle-start:${zero?225:-45}deg;--needle-end:${needleEnd}deg;--needle-over:${zero?-45:Math.min(225,needleEnd+bounce)}deg;--needle-under:${zero?-45+bounce:Math.max(-45,needleEnd-bounce*.5)}deg;--needle-settle:${zero?-45:Math.min(225,needleEnd+bounce*.2)}deg;${animate?'':'animation:none;'}"`:' class="vt-ls-needle"';
   const uid='ls'+Math.random().toString(36).slice(2);
   const high=dailyLogins?Number(value)>10:rawPct>=25, elevated=dailyLogins?Number(value)>0:rawPct>=10;
   const amberAt=dailyLogins?100/44:10, redAt=25;
@@ -6241,7 +6832,8 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null,dailyLogins=false){
     // One rigid pointer: a long tapered needle and the rounded counterweight from the reference gauge.
     +`<g${needleStyle} transform="rotate(${f(-45+pct*2.7)} ${cx} ${cy})" fill="#1a1d23" stroke="#ffffff" stroke-width="0.9" stroke-linejoin="round">`
     +`<polygon class="vt-ls-pointer-tip" points="${cx-84},${cy} ${cx-8},${cy-3.5} ${cx+3},${cy-3.5} ${cx+3},${cy+3.5} ${cx-8},${cy+3.5}"/>`
-    +`<path class="vt-ls-counterweight" d="M${cx},${cy-4} L${cx+27},${cy-6} Q${cx+34},${cy-6} ${cx+34},${cy} Q${cx+34},${cy+6} ${cx+27},${cy+6} L${cx},${cy+4} Z"/></g>`
+    +`<path class="vt-ls-counterweight" d="M${cx},${cy-4} L${cx+27},${cy-6} Q${cx+34},${cy-6} ${cx+34},${cy} Q${cx+34},${cy+6} ${cx+27},${cy+6} L${cx},${cy+4} Z"/>`
+    +(available?`<path class="vt-ls-needle-hit" data-gauge-side="front" d="M${cx-83},${cy} H${cx-18}"/><path class="vt-ls-needle-hit" data-gauge-side="rear" d="M${cx+18},${cy} H${cx+32}"/>`:'')+`</g>`
     +`<circle cx="${cx}" cy="${cy}" r="8" fill="#292d32" stroke="#aeb4ba" stroke-width="1.5"/>`
     +`<circle cx="${cx}" cy="${cy}" r="5.5" fill="url(#${uid}rim)" stroke="#55534c" stroke-width="0.8"/><circle cx="${cx}" cy="${cy}" r="1.5" fill="#9b875c"/>`
     +`</svg><div class="vt-ls-meter-title">${vtEsc(gaugeLabel)}</div>`
@@ -6251,8 +6843,9 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null,dailyLogins=false){
 function vtLogSecHTML(domain){
   const d=logSecData[domain];
   if(!d) return vtI18n.literal('<span class="hint">Open to scan the access log for the last 24 hours…</span>');
-  if(d==='loading') return vtI18n.literal('<span class="hint"><span class="vt-spin"></span> Scanning access logs…</span>');
+  if(d==='loading') return vtLogSecProgressHTML(domain);
   if(d.error) return '<span style="color:var(--red)">'+vtEsc(d.error)+'</span> · <a onclick="vtLogSecRetry(\''+vtEsca(domain)+vtI18n.literal('\')">Retry</a>');
+  const animateMeters=!logSecMeterSeen.has(d);logSecMeterSeen.add(d);
   const count=n=>n==null?'—':Number(n).toLocaleString(vtI18n.language);
   const redirects=d.login_redirects??d.success_logins??0, loginIps=d.login_ips??d.unique_ips??0;
   const userBadge=u=>'<span><b>'+vtEsc(u.user)+'</b><small>×'+count(u.count)+'</small></span>';
@@ -6261,8 +6854,8 @@ function vtLogSecHTML(domain){
     return '<div class="vt-ls-cloud">'+list.map(u=>{const r=Math.sqrt((Number(u.count)||0)/max);
       return '<span style="font-size:'+(12+Math.round(r*18))+'px;opacity:'+(0.55+r*0.45).toFixed(2)+'" title="'+vtEsc(vtI18n.format('{name}: {count} attempts',{name:u.user,count:count(u.count)}))+'">'+vtEsc(u.user)+'<small>'+count(u.count)+'</small></span>';}).join('')+'</div>';
   };
-  // Only a trusted address gets a label here: "not trusted" next to every attacker would only add noise
-  const trustedOnly=ip=>{const b=vtTrustBadge(ip);return b.includes('vt-trust ok')?b:'';};
+  // Keep useful trust/provider labels without labeling every other attacker.
+  const trustedOnly=ip=>{const b=vtTrustBadge(ip);return /vt-trust (ok|cloudflare)/.test(b)?b:'';};
   const badge=(n,label,tip='')=>'<span class="vt-ls-stat"'+(tip?' title="'+vtEsc(tip)+'"':'')+'><b>'+count(n)+'</b>'+label+'</span>';
   const level=(n,total)=>n!=null&&total>0?(n/total>=.25?2:n/total>=.1?1:0):0;
   const loginLevel=d.failed_logins>10?2:d.failed_logins>0?1:0, commentLevel=level(d.comments_added_24h,d.comments_total);
@@ -6278,7 +6871,7 @@ function vtLogSecHTML(domain){
   h+='<div class="vt-ls-cards">';
   h+='<section class="vt-ls-card'+tone(Math.max(loginLevel,d.botnet_possible?2:0))+vtI18n.literal('"><h4>Login activity <span class="vt-ls-period">Last 24 hours</span></h4>')
     +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.failed_logins)+vtI18n.literal('</div><strong>Suspected failed login requests</strong>')+'<div class="vt-ls-val vt-ls-secondary">'+count(d.visitors_24h)+'</div><strong>'+vtEsc(vtI18n.text('Estimated visitors'))+'</strong></div>'
-    +vtLsMeter(d.failed_logins,null,vtI18n.text('Failed login requests per day'),null,true)+'</div>'
+    +vtLsMeter(d.failed_logins,null,vtI18n.text('Failed login requests per day'),null,true,animateMeters)+'</div>'
     +'<div class="vt-ls-traffic"><div><b>'+count(d.total_requests)+'</b><span>'+vtEsc(vtI18n.text('Total requests'))+'</span></div></div>'
     +'<p class="hint">'+vtEsc(vtI18n.text('Visitors are counted by distinct IP addresses; requests include bots and repeat visits.'))+'</p>'
     +vtI18n.literal('<p>These requests came from <strong>')+count(d.unique_ips)+vtI18n.literal('</strong> different IP addresses.</p>')
@@ -6335,7 +6928,7 @@ function vtLogSecHTML(domain){
   h+='</section>';
   h+='<section class="vt-ls-card'+tone(commentLevel)+vtI18n.literal('"><h4>WordPress comments <span class="vt-ls-period">Last 24 hours</span></h4>')
     +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.comments_added_24h)+'</div><strong>'+vtEsc(vtI18n.text('New comments in the last 24 hours'))+'</strong><div class="vt-ls-val vt-ls-secondary">'+count(d.comments_total)+'</div><strong>'+vtEsc(vtI18n.text('Total comments'))+'</strong></div>'
-    +vtLsMeter(d.comments_added_24h,d.comments_total,vtI18n.literal('New comments / all comments'))+'</div>';
+    +vtLsMeter(d.comments_added_24h,d.comments_total,vtI18n.literal('New comments / all comments'),null,false,animateMeters)+'</div>';
   h+='<p><strong>'+vtEsc(vtI18n.text('All-time comment totals'))+'</strong></p><div class="vt-ls-traffic">'
     +[[d.comments_by_status?.approved,'Approved'],[d.comments_by_status?.pending,'Awaiting moderation'],[d.comments_by_status?.spam,'Spam']].map(([n,label])=>'<div><b>'+count(n)+'</b><span>'+vtEsc(vtI18n.text(label))+'</span></div>').join('')+'</div>'
     +'<p class="hint">'+vtEsc(vtI18n.text('Total includes comments in the trash and other statuses.'))+'</p>';
@@ -6351,14 +6944,12 @@ function vtLogSecHTML(domain){
       +'<div>'+vtEsc(c.excerpt)+'</div></div>').join('');
   }
   h+='</details>';
-  h+=vtI18n.literal('<div class="vt-ls-spam"><strong>Stored comment spam check</strong>');
-  if(!spam||spam.error) h+='<p class="hint">'+vtEsc(spam?.error||vtI18n.literal('Stored comment spam check unavailable'))+'</p>';
-  else{
-    h+='<p><strong>'+count(spam.marked_spam_24h)+vtI18n.literal('</strong> comments were marked as spam by WordPress.</p><p><strong>')+count(spam.suspected)+vtI18n.literal('</strong> other comments have content worth reviewing.</p>')
-      +vtI18n.literal('<p class="hint">Checked ')+count(spam.checked)+vtI18n.literal(' recent comments')+(spam.limited?vtI18n.literal(' (latest 500; more comments were not checked)'):'')+'. '+vtI18n.literal('Review signals are not a spam verdict. Nothing is changed.')+'</p>';
-    if(spam.findings?.length) h+='<details><summary>'+vtEsc(vtI18n.format('Review flagged comments ({count} shown)',{count:Math.min(spam.findings.length,20)}))+'</summary>'
-      +spam.findings.map(c=>'<div class="vt-ls-comment"><strong>'+vtEsc(vtI18n.format('Comment #{id}',{id:count(c.id)}))+'</strong> · '+vtEsc(c.date)+' UTC<div>'+vtEsc(c.reasons.map(reason=>{const m=reason.match(/^Many links \((\d+)\)$/);return m?vtI18n.format('Many links ({count})',{count:m[1]}):vtI18n.text(reason);}).join(' · '))+'</div><div class="hint">'+vtEsc(c.excerpt)+'</div></div>').join('')+'</details>';
-  }
+  h+='<div class="vt-ls-spam"><strong>'+vtEsc(vtI18n.text('Spam overview'))+'</strong><div class="vt-ls-traffic"><div><b>'+count(spam?.marked_spam_total??d.comments_by_status?.spam)+'</b><span>'+vtEsc(vtI18n.text('Total spam'))+'</span></div><div><b>'+count(spam?.marked_spam_24h)+'</b><span>'+vtEsc(vtI18n.text('Spam from the last 24 hours'))+'</span></div></div><p class="hint">'+vtEsc(vtI18n.text('WordPress spam status; the 24-hour count uses comment creation time.'))+'</p>';
+  if(spam?.error)h+='<p class="hint">'+vtEsc(vtI18n.text(spam.error))+'</p>';
+  const deep=d.database_content;
+  h+='<p>'+vtEsc(vtI18n.text('Deep database scan'))+': '+(deep?dbsVerdict(deep)+' · '+vtEsc(new Date(deep.ts*1000).toLocaleString(vtI18n.language)):vtEsc(vtI18n.text('Not scanned')))+'</p>';
+  if(deep)h+='<p>'+vtEsc(vtI18n.format('Flagged database records: {count}',{count:(deep.pending_counts?.high??deep.counts?.high??0)+(deep.pending_counts?.medium??deep.counts?.medium??0)}))+'</p>';
+  h+='<a class="vt-btn ghost" href="#/tools/dbscan/'+encodeURIComponent(domain)+'">'+vtEsc(vtI18n.text('Open detailed database findings'))+'</a> <button type="button" class="vt-btn" data-domain="'+vtEsc(domain)+'" onclick="vtDbsOpenTarget(this.dataset.domain,true)">'+vtEsc(vtI18n.text('Scan database content'))+'</button>';
   h+='</div></section>';
   h+='<div class="vt-ls-side">';
   h+=vtI18n.literal('<section class="vt-ls-card"><h4>Access log <span class="vt-ls-period">Last 24 hours</span></h4><dl class="vt-ls-counts">')
@@ -6453,27 +7044,31 @@ window.vtIpBan=async function(btn,domain,ip,op){
 window.vtLogSecRetry=function(domain){ delete logSecData[domain]; vtLogSecToggle({open:true},domain); };
 window.vtLogSecToggle=async function(det,domain){
   if(det.isConnected===false) return;
-  logSecOpen[domain]=det.open;
+  const wasOpen=logSecOpen[domain]===true;logSecOpen[domain]=det.open;
   if(!det.open||logSecData[domain]==='loading') return;
   if(logSecData[domain]){
+    // An intentional reopen gets the opening sweep; remounted open details do not.
+    if(!wasOpen&&typeof logSecData[domain]==='object')logSecMeterSeen.delete(logSecData[domain]);
     const cached=document.getElementById('vtls-'+rid(domain));
     if(cached){cached.innerHTML=vtLogSecHTML(domain);vtGeoFill(cached);}
     return;
   }
-  logSecData[domain]='loading';
+  delete logSecProgress[domain];logSecData[domain]='loading';
   const rid2=rid(domain);
   const el=document.getElementById('vtls-'+rid2);
   if(el) el.innerHTML=vtLogSecHTML(domain);
   // Create a Scan Monitor job for this log scan
-  const lsj={id:'ls-'+(++jobSeq),logsec:true,domain,state:'running',startedAt:Date.now(),endedAt:null,result:null,msg:''};
+  const lsj={id:'ls-'+(++jobSeq),logsec:true,domain,state:'running',startedAt:Date.now(),endedAt:null,result:null,msg:'',job:Date.now().toString(16).padStart(16,'0')+Math.random().toString(16).slice(2).padEnd(16,'0'),progress:{phase:'discover',percent:0}};
+  logSecProgress[domain]=lsj;
   logSecJobs=logSecJobs.filter(x=>x.domain!==domain||x.endedAt);
   logSecJobs.push(lsj); startQTicker(); renderQueue();
-  const r=await vtFetch('?action=site-log-sec&domain='+encodeURIComponent(domain)).catch(e=>({error:vtRequestError(e)}));
+  lsj.progressTimer=setTimeout(()=>vtPollLogSecProgress(lsj),700);
+  const r=await vtFetch('?action=site-log-sec&domain='+encodeURIComponent(domain)+'&progress_id='+lsj.job).catch(e=>({error:vtRequestError(e)}));
   if(r&&!r.error) r._at=Date.now(); // shown next to Rescan logs
   logSecData[domain]=r;
   lsj.state=r&&!r.error?'done':'failed';
   lsj.result=r&&!r.error?r:null;
-  lsj.endedAt=Date.now();
+  lsj.endedAt=Date.now();if(lsj.progressTimer)clearTimeout(lsj.progressTimer);
   renderQueue();
   const el2=document.getElementById('vtls-'+rid2);
   if(el2){ el2.innerHTML=vtLogSecHTML(domain); vtGeoFill(el2); }
@@ -6483,7 +7078,36 @@ window.vtLogSecToggle=async function(det,domain){
 // ── IP-to-country (ipwho.is, HTTPS, free, no key) ────────────────────────
 let geoLookup=false; // enabled via Settings → Trusted admin IPs
 let trustedIpSet=new Set(); // IPs that are known-safe (from trusted_ips + trusted_resolved)
+// Cloudflare published proxy ranges: https://www.cloudflare.com/ips/ (verified 2026-12-01).
+function vtIpBytes(ip){
+  if(typeof ip!=='string') return null;
+  ip=ip.toLowerCase();
+  const v4=value=>{const parts=value.split('.');return parts.length===4&&parts.every(p=>/^\d{1,3}$/.test(p)&&Number(p)<=255)?parts.map(Number):null;};
+  if(!ip.includes(':')) return v4(ip);
+  if(ip.includes('.')){
+    const i=ip.lastIndexOf(':'), tail=v4(ip.slice(i+1));if(!tail) return null;
+    ip=ip.slice(0,i+1)+((tail[0]<<8)|tail[1]).toString(16)+':'+((tail[2]<<8)|tail[3]).toString(16);
+  }
+  const halves=ip.split('::');if(halves.length>2) return null;
+  const left=halves[0]?halves[0].split(':'):[], right=halves.length===2&&halves[1]?halves[1].split(':'):[];
+  if(!left.concat(right).every(p=>/^[0-9a-f]{1,4}$/.test(p))) return null;
+  const missing=8-left.length-right.length;
+  if(halves.length===1?missing!==0:missing<1) return null;
+  const words=left.concat(Array(missing).fill('0'),right).map(p=>parseInt(p,16));
+  const bytes=words.flatMap(n=>[n>>8,n&255]);
+  // IPv4-mapped IPv6 addresses use the same provider classification.
+  return bytes.slice(0,10).every(n=>n===0)&&bytes[10]===255&&bytes[11]===255?bytes.slice(12):bytes;
+}
+function vtCloudflareIp(ip){
+  const bytes=vtIpBytes(ip);if(!bytes) return false;
+  const ranges=bytes.length===4?
+    ['173.245.48.0/20','103.21.244.0/22','103.22.200.0/22','103.31.4.0/22','141.101.64.0/18','108.162.192.0/18','190.93.240.0/20','188.114.96.0/20','197.234.240.0/22','198.41.128.0/17','162.158.0.0/15','104.16.0.0/13','104.24.0.0/14','172.64.0.0/13','131.0.72.0/22']:
+    ['2400:cb00::/32','2606:4700::/32','2803:f800::/32','2405:b500::/32','2405:8100::/32','2a06:98c0::/29','2c0f:f248::/32'];
+  return ranges.some(range=>{const [base,prefix]=range.split('/'), network=vtIpBytes(base);let bits=Number(prefix);
+    return network.every((n,i)=>{const take=Math.min(8,Math.max(0,bits));bits-=take;return !take||(bytes[i]>>(8-take))===(n>>(8-take));});});
+}
 function vtTrustBadge(ip){
+  if(vtCloudflareIp(ip)) return '<span class="vt-trust cloudflare" title="Cloudflare proxy IP; visitor trust is separate">Cloudflare</span>';
   if(!ip||trustedIpSet.size===0) return '';
   if(trustedIpSet.has(ip)||trustedIpSet.has(ip.toLowerCase()))
     return '<span class="vt-trust ok" title="Trusted IP address">trusted</span>';
@@ -7261,7 +7885,7 @@ function vtWpUsersHTML(domain){
   else if(data&&!data.error){
     const users=(data.users||[]).filter(u=>!u.watch?.trusted);
     const nSus=users.filter(wuSuspect).length;
-    if(nSus) tail=' · <span style="color:var(--red);font-weight:700">'+nSus+' to review</span>';
+    if(nSus) tail=' '+vtReviewCount(nSus);
     else if(users.length) tail=' <span class="hint">· '+users.length+' admin'+(users.length===1?'':'s')+', no flags</span>';
     else tail=' <span class="hint">· '+vtEsc(vtI18n.text('No suspicious admins found.'))+'</span>';
   }else if(data&&data.error) tail=' <span style="color:var(--red);font-size:11px">· error</span>';
@@ -7506,6 +8130,6 @@ renderQueue();
 vtCheckUpdate(scIsAdmin);
 setInterval(()=>{if(document.visibilityState!=='hidden') vtCheckUpdate();},60000);
 vtApplyRoute();
-init().then(()=>{vtRouteReady=true;vtApplyRoute(true);}).catch(e=>console.error('Stingy Scanner dashboard initialization failed',e));
+vtStartApp();
 })();
 </script>

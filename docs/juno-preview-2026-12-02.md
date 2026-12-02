@@ -1,0 +1,38 @@
+# Juno preview — 2 December 2026
+
+Current preview: **2.24.129**. Changes are installed on Juno only. Source work is on `feature/database-content-scan`; this remains a Juno preview, with no merge to main or public release requested. See [README](../README.md) for user instructions, [validation history](database-scan-validation.md) for test evidence and [WORKFLOW](../WORKFLOW.md) for guarded deployment checkpoints.
+
+## Database review and cleanup
+
+- Account-scoped live WordPress and disconnected orphan targets share the native content scanner. Disconnected targets are labelled, use an exact authorized prefix and have no public fetches, approval or cleanup controls.
+- Source details show record/table/field, parent IDs, dates and WordPress state. A finding search filters displayed rows; individual labels and top/bottom Select all controls support selection. Bulk approval covers eligible current findings; bulk Trash covers comments/replies. Approved rows collapse to green summaries. Sticky actions, longer CSS-filtered excerpts and narrower source columns improve review.
+- Full-value approval fingerprints support records up to 1 MiB. Changes after the first 64 KiB also invalidate approval. Content detection remains bounded to 64 KiB per field, with time limits and a 200-row display cap; counters include other matches. Incomplete reads are reported explicitly.
+- Direct TRASH uses WordPress Trash and saves private backups. Metadata TRASH targets the parent post/page. There is no permanent wipe or scrolling confirmation. Settings use a separate guarded DELETE action with a full option backup; no bulk setting deletion exists. Core settings, home/posts-index pages and pages with published children remain protected.
+- Trashed records are excluded. Post SMTP email archives and their metadata are excluded to avoid flagging quoted security alerts. Dedicated WAF/plugin log tables are outside the content scan's table allowlist; normal pages and security configuration remain eligible. Unicode boundaries distinguish `cialis` from `spécialisée`.
+
+## Progress and interface behaviour
+
+- The shared loading indicator works on direct Statistics and Tools entry as well as Dashboard startup. Database inventory loads independently of the Dashboard.
+- Scan Monitor shows database and access-log tasks with stages and counters. Its button toggles the panel with an animation. Closed monitors stop rendering, their clock and child animations. Hidden tabs suspend monitor rendering. Reopening renders current task state.
+- Countdown labels appear only below 1,000 seconds and update directly. Database progress updates only the slim progress line, without rebuilding the list or expanded findings each poll.
+- Access-log progress reports file/byte/line totals, last-24-hour requests and failed-login signals, then firewall/mail/Wordfence/comment/WHMCS stages when available. Percentages describe stages, with actual byte progress for reading logs. Polling is account-scoped, job-matched and freshness-checked; it pauses when both views are closed or the tab is hidden. It never writes raw IPs, usernames, request URLs or log lines to the progress file.
+- Both access-log gauges share front/rear hover, enlarged invisible hit areas, physical stops and a damped return. Measured values never change. The visible pointer is 1 px thicker on each side. At either endpoint the opening motion accelerates to the stop and rebounds inward; zero sweeps from full scale to zero. Deliberate section opening or a new result may animate once, while periodic refreshes remain still. Reduced-motion preferences are respected.
+- Disclosure arrows rotate around the geometric centre of a 16 px square. Dashboard sections and Database scan groups/sites/details use the same icon and right/down states.
+
+## Statistics and notifications
+
+- The existing change chart counts infected → suspicious as an improvement. Events use the server timezone, matching daily history, so transitions after Amsterdam midnight appear on the correct date. The daily-change bars and seven-day average remain the visible model; the extra experimental score graph was removed.
+- Added and removed sites are hidden together by default in the changes list. Notifications show the previous and new verdict with improvement/worsening direction.
+- Exposed-comment aggregate health factors can remain in daily local history for later work. Missing database modules are checked before collecting them; unmeasured older days are not filled with invented values.
+
+## Documentation and languages
+
+README guidance now describes the current cleanup actions, exact limits/exclusions, orphan access, public-evidence labels, progress, monitor suspension and gauge behaviour. The obsolete whole-post confirmation instructions and duplicated appendices were removed. Privacy documentation covers local progress records and aggregate history.
+
+English, Dutch, German, French and Spanish catalogs have matching keys and interpolation placeholders. This update replaces English fallbacks in 222 existing database-related entries and adds five missing interface/status messages. Provider names and technical data remain unchanged. The reviewed source is `plib/locales/messages.tsv`; `python3 tools/build-locales.py` builds the five JSON catalogs. Generated literal inventory is in `plib/locales/source.json`.
+
+Validation includes locale selection/escaping/parity, placeholder checks, five-language PHP rendering and JavaScript parsing, packaged language checks, the existing functional regression suite, and standard/legacy/Catalog builds. No live cleanup or approval was performed for this documentation/language update.
+
+## Daily checks and consistent review indicators (2.24.129)
+
+A separate Plesk task runs every five minutes to catch up live WordPress sites due for their daily check, independently of VirusTotal. It shares the manual per-site lock, skips fresh successful scans, retries failures after an hour, and stores the same approval-aware findings. Existing scheduler tasks are preserved. Dashboard badges show database status beside reputation scores; the old DB count in Why? is removed. Compact private summaries feed badges and account-filtered background jobs into the existing queue polling. Only changed badge nodes are updated; open site panels are not rebuilt for these updates. Database/file/admin section review counts share a red circle and red singular/plural label. Four corresponding messages are translated in all five languages.

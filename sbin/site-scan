@@ -825,12 +825,21 @@ if ($mode === 'logsec') {
     // Botnet flag = ≥5 unique IPs and ≥10 failed attempts within 24 hours.
     $host = strtolower((string)($argv[2] ?? ''));
     if (!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z][a-z0-9\-]+$/', $host)) out(['error' => 'Invalid hostname']);
+    $progressJob=(string)($argv[3]??'');$progressAt=0.;$progressPhase='';
+    $reportProgress=static function(array $state,bool $force=false)use($host,$progressJob,&$progressAt,&$progressPhase):void{
+        if(!preg_match('/^[a-f0-9]{24,64}$/D',$progressJob))return;
+        $phase=$state['phase']??'';if(!$force&&$phase===$progressPhase&&microtime(true)-$progressAt<0.8)return;
+        $progressAt=microtime(true);$progressPhase=$phase;
+        save(DATA.'/vt_logprogress_'.md5($host).'.json',['job'=>$progressJob,'updated'=>time()]+$state);
+    };
+    $reportProgress(['phase'=>'discover','percent'=>2]);
     $dir = VHOSTS . 'system/' . $host . '/logs/';
     if (!is_dir($dir)) out(['error' => 'No logs for ' . $host]);
     $files = [];
     foreach (['access_ssl_log', 'access_log'] as $f) foreach (['', '.processed'] as $x) if (is_file($dir . $f . $x)) $files[] = $dir . $f . $x;
     if (!$files) foreach (['proxy_access_ssl_log', 'proxy_access_log'] as $f) if (is_file($dir . $f)) $files[] = $dir . $f;
     if (!$files) out(['error' => 'No access log files found for ' . $host]);
+    $totalBytes=array_sum(array_map(static fn($f)=>(int)@filesize($f),$files));$readBytes=0;$lines=0;$fileIndex=0;
     $since = time() - 86400;
     $mon   = ['Jan'=>1,'Feb'=>2,'Mar'=>3,'Apr'=>4,'May'=>5,'Jun'=>6,'Jul'=>7,'Aug'=>8,'Sep'=>9,'Oct'=>10,'Nov'=>11,'Dec'=>12];
     // Match POST login routes, including installations in subdirectories. Never inspect request bodies.
@@ -872,9 +881,12 @@ if ($mode === 'logsec') {
     // Comment attempt pattern — POST to WP comment form or REST comment-creation route
     $commentRe = '#^POST (?:/wp-comments-post\.php|/wp-json/wp/v2/comments)(?:[?/ "]|$)#i';
     $comment24h = 0; $commentAll = 0;
+    $readingState=static function(string $file)use(&$readBytes,$totalBytes,&$lines,&$fileIndex,$files,&$totalRequests,&$failed401,&$loginAttempts):array{return ['phase'=>'logs','percent'=>$totalBytes?min(75,5+70*$readBytes/$totalBytes):5,'file'=>basename($file),'files_done'=>$fileIndex,'files_total'=>count($files),'bytes'=>$readBytes,'bytes_total'=>$totalBytes,'lines'=>$lines,'requests'=>$totalRequests,'failed'=>$failed401+$loginAttempts];};
     foreach ($files as $file) {
+        $reportProgress($readingState($file),true);
         $fh = @fopen($file, 'r'); if (!$fh) continue;
         while (($line = fgets($fh)) !== false) {
+            $lines++;$readBytes+=strlen($line);if($lines%2048===0)$reportProgress($readingState($file));
             // Capture auth-user field (3rd field): non-empty when HTTP Basic Auth was attempted
             if (!preg_match('#^(\S+) \S+ (\S+) \[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})\] "([^"]+)" (\d{3}) #', $line, $m)) continue;
             $ts  = gmmktime((int)$m[6],(int)$m[7],(int)$m[8],$mon[$m[4]]??1,(int)$m[3],(int)$m[5]);
@@ -905,7 +917,7 @@ if ($mode === 'logsec') {
             // Extract username from URL query string (some brute-force scripts use GET params)
             if (preg_match($userRe, $req, $um)) $addUser($um[1], $ip);
         }
-        fclose($fh);
+        fclose($fh);$fileIndex++;$reportProgress($readingState($file),true);
     }
     $uniqueIps   = count($ipCounts);
     $totalFailed = $failed401 + $loginAttempts;
@@ -917,6 +929,7 @@ if ($mode === 'logsec') {
         $names=$ipUsers[$ip] ?? []; arsort($names);
         return ['ip'=>$ip,'count'=>$ipCounts[$ip],'users'=>array_map(fn($u)=>['user'=>(string)$u,'count'=>$names[$u]],array_slice(array_keys($names),0,5))];
     }, array_slice(array_keys($ipCounts), 0, 10));
+    $lastProgress=$readingState('');unset($lastProgress['file']);$reportProgress(array_replace($lastProgress,['phase'=>'firewall','percent'=>77]),true);
     $banFile='/usr/local/psa/admin/plib/modules/stingyscan/library/VtFirewallBans.php';
     if(!is_file($banFile)) $banFile=dirname(__DIR__).'/plib/library/VtFirewallBans.php';
     $banStatus=['iptables_present'=>null,'checked'=>false,'ips'=>[]];
@@ -927,10 +940,12 @@ if ($mode === 'logsec') {
     // Top usernames by attempt count
     arsort($userCounts);
     $topUsers = array_map(fn($u) => ['user' => $u, 'count' => $userCounts[$u]], array_slice(array_keys($userCounts), 0, 10));
+    $reportProgress(array_replace($lastProgress,['phase'=>'mail','percent'=>79]),true);
     $mailFile='/usr/local/psa/admin/plib/modules/stingyscan/library/VtMailActivity.php';
     if(!is_file($mailFile))$mailFile=dirname(__DIR__).'/plib/library/VtMailActivity.php';
     $mailActivity=['available'=>false];
     if(is_file($mailFile)){require_once $mailFile;try{$mailActivity=VtMailActivity::inspect($host);}catch(Throwable $e){}}
+    $reportProgress(array_replace($lastProgress,['phase'=>'records','percent'=>80]),true);
     out(['failed_logins' => $totalFailed, 'failed_401' => $failed401, 'login_attempts' => $loginAttempts,
          'visitors_24h' => count($visitorIps), 'login_redirects' => $successLogins, 'login_ips' => count($loginIps),
          'success_logins' => $successLogins, // Legacy field name: redirects are NOT verified logins.
@@ -1122,6 +1137,80 @@ function wp_cli_for(string $rel): callable
         return [$rc, trim(implode("\n", $o))];
     };
 }
+if ($mode === 'wpoptiondelete') {
+    $payload=json_decode((string)base64_decode((string)($argv[4]??''),true),true);$item=$payload['items'][0]??null;
+    if(($argv[3]??'')!=='delete-option'||!is_array($payload)||count($payload['items']??[])!==1||!is_int($item['id']??null)||$item['id']<1||!is_string($item['name']??null)||strlen($item['name'])>191||!preg_match('/^[a-f0-9]{64}$/',$item['hash']??'')||!is_string($item['autoload']??null)||!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/',$payload['db']??'')||!preg_match('/^[a-zA-Z0-9_]{1,64}$/',$payload['prefix']??''))out(['error'=>'Invalid setting deletion parameters']);
+    $run=wp_cli_for((string)($argv[2]??''));$encoded=base64_encode(json_encode($payload));
+    $common='$p=json_decode(base64_decode("'.$encoded.'"),true);global $wpdb;if(DB_NAME!==$p["db"]||$wpdb->prefix!==$p["prefix"])throw new Exception("WordPress configuration changed");'
+        .'$verify=function()use($p){global $wpdb;$i=$p["items"][0];$n=$i["name"];if(in_array($n,["siteurl","home","active_plugins","template","stylesheet","current_theme","cron","rewrite_rules","permalink_structure","page_on_front","page_for_posts","show_on_front","default_role","users_can_register","admin_email","new_admin_email","blogname","blogdescription","db_version","initial_db_version","WPLANG","upload_path","upload_url_path","default_category","default_email_category","site_icon","uninstall_plugins","recently_activated","auto_update_plugins","auto_update_themes","alloptions","notoptions"],true)
+            ||str_starts_with($n,"theme_mods_")||str_starts_with($n,"widget_")||$n==="sidebars_widgets"||str_ends_with($n,"user_roles")||str_starts_with($n,"_site_transient_"))throw new Exception("Protected WordPress setting");$row=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->options} WHERE option_id=%d",$i["id"]),ARRAY_A);if(!$row||$row["option_name"]!==$n||$row["autoload"]!==$i["autoload"]||!hash_equals($i["hash"],hash("sha256",$row["option_value"])))throw new Exception("Setting changed; refresh before deleting");return $row;};';
+    [$rc,$got]=$run('eval '.escapeshellarg($common.'echo "STINGY_OPTION:".base64_encode(json_encode($verify(),JSON_THROW_ON_ERROR));'));
+    if($rc!==0||!preg_match('/STINGY_OPTION:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Could not verify setting: '.substr($got,0,300)]);
+    $row=json_decode((string)base64_decode($m[1],true),true);if(!is_array($row)||(int)($row['option_id']??0)!==$item['id']||strlen($got)>131072)out(['error'=>'Setting backup exceeds limit']);
+    $backup=root_dir().'/option-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(6)).'.json';$fp=fopen($backup,'x');if(!$fp)out(['error'=>'Could not create setting backup']);chmod($backup,0600);$bytes=json_encode(['db'=>$payload['db'],'prefix'=>$payload['prefix'],'wp_config'=>(string)$argv[2],'operation'=>'delete-option','created_at'=>time(),'option'=>$row],JSON_THROW_ON_ERROR);$n=fwrite($fp,$bytes);fflush($fp);fclose($fp);if($n!==strlen($bytes))out(['error'=>'Incomplete backup; no setting changed']);
+    $change=$common.'$changed=[];$error=null;try{$verify();if(!delete_option($p["items"][0]["name"]))throw new Exception("WordPress refused setting deletion");$changed[]=$p["items"][0]["id"];}catch(Throwable $e){$error=$e->getMessage();}echo "STINGY_OPTION:".base64_encode(json_encode(["ok"=>$error===null,"changed"=>$changed,"error"=>$error]));';
+    [$rc,$got]=$run('eval '.escapeshellarg($change));if($rc!==0||!preg_match('/STINGY_OPTION:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Setting deletion interrupted; refresh before retrying','backup'=>$backup]);$result=json_decode((string)base64_decode($m[1],true),true);if(!is_array($result))out(['error'=>'Invalid setting deletion response','backup'=>$backup]);out($result+['backup'=>$backup]);
+}
+
+if ($mode === 'wpposttrash') {
+    $payload=json_decode((string)base64_decode((string)($argv[4]??''),true),true);$item=$payload['items'][0]??null;
+    if(($argv[3]??'')!=='trash'||!is_array($payload)||count($payload['items']??[])!==1||!is_array($item)||!is_int($item['id']??null)||$item['id']<1
+        ||!preg_match('/^[a-f0-9]{64}$/',$item['hash']??'')||!in_array($item['type']??'',['post','page','reply'],true)||!preg_match('/^[a-z0-9_-]{1,30}$/',$item['status']??'')
+        ||!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/',$payload['db']??'')||!preg_match('/^[a-zA-Z0-9_]{1,64}$/',$payload['prefix']??''))out(['error'=>'Invalid post Trash parameters']);
+    $run=wp_cli_for((string)($argv[2]??''));$encoded=base64_encode(json_encode($payload));
+    $common='$p=json_decode(base64_decode("'.$encoded.'"),true);global $wpdb;if(DB_NAME!==$p["db"]||$wpdb->prefix!==$p["prefix"])throw new Exception("WordPress configuration changed");'
+        .'$verify=function()use($p){$i=$p["items"][0];$post=get_post($i["id"]);if(!$post||!in_array($post->post_type,["post","page","reply"],true)||!hash_equals($i["hash"],hash("sha256",$post->post_content.chr(0).$post->post_title))||$post->post_status!==$i["status"]||$post->post_type!==$i["type"])throw new Exception("Post changed; preview again");'
+        .'foreach($i["meta_guards"]??[] as $g){global $wpdb;$m=$wpdb->get_row($wpdb->prepare("SELECT post_id,meta_value FROM {$wpdb->postmeta} WHERE meta_id=%d",$g["id"]));if(!$m||(int)$m->post_id!==$i["id"]||!hash_equals($g["hash"],hash("sha256",$m->meta_value)))throw new Exception("Post metadata changed; refresh before trashing");}'
+        .'if(!defined("EMPTY_TRASH_DAYS")||!EMPTY_TRASH_DAYS)throw new Exception("WordPress Trash is disabled; post will not be deleted");if(in_array($i["id"],[(int)get_option("page_on_front"),(int)get_option("page_for_posts")],true))throw new Exception("Homepage/posts-index protected");'
+        .'if(get_posts(["post_parent"=>$i["id"],"post_type"=>"page","post_status"=>"publish","numberposts"=>1,"fields"=>"ids"]))throw new Exception("Published child pages protected");return $post;};';
+    $snapshot=$common.'$post=$verify();$comments=get_comments(["post_id"=>$post->ID,"status"=>"all","number"=>1001]);if(count($comments)>1000)throw new Exception("Post comment backup exceeds limit; use WordPress");$rows=[];foreach($comments as $c)$rows[]=["comment"=>$c->to_array(),"meta"=>get_comment_meta($c->comment_ID)];echo "STINGY_POST:".base64_encode(json_encode(["post"=>$post->to_array(),"meta"=>get_post_meta($post->ID),"comments"=>$rows],JSON_THROW_ON_ERROR));';
+    [$rc,$got]=$run('eval '.escapeshellarg($snapshot));
+    if($rc!==0||!preg_match('/STINGY_POST:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Could not verify post before Trash: '.substr($got,0,300)]);
+    $data=json_decode((string)base64_decode($m[1],true),true);if(!is_array($data)||($data['post']['ID']??0)!==$item['id']||strlen($got)>16777216)out(['error'=>'Post backup exceeds limit']);
+    $backup=root_dir().'/post-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(6)).'.json';$fp=fopen($backup,'x');if(!$fp)out(['error'=>'Could not create post backup']);chmod($backup,0600);
+    $bytes=json_encode(['wp_config'=>(string)$argv[2],'db'=>$payload['db'],'prefix'=>$payload['prefix'],'operation'=>'trash','created_at'=>time()]+$data,JSON_THROW_ON_ERROR);$n=fwrite($fp,$bytes);fflush($fp);fclose($fp);if($n!==strlen($bytes))out(['error'=>'Incomplete post backup; no post changed']);
+    $change=$common.'$changed=[];$error=null;try{$post=$verify();$ok=wp_trash_post($post->ID);if(!$ok||is_wp_error($ok)||get_post_status($post->ID)!=="trash")throw new Exception("WordPress refused to trash this post");$changed[]=$post->ID;}catch(Throwable $e){$error=$e->getMessage();}echo "STINGY_POST:".base64_encode(json_encode(["ok"=>$error===null,"changed"=>$changed,"error"=>$error]));';
+    [$rc,$got]=$run('eval '.escapeshellarg($change));if($rc!==0||!preg_match('/STINGY_POST:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Post Trash interrupted; check WordPress before retrying','backup'=>$backup]);
+    $result=json_decode((string)base64_decode($m[1],true),true);if(!is_array($result))out(['error'=>'Invalid post Trash response','backup'=>$backup]);out($result+['backup'=>$backup]);
+}
+
+if ($mode === 'wpcomments') {
+    // Only fixed comment operations; caller never supplies executable PHP or filesystem destinations.
+    $act=(string)($argv[3]??'');$payload=json_decode((string)base64_decode((string)($argv[4]??''),true),true);
+    if($act!=='trash'||!is_array($payload)||!is_array($payload['items']??null)||count($payload['items'])<1||count($payload['items'])>100
+        ||!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/',$payload['db']??'')||!preg_match('/^[a-zA-Z0-9_]{1,64}$/',$payload['prefix']??''))out(['error'=>'Invalid cleanup parameters']);
+    $seen=[];
+    foreach($payload['items'] as $item){
+        if(!is_int($item['id']??null)||$item['id']<1||isset($seen[$item['id']])||!preg_match('/^[a-f0-9]{64}$/',$item['hash']??'')||!in_array($item['status']??null,['0','1','spam','trash','post-trashed'],true)||!in_array($item['type']??null,['','comment'],true))out(['error'=>'Invalid comment selection']);
+        $seen[$item['id']]=true;
+    }
+    $run=wp_cli_for((string)($argv[2]??''));
+    $encoded=base64_encode(json_encode($payload));
+    $common='$p=json_decode(base64_decode("'.$encoded.'"),true);global $wpdb;if(DB_NAME!==$p["db"]||$wpdb->prefix!==$p["prefix"])throw new Exception("WordPress configuration changed");'
+        .'$verify=function($item){$c=get_comment($item["id"]);if(!$c||!hash_equals($item["hash"],hash("sha256",$c->comment_content.chr(0).$c->comment_author_url))||(string)$c->comment_approved!==$item["status"]||(string)$c->comment_type!==$item["type"])throw new Exception("Comment changed; preview again: ".$item["id"]);return $c;};';
+    $snapshot=$common.'$rows=[];foreach($p["items"] as $item){$c=$verify($item);$rows[]=["comment"=>$c->to_array(),"meta"=>get_comment_meta($item["id"])];}echo "STINGY_CLEANUP:".base64_encode(json_encode(["comments"=>$rows],JSON_THROW_ON_ERROR));';
+    [$rc,$got]=$run('eval '.escapeshellarg($snapshot));
+    if($rc!==0||!preg_match('/STINGY_CLEANUP:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Could not verify comments before cleanup: '.substr($got,0,300)]);
+    $backupData=json_decode((string)base64_decode($m[1],true),true);
+    if(!is_array($backupData)||count($backupData['comments']??[])!==count($payload['items'])||strlen($got)>16777216)out(['error'=>'Comment backup exceeds the cleanup limit']);
+    $backup=root_dir().'/comments-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(6)).'.json';
+    $fp=fopen($backup,'x');
+    if(!$fp)out(['error'=>'Could not create comment backup']);
+    chmod($backup,0600);$bytes=json_encode(['wp_config'=>(string)$argv[2],'db'=>$payload['db'],'prefix'=>$payload['prefix'],'operation'=>$act,'created_at'=>time()]+$backupData,JSON_THROW_ON_ERROR);
+    $written=fwrite($fp,$bytes);fflush($fp);fclose($fp);
+    if($written!==strlen($bytes))out(['error'=>'Could not complete comment backup; no comments changed']);
+    // Trash must never silently become permanent deletion on a site with EMPTY_TRASH_DAYS=0.
+    $change=$common.'$changed=[];$error=null;try{'.($act==='trash'?'if(!defined("EMPTY_TRASH_DAYS")||!EMPTY_TRASH_DAYS)throw new Exception("WordPress Trash is disabled; no comments were deleted");':'')
+        .'foreach($p["items"] as $item){$verify($item);}foreach($p["items"] as $item){$verify($item);'
+        .'if($item["status"]==="trash")continue;$ok=wp_trash_comment($item["id"]);'
+        .'if(!$ok)throw new Exception("WordPress refused comment ".$item["id"]);$changed[]=$item["id"];}}catch(Throwable $e){$error=$e->getMessage();}echo "STINGY_CLEANUP:".base64_encode(json_encode(["ok"=>$error===null,"changed"=>$changed,"error"=>$error]));';
+    [$rc,$got]=$run('eval '.escapeshellarg($change));
+    if($rc!==0||!preg_match('/STINGY_CLEANUP:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Cleanup interrupted; check WordPress before retrying','backup'=>$backup]);
+    $result=json_decode((string)base64_decode($m[1],true),true);
+    if(!is_array($result))out(['error'=>'Cleanup response was invalid','backup'=>$backup]);
+    out($result+['backup'=>$backup]);
+}
+
 if ($mode === 'wpreset') {
     // Pwned? fix: give one WordPress administrator an unknown random password and log them out everywhere.
     // wpreset <path of wp-config.php under VHOSTS> <user id> <e-mail address the account must have>

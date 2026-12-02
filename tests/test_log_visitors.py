@@ -41,8 +41,17 @@ class VisitorsTest(unittest.TestCase):
                 line('203.0.113.16','GET /login/'),
             ]))
             helper=root/'site-scan.php'
-            helper.write_text(source.replace("const VHOSTS   = '/var/www/vhosts/';", f"const VHOSTS   = '{root}/';"))
-            data=json.loads(subprocess.check_output([shutil.which('php'),str(helper),'logsec','site.example'],text=True))
+            helper.write_text(source.replace("const VHOSTS   = '/var/www/vhosts/';", f"const VHOSTS   = '{root}/';").replace("const DATA     = '/usr/local/psa/var/modules/stingyscan/data';", f"const DATA     = '{root}/';"))
+            data=json.loads(subprocess.check_output([shutil.which('php'),str(helper),'logsec','site.example','a'*32],text=True))
+            import hashlib
+            progress=json.loads((root/('vt_logprogress_'+hashlib.md5(b'site.example').hexdigest()+'.json')).read_text())
+            self.assertEqual('a'*32,progress['job'])
+            self.assertEqual('records',progress['phase'])
+            self.assertEqual(80,progress['percent'])
+            self.assertEqual(20,progress['lines'])
+            self.assertEqual(1,progress['files_done'])
+            self.assertEqual(progress['bytes_total'],progress['bytes'])
+            self.assertNotIn('203.0.113',json.dumps(progress))
             self.assertEqual(4,data['visitors_24h'])
             self.assertEqual(6,data['failed_logins'])
             self.assertEqual(1,data['comment_attempts'])

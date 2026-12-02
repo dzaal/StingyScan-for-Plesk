@@ -60,6 +60,9 @@ try {
     VtAdminWatch::scan();
 } catch (\Throwable $e) {}
 
+// Local abuse.ch exports: hourly at most, including failures; independent of queued scans and VT keys.
+try { require_once $plibDir . '/VtThreatHosts.php'; VtThreatHosts::refresh(); } catch (\Throwable $e) {}
+
 // One run at a time: a run can take longer than the 5 minutes between runs
 $runLock = @fopen(VtDataDir::path('vt_manual_scan.lock'), 'c');
 if (!$runLock || !flock($runLock, LOCK_EX | LOCK_NB)) exit(0);

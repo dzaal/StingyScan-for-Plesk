@@ -1,0 +1,12 @@
+################################################################
+# URLhaus CSV fixture; reserved example domains only, no live IOCs
+# id,dateadded,url,url_status,last_online,threat,tags,urlhaus_link,reporter
+"1","2026-11-29 10:00:00","https://WWW.Evil.example/payload","online","2026-12-01","malware_download","elf,mirai","https://urlhaus.abuse.ch/url/1/","fixture"
+"2","2026-11-28 09:00:00","https://evil.example/second","online","2026-12-01","malware_download","mirai,exe","https://urlhaus.abuse.ch/url/2/","fixture"
+"3","2026-11-29 10:00:00","https://old.example/payload","offline","2026-11-29","malware_download","exe","https://urlhaus.abuse.ch/url/3/","fixture"
+"4","2026-11-29 10:00:00","http://192.0.2.1/payload","online","2026-12-01","malware_download","exe","https://urlhaus.abuse.ch/url/4/","fixture"
+"5","2026-11-29 10:00:00","https://co.uk/payload","online","2026-12-01","malware_download","exe","https://urlhaus.abuse.ch/url/5/","fixture"
+"6","2026-11-29 10:00:00","https://github.io/payload","online","2026-12-01","malware_download","exe","https://urlhaus.abuse.ch/url/6/","fixture"
+"7","2026-11-29 10:00:00","https://evil.co.uk/payload","online","2026-12-01","malware_download","exe","https://urlhaus.abuse.ch/url/7/","fixture"
+"8","2026-11-29 10:00:00","https://evil.top/payload","online","2026-12-01","malware_download","exe","https://urlhaus.abuse.ch/url/8/","fixture"
+"9","2026-11-29 10:00:00","https://a.ck/payload","online","2026-12-01","malware_download","exe","https://urlhaus.abuse.ch/url/9/","fixture"

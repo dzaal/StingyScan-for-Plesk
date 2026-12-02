@@ -31,12 +31,13 @@ from html.parser import HTMLParser
 class Check(HTMLParser):
  def __init__(self):super().__init__(convert_charrefs=True);self.svg=0
  def handle_starttag(self,tag,attrs):
-  assert tag not in {'script','iframe','object','embed','img','math','foreignobject','a','form','input','style','link'},'Injected element: '+tag
+  assert tag not in {'script','iframe','object','embed','img','math','foreignobject','form','input','style','link'},'Injected element: '+tag
   if tag=='svg':self.svg+=1
+  if tag=='a':assert dict(attrs).get('href')=='#/tools/dbscan/xss.example','Unexpected navigation'
   for name,value in attrs:
    assert name not in {'href','src','srcdoc','action','formaction','style'} or not value or 'attacker.invalid' not in value,'Injected navigation/resource'
    if name.startswith('on'):
-    assert (name=='ontoggle' and value=="vtLogSecListToggle(this,'xss.example','comments')") or (name=='onclick' and value=="vtLogSecRetry('xss.example')"),'Injected event handler: '+name
+    assert (name=='ontoggle' and value=="vtLogSecListToggle(this,'xss.example','comments')") or (name=='onclick' and value in ["vtLogSecRetry('xss.example')","vtDbsOpenTarget(this.dataset.domain,true)"]),'Injected event handler: '+name
  def handle_startendtag(self,tag,attrs):self.handle_starttag(tag,attrs)
 for document in json.load(sys.stdin):
  p=Check();p.feed(document);p.close();assert p.svg==2,'Injected SVG'

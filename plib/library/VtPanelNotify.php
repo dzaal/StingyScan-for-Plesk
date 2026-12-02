@@ -84,6 +84,13 @@ class VtPanelNotify
         });
     }
 
+    public static function transition(?string $from,string $to): array
+    {
+        $labels=['clean'=>'Clean','suspicious'=>'Suspicious','infected'=>'Infected'];$rank=['clean'=>0,'suspicious'=>1,'infected'=>2];
+        $direction=isset($rank[$from??''],$rank[$to])?($rank[$to]<$rank[$from]?'improved':($rank[$to]>$rank[$from]?'worsened':'unchanged')):'new result';
+        return ['text'=>($labels[$from??'']??($from===null?'Not previously classified':'Previous verdict unavailable')).' → '.($labels[$to]??'Unknown').' ('.$direction.')','direction'=>$direction];
+    }
+
     /** Send the collected status changes: one notification per kind */
     public static function flush(): int
     {
@@ -93,12 +100,12 @@ class VtPanelNotify
             $sites = array_keys($q[$kind] ?? []);
             if (!$sites || !in_array($kind, self::kinds(), true)) continue;
             $n = count($sites);
-            $word = ['infected' => 'became infected', 'suspicious' => 'became suspicious', 'clean' => 'are clean again'][$kind];
-            $subject = $n === 1 ? $sites[0] . ' ' . ($kind === 'clean' ? 'is clean again' : $word)
-                                : $n . ' sites ' . $word;
-            $message = ($n === 1 ? 'According to VirusTotal, ' . $sites[0] . ' ' . ($kind === 'clean' ? 'is clean again' : $word) . '.'
-                                 : 'According to VirusTotal: ' . implode(', ', array_slice($sites, 0, 12)) . ($n > 12 ? ' and ' . ($n - 12) . ' more' : '') . '.')
-                     . ($kind === 'clean' ? '' : ' Open Stingy Scanner to see which vendors flag ' . ($n === 1 ? 'it' : 'them') . ' and what to do.');
+            $transitions=[];$directions=[];$lines=[];
+            foreach($sites as $domain){$change=self::transition($q[$kind][$domain]??null,$kind);$transitions[$change['text']]=true;$directions[$change['direction']]=($directions[$change['direction']]??0)+1;if(count($lines)<12)$lines[]=$domain.': '.$change['text'];}
+            if($n===1)$subject=$sites[0].': '.array_key_first($transitions);
+            elseif(count($transitions)===1)$subject=$n.' sites: '.array_key_first($transitions);
+            else{$summary=[];foreach($directions as $direction=>$count)$summary[]=$count.' '.$direction;$subject=$n.' sites changed to '.ucfirst($kind).' ('.implode(', ',$summary).')';}
+            $message='According to VirusTotal: '.implode('; ',$lines).($n>12?'; and '.($n-12).' more':'').'. Open Stingy Scanner to see the vendor results and status history.';
             if (self::send($kind, $subject, $message)) $sent++;
         }
         return $sent;

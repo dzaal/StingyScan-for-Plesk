@@ -50,6 +50,9 @@ class VtSettings
         'infected_ttl_days'  => 1,
         'tier'               => 'free', // 'free' | 'premium' | 'custom'
         'check_rates'        => [],     // per optional provider/scanner, 1–5 requests per minute
+        'abusech_auth_key'   => '', // administrator, this server only; never returned to the browser
+        'threatfox_domains'  => false, // optional abuse.ch domain feed
+        'dbscan_allow_email_links' => true, // narrowly recognise encoded mailto links
         'dbscan_allow_hosts' => [], // administrator's extra trusted script/iframe hosts
         'scanners_disabled'  => [],     // Imunify results switched off (admin settings only, server-wide)
         'maldet_enabled'     => false,  // use Maldet as scan engine; only when ClamAV is not installed (see VtScanEngine)

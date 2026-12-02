@@ -1,6 +1,6 @@
 # Privacy policy: Stingy Reputation Scanner for Plesk
 
-*Last updated: 26 November 2026. Online version: <https://www.digizaal.nl/stingy-scanner/privacy/>*
+*Last updated: 1 December 2026. Online version: <https://www.digizaal.nl/stingy-scanner/privacy/>*
 
 Stingy Scanner is a free Plesk extension made by Dirk Zaal of **Digizaal** (Digizaal webdev VOF), Stuurmankade 224, 1019 WC Amsterdam, the Netherlands (Chamber of Commerce 30153598), <info@digizaal.nl>. This page explains which data the extension handles, where it goes and who is responsible for it.
 
@@ -81,3 +81,33 @@ Changes to this policy are listed in the extension's [changelog](CHANGELOG.md) a
 ## Contact
 
 Digizaal webdev VOF, Stuurmankade 224, 1019 WC Amsterdam, the Netherlands. <info@digizaal.nl>
+
+## Optional abuse.ch malicious-host list
+
+When the administrator saves this server's own abuse.ch Auth-Key, Stingy Scanner downloads the URLhaus recent URL export and keeps only active entries locally. If **Also use ThreatFox domains** is enabled, it also downloads seven days of domain/URL-host IOCs from ThreatFox. The existing maintenance task refreshes at most hourly. Without a saved key neither edition downloads a feed; clearing the key disables further downloads and lookups. The key stays in the administrator's local extension settings and is not returned to the browser. The key test requests one recent URLhaus result.
+
+**Only the list is downloaded: no hosted domain, WordPress content, finding, customer data or scan result is sent to abuse.ch.** Matching happens locally. Like any HTTPS download, abuse.ch receives the server's IP address, its Auth-Key and the `StingyScanner/<version>` User-Agent. URLhaus's documented export carries the key in the HTTPS URL path; the extension excludes URLs/keys from its errors and logs. A provider browse link contacts the provider with the selected host only when a user clicks it. Feed use is subject to [abuse.ch's terms and fair-use principles](https://abuse.ch/faq/#tos).
+
+## Optional comment cleanup backups
+
+When Trash is clicked in Database scan, comment cleanup saves the selected complete WordPress comment rows and metadata in a root-only JSON backup under `/var/lib/stingyscan/` on your server before moving them to Trash. This can include author names, e-mail and IP addresses contained in the selected comments. The backup is not sent elsewhere and remains until the server administrator removes it. Internal cleanup plans expire after ten minutes and store bounded excerpts and content hashes in the extension’s private data folder; a later plan replaces the previous one, and applying it removes it.
+
+Whole-post Trash also saves the selected complete post/page, its metadata and associated comments (bounded to 1,000) under the same root-only server folder before changing its status. These backups remain local until removed by the server administrator.
+
+Optional setting deletion saves the full selected options-table row in a root-only `option-*.json` backup under `/var/lib/stingyscan/` before WordPress deletes it. A setting value may include plugin configuration or personal information. The backup remains on the server until its administrator removes it.
+
+## Disconnected database scans and spam totals
+
+Optional native orphan scans inspect only database/prefix pairs from the current account's existing Plesk orphan inventory. Findings and bounded excerpts stay in the extension's local report storage. Disconnected scans do not contact old site addresses or run WordPress cleanup commands. The access-log panel uses local WordPress spam-status totals and comment creation dates, with a bounded recent-comment preview and a link to the native detailed report. Neither these totals nor finding keyword searches send content to VirusTotal or abuse.ch.
+
+## Local scan progress and daily history
+
+Access-log scan progress stores a job identifier, update time, stage, current log-file basename and aggregate byte/line/request/failed-signal counts in `vt_logprogress_<domain-hash>.json` in the extension data folder. It does not copy request URLs, usernames, IP addresses or raw log lines into that progress file. A later scan for the same site replaces it; progress older than ten minutes is not returned. Access follows the existing Plesk account/site authorization. Database progress is also local and account-scoped. No progress data is sent to external services.
+
+Daily history may retain aggregate counts of sites with confirmed exposed comment findings and their health factors. These measurements use the current account scope, exclude disconnected targets and matching approved findings, and do not backfill unmeasured historical days. The experimental additional score graph was removed; recording these aggregates does not submit WordPress content to third parties.
+
+Gauge hover, disclosure arrows and animation preferences are local interface behaviour. Moving a needle changes only its visual angle, not a measurement, scan result or WordPress value.
+
+## Daily native database checks
+
+A separate local scheduled task checks eligible live WordPress installations each server day, independently of VirusTotal credentials and budgets. It uses the same bounded database/public-page checks and local report storage as a manual scan, without changing WordPress content. Disconnected databases are not scanned automatically. Local compact summaries and recent background task counters allow account-scoped Dashboard badges and Scan Monitor updates without returning full finding content on every poll. No VirusTotal request or abuse.ch content submission is made by this worker.

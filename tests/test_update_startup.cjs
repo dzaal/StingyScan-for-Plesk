@@ -4,8 +4,8 @@ const startup=s.slice(s.indexOf('// Update discovery must survive'),s.lastIndexO
 (async()=>{
  for(const mode of ['success','failure','pending']){
   let checks=0,errors=0;
-  const ctx={vtRouteReady:false,vtApplyRoute(){},scIsAdmin:true,document:{visibilityState:'visible'},setInterval(fn,ms){assert.equal(ms,60000);},vtCheckUpdate(fresh){assert.equal(fresh,true);checks++;},init(){return mode==='pending'?new Promise(()=>{}):mode==='failure'?Promise.reject(new Error('settings failed')):Promise.resolve();},console:{error(){errors++;}}};
-  vm.runInNewContext(startup,ctx);await new Promise(resolve=>setImmediate(resolve));
+  const ctx={vtI18n:{text:s=>s},vtPageLoadStart:()=>()=>{},vtRouteReady:false,vtApplyRoute(){},scIsAdmin:true,document:{visibilityState:'visible'},setInterval(fn,ms){assert.equal(ms,60000);},vtCheckUpdate(fresh){assert.equal(fresh,true);checks++;},init(){return mode==='pending'?new Promise(()=>{}):mode==='failure'?Promise.reject(new Error('settings failed')):Promise.resolve();},console:{error(){errors++;}}};
+  ctx.vtParseRoute=()=>({tab:'dashboard'});vm.runInNewContext(s.slice(s.indexOf('let vtDashboardInitPromise='),s.indexOf('async function init(){'))+startup,ctx);await new Promise(resolve=>setImmediate(resolve));
   assert.equal(checks,1,mode+': update discovery must start without waiting for the dashboard');
   assert.equal(errors,mode==='failure'?1:0);
  }

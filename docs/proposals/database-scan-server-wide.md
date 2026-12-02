@@ -1,6 +1,6 @@
 # Proposal: nightly WordPress database content monitoring
 
-Status: proposal only. The implemented Database scan is manual and read-only; none of the background work below is enabled or scheduled.
+Status: partially implemented in preview 2.24.129. Live WordPress sites now receive a daily native scan through a separate five-minute catch-up task, with shared manual locks, compact Dashboard status and Scan Monitor progress. Disconnected targets remain manual. The configurable nightly budget, additional notification policy and other ideas below remain proposals, not enabled features.
 
 ## Nightly rotation
 

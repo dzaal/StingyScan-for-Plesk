@@ -1,21 +1,15 @@
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
-const code=source.slice(source.indexOf('// The same mouse-follow'),source.indexOf('function vtLsMeter('));
-const handlers={},windowHandlers={};let reduced=false,cancels=0;
-function dial(){
- const props=new Map();const style={setProperty:(k,v)=>props.set(k,v),removeProperty:k=>{if(k==='transform')delete style.transform;else if(k==='animation')delete style.animation;props.delete(k);}};
- const needle={style,getAnimations:()=>[{cancel(){cancels++;}}],getBoundingClientRect:()=>({})};
- const svg={querySelector:()=>needle,getBoundingClientRect:()=>({left:0,top:0,width:110,height:110}),contains:x=>x===needle};
- return {needle,svg,props,target:{closest:()=>svg}};
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8'),code=source.slice(source.indexOf('// Needle-only hover:'),source.indexOf('function vtLsMeter('));const handlers={};let reduced=false,now=0,id=0;const frames=new Map();const c={document:{visibilityState:'visible',addEventListener:(n,f)=>handlers[n]=f},addEventListener(){},matchMedia:()=>({matches:reduced}),requestAnimationFrame:f=>(frames.set(++id,f),id),cancelAnimationFrame:i=>frames.delete(i)};c.window=c;vm.createContext(c);vm.runInContext(code,c);function advance(n=180){for(let i=0;i<n;i++){now+=16;const current=[...frames];frames.clear();for(const [,f]of current)f(now);}}
+function dial(rest=90){const needle={dataset:{},isConnected:true,style:{getPropertyValue:()=>String(rest)},getAnimations:()=>[{playState:'running'}]};const svg={getScreenCTM:()=>({inverse:()=>({})}),createSVGPoint:()=>({x:0,y:0,matrixTransform(){return{x:this.x,y:this.y}}}),contains:t=>t===needle};needle.ownerSVGElement=svg;const hit=side=>({dataset:{gaugeSide:side},closest:()=>needle});return{needle,svg,front:hit('front'),rear:hit('rear')};}
+const event=(hit,x,y)=>({pointerType:'mouse',target:{closest:()=>hit},clientX:x,clientY:y});const a=dial();c.vtGaugeFollow(event(a.front,110,40));assert.equal(frames.size,0,'Opening animation interrupted');a.needle.dataset.gaugeReady='1';c.vtGaugeFollow(event(a.front,110,40));advance();c.vtGaugeFollow(event(a.front,120,40));advance();let angle=parseFloat(a.needle.style.transform.slice(7));assert(Math.abs(angle-98.1301)<0.1,'Front does not point toward cursor');c.vtGaugeFollow(event(null,200,200));advance();assert.equal(a.needle.style.transform,'rotate(90deg)');assert.equal(frames.size,0,'Idle spring kept running');
+// Rear points at cursor while front points away; both instruments share the same controller.
+const b=dial();b.needle.dataset.gaugeReady='1';c.vtGaugeFollow(event(b.rear,110,140));advance();c.vtGaugeFollow(event(b.rear,115,140));advance();angle=parseFloat(b.needle.style.transform.slice(7));assert(Math.abs(angle-80.5377)<0.1,'Rear did not follow opposite cursor direction');c.vtGaugeReturn();advance();assert.equal(b.needle.style.transform,'rotate(90deg)');assert.equal(c.vtGaugeAngle({x:180,y:180},'front',200),225);assert.equal(c.vtGaugeAngle({x:50,y:180},'front',-30),-45);
+// Reduced motion, no clicking/dragging; only the needle's visual transform is written.
+reduced=true;c.vtGaugeFollow(event(a.front,110,40));c.vtGaugeFollow(event(a.front,115,40));assert.notEqual(a.needle.style.transform,'rotate(90deg)');c.vtGaugeReturn();assert.equal(a.needle.style.transform,'rotate(90deg)');assert.equal(handlers.pointerdown,undefined);assert.equal(handlers.click,undefined);assert(source.includes('data-gauge-side="front"'));assert(source.includes('data-gauge-side="rear"'));assert(source.includes('stroke-width:2px'));console.log('Opening gate, front/rear hover, spring return, idle stop, limits, reduced motion and thicker needle passed');
+// End-stop return accelerates toward the stop, then rebounds inward without crossing it.
+for(const rest of [-45,225]){
+ const s={rest,angle:rest+(rest===-45?30:-30),velocity:0,endReturn:{at:null,from:rest+(rest===-45?30:-30),bounce:5.4}};
+ const from=s.angle;c.vtGaugeEndReturn(s,0);c.vtGaugeEndReturn(s,100);const first=Math.abs(s.angle-from);c.vtGaugeEndReturn(s,200);const second=Math.abs(s.angle-from)-first;assert(second>first*2,'Return does not accelerate');c.vtGaugeEndReturn(s,420);assert(Math.abs(s.angle-rest)<0.001);c.vtGaugeEndReturn(s,540);assert(Math.abs(s.angle-rest)>5,'End-stop rebound is too small');for(let t=550;t<1100;t+=10){if(s.endReturn)c.vtGaugeEndReturn(s,t);assert(s.angle>=-45&&s.angle<=225);}assert.equal(s.angle,rest);
 }
-const ctx={document:{addEventListener:(n,fn)=>handlers[n]=fn},Math,addEventListener:(n,fn)=>windowHandlers[n]=fn,matchMedia:()=>({matches:reduced})};ctx.window=ctx;
-vm.createContext(ctx);vm.runInContext(code,ctx);
-for(const d of [dial(),dial()]){
- handlers.pointerover({target:d.target,clientX:55,clientY:0});assert.equal(d.needle.style.transform,'rotate(90deg)');
- handlers.pointermove({target:d.target,clientX:110,clientY:55});assert.equal(d.needle.style.transform,'rotate(180deg)');
- handlers.pointerout({relatedTarget:d.needle});assert.equal(d.needle.style.animation,'none');
- handlers.pointerout({relatedTarget:null});assert.equal(d.needle.style.transform,undefined);assert.equal(d.needle.style.animation,undefined);assert.equal(d.props.get('--needle-start'),'180deg');
-}
-assert.equal(cancels,2);assert.equal(handlers.click,undefined);assert.equal(handlers.keydown,undefined);assert.equal(handlers.pointerdown,undefined);
-const d=dial();reduced=true;handlers.pointermove({target:d.target,clientX:55,clientY:0});handlers.pointerout({relatedTarget:null});assert.equal(d.needle.style.transform,undefined);assert.equal(d.needle.style.animation,'none');
-console.log('Both dials follow mouse coordinates, return from that position, respect reduced motion, and have no click/wiggle effects');
+reduced=false;const interior=dial();const spring={needle:interior.needle,rest:90,angle:110,velocity:0,frame:0,time:null,following:false};c.vtGaugeSpring(spring);let min=110;for(let i=0;i<240;i++){advance(1);min=Math.min(min,spring.angle);}assert(min<86,'Interior spring should visibly overshoot target');assert.equal(spring.angle,90);assert.equal(frames.size,0);console.log('Accelerating endpoint return, visible bounded rebounds and stronger interior overshoot passed');
+
+const renderCode=source.slice(source.indexOf('function vtLsMeter('),source.indexOf('function vtLogSecHTML('));Object.assign(c,{vtEsc:String,vtI18n:{literal:s=>s,language:'en'}});vm.runInContext(renderCode,c);for(const pct of [0,50,100]){const first=c.vtLsMeter(pct,100,'First'),second=c.vtLsMeter(pct*44/100,44,'Second',null,true);const motion=h=>h.match(/style="(--needle-animation:[^"]+)"/)[1];assert.equal(motion(first),motion(second),'Gauge motion settings differ');}console.log('Both gauges use identical opening/endpoint/easing settings at0%,50%,100%');

@@ -2,7 +2,7 @@ const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/
 const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
 const html=source.replace(/<\?= json_encode\(\(bool\)\$this->isAdmin\) \?>/g,'true').replace(/<\?php[\s\S]*?\?>/g,'').replace(/<\?=[\s\S]*?\?>/g,'""');
 let script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-script=script.slice(0,script.indexOf('// Restore the user\'s monitor visibility'))+'window.test={vtRenderScanners,rowHTML,fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML,vtSettingsValid};})();';
+script=script.slice(0,script.indexOf('// Restore the user\'s monitor visibility'))+'window.test={vtRenderScanners,rowHTML,fsScanCollHTML,fsResultHTML,scanners,scans,fsFull,vtWpUsersHTML,vtWpUserActHTML,vtLogSecHTML,vtLsMeter,vtGeoSpan,vtGeoIp,loadSettingsForm,vtNormalizeTrustedResolved,wpUsersData,wpUserAct,logSecData,logSecOpen,geoCache,vtWhyRowHTML,vtSettingsValid,vtRenderOrphans,orphans,related};})();';
 
 function node(){return {style:{setProperty(){},removeProperty(){}},dataset:{},children:[],classList:{add(){},remove(){},toggle(){},contains(){return false}},addEventListener(){},setAttribute(){},querySelectorAll(){return []},querySelector(){return null},getBoundingClientRect(){return {height:0,width:100,left:0}},value:'80',innerHTML:'',textContent:'',checked:false};}
 const ids=new Set([...source.matchAll(/id="([\w-]+)"/g)].map(m=>m[1]));
@@ -61,7 +61,7 @@ t.scans['widgets.example']={clamav:{status:'done',infected:1,files:42,finished:1
 t.fsFull['widgets.example|clamav']={found:[{file:'bad<script>.php',signature:'Example.Test'}]};
 h=t.fsScanCollHTML('widgets.example');assert.match(h,/data-scanner="clamav"/);assert.match(h,/data-scanner="imunify"/);assert.match(h,/Example.Test/);assert.match(h,/bad&lt;script&gt;.php/);assert.match(h,/Provider unavailable/);assert.doesNotMatch(h,/Run all available scanners/);assert.doesNotMatch(h,/<tr class="vt-fs-row"/);
 t.logSecData['spam.example']={failed_logins:0,comment_spam:{marked_spam_24h:3,suspected:1,checked:20,findings:[{id:4,date:'2026-11-29',reasons:['Many links'],excerpt:'<script>bad</script>'}]}};
-h=t.vtLogSecHTML('spam.example');assert.match(h,/Stored comment spam check/);assert.match(h,/3<\/strong> comments were marked as spam/);assert.match(h,/&lt;script&gt;bad/);assert.doesNotMatch(h,/<script>bad/);
+h=t.vtLogSecHTML('spam.example');assert.match(h,/Spam overview/);assert.match(h,/Spam from the last 24 hours/);assert.match(h,/#\/tools\/dbscan\/spam.example/);assert.doesNotMatch(h,/Stored comment spam check|recent comments.*500/);assert.doesNotMatch(h,/<script>bad/);
 
 assert.equal((t.vtLogSecHTML('site.example').match(/<section class="vt-ls-card/g)||[]).length,4,'At most four wrapping widgets');
 assert.ok(source.indexOf('id="vt-grp-reputation"')<source.indexOf('id="vt-gsb-card"'),'Google belongs to external reputation subsection');
@@ -103,10 +103,23 @@ assert.equal(nodes['vt-settings-load-error'].style.display,'block');assert.match
 
 h=t.vtLsMeter(100,100,'Full');assert.match(h,/--needle-animation:vtLsNeedleEndStop/);assert.match(h,/--needle-end:225deg/);
 h=t.vtLsMeter(38,100,'Partial');assert.match(h,/--needle-animation:vtLsEaseOutElastic/);assert.match(h,/--needle-duration:2.3s/);
-h=t.vtLsMeter(101,100,'Overflow');assert.match(h,/--needle-animation:vtLsEaseOutBounce/);assert.match(h,/--needle-end:225deg/);
-h=t.vtLsMeter(0,100,'Zero');assert.match(h,/--needle-animation:vtLsEaseOutElastic/);assert.match(h,/--needle-start:225deg/);assert.match(h,/--needle-end:-45deg/);
-assert.match(source,/60%\{transform:rotate\(var\(--needle-end\)\)/);assert.match(source,/needle-end\) - 6\.666667deg/);
+h=t.vtLsMeter(101,100,'Overflow');assert.match(h,/--needle-animation:vtLsNeedleEndStop/);assert.match(h,/--needle-end:225deg/);
+h=t.vtLsMeter(0,100,'Zero');assert.match(h,/--needle-animation:vtLsNeedleEndStop/);assert.match(h,/--needle-start:225deg/);assert.match(h,/--needle-end:-45deg/);
+assert.match(source,/56%\{transform:rotate\(var\(--needle-end\)\)/);assert.match(source,/needle-rebound\) \* 9deg/);
 t.logSecData['mail.example']={failed_logins:0,mail_activity:{available:true,queued:7,smtp_handoffs:5,limited:true}};
 h=t.vtLogSecHTML('mail.example');assert.match(h,/Email activity/);assert.match(h,/≥ 7/);assert.match(h,/≥ 5/);assert.match(h,/minimum observed counts/);assert.match(h,/not just this website/);
 
 assert.match(t.vtLogSecHTML('mail.example'),/<div class="vt-ls-side"><section class="vt-ls-card"><h4>Access log[\s\S]*?<h4>Email activity/);
+
+t.related.push('old.example');t.orphans['old.example']=[{db:'old_database',prefix:'old_',kind:'database',content_target:'orphan:'+ 'a'.repeat(64),manage:false}];t.vtRenderOrphans();assert.match(nodes['vt-tbody-rel'].innerHTML,/Scan database content/);assert.match(nodes['vt-tbody-rel'].innerHTML,/vtDbsOpenTarget\(this.dataset.contentTarget,true\)/);assert.doesNotMatch(nodes['vt-tbody-rel'].innerHTML,/Make a .sql.gz/);
+t.logSecData['totals.example']={failed_logins:0,comments_by_status:{spam:12},comment_spam:{marked_spam_total:12,marked_spam_24h:3,recent_comments:[]},database_content:{ok:true,ts:1,verdict:'suspicious',counts:{medium:7}}};h=t.vtLogSecHTML('totals.example');assert.match(h,/>12<\/b><span>Total spam/);assert.match(h,/>3<\/b><span>Spam from the last 24 hours/);assert.match(h,/Flagged database records: 7/);assert.match(h,/#\/tools\/dbscan\/totals.example/);assert.doesNotMatch(h,/latest 500|Promotional wording|Stored comment spam check/);
+// Background row refreshes reuse a scan result: only the first rendering may sweep the gauges.
+t.logSecData['refresh.example']={failed_logins:20,comments_total:100,comments_added_24h:10,unique_ips:2,total_requests:200};
+let firstMeters=t.vtLogSecHTML('refresh.example');assert.equal((firstMeters.match(/data-gauge-ready="0"/g)||[]).length,2);
+let refreshedMeters=t.vtLogSecHTML('refresh.example');assert.equal((refreshedMeters.match(/data-gauge-ready="1"/g)||[]).length,2);assert.equal((refreshedMeters.match(/animation:none;/g)||[]).length,2);
+t.logSecData['refresh.example']={...t.logSecData['refresh.example'],_at:Date.now()};assert.equal((t.vtLogSecHTML('refresh.example').match(/data-gauge-ready="0"/g)||[]).length,2);console.log('Periodic refresh does not replay either gauge; a new scan result may animate once');
+// Opening cached 0% meters must sweep from100% with the same mirrored end-stop bounce on both.
+t.logSecData['zero.example']={failed_logins:0,comments_added_24h:0,comments_total:100,unique_ips:0,total_requests:0};nodes['vtls-zero_example']=node();
+ctx.vtLogSecToggle({open:true},'zero.example');let zeroMeters=nodes['vtls-zero_example'].innerHTML;assert.equal((zeroMeters.match(/--needle-start:225deg/g)||[]).length,2);assert.equal((zeroMeters.match(/--needle-end:-45deg/g)||[]).length,2);assert.equal((zeroMeters.match(/--needle-animation:vtLsNeedleEndStop/g)||[]).length,2);assert.equal((zeroMeters.match(/data-gauge-ready="0"/g)||[]).length,2);
+ctx.vtLogSecToggle({open:true},'zero.example');assert.equal((nodes['vtls-zero_example'].innerHTML.match(/animation:none;/g)||[]).length,2);
+ctx.vtLogSecToggle({open:false},'zero.example');ctx.vtLogSecToggle({open:true},'zero.example');assert.equal((nodes['vtls-zero_example'].innerHTML.match(/data-gauge-ready="0"/g)||[]).length,2);console.log('Both cached zero meters sweep100→0 on deliberate opening, never on refresh');

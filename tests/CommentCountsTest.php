@@ -10,7 +10,7 @@ class CommentsFixture {
         return ['pdo' => self::$pdo, 'db' => 'main', 'prefix' => 'wp_'];
     }
 }
-eval('class CountsController extends CommentsFixture { public function read() { $domain="site.example"; $j=[]; '.$body.' return $j; } }');
+eval('class CountsController extends CommentsFixture { public function read() { $domain="site.example"; $j=[]; $report=static function($phase,$percent){}; '.$body.' return $j; } }');
 CommentsFixture::$pdo = new PDO('sqlite::memory:');
 CommentsFixture::$pdo->exec('CREATE TABLE wp_comments (comment_date_gmt TEXT, comment_type TEXT, comment_approved TEXT)');
 $stmt = CommentsFixture::$pdo->prepare('INSERT INTO wp_comments VALUES (?, ?, ?)');

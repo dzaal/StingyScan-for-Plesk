@@ -62,12 +62,54 @@ class VtHistory
         if (@file_put_contents($tmp, json_encode($h)) !== false) @rename($tmp, self::file());
     }
 
+    /** Optional scanner capability: retained reports alone never enable this feature. */
+    public static function databaseScannerAvailable(): bool
+    {
+        $edition=__DIR__.'/VtEdition.php';if(!class_exists('VtEdition',false)&&is_file($edition))require_once $edition;
+        if(defined('VtEdition::DATABASE_SCANNER')&&!constant('VtEdition::DATABASE_SCANNER'))return false;
+        return is_file(__DIR__.'/VtDbScan.php')&&is_file(__DIR__.'/VtDbPublic.php');
+    }
+
+    /** Scoped, read-only snapshot of confirmed public comment/reply findings. */
+    public static function databaseFactors(array $statusByDomain): ?array
+    {
+        if(!self::databaseScannerAvailable())return null;
+        $file=VtDataDir::path('vt_dbcontent.json');$all=[];$approvals=[];
+        if(is_readable($file)){
+            $lock=@fopen($file.'.lock','c');if($lock)flock($lock,LOCK_SH);
+            try{$decoded=json_decode((string)@file_get_contents($file),true);$all=is_array($decoded)?$decoded:[];$decoded=json_decode((string)@file_get_contents(VtDataDir::path('vt_dbcontent_approvals.json')),true);$approvals=is_array($decoded)?$decoded:[];}finally{if($lock){flock($lock,LOCK_UN);fclose($lock);}}
+        }
+        $negative=[];$spam=[];$checked=0;$clean=0;
+        foreach($statusByDomain as $domain=>$status){
+            if(str_starts_with((string)$domain,'orphan:'))continue;
+            $report=$all[$domain]??null;$exposed=false;
+            if(is_array($report)&&!empty($report['ok'])&&empty($report['orphan'])){
+                $checked++;foreach($report['findings']??[] as $f){
+                    if(!in_array($f['sev']??'',['high','medium'],true)||($f['public']['state']??'')!=='online')continue;
+                    $source=$f['source']??[];$comment=($f['table']??'')===($report['prefix']??'').'comments'&&in_array($f['field']??'',['comment_content','comment_author_url'],true);
+                    $reply=($f['table']??'')===($report['prefix']??'').'posts'&&($source['post_type']??'')==='reply'&&($f['field']??'')==='post_content';
+                    if(!$comment&&!$reply)continue;
+                    if($comment&&(string)($source['comment_approved']??'')!=='1')continue;
+                    if(($source['post_status']??'publish')!=='publish'||!empty($source['protected']))continue;
+                    $approval=$approvals[$domain][$f['key']??'']??null;
+                    if($approval&&is_string($f['fingerprint']??null)&&hash_equals((string)($approval['fingerprint']??''),$f['fingerprint']))continue;
+                    $exposed=true;break;
+                }
+            }
+            if($exposed)$spam[$domain]=true;
+            if($exposed||in_array($status,['infected','suspicious'],true))$negative[$domain]=true;
+            elseif($status==='clean')$clean++;
+        }
+        return ['database_scanner_available'=>true,'database_checked_sites'=>$checked,'online_comment_spam_sites'=>count($spam),'health_positive_sites'=>$clean,'health_negative_sites'=>count($negative),'health_score'=>$clean-count($negative)];
+    }
+
     /**
      * Record today's totals from the current status of every site ([domain => status]).
      * Cheap; safe to call on every dashboard load and from the nightly scan.
      */
     public static function record(array $statusByDomain): void
     {
+        $factors=self::databaseFactors($statusByDomain);
         $fp = @fopen(self::file() . '.lock', 'c');
         if ($fp) flock($fp, LOCK_EX);
         $h     = self::load();
@@ -88,6 +130,7 @@ class VtHistory
             'cleaned'      => (int)($day['cleaned'] ?? 0) + $cleaned,
             'new_infected' => (int)($day['new_infected'] ?? 0) + $newInf,
         ];
+        if($factors!==null)$h['days'][$today]+=$factors;
         // Forget sites that are gone; on the server history, note every site with a known health status in the feed
         if (self::$scope === 'admin') {
             foreach (array_diff_key($h['last'], $statusByDomain) as $d => $prev) {

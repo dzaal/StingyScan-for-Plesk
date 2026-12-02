@@ -10,12 +10,15 @@ Stingy Reputation Scanner keeps an eye on the reputation of every website on you
 
 - Scan its files with **ClamAV, Maldet or Imunify**, and clean or quarantine infected files.
 - Find **rogue admin accounts**: every hour it compares who has admin rights on each WordPress site (and Joomla, Drupal, Nextcloud, WHMCS, Laravel) and reports new admins, promoted accounts and changed e-mail addresses, with the access-log requests that explain them.
+- **Native Database scan**: daily checks for live WordPress sites, a separate status beside each Dashboard score, and manual review of WordPress content and disconnected database copies for suspicious scripts and spam links, check public exposure, and approve or use guarded Trash/Delete actions with private backups. No ClamAV installation is needed for this scan.
+- **Access-log security scan**: follow real file/line/byte progress and review login signals, stored spam totals and available security-plugin records.
 - **Pwned Admins**: see which administrator e-mail addresses appear in known data breaches (XposedOrNot or Have I Been Pwned), warn the administrator or reset the password in an emergency.
 
 **For hosting companies**
 
 - Customers and resellers see their own sites; the administrator sees everything.
-- E-mail notifications, a dashboard widget, statistics and orphan-database cleanup.
+- E-mail notifications showing verdict changes, a dashboard widget, daily improvement/worsening charts, and orphan-database review/backups.
+- English, Dutch, German, French and Spanish interface. Scan Monitor shows detailed tasks and suspends its rendering when closed.
 
 **Requirements:** Plesk Obsidian 18.0 or later on **Linux** (Plesk for Windows is not supported). A free VirusTotal API key.
 

@@ -17,7 +17,12 @@ require_once $_vtLib . '/VtManualQueue.php';
 require_once $_vtLib . '/VtEvents.php';
 require_once $_vtLib . '/VtScanEngine.php';
 require_once $_vtLib . '/VtCommentSpam.php';
-require_once $_vtLib . '/VtDbScan.php';
+if(VtHistory::databaseScannerAvailable()){
+    require_once $_vtLib . '/VtDbScan.php';
+    require_once $_vtLib . '/VtDbPublic.php';
+    if(is_file($_vtLib . '/VtDbBackground.php'))require_once $_vtLib . '/VtDbBackground.php';
+    if(is_file($_vtLib . '/VtDbCleanup.php'))require_once $_vtLib . '/VtDbCleanup.php';
+}
 require_once $_vtLib . '/VtWordfenceLogins.php';
 require_once $_vtLib . '/VtWhmcsLogins.php';
 require_once $_vtLib . '/VtI18n.php';
@@ -284,6 +289,7 @@ class IndexController extends pm_Controller_Action
             'results' => $results,
             'budget'  => $budgetInfo,
             'scans'    => self::scanResults($domains),
+            'dbcontent_available' => class_exists('VtDbBackground')&&VtDbBackground::available(),
             'dbcontent' => array_map([self::class,'dbContentSummary'],array_intersect_key(self::loadDbContent(),array_flip($domains))),
             'wordpress_sites' => PleskDomains::hostedForCurrentUser(true),
             'scanners' => self::enabledScanners(true),
@@ -917,6 +923,7 @@ class IndexController extends pm_Controller_Action
         // When cron may take each one: once no open page has reported it for ORPHAN_AFTER seconds
         $takeAt = [];
         foreach ($pend as $d) $takeAt[$d] = max((int)($q['queued_at'][$d] ?? 0), (int)($q['alive_at'][$d] ?? 0)) + VtManualQueue::ORPHAN_AFTER;
+        $database=[];$databaseJobs=[];try{if(class_exists('VtDbBackground')){$database=array_intersect_key(VtDbBackground::summaries(),$mine);$databaseJobs=VtDbBackground::jobs(array_keys($mine));}}catch(Throwable $e){}
         $this->respond([
             'pending'      => $pend,
             'queued_at'    => array_intersect_key($q['queued_at']    ?? [], array_flip($pend)),
@@ -926,6 +933,8 @@ class IndexController extends pm_Controller_Action
             'next_run'     => (int)(floor($now / 300) + 1) * 300, // the queue processor runs every 5 minutes
             'completed'    => $done,
             'completed_at' => array_intersect_key($q['completed_at'] ?? [], array_flip($done)),
+            'dbcontent' => $database,
+            'dbcontent_jobs' => $databaseJobs,
         ]);
     }
 
@@ -1013,6 +1022,7 @@ class IndexController extends pm_Controller_Action
 
     public function checkUpdateAction(): void
     {
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close(); // Remote update checks must not block other requests from this browser.
         // Current version is always read fresh — never cached — so it updates immediately after an upgrade
         $current = $this->installedVersion();
         // Plesk catalog edition: Plesk itself offers updates, so GitHub is never asked
@@ -1119,7 +1129,8 @@ class IndexController extends pm_Controller_Action
             $s['mail_sender'] = ['from' => (string)$adm->get('mail_from', ''), 'name' => (string)$adm->get('mail_from_name', ''),
                                  'default' => VtNotifier::emailOfLogin('admin') ?: ''];
         }
-        unset($s['gsb_api_key'], $s['pwned_hibp_key']); // the Google and HIBP keys never go to the browser
+        unset($s['gsb_api_key'], $s['pwned_hibp_key'], $s['abusech_auth_key'], $s['threatfox_domains']);
+        if($this->role()==='admin'){$a=new VtSettings('admin');$s['abusech_downloads']=VtThreatHosts::status();$s['abusech_key_set']=(string)$a->get('abusech_auth_key','')!=='';$s['threatfox_domains']=(bool)$a->get('threatfox_domains',false);} // the Google and HIBP keys never go to the browser
         if ($this->role() === 'admin') {
                 $s['xon_enabled'] = true; // XposedOrNot breach check — free, no key
             $s['gsb'] = ['enabled' => (bool)(new VtSettings('admin'))->get('gsb_enabled', false),
@@ -1137,6 +1148,8 @@ class IndexController extends pm_Controller_Action
         } else {
             $s['api_key_invalid'] = false;
         }
+        if ($this->role() === 'admin') $s['dbscan_allow_email_links'] = (bool)(new VtSettings('admin'))->get('dbscan_allow_email_links',true);
+        else unset($s['dbscan_allow_email_links']);
         if ($this->role() === 'admin') $s['dbscan_allow_hosts'] = (array)(new VtSettings('admin'))->get('dbscan_allow_hosts',[]);
         else unset($s['dbscan_allow_hosts']);
         $this->respond($s);
@@ -1315,6 +1328,11 @@ class IndexController extends pm_Controller_Action
             (new VtSettings('admin'))->set('check_rates', $save['check_rates']);
             unset($save['check_rates']);
         }
+        if($this->role()==='admin'&&isset($input['dbscan_allow_email_links'])){
+            $emailLinks=in_array($input['dbscan_allow_email_links'],[true,1,'1','true'],true);
+            if($this->settings->getUserId()==='admin')$save['dbscan_allow_email_links']=$emailLinks;
+            else (new VtSettings('admin'))->set('dbscan_allow_email_links',$emailLinks);
+        }
         if ($this->role() === 'admin' && isset($input['dbscan_allow_hosts'])) {
             $hosts = [];
             foreach (preg_split('/[\r\n]+/',(string)$input['dbscan_allow_hosts']) as $host) {
@@ -1326,6 +1344,14 @@ class IndexController extends pm_Controller_Action
             if ($this->settings->getUserId() === 'admin') $save['dbscan_allow_hosts'] = $hosts;
             else (new VtSettings('admin'))->set('dbscan_allow_hosts',$hosts);
         }
+        if($this->role()==='admin'&&(isset($input['abusech_auth_key'])||isset($input['threatfox_domains'])||isset($input['abusech_clear_key']))){
+            $threat=[];$key=trim((string)($input['abusech_auth_key']??''));
+            if($key!==''&&!VtThreatHosts::validKey($key)){$this->respond(['error'=>'Invalid abuse.ch Auth-Key format']);return;}
+            if($key!=='')$threat['abusech_auth_key']=$key;
+            if(filter_var($input['abusech_clear_key']??false,FILTER_VALIDATE_BOOLEAN))$threat['abusech_auth_key']='';
+            if(isset($input['threatfox_domains']))$threat['threatfox_domains']=filter_var($input['threatfox_domains'],FILTER_VALIDATE_BOOLEAN);
+            if($this->settings->getUserId()==='admin')$save=array_merge($save,$threat);else (new VtSettings('admin'))->setAll($threat);VtThreatHosts::clearCache();
+        }
         $save['login'] = $this->settings->getUserId(); // lets the notifier find this user's address
         $this->settings->setAll($save);
         // Clear cached error results when API key changes so they get rescanned
@@ -1335,7 +1361,7 @@ class IndexController extends pm_Controller_Action
         // The same settings object is held by the cache: return the new allowance immediately.
         $budget = $this->cache->budgetInfo();
         $budget['vt_quota_used'] = VtRateLimiter::todayCountForKey($this->effectiveApiKey);
-        $this->respond(['ok' => true, 'budget' => $budget, 'saved' => array_values(array_diff(array_keys($save), ['gsb_api_key'])), 'gsb_message' => $gsbMsg]);
+        $this->respond(['ok' => true, 'budget' => $budget, 'saved' => array_values(array_diff(array_keys($save), ['gsb_api_key','abusech_auth_key'])), 'gsb_message' => $gsbMsg]);
     }
 
     // ── Helpers ─────────────────────────────────────────────────
@@ -1585,6 +1611,16 @@ class IndexController extends pm_Controller_Action
      * Failed logins and possible botnet activity from the site's access log in the last 24 hours.
      * Calls the logsec mode in the site-scan sbin helper (read-only).
      */
+    public function siteLogSecProgressAction(): void
+    {
+        $domain=strtolower(trim((string)$this->_getParam('domain','')));$job=(string)$this->_getParam('progress_id','');
+        if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z][a-z0-9\-]+$/',$domain)||!preg_match('/^[a-f0-9]{24,64}$/D',$job)){$this->respond(['progress'=>null]);return;}
+        if($this->role()!=='admin'&&!in_array($domain,PleskDomains::hostedForCurrentUser(),true)){$this->respond(['error'=>'Not your domain']);return;}
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+        $state=json_decode((string)@file_get_contents(VtDataDir::path('vt_logprogress_'.md5($domain).'.json')),true);
+        $this->respond(['progress'=>is_array($state)&&($state['job']??'')===$job&&time()-(int)($state['updated']??0)<600?$state:null]);
+    }
+
     public function siteLogSecAction(): void
     {
         $domain = strtolower(trim((string)$this->_getParam('domain', '')));
@@ -1594,9 +1630,18 @@ class IndexController extends pm_Controller_Action
         if ($this->role() !== 'admin' && !in_array($domain, PleskDomains::hostedForCurrentUser(), true)) {
             $this->respond(['error' => 'Not your domain']); return;
         }
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+        $job=(string)$this->_getParam('progress_id','');$report=function(string $phase,int $percent)use($domain,$job){
+            if(!preg_match('/^[a-f0-9]{24,64}$/D',$job))return;
+            $file=VtDataDir::path('vt_logprogress_'.md5($domain).'.json');$old=json_decode((string)@file_get_contents($file),true);if(!is_array($old)||($old['job']??'')!==$job)$old=[];
+            $tmp=@tempnam(dirname($file),'.logprogress-');if(!$tmp)return;try{@chmod($tmp,0600);if(file_put_contents($tmp,json_encode(array_replace($old,['job'=>$job,'updated'=>time(),'phase'=>$phase,'percent'=>$percent])))!==false)@rename($tmp,$file);}finally{if(is_file($tmp))@unlink($tmp);}
+        };
+        $report('discover',0);
         try {
-            $res = pm_ApiCli::callSbin('site-scan', ['logsec', $domain], pm_ApiCli::RESULT_FULL);
+            $res = pm_ApiCli::callSbin('site-scan', ['logsec', $domain,preg_match('/^[a-f0-9]{24,64}$/D',$job)?$job:''], pm_ApiCli::RESULT_FULL);
             $j   = json_decode(trim((string)($res['stdout'] ?? '')), true) ?: [];
+            if(!empty($j['error'])){$report('error',100);$this->respond($j);return;}
+            $report('wordfence',84);
             // Actual stored WordPress comments are separate from attempted HTTP submissions.
             $j['comments_total'] = null;
             $j['comments_added_24h'] = null;
@@ -1606,6 +1651,7 @@ class IndexController extends pm_Controller_Action
                 ['pdo' => $pdo, 'db' => $db, 'prefix' => $prefix] = self::getWpInstall($domain);
                 try { $j['wordfence_logins'] = VtWordfenceLogins::inspect($pdo, $db, $prefix); }
                 catch (\Throwable $e) { $j['wordfence_logins'] = ['available'=>false]; }
+                $report('comments',90);
                 $stmt = $pdo->prepare("SELECT COUNT(*) AS total,
                     COALESCE(SUM(comment_date_gmt >= ? AND comment_date_gmt <= ?), 0) AS added,
                     COALESCE(SUM(comment_approved='1'),0) AS approved,
@@ -1619,17 +1665,21 @@ class IndexController extends pm_Controller_Action
                 $j['comments_by_status'] = ['approved'=>(int)$counts['approved'], 'pending'=>(int)$counts['pending'], 'spam'=>(int)$counts['spam']];
                 try { $j['comment_spam'] = VtCommentSpam::inspect($pdo, $db, $prefix); }
                 catch (\Throwable $e) { $j['comment_spam'] = ['error' => 'Stored comment spam check unavailable']; }
+                try{$j['database_content']=self::dbContentSummary(self::loadDbContent()[$domain]??null);}catch(\Throwable $e){$j['database_content']=null;}
             } catch (\Throwable $e) {
                 $j['comments_note'] = 'Stored WordPress comment counts unavailable';
             }
+            $report('whmcs',96);
             // WHMCS: its own record of failed logins (a failed WHMCS login redirects, so the access log cannot tell)
             try {
                 $pdo = PleskDomains::pdo();
                 $whmcsDb = $pdo ? VtWhmcsLogins::dbFor($domain, VtPwned::cmsConfigs(), $pdo) : '';
                 if ($whmcsDb !== '') $j['whmcs_logins'] = VtWhmcsLogins::inspect($pdo, $whmcsDb);
             } catch (\Throwable $e) {}
+            $report('complete',100);
             $this->respond($j);
         } catch (\Throwable $e) {
+            $report('error',100);
             $this->respond(['error' => 'Could not read the access logs']);
         }
     }
@@ -1939,6 +1989,7 @@ class IndexController extends pm_Controller_Action
             if ($mine !== null && (!$p || !isset($mine[strtolower((string)($p['webspace_name'] ?? ''))]))) continue;
             $ws = $p['webspace'] ?? 0;
             $out[$s['host']][] = [
+                'content_target'=>'orphan:'.hash('sha256',$s['db'].'|'.$s['prefix']),
                 'db' => $s['db'], 'prefix' => $s['prefix'], 'tables' => $s['tables'], 'size' => $s['size'],
                 'kind'      => $configs === null ? 'unknown' : ($same ? 'inuse' : ($usedBy ? 'tables' : 'database')),
                 'used_by'   => array_values(array_unique($usedBy)),
@@ -2086,11 +2137,47 @@ class IndexController extends pm_Controller_Action
         if ($fp) { flock($fp, LOCK_UN); fclose($fp); }
     }
 
+    /** Auth validation only: one result from URLhaus, no site URL is submitted. */
+    public function threatHostsStatusAction(): void
+    {
+        if($this->role()!=='admin'){$this->respond(['error'=>'Administrator only']);return;}
+        $this->respond(['status'=>VtThreatHosts::status()]);
+    }
+
+    public function threatHostsTestAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if($this->role()!=='admin'){$this->respond(['error'=>'Administrator only']);return;}
+        $key=trim((string)$this->_getParam('key',''));if($key==='')$key=(string)(new VtSettings('admin'))->get('abusech_auth_key','');
+        $this->respond(VtThreatHosts::test($key));
+    }
+
     // ── Database content scan (VtDbScan) ──
 
-    private function dbContentDomain(): ?string
+    private ?array $dbContentOrphanCache=null;
+    private function dbContentOrphanTargets(): array
     {
-        $domain = $this->sanitize($this->_getParam('domain', ''));
+        if($this->dbContentOrphanCache!==null)return $this->dbContentOrphanCache;
+        $out=[];foreach(self::orphanInfo(PleskDomains::relatedForCurrentUser(),$this->role()) as $host=>$items)foreach($items as $o){
+            if(!in_array($o['kind']??'',['database','tables'],true))continue;
+            $db=(string)($o['db']??'');$prefix=(string)($o['prefix']??'');if(!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/',$db)||!preg_match('/^[a-zA-Z0-9_]{1,64}$/',$prefix))continue;
+            $id='orphan:'.hash('sha256',$db.'|'.$prefix);$out[$id]=['domain'=>$id,'orphan'=>true,'db'=>$db,'prefix'=>$prefix,'origin'=>$host,'owner'=>(string)($o['webspace']??''),'owner_info'=>['c'=>(string)($o['webspace']??'Disconnected databases'),'cl'=>(string)($o['webspace']??'')]];
+        }
+        return $this->dbContentOrphanCache=$out;
+    }
+    private static function dbContentDisconnected(PDO $pdo,array $r,array $target): array
+    {
+        $r=VtDbPublic::describe($pdo,$r,$target['origin']);$r['orphan']=true;$r['origin']=$target['origin'];$r['connection']='disconnected';
+        foreach($r['findings']??[] as $i=>$f){$r['findings'][$i]['can_approve']=false;$r['findings'][$i]['public']=['state'=>'unknown','reason'=>'No connected website; online exposure was not checked'];$r['findings'][$i]['public_pages']=[];$r['findings'][$i]['public_needles']=[];}
+        return VtDbPublic::applyApprovals($r,[]);
+    }
+
+    private function dbContentDomain(bool $allowOrphan=false): ?string
+    {
+        if(!class_exists('VtDbScan')||!class_exists('VtDbPublic')){$this->respond(['error'=>'Database scanner unavailable']);return null;}
+        $raw=(string)$this->_getParam('domain','');
+        if($allowOrphan&&preg_match('/^orphan:[a-f0-9]{64}$/D',$raw)&&isset($this->dbContentOrphanTargets()[$raw]))return $raw;
+        $domain = $this->sanitize($raw);
         if (!$domain || VtExternal::is($domain) || !in_array($domain, PleskDomains::hostedForCurrentUser(true), true)) {
             $this->respond(['error' => 'Not your WordPress domain']); return null;
         }
@@ -2099,9 +2186,10 @@ class IndexController extends pm_Controller_Action
 
     private static function loadDbContent(): array
     {
+        if(!class_exists('VtDbPublic'))return [];
         $file = VtDataDir::path('vt_dbcontent.json'); $fp = fopen($file.'.lock', 'c');
         if (!$fp || !flock($fp, LOCK_SH)) throw new RuntimeException('Database scan results unavailable');
-        try { $a = json_decode((string)@file_get_contents($file), true); return is_array($a) ? $a : []; }
+        try { $a = json_decode((string)@file_get_contents($file), true); if(!is_array($a))return [];$approvals=self::dbContentApprovals();foreach($a as $d=>$r)if(is_array($r))$a[$d]=VtDbPublic::applyApprovals($r,$approvals[$d]??[]);return $a; }
         finally { flock($fp, LOCK_UN); fclose($fp); }
     }
 
@@ -2115,51 +2203,189 @@ class IndexController extends pm_Controller_Action
             $all[$domain] = $result;
             if (file_put_contents($file.'.tmp',json_encode($all,JSON_INVALID_UTF8_SUBSTITUTE)) === false || !rename($file.'.tmp',$file)) throw new RuntimeException('Could not save database scan');
         } finally { flock($fp,LOCK_UN); fclose($fp); }
+        try{if(class_exists('VtDbBackground'))VtDbBackground::saveSummary($domain,$result);}catch(Throwable $e){}
+    }
+
+    private function dbContentRecordHistory(): void
+    {
+        if(!isset($this->cache)||!class_exists('VtHistory')||!VtHistory::databaseScannerAvailable())return;
+        try{$domains=PleskDomains::forCurrentUser($this->wpOnly());$results=$this->cache->all();$status=[];foreach($domains as $d)$status[$d]=(string)($results[$d]['status']??'unknown');VtHistory::scope($this->historyScope());VtHistory::record($status);}catch(Throwable $e){$this->appendLog('[history] Database health snapshot unavailable');}
     }
 
     private static function dbContentSummary(?array $r): ?array
     {
-        return $r === null ? null : array_intersect_key($r,array_flip(['ok','ts','secs','verdict','counts','checked','limited','notes','error']));
+        return $r === null ? null : array_intersect_key($r,array_flip(['ok','ts','secs','verdict','counts','checked','limited','notes','error','categories','category_totals','approved_count','pending_counts','attention_counts','public_checked_at','public_pages_checked','model_version','public_error','online_comment_alerts','online_malware_comments']));
     }
 
     public function dbContentScanAction(): void
     {
         if (!$this->getRequest()->isPost()) { $this->respond(['error'=>'POST required']); return; }
-        if (!($domain = $this->dbContentDomain())) return;
+        if (!($domain = $this->dbContentDomain(true))) return;
         $lock = fopen(VtDataDir::path('vt_dbcontent_'.md5($domain).'.lock'),'c');
         if (!$lock || !flock($lock,LOCK_EX|LOCK_NB)) { if ($lock) fclose($lock); $this->respond(['error'=>'A scan of this site is already running']); return; }
         try {
-            set_time_limit(120);
+            if(session_status()===PHP_SESSION_ACTIVE)session_write_close(); // allow the same browser session to poll progress
+            set_time_limit(180);$job=(string)$this->_getParam('progress_id','');$lastProgress=0.;$lastPhase='';
+            $progress=function(array $state)use($domain,$job,&$lastProgress,&$lastPhase){
+                if(!preg_match('/^[a-f0-9]{24,64}$/D',$job))return;
+                $phase=$state['phase']??'';if($phase===$lastPhase&&microtime(true)-$lastProgress<0.7&&!in_array($phase,['complete','error'],true))return;
+                $lastProgress=microtime(true);$lastPhase=$phase;$file=VtDataDir::path('vt_dbprogress_'.md5($domain).'.json');$tmp=@tempnam(dirname($file),'.dbprogress-');if(!$tmp)return;
+                try{@chmod($tmp,0600);if(file_put_contents($tmp,json_encode(['job'=>$job,'updated'=>time()]+$state))!==false)@rename($tmp,$file);}finally{if(is_file($tmp))@unlink($tmp);}
+            };
+            $progress(['phase'=>'database','done'=>0,'total'=>0,'rows'=>0]);
             $by = $this->settings->getUserId();
             try {
-                $wp = self::getWpInstall($domain);
+                $orphan=str_starts_with($domain,'orphan:')?($this->dbContentOrphanTargets()[$domain]??null):null;
+                $wp=$orphan?['pdo'=>PleskDomains::pdo(),'db'=>$orphan['db'],'prefix'=>$orphan['prefix'],'wp_path'=>null]:self::getWpInstall($domain);
                 // A stale database with a matching URL must not be scanned as the live installation.
-                if (empty($wp['wp_path'])) throw new RuntimeException('No live WordPress configuration found');
+                if (!$orphan&&empty($wp['wp_path'])) throw new RuntimeException('No live WordPress configuration found');
                 $allow = (array)(new VtSettings('admin'))->get('dbscan_allow_hosts',[]);
-                $r = VtDbScan::inspect($wp['pdo'],$wp['db'],$wp['prefix'],$domain,$allow);
+                $r = VtDbScan::inspect($wp['pdo'],$wp['db'],$wp['prefix'],$orphan?$orphan['origin']:$domain,$allow,$progress,(bool)(new VtSettings('admin'))->get('dbscan_allow_email_links',true),!$orphan);
+                $progress(['phase'=>'metadata','rows'=>array_sum($r['checked']),'findings'=>count($r['findings'])]);
+                $r=$orphan?self::dbContentDisconnected($wp['pdo'],$r,$orphan):self::dbContentDecorate($domain,VtDbPublic::describe($wp['pdo'],$r,$domain));
+                try{if(!$orphan)$r=VtDbPublic::check($r,$domain,null,$progress);$r=self::dbContentDecorate($domain,$r);}
+                catch(Throwable $e){$r['public_error']='Public check failed; database results kept';}
+                $progress(['phase'=>'complete','rows'=>array_sum($r['checked']),'pages'=>$r['public_pages_checked']??0,'findings'=>count($r['findings']),'public_error'=>$r['public_error']??'']);
                 $this->appendLog('[dbscan] '.$domain.': '.$r['verdict'].' ('.implode('/',array_values($r['counts'])).')');
-                VtSiteLog::dbContentScan($domain,$r['verdict'],$r['counts']['high'],$r['counts']['medium'],$r['counts']['low'],$by);
+                if(!$orphan)VtSiteLog::dbContentScan($domain,$r['verdict'],$r['counts']['high'],$r['counts']['medium'],$r['counts']['low'],$by);
             } catch (Throwable $e) {
                 $r = ['ok'=>false,'ts'=>time(),'verdict'=>'error','error'=>'Database scan failed: '.$e->getMessage()];
+                $progress(['phase'=>'error','error'=>$r['error']]);
                 $this->appendLog('[dbscan] '.$domain.': '.$r['error']);
                 VtSiteLog::dbContentScan($domain,'error',0,0,0,$by,$r['error']);
             }
-            self::saveDbContent($domain,$r);
+            self::saveDbContent($domain,$r);$this->dbContentRecordHistory();
             $this->respond($r);
         } finally { flock($lock,LOCK_UN); fclose($lock); }
     }
 
+    /** Account-scoped stage counters; no database names, URLs or content are exposed. */
+    public function dbContentProgressAction(): void
+    {
+        if(!($domain=$this->dbContentDomain(true)))return;$job=(string)$this->_getParam('progress_id','');
+        if(!preg_match('/^[a-f0-9]{24,64}$/D',$job)){$this->respond(['progress'=>null]);return;}
+        $state=json_decode((string)@file_get_contents(VtDataDir::path('vt_dbprogress_'.md5($domain).'.json')),true);
+        $this->respond(['progress'=>is_array($state)&&($state['job']??'')===$job&&time()-(int)($state['updated']??0)<300?$state:null]);
+    }
+
     public function dbContentScansAction(): void
     {
+        if(!class_exists('VtDbScan')||!class_exists('VtDbPublic')){$this->respond(['sites'=>[],'can_scan'=>false]);return;}
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close(); // Read-only inventory must not freeze navigation while discovery runs.
         $domains = PleskDomains::hostedForCurrentUser(true); $owners = PleskDomains::owners($domains); $saved = self::loadDbContent(); $sites = [];
-        foreach ($domains as $d) $sites[] = ['domain'=>$d,'owner'=>(string)($owners[$d]['c']??''),'result'=>self::dbContentSummary($saved[$d]??null)];
-        $this->respond(['sites'=>$sites,'can_scan'=>true]);
+        foreach ($domains as $d) $sites[] = ['domain'=>$d,'owner'=>(string)($owners[$d]['c']??''),'owner_info'=>$owners[$d]??[],'result'=>self::dbContentSummary($saved[$d]??null)];
+        foreach($this->dbContentOrphanTargets() as $id=>$target)$sites[]=$target+['result'=>self::dbContentSummary($saved[$id]??null)];
+        $this->respond(['sites'=>$sites,'can_scan'=>true,'threathosts'=>VtThreatHosts::status()]);
     }
 
     public function dbContentResultAction(): void
     {
-        if (!($domain = $this->dbContentDomain())) return;
-        $all = self::loadDbContent(); $this->respond(['domain'=>$domain,'result'=>$all[$domain]??null]);
+        if (!($domain = $this->dbContentDomain(true))) return;
+        $all = self::loadDbContent();$r=$all[$domain]??null;
+        if($r&&!empty($r['ok'])&&str_starts_with($domain,'orphan:')){try{$target=$this->dbContentOrphanTargets()[$domain];if($r['db']!==$target['db']||$r['prefix']!==$target['prefix'])throw new RuntimeException('Database selection changed');$r=self::dbContentDisconnected(PleskDomains::pdo(),$r,$target);}catch(Throwable $e){$r=['ok'=>false,'error'=>'Disconnected database unavailable'];}}
+        elseif($r&&!empty($r['ok'])){try{$wp=self::getWpInstall($domain);if($wp['db']===$r['db']&&$wp['prefix']===$r['prefix']&&!empty($wp['wp_path']))$r=self::dbContentDecorate($domain,VtDbPublic::describe($wp['pdo'],$r,$domain));}catch(Throwable $e){}}
+        $this->respond(['domain'=>$domain,'result'=>$r]);
+    }
+
+    private static function dbContentApprovals(): array
+    {
+        $a=json_decode((string)@file_get_contents(VtDataDir::path('vt_dbcontent_approvals.json')),true);return is_array($a)?$a:[];
+    }
+
+    private static function dbContentDecorate(string $domain,array $r): array
+    {
+        return VtDbPublic::applyApprovals($r,self::dbContentApprovals()[$domain]??[]);
+    }
+
+    public function dbContentPublicAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if(!($domain=$this->dbContentDomain()))return;
+        $lock=fopen(VtDataDir::path('vt_dbcontent_'.md5($domain).'.lock'),'c');
+        if(!$lock||!flock($lock,LOCK_EX|LOCK_NB)){if($lock)fclose($lock);$this->respond(['error'=>'A scan of this site is already running']);return;}
+        try{
+            set_time_limit(90);$r=self::loadDbContent()[$domain]??null;if(!$r||empty($r['ok'])){$this->respond(['error'=>'Scan the database first']);return;}
+            $wp=self::getWpInstall($domain);if($wp['db']!==$r['db']||$wp['prefix']!==$r['prefix']||empty($wp['wp_path'])){$this->respond(['error'=>'Site configuration changed; scan the database again']);return;}
+            $r=VtDbPublic::describe($wp['pdo'],$r,$domain);$r=VtDbPublic::check($r,$domain);$r=self::dbContentDecorate($domain,$r);self::saveDbContent($domain,$r);$this->dbContentRecordHistory();$this->respond(['result'=>$r]);
+        }finally{flock($lock,LOCK_UN);fclose($lock);}
+    }
+
+    /** Approvals change only the report. Bind them to the exact field content and signatures. */
+    public function dbContentApproveAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if(!($domain=$this->dbContentDomain()))return;
+        $scanLock=fopen(VtDataDir::path('vt_dbcontent_'.md5($domain).'.lock'),'c');if(!$scanLock||!flock($scanLock,LOCK_EX|LOCK_NB)){if($scanLock)fclose($scanLock);$this->respond(['error'=>'A scan of this site is already running']);return;}
+        try{
+        $key=(string)$this->_getParam('key','');$fingerprint=(string)$this->_getParam('fingerprint','');$approve=$this->_getParam('approved','1')==='1';
+        $raw=(string)$this->_getParam('items','');$selected=[$key=>$fingerprint];
+        if($raw!==''){$selected=json_decode($raw,true);if(!$approve||!is_array($selected)||!$selected||count($selected)>200){$this->respond(['error'=>'Select at most 200 findings to approve']);return;}}
+        foreach($selected as $selectedKey=>$expected)if(!is_string($selectedKey)||!preg_match('/^[a-f0-9]{64}$/',$selectedKey)||!is_string($expected)||($approve&&!preg_match('/^[a-f0-9]{64}$/',$expected))){$this->respond(['error'=>'Invalid finding']);return;}
+        $r=self::loadDbContent()[$domain]??null;if(!$r||empty($r['ok'])){$this->respond(['error'=>'Scan the database first']);return;}
+        $wp=self::getWpInstall($domain);if($wp['db']!==$r['db']||$wp['prefix']!==$r['prefix']||empty($wp['wp_path'])){$this->respond(['error'=>'Site configuration changed; scan the database again']);return;}
+        $r=VtDbPublic::describe($wp['pdo'],$r,$domain);$byKey=[];foreach($r['findings']??[] as $f)$byKey[$f['key']??'']=$f;
+        foreach($selected as $selectedKey=>$expected){$found=$byKey[$selectedKey]??null;if(!$found||($approve&&(empty($found['can_approve'])||!hash_equals($found['fingerprint'],$expected)))){$this->respond(['error'=>'Finding changed; refresh before approving']);return;}}
+        $file=VtDataDir::path('vt_dbcontent_approvals.json');$lock=fopen($file.'.lock','c');if(!$lock||!flock($lock,LOCK_EX)){if($lock)fclose($lock);$this->respond(['error'=>'Could not save approval']);return;}
+        try{$all=self::dbContentApprovals();foreach($selected as $selectedKey=>$expected){if($approve)$all[$domain][$selectedKey]=['fingerprint'=>$expected,'by'=>$this->settings->getUserId(),'ts'=>time()];else unset($all[$domain][$selectedKey]);}if(file_put_contents($file.'.tmp',json_encode($all,JSON_INVALID_UTF8_SUBSTITUTE))===false||!rename($file.'.tmp',$file))throw new RuntimeException('Could not save approval');}finally{flock($lock,LOCK_UN);fclose($lock);}
+        $r=self::dbContentDecorate($domain,$r);self::saveDbContent($domain,$r);$this->dbContentRecordHistory();$this->appendLog('[dbscan] '.$domain.': '.($approve?'approved':'unapproved').' '.count($selected).' findings');$this->respond(['result'=>$r,'approved'=>count($selected)]);
+        }finally{flock($scanLock,LOCK_UN);fclose($scanLock);}
+    }
+
+    /** Preview creates an account/site/config-bound, short-lived plan; applying consumes it once. */
+    public function dbContentCleanupAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if(!($domain=$this->dbContentDomain()))return;
+        $lock=fopen(VtDataDir::path('vt_dbcontent_'.md5($domain).'.lock'),'c');
+        if(!$lock||!flock($lock,LOCK_EX|LOCK_NB)){if($lock)fclose($lock);$this->respond(['error'=>'A scan of this site is already running']);return;}
+        try{
+            $wp=self::getWpInstall($domain);$scan=self::loadDbContent()[$domain]??null;
+            if(!$scan||empty($scan['ok'])||$wp['db']!==$scan['db']||$wp['prefix']!==$scan['prefix']||empty($wp['wp_path']))throw new RuntimeException('Scan this WordPress database first');
+            $file=VtDataDir::path('vt_dbcleanup_'.hash('sha256',$this->settings->getUserId().'|'.$domain).'.json');
+            $operation=(string)$this->_getParam('operation','trash');if(!in_array($operation,['trash','delete-option'],true))throw new RuntimeException('Invalid cleanup operation');
+            if($this->_getParam('stage','preview')==='preview'){
+                $commentId=(string)$this->_getParam('comment_id','0');if(!preg_match('/^(?:0|[1-9][0-9]{0,9})$/',$commentId))throw new RuntimeException('Invalid comment ID');
+                $postId=(string)$this->_getParam('post_id','0');if(!preg_match('/^(?:0|[1-9][0-9]{0,9})$/',$postId))throw new RuntimeException('Invalid post ID');
+                $rawIds=(string)$this->_getParam('comment_ids','');$commentIds=[];
+                if($rawIds!==''){foreach(explode(',',$rawIds) as $id){if(!preg_match('/^[1-9][0-9]{0,9}$/',$id))throw new RuntimeException('Invalid comment selection');$commentIds[]=(int)$id;}$commentIds=array_values(array_unique($commentIds));if(count($commentIds)>100)throw new RuntimeException('At most 100 comments per request');}
+                $optionId=(string)$this->_getParam('option_id','0');if(!preg_match('/^(?:0|[1-9][0-9]{0,9})$/',$optionId))throw new RuntimeException('Invalid setting ID');
+                $kind=$optionId!=='0'?'option':($postId!=='0'?'post':'comment');
+                if(($kind==='option')!==($operation==='delete-option')||($kind==='option'&&($postId!=='0'||$commentId!=='0'||$commentIds)))throw new RuntimeException('Select one setting to delete');
+                if($kind==='post'&&($operation!=='trash'||$commentId!=='0'||!empty($commentIds)))throw new RuntimeException('Only one whole-post Trash action is supported');
+                $plan=$kind==='option'?VtDbCleanup::optionPlan($wp['pdo'],$scan,(int)$optionId):($kind==='post'?VtDbCleanup::postPlan($wp['pdo'],$scan,(int)$postId):VtDbCleanup::plan($wp['pdo'],$scan,$domain,$operation,(int)$commentId,$commentIds));
+                $plan['kind']=$kind;
+                if($this->_getParam('direct','0')==='1'){$expected=json_decode((string)$this->_getParam('expected',''),true);if(!is_array($expected)||count($expected)>200)throw new RuntimeException('Invalid displayed findings');VtDbCleanup::verifyExpected($wp['pdo'],$scan,$plan,$expected);}
+                $plan+=['token'=>bin2hex(random_bytes(24)),'expires'=>time()+600,'operation'=>$operation,'db'=>$wp['db'],'prefix'=>$wp['prefix'],'wp_path'=>$wp['wp_path']];
+                if(file_put_contents($file,json_encode($plan,JSON_THROW_ON_ERROR),LOCK_EX)===false)throw new RuntimeException('Could not save cleanup preview');
+                @chmod($file,0600);$this->respond(['preview'=>['token'=>$plan['token'],'operation'=>$operation,'items'=>$plan['items'],'limited'=>$plan['limited'],'kind'=>$plan['kind']]]);return;
+            }
+            $plan=json_decode((string)@file_get_contents($file),true);
+            if(!$plan||($plan['expires']??0)<time()||!hash_equals($plan['token'],(string)$this->_getParam('token',''))||$plan['db']!==$wp['db']||$plan['prefix']!==$wp['prefix']||$plan['wp_path']!==$wp['wp_path'])throw new RuntimeException('Cleanup preview expired or changed; preview again');
+            if(!in_array($plan['operation'],['trash','delete-option'],true)||(($plan['kind']??'comment')==='option')!==($plan['operation']==='delete-option'))throw new RuntimeException('Invalid cleanup operation');
+            $ids=explode(',',(string)$this->_getParam('ids',''));if(count($ids)>100||array_filter($ids,static fn($id)=>!preg_match('/^[1-9][0-9]{0,9}$/',$id)))throw new RuntimeException('Select comments from the preview');
+            $selected=array_values(array_filter($plan['items'],static fn($item)=>in_array((string)$item['id'],$ids,true)));
+            if(!$selected||count($selected)!==count(array_unique($ids)))throw new RuntimeException('Select comments from the preview');
+            // Consume before invoking the helper: retries require a fresh preview, even after a timeout.
+            if(!unlink($file))throw new RuntimeException('Could not consume cleanup preview');
+            set_time_limit(180);
+            $res=pm_ApiCli::callSbin('site-scan',[(($plan['kind']??'comment')==='option'?'wpoptiondelete':(($plan['kind']??'comment')==='post'?'wpposttrash':'wpcomments')),$wp['wp_path'],$plan['operation'],base64_encode(json_encode(['db'=>$wp['db'],'prefix'=>$wp['prefix'],'items'=>array_map(static fn($item)=>array_intersect_key($item,array_flip(['id','hash','status','type','meta_guards','name','autoload'])),$selected)]))],pm_ApiCli::RESULT_FULL);
+            $out=json_decode(trim((string)($res['stdout']??'')),true);
+            if(!is_array($out))throw new RuntimeException('Cleanup failed; refresh the preview before retrying');
+            $this->appendLog('[dbcleanup] '.$domain.': '.$plan['operation'].' '.count($out['changed']??[]).' '.($plan['kind']??'comment').' records; backup '.($out['backup']??'none'));
+            // Saved findings are evidence of the scan, not proof the old content is still online.
+            foreach($scan['findings']??[] as $i=>$f)if(($plan['kind']??'comment')==='comment'&&($f['table']??'')===$wp['prefix'].'comments'&&in_array((int)($f['id']??0),$out['changed']??[],true)){
+                $scan['findings'][$i]['source']['comment_approved']='trash';$scan['findings'][$i]['public']=['state'=>'not_public','reason'=>'Comment moved to Trash; cached pages may still need purging'];
+            }
+            if(($plan['kind']??'comment')==='post')foreach($scan['findings']??[] as $i=>$f)if((($f['table']??'')===$wp['prefix'].'posts'&&in_array((int)($f['id']??0),$out['changed']??[],true))||in_array((int)($f['source']['post_id']??0),$out['changed']??[],true)){
+                $scan['findings'][$i]['source']['post_status']='trash';$scan['findings'][$i]['public']=['state'=>'not_public','reason'=>'Post moved to Trash; cached pages may still need purging'];
+            }
+            if(($plan['kind']??'comment')==='option')$scan=VtDbPublic::pruneFindings($scan,static fn($f)=>($f['table']??'')===$wp['prefix'].'options'&&in_array((int)($f['id']??0),$out['changed']??[],true));
+            $scan=VtDbPublic::withoutTrashed($scan);
+            $scan['cleanup']=['kind'=>$plan['kind']??'comment','operation'=>$plan['operation'],'changed'=>count($out['changed']??[]),'backup'=>$out['backup']??null,'at'=>time()];
+            $scan=self::dbContentDecorate($domain,$scan);self::saveDbContent($domain,$scan);$this->dbContentRecordHistory();
+            $this->respond($out+['result'=>$scan]);
+        }catch(Throwable $e){$this->respond(['error'=>$e->getMessage()]);}
+        finally{flock($lock,LOCK_UN);fclose($lock);}
     }
 
     // ── WordPress admin user scan (rogue user detection) ──────────────────────
@@ -2632,8 +2858,9 @@ class IndexController extends pm_Controller_Action
     /** Daily totals for the trend graph: the whole server (administrator) or the user's own sites */
     public function historyAction(): void
     {
+        $this->dbContentRecordHistory();
         VtHistory::scope($this->historyScope());
-        $this->respond(['days' => VtHistory::days(92), 'scope' => $this->role() === 'admin' ? 'server' : 'own']);
+        $this->respond(['days' => VtHistory::days(92), 'scope' => $this->role() === 'admin' ? 'server' : 'own','database_scanner_available'=>VtHistory::databaseScannerAvailable(),'timezone'=>date_default_timezone_get()]);
     }
 
     /** Recent per-domain status changes for the events feed in the Trend tab */

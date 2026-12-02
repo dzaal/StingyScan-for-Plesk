@@ -621,68 +621,339 @@ Actions recorded|Vastgelegde acties|Erfasste Aktionen|Actions enregistrées|Acci
 Logs in at|Meldt zich aan op|Meldet sich an unter|Se connecte sur|Inicia sesión en
 Latest actions|Laatste acties|Letzte Aktionen|Dernières actions|Últimas acciones
 This system keeps no log of actions for this account, or there are none.|Dit systeem houdt voor dit account geen acties bij, of er zijn er geen.|Dieses System protokolliert für dieses Konto keine Aktionen, oder es gibt keine.|Ce système ne conserve aucun journal d'actions pour ce compte, ou il n'y en a pas.|Este sistema no guarda registro de acciones de esta cuenta, o no hay ninguna.
-Database scan|Databasescan|Database scan|Database scan|Database scan
-Looks inside each WordPress database for injected scripts, redirects, hidden spam links and a hijacked site address. Read-only: nothing is changed.|Controleert elke WordPress-database op geïnjecteerde scripts, omleidingen, verborgen spamlinks en een gekaapt siteadres. Alleen lezen: er wordt niets gewijzigd.|Looks inside each WordPress database for injected scripts, redirects, hidden spam links and a hijacked site address. Read-only: nothing is changed.|Looks inside each WordPress database for injected scripts, redirects, hidden spam links and a hijacked site address. Read-only: nothing is changed.|Looks inside each WordPress database for injected scripts, redirects, hidden spam links and a hijacked site address. Read-only: nothing is changed.
+Database scan|Databasescan|Datenbankscan|Analyse de base de données|Análisis de base de datos
+Looks inside each WordPress database for injected scripts, redirects, hidden spam links and a hijacked site address. Read-only: nothing is changed.|Controleert elke WordPress-database op geïnjecteerde scripts, omleidingen, verborgen spamlinks en een gekaapt siteadres. Alleen lezen: er wordt niets gewijzigd.|Prüft jede WordPress-Datenbank auf eingeschleuste Skripte, Weiterleitungen, versteckte Spamlinks und manipulierte Website-Adressen. Nur lesend: Es wird nichts geändert.|Recherche dans chaque base WordPress des scripts injectés, redirections, liens indésirables cachés et adresses de site détournées. Lecture seule : aucune modification.|Busca scripts inyectados, redirecciones, enlaces de spam ocultos y direcciones de sitio manipuladas en cada base WordPress. Solo lectura: no cambia nada.
 Signals for review, not proof of infection. No database content was changed.|Signalen om te beoordelen, geen bewijs van een infectie. Er is geen database-inhoud gewijzigd.|Signals for review, not proof of infection. No database content was changed.|Signals for review, not proof of infection. No database content was changed.|Signals for review, not proof of infection. No database content was changed.
 Scan all shown|Alle getoonde sites scannen|Scan all shown|Scan all shown|Scan all shown
-Check the database|De database controleren|Check the database|Check the database|Check the database
-High / Medium / Low|Hoog / Gemiddeld / Laag|High / Medium / Low|High / Medium / Low|High / Medium / Low
-Not scanned|Niet gescand|Not scanned|Not scanned|Not scanned
-No matching WordPress sites|Geen overeenkomende WordPress-sites|No matching WordPress sites|No matching WordPress sites|No matching WordPress sites
-Not scanned. Click Scan to read the database.|Nog niet gescand. Klik op Scannen om de database te lezen.|Not scanned. Click Scan to read the database.|Not scanned. Click Scan to read the database.|Not scanned. Click Scan to read the database.
+Check the database|De database controleren|Datenbank prüfen|Vérifier la base de données|Comprobar la base de datos
+High / Medium / Low|Hoog / Gemiddeld / Laag|Hoch / Mittel / Niedrig|Élevé / Moyen / Faible|Alto / Medio / Bajo
+Not scanned|Niet gescand|Nicht gescannt|Non analysé|Sin analizar
+No matching WordPress sites|Geen overeenkomende WordPress-sites|Keine passenden WordPress-Websites|Aucun site WordPress correspondant|No hay sitios WordPress coincidentes
+Not scanned. Click Scan to read the database.|Nog niet gescand. Klik op Scannen om de database te lezen.|Nicht gescannt. Klicken Sie auf Scannen, um die Datenbank zu lesen.|Non analysé. Cliquez sur Analyser pour lire la base de données.|Sin analizar. Pulse Analizar para leer la base de datos.
 Candidate rows checked|Onderzochte kandidaatrijen|Candidate rows checked|Candidate rows checked|Candidate rows checked
-Limited scan: review the notes; this is not a full clean bill of health.|Beperkte scan: lees de opmerkingen; dit is geen volledige bevestiging dat alles schoon is.|Limited scan: review the notes; this is not a full clean bill of health.|Limited scan: review the notes; this is not a full clean bill of health.|Limited scan: review the notes; this is not a full clean bill of health.
-Severity|Ernst|Severity|Severity|Severity
-Where|Waar|Where|Where|Where
-Signatures|Kenmerken|Signatures|Signatures|Signatures
-Hosts|Hosts|Hosts|Hosts|Hosts
-Excerpt|Fragment|Excerpt|Excerpt|Excerpt
-Medium|Gemiddeld|Medium|Medium|Medium
-Review|Beoordelen|Review|Review|Review
-Edit in WordPress|Bewerken in WordPress|Edit in WordPress|Edit in WordPress|Edit in WordPress
-External script and iframe hosts|Externe script- en iframehosts|External script and iframe hosts|External script and iframe hosts|External script and iframe hosts
-Allowed script hosts (database scan)|Toegestane scripthosts (databasescan)|Allowed script hosts (database scan)|Allowed script hosts (database scan)|Allowed script hosts (database scan)
-One host per line. Trusted hosts and their subdomains are excluded from external script and iframe warnings.|Eén host per regel. Vertrouwde hosts en hun subdomeinen worden uitgesloten van waarschuwingen voor externe scripts en iframes.|One host per line. Trusted hosts and their subdomains are excluded from external script and iframe warnings.|One host per line. Trusted hosts and their subdomains are excluded from external script and iframe warnings.|One host per line. Trusted hosts and their subdomains are excluded from external script and iframe warnings.
-Database findings to review|Databasebevindingen om te beoordelen|Database findings to review|Database findings to review|Database findings to review
-Scanning {index} of {total}: {domain}|Scannen {index} van {total}: {domain}|Scanning {index} of {total}: {domain}|Scanning {index} of {total}: {domain}|Scanning {index} of {total}: {domain}
-Stopped after the current scan|Gestopt na de huidige scan|Stopped after the current scan|Stopped after the current scan|Stopped after the current scan
-Database scans completed|Databasescans voltooid|Database scans completed|Database scans completed|Database scans completed
-Encoded character payload|Gecodeerde tekenreeks|Encoded character payload|Encoded character payload|Encoded character payload
-Decoded code execution|Uitvoering van gedecodeerde code|Decoded code execution|Decoded code execution|Decoded code execution
-Encoded document write|Gecodeerde documentinhoud|Encoded document write|Encoded document write|Encoded document write
-Script redirect|Omleiding via script|Script redirect|Script redirect|Script redirect
-External refresh redirect|Externe refresh-omleiding|External refresh redirect|External refresh redirect|External refresh redirect
-Long hexadecimal payload|Lange hexadecimale tekenreeks|Long hexadecimal payload|Long hexadecimal payload|Long hexadecimal payload
-Encoded PHP execution|Uitvoering van gecodeerde PHP|Encoded PHP execution|Encoded PHP execution|Encoded PHP execution
-Unknown external script|Onbekend extern script|Unknown external script|Unknown external script|Unknown external script
-Unknown external iframe|Onbekend extern iframe|Unknown external iframe|Unknown external iframe|Unknown external iframe
-Hidden links|Verborgen links|Hidden links|Hidden links|Hidden links
-Spam wording with links|Spamwoorden met links|Spam wording with links|Spam wording with links|Spam wording with links
-HTML event handler|HTML-gebeurteniscode|HTML event handler|HTML event handler|HTML event handler
-Script on unusual domain suffix|Script op ongebruikelijke domeinextensie|Script on unusual domain suffix|Script on unusual domain suffix|Script on unusual domain suffix
-Inline script for review|Inline script om te beoordelen|Inline script for review|Inline script for review|Inline script for review
-Site address host mismatch|Host van siteadres komt niet overeen|Site address host mismatch|Site address host mismatch|Site address host mismatch
-Unusual scheduled hook|Ongebruikelijke geplande hook|Unusual scheduled hook|Unusual scheduled hook|Unusual scheduled hook
-Overall scan time limit reached|Totale tijdslimiet voor de scan bereikt|Overall scan time limit reached|Overall scan time limit reached|Overall scan time limit reached
-Multisite blog limit reached|Limiet voor multisites bereikt|Multisite blog limit reached|Multisite blog limit reached|Multisite blog limit reached
-Multisite list could not be fully read|Multisitelijst kon niet volledig worden gelezen|Multisite list could not be fully read|Multisite list could not be fully read|Multisite list could not be fully read
-External host list limit reached|Limiet voor externe hosts bereikt|External host list limit reached|External host list limit reached|External host list limit reached
-Site address options missing|Instellingen voor siteadressen ontbreken|Site address options missing|Site address options missing|Site address options missing
-Database scan results unavailable|Resultaten van databasescans niet beschikbaar|Database scan results unavailable|Database scan results unavailable|Database scan results unavailable
-Could not save database scan|Databasescan kon niet worden opgeslagen|Could not save database scan|Could not save database scan|Could not save database scan
-Not your WordPress domain|Geen WordPress-domein van uw account|Not your WordPress domain|Not your WordPress domain|Not your WordPress domain
-A scan of this site is already running|Er loopt al een scan van deze site|A scan of this site is already running|A scan of this site is already running|A scan of this site is already running
-No live WordPress configuration found|Geen actieve WordPress-configuratie gevonden|No live WordPress configuration found|No live WordPress configuration found|No live WordPress configuration found
-Enter allowed script hosts as domain names, one per line|Voer toegestane scripthosts in als domeinnamen, één per regel|Enter allowed script hosts as domain names, one per line|Enter allowed script hosts as domain names, one per line|Enter allowed script hosts as domain names, one per line
-WordPress content tables unavailable|WordPress-inhoudstabellen niet beschikbaar|WordPress content tables unavailable|WordPress content tables unavailable|WordPress content tables unavailable
-Invalid database or table prefix|Ongeldige database of tabelprefix|Invalid database or table prefix|Invalid database or table prefix|Invalid database or table prefix
-Database scan failed: {error}|Databasescan mislukt: {error}|Database scan failed: {error}|Database scan failed: {error}|Database scan failed: {error}
-Table {table}: {note}|Tabel {table}: {note}|Table {table}: {note}|Table {table}: {note}|Table {table}: {note}
-cron value truncated|cronwaarde afgekapt|cron value truncated|cron value truncated|cron value truncated
-address/cron check incomplete|controle van adres/cron onvolledig|address/cron check incomplete|address/cron check incomplete|address/cron check incomplete
-long values truncated|lange waarden afgekapt|long values truncated|long values truncated|long values truncated
+Limited scan: review the notes; this is not a full clean bill of health.|Beperkte scan: lees de opmerkingen; dit is geen volledige bevestiging dat alles schoon is.|Begrenzter Scan: Prüfen Sie die Hinweise; dies bestätigt keine vollständige Unbedenklichkeit.|Analyse limitée : consultez les remarques ; elle ne garantit pas une absence totale de problèmes.|Análisis limitado: revise las notas; no garantiza que todo esté limpio.
+Severity|Ernst|Schweregrad|Gravité|Gravedad
+Where|Waar|Fundstelle|Emplacement|Ubicación
+Signatures|Kenmerken|Signaturen|Signatures|Firmas
+Hosts|Hosts|Hosts|Hôtes|Hosts
+Excerpt|Fragment|Auszug|Extrait|Extracto
+Medium|Gemiddeld|Mittel|Moyen|Medio
+Review|Beoordelen|Prüfen|À examiner|Revisar
+Edit in WordPress|Bewerken in WordPress|In WordPress bearbeiten|Modifier dans WordPress|Editar en WordPress
+External script and iframe hosts|Externe script- en iframehosts|Externe Skript- und iframe-Hosts|Hôtes externes de scripts et d’iframes|Hosts externos de scripts e iframes
+Allowed script hosts (database scan)|Toegestane scripthosts (databasescan)|Erlaubte Skript-Hosts (Datenbankscan)|Hôtes de scripts autorisés (analyse de base de données)|Hosts de scripts permitidos (análisis de base de datos)
+One host per line. Trusted hosts and their subdomains are excluded from external script and iframe warnings.|Eén host per regel. Vertrouwde hosts en hun subdomeinen worden uitgesloten van waarschuwingen voor externe scripts en iframes.|Ein Host pro Zeile. Vertrauenswürdige Hosts und ihre Subdomains werden von Warnungen zu externen Skripten und iframes ausgenommen.|Un hôte par ligne. Les hôtes de confiance et leurs sous-domaines sont exclus des alertes de scripts et d’iframes externes.|Un host por línea. Los hosts de confianza y sus subdominios se excluyen de las alertas de scripts e iframes externos.
+Database findings to review|Databasebevindingen om te beoordelen|Datenbankfunde zur Prüfung|Résultats de base de données à examiner|Hallazgos de base de datos para revisar
+Scanning {index} of {total}: {domain}|Scannen {index} van {total}: {domain}|Scan {index} von {total}: {domain}|Analyse {index} sur {total} : {domain}|Analizando {index} de {total}: {domain}
+Stopped after the current scan|Gestopt na de huidige scan|Nach dem aktuellen Scan angehalten|Arrêt après l’analyse en cours|Detenido tras el análisis actual
+Database scans completed|Databasescans voltooid|Datenbankscans abgeschlossen|Analyses de bases de données terminées|Análisis de bases de datos completados
+Encoded character payload|Gecodeerde tekenreeks|Kodierte Zeichenfolge|Charge utile en caractères encodés|Contenido de caracteres codificados
+Decoded code execution|Uitvoering van gedecodeerde code|Ausführung dekodierten Codes|Exécution de code décodé|Ejecución de código decodificado
+Encoded document write|Gecodeerde documentinhoud|Kodierte Dokumentausgabe|Écriture de document encodée|Escritura de documento codificada
+Script redirect|Omleiding via script|Skript-Weiterleitung|Redirection par script|Redirección mediante script
+External refresh redirect|Externe refresh-omleiding|Externe Refresh-Weiterleitung|Redirection externe par actualisation|Redirección externa por actualización
+Long hexadecimal payload|Lange hexadecimale tekenreeks|Lange hexadezimale Zeichenfolge|Longue charge utile hexadécimale|Contenido hexadecimal largo
+Encoded PHP execution|Uitvoering van gecodeerde PHP|Ausführung kodierten PHP-Codes|Exécution de PHP encodé|Ejecución de PHP codificado
+Unknown external script|Onbekend extern script|Unbekanntes externes Skript|Script externe inconnu|Script externo desconocido
+Unknown external iframe|Onbekend extern iframe|Unbekannter externer iframe|Iframe externe inconnu|Iframe externo desconocido
+Hidden links|Verborgen links|Versteckte Links|Liens cachés|Enlaces ocultos
+Spam wording with links|Spamwoorden met links|Spamformulierungen mit Links|Formulations indésirables avec liens|Términos de spam con enlaces
+HTML event handler|HTML-gebeurteniscode|HTML-Ereignisbehandlung|Gestionnaire d’événement HTML|Controlador de eventos HTML
+Script on unusual domain suffix|Script op ongebruikelijke domeinextensie|Skript auf ungewöhnlicher Domainendung|Script sur une extension de domaine inhabituelle|Script en una extensión de dominio inusual
+Inline script for review|Inline script om te beoordelen|Inline-Skript zur Prüfung|Script intégré à examiner|Script en línea para revisar
+Site address host mismatch|Host van siteadres komt niet overeen|Host der Website-Adresse stimmt nicht überein|L’hôte de l’adresse du site ne correspond pas|El host de la dirección del sitio no coincide
+Unusual scheduled hook|Ongebruikelijke geplande hook|Ungewöhnlicher geplanter Hook|Hook planifié inhabituel|Hook programado inusual
+Overall scan time limit reached|Totale tijdslimiet voor de scan bereikt|Gesamtes Scan-Zeitlimit erreicht|Durée maximale de l’analyse atteinte|Se alcanzó el tiempo máximo del análisis
+Multisite blog limit reached|Limiet voor multisites bereikt|Multisite-Bloglimit erreicht|Limite de sites du multisite atteinte|Se alcanzó el límite de sitios multisitio
+Multisite list could not be fully read|Multisitelijst kon niet volledig worden gelezen|Multisite-Liste konnte nicht vollständig gelesen werden|La liste multisite n’a pas pu être lue entièrement|No se pudo leer toda la lista multisitio
+External host list limit reached|Limiet voor externe hosts bereikt|Limit für externe Hosts erreicht|Limite d’hôtes externes atteinte|Se alcanzó el límite de hosts externos
+Site address options missing|Instellingen voor siteadressen ontbreken|Einstellungen für Website-Adressen fehlen|Options d’adresse du site manquantes|Faltan las opciones de dirección del sitio
+Database scan results unavailable|Resultaten van databasescans niet beschikbaar|Datenbankscan-Ergebnisse nicht verfügbar|Résultats d’analyse de base de données indisponibles|Resultados de análisis de base de datos no disponibles
+Could not save database scan|Databasescan kon niet worden opgeslagen|Datenbankscan konnte nicht gespeichert werden|Impossible d’enregistrer l’analyse de base de données|No se pudo guardar el análisis de base de datos
+Not your WordPress domain|Geen WordPress-domein van uw account|Keine WordPress-Domain Ihres Kontos|Ce domaine WordPress n’appartient pas à votre compte|El dominio WordPress no pertenece a su cuenta
+A scan of this site is already running|Er loopt al een scan van deze site|Für diese Website läuft bereits ein Scan|Une analyse de ce site est déjà en cours|Ya hay un análisis de este sitio en curso
+No live WordPress configuration found|Geen actieve WordPress-configuratie gevonden|Keine aktive WordPress-Konfiguration gefunden|Aucune configuration WordPress active trouvée|No se encontró una configuración WordPress activa
+Enter allowed script hosts as domain names, one per line|Voer toegestane scripthosts in als domeinnamen, één per regel|Erlaubte Skript-Hosts als Domainnamen eingeben, einen pro Zeile|Saisissez les hôtes de scripts autorisés comme noms de domaine, un par ligne|Introduzca los hosts de scripts permitidos como dominios, uno por línea
+WordPress content tables unavailable|WordPress-inhoudstabellen niet beschikbaar|WordPress-Inhaltstabellen nicht verfügbar|Tables de contenu WordPress indisponibles|Tablas de contenido WordPress no disponibles
+Invalid database or table prefix|Ongeldige database of tabelprefix|Ungültige Datenbank oder ungültiges Tabellenpräfix|Base de données ou préfixe de table invalide|Base de datos o prefijo de tabla no válido
+Database scan failed: {error}|Databasescan mislukt: {error}|Datenbankscan fehlgeschlagen: {error}|Échec de l’analyse de base de données : {error}|Error al analizar la base de datos: {error}
+Table {table}: {note}|Tabel {table}: {note}|Tabelle {table}: {note}|Table {table} : {note}|Tabla {table}: {note}
+cron value truncated|cronwaarde afgekapt|Cron-Wert gekürzt|Valeur cron tronquée|Valor cron truncado
+address/cron check incomplete|controle van adres/cron onvolledig|Adress-/Cron-Prüfung unvollständig|Vérification adresse/cron incomplète|Comprobación de dirección/cron incompleta
+long values truncated|lange waarden afgekapt|Lange Werte gekürzt|Valeurs longues tronquées|Valores largos truncados
 row limit reached|rijlimiet bereikt|row limit reached|row limit reached|row limit reached
-table check incomplete or timed out|tabelcontrole onvolledig of verlopen|table check incomplete or timed out|table check incomplete or timed out|table check incomplete or timed out
-Finding list capped at 200; counts include all matches|Bevindingenlijst beperkt tot 200; de aantallen bevatten alle treffers|Finding list capped at 200; counts include all matches|Finding list capped at 200; counts include all matches|Finding list capped at 200; counts include all matches
-Open|Openen|Open|Open|Open
-Scanning…|Scannen…|Scanning…|Scanning…|Scanning…
+table check incomplete or timed out|tabelcontrole onvolledig of verlopen|Tabellenprüfung unvollständig oder Zeitlimit überschritten|Vérification de table incomplète ou délai dépassé|Comprobación de tabla incompleta o tiempo agotado
+Finding list capped at 200; counts include all matches|Bevindingenlijst beperkt tot 200; de aantallen bevatten alle treffers|Fundliste auf 200 begrenzt; Zähler enthalten alle Treffer|Liste limitée à 200 résultats ; les compteurs incluent toutes les correspondances|Lista limitada a 200 hallazgos; los recuentos incluyen todas las coincidencias
+Open|Openen|Öffnen|Ouvrir|Abrir
+Scanning…|Scannen…|Scan läuft…|Analyse en cours…|Analizando…
+Keywords|Trefwoorden|Suchbegriffe|Mots-clés|Palabras clave
+Scripts|Scripts|Skripte|Scripts|Scripts
+Links to review|Links om te beoordelen|Links zur Prüfung|Liens à examiner|Enlaces para revisar
+Phishing signals|Phishingsignalen|Phishing-Hinweise|Indices de phishing|Indicios de phishing
+External password form|Extern wachtwoordformulier|Externes Passwortformular|Formulaire de mot de passe externe|Formulario de contraseña externo
+Online|Online|Online|En ligne|En línea
+Check online|Online controleren|Check online|Check online|Check online
+Check online shown|Getoonde sites online controleren|Check online shown|Check online shown|Check online shown
+Checking public pages…|Openbare pagina’s controleren…|Öffentliche Seiten werden geprüft…|Vérification des pages publiques…|Comprobando páginas públicas…
+Public / approval|Openbaar / goedkeuring|Öffentlich / Freigabe|Public / approbation|Público / aprobación
+Approve|Goedkeuren|Freigeben|Approuver|Aprobar
+Undo approval|Goedkeuring intrekken|Freigabe zurücknehmen|Annuler l’approbation|Revertir aprobación
+Stored only|Alleen opgeslagen|Nur gespeichert|Stocké uniquement|Solo almacenado
+No hits (limited)|Geen treffers (beperkt)|Keine Treffer (begrenzt)|Aucun résultat (limité)|Sin coincidencias (limitado)
+Not normally public|Normaal niet openbaar|Normalerweise nicht öffentlich|Normalement non public|Normalmente no público
+Not observed|Niet waargenomen|Nicht beobachtet|Non observé|No observado
+Inconclusive|Onbekend|Unklar|Non concluant|No concluyente
+Not checked|Niet gecontroleerd|Nicht geprüft|Non vérifié|Sin comprobar
+Group sites|Websites groeperen|Group sites|Group sites|Group sites
+No grouping|Niet groeperen|No grouping|No grouping|No grouping
+Group by reseller|Groeperen op reseller|Group by reseller|Group by reseller|Group by reseller
+Group by reseller and customer|Groeperen op reseller en klant|Group by reseller and customer|Group by reseller and customer|Group by reseller and customer
+Customers of the administrator|Klanten van de beheerder|Kunden des Administrators|Clients de l’administrateur|Clientes del administrador
+Findings / confirmed online|Bevindingen / bevestigd online|Funde / öffentlich bestätigt|Résultats / confirmés en ligne|Hallazgos / confirmados en línea
+Public HTML last checked|Openbare HTML laatst gecontroleerd|Öffentliches HTML zuletzt geprüft|Dernière vérification du HTML public|Última comprobación del HTML público
+pages checked|pagina’s gecontroleerd|geprüfte Seiten|pages vérifiées|páginas comprobadas
+{count} not checked or inconclusive|{count} niet gecontroleerd of onbekend|{count} ungeprüft oder unklar|{count} non vérifiés ou non concluants|{count} sin comprobar o no concluyentes
+Online means matched in public HTML. Drafts, spam comments and internal form submissions are separated. A failed or partial public check is not proof that a finding is offline.|Online betekent aangetroffen in openbare HTML. Concepten, spamreacties en interne formulierinzendingen worden apart gehouden. Een mislukte of gedeeltelijke controle bewijst niet dat een bevinding offline is.|Online bedeutet im öffentlichen HTML gefunden. Entwürfe, Spamkommentare und interne Formulareinsendungen werden getrennt behandelt. Eine fehlgeschlagene oder teilweise Prüfung beweist nicht, dass ein Fund offline ist.|En ligne signifie trouvé dans le HTML public. Brouillons, commentaires indésirables et envois internes sont distingués. Une vérification partielle ou échouée ne prouve pas qu’un résultat est hors ligne.|En línea significa encontrado en el HTML público. Borradores, comentarios spam y envíos internos se separan. Una comprobación parcial o fallida no demuestra que un hallazgo esté fuera de línea.
+Source row no longer exists|De oorspronkelijke rij bestaat niet meer|Quellzeile existiert nicht mehr|La ligne source n’existe plus|La fila de origen ya no existe
+Public pages have not been checked|Openbare pagina’s zijn niet gecontroleerd|Öffentliche Seiten wurden nicht geprüft|Les pages publiques n’ont pas été vérifiées|No se han comprobado las páginas públicas
+Internal WordPress data, not normally a public page|Interne WordPress-gegevens, normaal geen openbare pagina|Interne WordPress-Daten, normalerweise keine öffentliche Seite|Données WordPress internes, normalement sans page publique|Datos internos de WordPress, normalmente sin página pública
+Comment is spam, trashed or awaiting approval|Reactie is spam, verwijderd of wacht op goedkeuring|Kommentar ist Spam, im Papierkorb oder wartet auf Freigabe|Commentaire indésirable, à la corbeille ou en attente d’approbation|El comentario es spam, está en la papelera o espera aprobación
+Content is not publicly published or is password protected|Inhoud is niet openbaar gepubliceerd of is met een wachtwoord beveiligd|Inhalt ist nicht öffentlich veröffentlicht oder passwortgeschützt|Contenu non publié publiquement ou protégé par mot de passe|El contenido no está publicado públicamente o está protegido por contraseña
+Publication metadata could not be read|Publicatiegegevens konden niet worden gelezen|Veröffentlichungsmetadaten konnten nicht gelesen werden|Impossible de lire les métadonnées de publication|No se pudieron leer los metadatos de publicación
+Publication metadata read limit reached|Limiet voor het lezen van publicatiegegevens bereikt|Leselimit für Veröffentlichungsmetadaten erreicht|Limite de lecture des métadonnées de publication atteinte|Se alcanzó el límite de lectura de metadatos de publicación
+Public check limit reached|Limiet voor openbare controle bereikt|Limit für öffentliche Prüfung erreicht|Limite de vérification publique atteinte|Se alcanzó el límite de comprobación pública
+Public URL was refused|Openbare URL is geweigerd|Öffentliche URL wurde abgelehnt|L’URL publique a été refusée|Se rechazó la URL pública
+Public hostname resolved to a non-public address|Openbare hostnaam verwijst naar een niet-openbaar adres|Öffentlicher Hostname verweist auf eine nicht öffentliche Adresse|Le nom d’hôte public pointe vers une adresse non publique|El nombre de host público apunta a una dirección no pública
+Public hostname could not be resolved|Openbare hostnaam kon niet worden gevonden|Öffentlicher Hostname konnte nicht aufgelöst werden|Impossible de résoudre le nom d’hôte public|No se pudo resolver el nombre de host público
+Public request failed or exceeded its limit|Openbaar verzoek is mislukt of heeft de limiet overschreden|Öffentliche Anfrage fehlgeschlagen oder Limit überschritten|Échec de la requête publique ou limite dépassée|La solicitud pública falló o superó su límite
+Public page did not return usable content|Openbare pagina gaf geen bruikbare inhoud terug|Öffentliche Seite lieferte keinen nutzbaren Inhalt|La page publique n’a pas renvoyé de contenu exploitable|La página pública no devolvió contenido utilizable
+Public redirect limit reached|Limiet voor openbare omleidingen bereikt|Limit für öffentliche Weiterleitungen erreicht|Limite de redirections publiques atteinte|Se alcanzó el límite de redirecciones públicas
+Public response was not HTML|Openbaar antwoord was geen HTML|Öffentliche Antwort war kein HTML|La réponse publique n’était pas du HTML|La respuesta pública no era HTML
+Matched in public HTML|Aangetroffen in openbare HTML|Im öffentlichen HTML gefunden|Trouvé dans le HTML public|Encontrado en el HTML público
+Not found on the checked public pages|Niet aangetroffen op de gecontroleerde openbare pagina’s|Auf den geprüften öffentlichen Seiten nicht gefunden|Non trouvé sur les pages publiques vérifiées|No encontrado en las páginas públicas comprobadas
+Scan the database first|Scan eerst de database|Zuerst die Datenbank scannen|Analyser d’abord la base de données|Analice primero la base de datos
+Site configuration changed; scan the database again|Siteconfiguratie gewijzigd; scan de database opnieuw|Website-Konfiguration geändert; Datenbank erneut scannen|Configuration du site modifiée ; relancez l’analyse de la base|Cambió la configuración del sitio; vuelva a analizar la base de datos
+Invalid finding|Ongeldige bevinding|Ungültiger Fund|Résultat invalide|Hallazgo no válido
+Finding changed; refresh before approving|Bevinding gewijzigd; vernieuw voor het goedkeuren|Fund geändert; vor der Freigabe aktualisieren|Résultat modifié ; actualisez avant d’approuver|El hallazgo cambió; actualice antes de aprobar
+Could not save approval|Goedkeuring kon niet worden opgeslagen|Freigabe konnte nicht gespeichert werden|Impossible d’enregistrer l’approbation|No se pudo guardar la aprobación
+Rescan to include phishing-form checks|Opnieuw scannen om phishingformulieren te controleren|Erneut scannen, um Phishing-Formulare zu prüfen|Relancer l’analyse pour vérifier les formulaires de phishing|Vuelva a analizar para comprobar formularios de phishing
+
+Urgent: harmful comments online|Urgent: schadelijke reacties online|Dringend: schädliche Kommentare online|Urgent : commentaires nuisibles en ligne|Urgente: comentarios dañinos en línea
+Remaining|Resterend|Verbleibend|Restant|Restante
+Errors|Fouten|Fehler|Erreurs|Errores
+abuse.ch Auth-Key|abuse.ch Auth-Key|abuse.ch-Auth-Key|Clé d’authentification abuse.ch|Clave de autenticación de abuse.ch
+Get an abuse.ch key|Vraag een abuse.ch-sleutel aan|abuse.ch-Schlüssel anfordern|Obtenir une clé abuse.ch|Obtener una clave de abuse.ch
+Each server needs its own key. Nothing is downloaded before a key is saved.|Elke server heeft een eigen sleutel nodig. Er wordt niets gedownload voordat een sleutel is opgeslagen.|Jeder Server benötigt einen eigenen Schlüssel. Vor dem Speichern wird nichts heruntergeladen.|Chaque serveur doit avoir sa propre clé. Aucun téléchargement avant son enregistrement.|Cada servidor necesita su propia clave. No se descarga nada antes de guardarla.
+Also use ThreatFox domains|Ook ThreatFox-domeinen gebruiken|Auch ThreatFox-Domains verwenden|Utiliser aussi les domaines ThreatFox|Usar también dominios ThreatFox
+Remove stored abuse.ch key|Opgeslagen abuse.ch-sleutel verwijderen|Gespeicherten abuse.ch-Schlüssel entfernen|Supprimer la clé abuse.ch enregistrée|Eliminar la clave guardada de abuse.ch
+Key stored — leave blank to keep|Sleutel opgeslagen — laat leeg om te behouden|Schlüssel gespeichert — leer lassen zum Behalten|Clé enregistrée — laisser vide pour la conserver|Clave guardada — deje vacío para conservarla
+No key configured|Geen sleutel ingesteld|Kein Schlüssel eingerichtet|Aucune clé configurée|No hay clave configurada
+Malicious-host list|Lijst met schadelijke hosts|Liste schädlicher Hosts|Liste d’hôtes malveillants|Lista de hosts maliciosos
+not configured — add an abuse.ch key in Settings|niet ingesteld — voeg een abuse.ch-sleutel toe bij Instellingen|nicht eingerichtet — abuse.ch-Schlüssel in den Einstellungen hinzufügen|non configurée — ajouter une clé abuse.ch dans les paramètres|sin configurar — añada una clave de abuse.ch en Ajustes
+Previous list kept|Vorige lijst behouden|Vorherige Liste beibehalten|Liste précédente conservée|Se conservó la lista anterior
+{count} hosts, updated {time} ({source})|{count} hosts, bijgewerkt om {time} ({source})|{count} Hosts, aktualisiert {time} ({source})|{count} hôtes, mis à jour {time} ({source})|{count} hosts, actualizado {time} ({source})
+Waiting for the scheduled refresh|Wachten op de geplande verversing|Warten auf die geplante Aktualisierung|En attente de l’actualisation planifiée|Esperando la actualización programada
+Listed malicious script or iframe host|Schadelijke script- of iframe-host op de lijst|Gelisteter schädlicher Skript- oder iframe-Host|Hôte malveillant répertorié de script ou d’iframe|Host malicioso listado de script o iframe
+Link to a listed malicious host|Link naar een schadelijke host op de lijst|Link zu einem gelisteten schädlichen Host|Lien vers un hôte malveillant répertorié|Enlace a un host malicioso listado
+Listed by {source}: {threat} since {date}|Vermeld door {source}: {threat} sinds {date}|Von {source} gelistet: {threat} seit {date}|Répertorié par {source} : {threat} depuis {date}|Listado por {source}: {threat} desde {date}
+Allowlist wins|Vertrouwde host heeft voorrang|Freigabeliste hat Vorrang|La liste d’autorisation prévaut|La lista de permitidos tiene prioridad
+Invalid abuse.ch Auth-Key format|Ongeldig formaat van abuse.ch Auth-Key|Ungültiges Format des abuse.ch-Auth-Key|Format de clé abuse.ch invalide|Formato de clave de abuse.ch no válido
+abuse.ch did not accept the request|abuse.ch heeft het verzoek niet geaccepteerd|abuse.ch hat die Anfrage abgelehnt|abuse.ch a refusé la requête|abuse.ch rechazó la solicitud
+abuse.ch request failed or exceeded its time/size limit|abuse.ch-verzoek mislukt of tijd-/groottelimiet overschreden|abuse.ch-Anfrage fehlgeschlagen oder Zeit-/Größenlimit überschritten|Échec de la requête abuse.ch ou limite de durée/taille dépassée|La solicitud a abuse.ch falló o superó el límite de tiempo/tamaño
+Malicious-host list refresh failed|Verversen van de lijst met schadelijke hosts mislukt|Aktualisierung der Liste schädlicher Hosts fehlgeschlagen|Échec de l’actualisation de la liste d’hôtes malveillants|Error al actualizar la lista de hosts maliciosos
+Invalid URLhaus CSV row|Ongeldige URLhaus CSV-rij|Ungültige URLhaus-CSV-Zeile|Ligne CSV URLhaus invalide|Fila CSV de URLhaus no válida
+Unexpected URLhaus CSV columns|Onverwachte URLhaus CSV-kolommen|Unerwartete URLhaus-CSV-Spalten|Colonnes CSV URLhaus inattendues|Columnas CSV de URLhaus inesperadas
+URLhaus export has no valid data rows|URLhaus-export bevat geen geldige gegevensrijen|URLhaus-Export enthält keine gültigen Datenzeilen|L’export URLhaus ne contient aucune ligne valide|La exportación de URLhaus no contiene filas válidas
+Invalid URLhaus URL|Ongeldige URLhaus-URL|Ungültige URLhaus-URL|URL URLhaus invalide|URL de URLhaus no válida
+URLhaus export exceeds row limit|URLhaus-export overschrijdt de rijlimiet|Zeilenlimit des URLhaus-Exports überschritten|Limite de lignes de l’export URLhaus dépassée|La exportación de URLhaus supera el límite de filas
+Invalid ThreatFox response|Ongeldig ThreatFox-antwoord|Ungültige ThreatFox-Antwort|Réponse ThreatFox invalide|Respuesta de ThreatFox no válida
+Malicious-host list refresh time limit reached|Tijdslimiet voor verversen van de lijst met schadelijke hosts bereikt|Zeitlimit für die Aktualisierung der Hostliste erreicht|Durée maximale de mise à jour des hôtes malveillants atteinte|Se alcanzó el tiempo máximo de actualización de hosts maliciosos
+Could not save malicious-host list|Kan lijst met schadelijke hosts niet opslaan|Liste schädlicher Hosts konnte nicht gespeichert werden|Impossible d’enregistrer la liste d’hôtes malveillants|No se pudo guardar la lista de hosts maliciosos
+Could not stage malicious-host list|Kan lijst met schadelijke hosts niet voorbereiden|Liste schädlicher Hosts konnte nicht vorbereitet werden|Impossible de préparer la liste d’hôtes malveillants|No se pudo preparar la lista de hosts maliciosos
+Allowlist overrides {source} listing for {host}|Vertrouwde host {host} heeft voorrang op de vermelding van {source}|Freigabeliste hat Vorrang vor {source}-Eintrag für {host}|La liste d’autorisation prévaut sur l’entrée {source} pour {host}|La lista de permitidos prevalece sobre la entrada de {source} para {host}
+abuse.ch returned HTTP {code}|abuse.ch gaf HTTP {code} terug|abuse.ch lieferte HTTP {code}|abuse.ch a renvoyé HTTP {code}|abuse.ch devolvió HTTP {code}
+In progress|Bezig|In Bearbeitung|En cours|En curso
+Waiting|Wachten|Warten|En attente|En espera
+Database and online scan|Database- en online scan|Datenbank- und Onlineprüfung|Analyse de base de données et vérification en ligne|Análisis de base de datos y comprobación en línea
+Database and online scan completed|Database- en online scan voltooid|Datenbank- und Onlineprüfung abgeschlossen|Analyse de base de données et vérification en ligne terminées|Análisis de base de datos y comprobación en línea completados
+Database checked; online check needs attention|Database gecontroleerd; online controle vereist aandacht|Datenbank geprüft; Onlineprüfung erfordert Aufmerksamkeit|Base vérifiée ; vérification en ligne à examiner|Base de datos comprobada; revise la comprobación en línea
+1. Database content|1. Database-inhoud|1. Datenbankinhalt|1. Contenu de la base de données|1. Contenido de la base de datos
+2. Online exposure|2. Online zichtbaarheid|2. Öffentliche Sichtbarkeit|2. Exposition publique|2. Exposición pública
+{count} database rows checked|{count} databaserijen gecontroleerd|{count} Datenbankzeilen geprüft|{count} lignes de base de données vérifiées|{count} filas de base de datos comprobadas
+Waiting for the previous site to finish|Wachten tot de vorige website klaar is|Warten auf den Abschluss der vorherigen Website|En attente de la fin du site précédent|Esperando a que termine el sitio anterior
+Reading {table} · {count} candidate rows checked|{table} lezen · {count} mogelijke rijen gecontroleerd|Reading {table} · {count} candidate rows checked|Reading {table} · {count} candidate rows checked|Reading {table} · {count} candidate rows checked
+WordPress tables|WordPress-tabellen|WordPress-Tabellen|Tables WordPress|Tablas WordPress
+{count} public pages checked; unmatched or untested findings remain explicit|{count} openbare pagina’s gecontroleerd; niet gevonden of niet geteste meldingen blijven zichtbaar|{count} öffentliche Seiten geprüft; ungeklärte oder ungeprüfte Funde bleiben ausdrücklich sichtbar|{count} pages publiques vérifiées ; les résultats non confirmés ou non testés restent signalés|{count} páginas públicas comprobadas; los hallazgos no confirmados o sin comprobar siguen indicados
+Matching findings against public HTML · {count} pages checked (up to 6)|Meldingen vergelijken met openbare HTML · {count} pagina’s gecontroleerd (maximaal 6)|Abgleich mit öffentlichem HTML · {count} Seiten geprüft (bis zu 6)|Comparaison avec le HTML public · {count} pages vérifiées (6 maximum)|Comparando con el HTML público · {count} páginas comprobadas (hasta 6)
+Checking publication status and preparing public page checks|Publicatiestatus controleren en openbare paginacontroles voorbereiden|Veröffentlichungsstatus prüfen und öffentliche Seitenprüfung vorbereiten|Vérification de la publication et préparation des contrôles publics|Comprobando publicación y preparando la revisión de páginas públicas
+Automatically starts after the database check; drafts and private entries are separated|Start automatisch na de databasecontrole; concepten en privégegevens worden apart getoond|Startet automatisch nach der Datenbankprüfung; Entwürfe und private Einträge werden getrennt behandelt|Démarre après la vérification de la base ; brouillons et entrées privées sont distingués|Empieza tras comprobar la base de datos; borradores y entradas privadas se separan
+Public check failed; database results kept|Online controle mislukt; databaseresultaten behouden|Öffentliche Prüfung fehlgeschlagen; Datenbankergebnisse beibehalten|Échec de la vérification publique ; résultats de base conservés|Falló la comprobación pública; se conservaron los resultados de base de datos
+Not started because the database check failed|Niet gestart omdat de databasecontrole is mislukt|Nicht gestartet, da die Datenbankprüfung fehlgeschlagen ist|Non démarré car la vérification de la base a échoué|No iniciado porque falló la comprobación de la base de datos
+Native database malware scanner|Ingebouwde databasemalwarescanner|Integrierter Datenbank-Malwarescanner|Analyseur intégré de malwares en base de données|Analizador integrado de malware en bases de datos
+Scans WordPress database content for injected scripts, redirects, hidden spam links and suspicious links. The same Scan action checks whether findings are visible on public pages. Nothing in WordPress is changed.|Controleert de WordPress-database op geïnjecteerde scripts, omleidingen, verborgen spamlinks en verdachte links. Dezelfde scan controleert of meldingen zichtbaar zijn op openbare pagina’s. Er wordt niets in WordPress gewijzigd.|Prüft WordPress-Daten auf eingeschleuste Skripte, Weiterleitungen, versteckte Spamlinks und verdächtige Links. Derselbe Scan prüft die Sichtbarkeit auf öffentlichen Seiten. WordPress wird nicht geändert.|Analyse le contenu WordPress à la recherche de scripts injectés, redirections, liens indésirables cachés et liens suspects. La même analyse vérifie leur présence publique. Aucune modification de WordPress.|Analiza el contenido WordPress en busca de scripts inyectados, redirecciones, enlaces spam ocultos y enlaces sospechosos. El mismo análisis comprueba su visibilidad pública. No cambia WordPress.
+Built into Stingy Scanner; no ClamAV or Maldet installation is needed. Optional URLhaus and ThreatFox lists improve malicious-host detection. Matching happens locally; your database content is not sent to abuse.ch.|Ingebouwd in Stingy Scanner; ClamAV of Maldet is niet nodig. Optionele lijsten van URLhaus en ThreatFox verbeteren de detectie van schadelijke hosts. Het vergelijken gebeurt lokaal; uw database-inhoud wordt niet naar abuse.ch verstuurd.|In Stingy Scanner integriert; ClamAV oder Maldet sind nicht erforderlich. Optionale URLhaus- und ThreatFox-Listen verbessern die Erkennung schädlicher Hosts. Der Abgleich erfolgt lokal; Datenbankinhalte werden nicht an abuse.ch gesendet.|Intégré à Stingy Scanner ; aucune installation de ClamAV ou Maldet requise. Les listes URLhaus et ThreatFox facultatives améliorent la détection. La comparaison est locale ; aucun contenu de base n’est envoyé à abuse.ch.|Integrado en Stingy Scanner; no necesita ClamAV ni Maldet. Las listas opcionales URLhaus y ThreatFox mejoran la detección de hosts maliciosos. La comparación es local; no se envía contenido de la base a abuse.ch.
+Open Database scan|Databasescan openen|Datenbankscan öffnen|Ouvrir l’analyse de base de données|Abrir análisis de base de datos
+Collapsed|Ingeklapt|Eingeklappt|Replié|Contraído
+About this scan|Over deze scan|Über diesen Scan|À propos de cette analyse|Acerca de este análisis
+ONLINE MALWARE|MALWARE ONLINE|MALWARE ONLINE|MALWARE EN LIGNE|MALWARE EN LÍNEA
+HARMFUL COMMENTS ONLINE|SCHADELIJKE REACTIES ONLINE|SCHÄDLICHE KOMMENTARE ONLINE|COMMENTAIRES NUISIBLES EN LIGNE|COMENTARIOS DAÑINOS EN LÍNEA
+Malware signals in public comments|Malwaresignalen in openbare reacties|Malware-Hinweise in öffentlichen Kommentaren|Indices de malware dans les commentaires publics|Indicios de malware en comentarios públicos
+Harmful comments confirmed online|Schadelijke reacties online bevestigd|Schädliche Kommentare öffentlich bestätigt|Commentaires nuisibles confirmés en ligne|Comentarios dañinos confirmados en línea
+Review these public comments immediately. Use Edit in WordPress below.|Controleer deze openbare reacties direct. Gebruik hieronder Bewerken in WordPress.|Prüfen Sie diese öffentlichen Kommentare sofort. Verwenden Sie unten In WordPress bearbeiten.|Examinez immédiatement ces commentaires publics. Utilisez Modifier dans WordPress ci-dessous.|Revise estos comentarios públicos de inmediato. Use Editar en WordPress abajo.
+Urgent sites: {count}|Urgente websites: {count}|Dringende Websites: {count}|Sites urgents : {count}|Sitios urgentes: {count}
+Spam comment cleanup|Spamreacties opruimen|Spam comment cleanup|Spam comment cleanup|Spam comment cleanup
+Review detected spam comments before cleanup. Approved findings and other content are excluded.|Controleer gevonden spamreacties vóór het opruimen. Goedgekeurde bevindingen en andere inhoud worden overgeslagen.|Review detected spam comments before cleanup. Approved findings and other content are excluded.|Review detected spam comments before cleanup. Approved findings and other content are excluded.|Review detected spam comments before cleanup. Approved findings and other content are excluded.
+Trash spam comments|Spamreacties naar prullenbak|Trash spam comments|Trash spam comments|Trash spam comments
+Optional: permanent wipe|Optioneel: definitief wissen|Optional: permanent wipe|Optional: permanent wipe|Optional: permanent wipe
+Preparing comment cleanup preview…|Voorbeeld voor opruimen voorbereiden…|Preparing comment cleanup preview…|Preparing comment cleanup preview…|Preparing comment cleanup preview…
+No eligible spam comments in this scan.|Geen geschikte spamreacties in deze scan.|No eligible spam comments in this scan.|No eligible spam comments in this scan.|No eligible spam comments in this scan.
+Permanent wipe preview|Voorbeeld definitief wissen|Permanent wipe preview|Permanent wipe preview|Permanent wipe preview
+Trash comments preview|Voorbeeld reacties naar prullenbak|Trash comments preview|Trash comments preview|Trash comments preview
+Permanently deletes selected comments and their metadata. No restore in WordPress. A server backup is saved first.|Verwijdert geselecteerde reacties en hun metadata definitief. Herstellen in WordPress is niet mogelijk. Eerst wordt een serverback-up gemaakt.|Permanently deletes selected comments and their metadata. No restore in WordPress. A server backup is saved first.|Permanently deletes selected comments and their metadata. No restore in WordPress. A server backup is saved first.|Permanently deletes selected comments and their metadata. No restore in WordPress. A server backup is saved first.
+Moves selected comments to WordPress Trash. Restore them in WordPress before its automatic trash expiry.|Verplaatst geselecteerde reacties naar de WordPress-prullenbak. Herstel ze in WordPress voordat de prullenbak automatisch wordt geleegd.|Moves selected comments to WordPress Trash. Restore them in WordPress before its automatic trash expiry.|Moves selected comments to WordPress Trash. Restore them in WordPress before its automatic trash expiry.|Moves selected comments to WordPress Trash. Restore them in WordPress before its automatic trash expiry.
+Limited to 100 comments per batch. Preview again after cleanup.|Maximaal 100 reacties per keer. Open na het opruimen opnieuw een voorbeeld.|Limited to 100 comments per batch. Preview again after cleanup.|Limited to 100 comments per batch. Preview again after cleanup.|Limited to 100 comments per batch. Preview again after cleanup.
+Permanently wipe selected comments|Geselecteerde reacties definitief wissen|Permanently wipe selected comments|Permanently wipe selected comments|Permanently wipe selected comments
+Trash selected comments|Geselecteerde reacties naar prullenbak|Ausgewählte Kommentare in den Papierkorb|Mettre les commentaires sélectionnés à la corbeille|Enviar comentarios seleccionados a la papelera
+Select comments from the preview|Selecteer reacties uit het voorbeeld|Select comments from the preview|Select comments from the preview|Select comments from the preview
+Permanent wipe cannot be undone in WordPress. Type the site name to continue:|Definitief wissen kan niet ongedaan worden gemaakt in WordPress. Typ de sitenaam om door te gaan:|Permanent wipe cannot be undone in WordPress. Type the site name to continue:|Permanent wipe cannot be undone in WordPress. Type the site name to continue:|Permanent wipe cannot be undone in WordPress. Type the site name to continue:
+Move selected comments to WordPress Trash?|Geselecteerde reacties naar de WordPress-prullenbak verplaatsen?|Move selected comments to WordPress Trash?|Move selected comments to WordPress Trash?|Move selected comments to WordPress Trash?
+Comment cleanup completed. Purge any page cache and rescan to verify.|Reacties opgeruimd. Leeg eventuele paginacache en scan opnieuw ter controle.|Comment cleanup completed. Purge any page cache and rescan to verify.|Comment cleanup completed. Purge any page cache and rescan to verify.|Comment cleanup completed. Purge any page cache and rescan to verify.
+Last comment cleanup|Laatste opruimactie voor reacties|Letzte Kommentarbereinigung|Dernier nettoyage de commentaires|Última limpieza de comentarios
+Purge any page cache and rescan to verify.|Leeg eventuele paginacache en scan opnieuw ter controle.|Leeren Sie den Seitencache und scannen Sie erneut zur Kontrolle.|Videz le cache des pages puis relancez l’analyse pour vérifier.|Vacíe la caché de páginas y vuelva a analizar para verificar.
+Signals for review, not proof of infection. Scanning does not change content. Cleanup requires confirmation.|Signalen ter beoordeling, geen bewijs van infectie. Scannen verandert geen inhoud. Opruimen vereist bevestiging.|Signals for review, not proof of infection. Scanning does not change content. Cleanup requires confirmation.|Signals for review, not proof of infection. Scanning does not change content. Cleanup requires confirmation.|Signals for review, not proof of infection. Scanning does not change content. Cleanup requires confirmation.
+Delete spam comments…|Spamreacties verwijderen…|Delete spam comments…|Delete spam comments…|Delete spam comments…
+No eligible spam comments in this scan. Approved findings are excluded; undo approval to include them.|Geen geschikte spamreacties in deze scan. Goedgekeurde bevindingen worden overgeslagen; maak de goedkeuring ongedaan om ze mee te nemen.|No eligible spam comments in this scan. Approved findings are excluded; undo approval to include them.|No eligible spam comments in this scan. Approved findings are excluded; undo approval to include them.|No eligible spam comments in this scan. Approved findings are excluded; undo approval to include them.
+Waiting for approval|Wacht op goedkeuring|Wartet auf Freigabe|En attente d’approbation|Pendiente de aprobación
+Trashed|In prullenbak|Im Papierkorb|À la corbeille|En la papelera
+Trashed with post|In prullenbak met bericht|Mit Beitrag im Papierkorb|À la corbeille avec l’article|En la papelera con la entrada
+Status unavailable|Status niet beschikbaar|Status nicht verfügbar|Statut indisponible|Estado no disponible
+WordPress comment status. Public-page verification is shown separately.|WordPress-reactiestatus. Controle op openbare pagina’s wordt apart getoond.|WordPress-Kommentarstatus. Öffentliche Sichtbarkeit wird separat geprüft.|Statut du commentaire WordPress. La visibilité publique est vérifiée séparément.|Estado del comentario WordPress. La visibilidad pública se comprueba por separado.
+Finding approved|Bevinding goedgekeurd|Fund freigegeben|Résultat approuvé|Hallazgo aprobado
+Wipe comment…|Reactie definitief wissen…|Wipe comment…|Wipe comment…|Wipe comment…
+Allow encoded email links|Gecodeerde e-maillinks toestaan|Kodierte E-Mail-Links erlauben|Autoriser les liens d’e-mail encodés|Permitir enlaces de correo codificados
+Whitelist recognised email-hiding links only. Other encoded code, redirects and suspicious scripts are still checked. Rescan after changing this setting.|Alleen herkende links die e-mailadressen verbergen toestaan. Andere gecodeerde code, omleidingen en verdachte scripts worden nog steeds gecontroleerd. Scan opnieuw na wijzigen.|Nur erkannte Links zur E-Mail-Verschleierung freigeben. Andere kodierte Inhalte, Weiterleitungen und verdächtige Skripte werden weiter geprüft. Nach Änderungen erneut scannen.|Autoriser uniquement les liens reconnus de masquage d’e-mail. Les autres codes encodés, redirections et scripts suspects restent vérifiés. Relancer l’analyse après modification.|Permitir solo enlaces reconocidos que ocultan correos. Se siguen comprobando otros códigos, redirecciones y scripts sospechosos. Vuelva a analizar tras cambiar esta opción.
+abuse.ch downloads on this server|abuse.ch-downloads op deze server|abuse.ch-Downloads auf diesem Server|Téléchargements abuse.ch sur ce serveur|Descargas de abuse.ch en este servidor
+The key enables URLhaus access and optional ThreatFox access. These downloads contain threat indicators, not malware files or antivirus signatures.|De sleutel geeft toegang tot URLhaus en optioneel ThreatFox. Deze downloads bevatten dreigingsindicatoren, geen malwarebestanden of antivirussignaturen.|Der Schlüssel ermöglicht URLhaus und optional ThreatFox. Die Downloads enthalten Bedrohungsindikatoren, keine Malwaredateien oder Virensignaturen.|La clé donne accès à URLhaus et, en option, ThreatFox. Ces téléchargements contiennent des indicateurs de menace, pas de malwares ni de signatures antivirus.|La clave permite acceder a URLhaus y opcionalmente a ThreatFox. Las descargas contienen indicadores de amenazas, no malware ni firmas antivirus.
+Last successful download|Laatste geslaagde download|Letzter erfolgreicher Download|Dernier téléchargement réussi|Última descarga correcta
+Last attempt|Laatste poging|Letzter Versuch|Dernière tentative|Último intento
+Next eligible update|Volgende mogelijke update|Nächste mögliche Aktualisierung|Prochaine mise à jour possible|Próxima actualización posible
+Domains used for matching|Domeinen gebruikt voor controle|Für den Abgleich verwendete Domains|Domaines utilisés pour la comparaison|Dominios usados para comparar
+Local cache size|Grootte lokale cache|Lokale Cachegröße|Taille du cache local|Tamaño de caché local
+Version / snapshot ID (SHA-256)|Versie / snapshot-ID (SHA-256)|Version / Snapshot-ID (SHA-256)|Version / identifiant d’instantané (SHA-256)|Versión / ID de instantánea (SHA-256)
+Live feeds, identified here by download time and content checksum.|Actuele feeds, hier herkenbaar aan downloadtijd en inhoudscontrolesom.|Aktuelle Feeds, hier anhand Downloadzeit und Inhaltsprüfsumme identifiziert.|Flux actuels, identifiés par la date de téléchargement et l’empreinte du contenu.|Fuentes actuales, identificadas por fecha de descarga y suma de comprobación del contenido.
+Feed|Feed|Datenquelle|Flux|Fuente
+Downloaded records|Gedownloade records|Heruntergeladene Datensätze|Entrées téléchargées|Registros descargados
+Retained records|Bewaarde records|Beibehaltene Datensätze|Entrées conservées|Registros conservados
+Unique domains|Unieke domeinen|Eindeutige Domains|Domaines distincts|Dominios únicos
+IP indicators|IP-indicatoren|IP-Indikatoren|Indicateurs IP|Indicadores IP
+Download size|Downloadgrootte|Downloadgröße|Taille du téléchargement|Tamaño de descarga
+Recent URL export; only online entries are retained|Recente URL-export; alleen online vermeldingen worden bewaard|Aktueller URL-Export; nur Online-Einträge werden behalten|Export d’URL récent ; seules les entrées en ligne sont conservées|Exportación reciente de URL; solo se conservan entradas en línea
+Last 7 days; domain and URL indicators only|Laatste 7 dagen; alleen domein- en URL-indicatoren|Letzte 7 Tage; nur Domain- und URL-Indikatoren|7 derniers jours ; indicateurs de domaine et d’URL uniquement|Últimos 7 días; solo indicadores de dominio y URL
+Downloads are checked hourly. Missing size and record details appear after the next successful download. Feed counts can overlap; only domains are used for matching.|Downloads worden elk uur gecontroleerd. Ontbrekende grootte- en recordgegevens verschijnen na de volgende geslaagde download. Feedaantallen kunnen overlappen; alleen domeinen worden gebruikt voor controle.|Downloads werden stündlich geprüft. Fehlende Größen und Datensatzdetails erscheinen nach dem nächsten erfolgreichen Download. Feed-Zähler können sich überschneiden; nur Domains werden abgeglichen.|Téléchargements vérifiés chaque heure. Les tailles et nombres manquants apparaissent au prochain téléchargement réussi. Les flux peuvent se recouper ; seuls les domaines servent à la comparaison.|Las descargas se comprueban cada hora. Los tamaños y recuentos pendientes aparecen tras la próxima descarga correcta. Las fuentes pueden solaparse; solo se comparan dominios.
+Previous successful download kept.|Vorige geslaagde download behouden.|Vorheriger erfolgreicher Download beibehalten.|Dernier téléchargement réussi conservé.|Se conservó la última descarga correcta.
+Refresh download status|Downloadstatus vernieuwen|Downloadstatus aktualisieren|Actualiser l’état des téléchargements|Actualizar estado de descargas
+No download status available.|Geen downloadstatus beschikbaar.|Kein Downloadstatus verfügbar.|Aucun état de téléchargement disponible.|No hay estado de descarga disponible.
+{count} flagged|{count} gemarkeerd|{count} markiert|{count} signalés|{count} marcados
+Comment unavailable or not eligible for this action. Refresh and try again.|Reactie niet beschikbaar of niet geschikt voor deze actie. Vernieuw en probeer opnieuw.|Kommentar nicht verfügbar oder für diese Aktion ungeeignet. Aktualisieren und erneut versuchen.|Commentaire indisponible ou non admissible à cette action. Actualisez puis réessayez.|Comentario no disponible o no apto para esta acción. Actualice y vuelva a intentarlo.
+WordPress comment|WordPress-reactie|WordPress-Kommentar|Commentaire WordPress|Comentario WordPress
+WordPress page|WordPress-pagina|WordPress-Seite|Page WordPress|Página WordPress
+WordPress post|WordPress-bericht|WordPress-Beitrag|Article WordPress|Entrada WordPress
+WordPress record|WordPress-record|WordPress-Datensatz|Enregistrement WordPress|Registro WordPress
+WordPress post metadata|WordPress-berichtmetadata|WordPress-Beitragsmetadaten|Métadonnées d’article WordPress|Metadatos de entrada WordPress
+WordPress setting|WordPress-instelling|WordPress-Einstellung|Réglage WordPress|Ajuste WordPress
+Database record|Databaserecord|Datenbankdatensatz|Enregistrement de base de données|Registro de base de datos
+Record ID|Record-ID|Datensatz-ID|ID de l’enregistrement|ID del registro
+Database / table|Database / tabel|Datenbank / Tabelle|Base de données / table|Base de datos / tabla
+Field|Veld|Feld|Champ|Campo
+View on site|Bekijk op de website|Auf Website ansehen|Voir sur le site|Ver en el sitio
+Decoded email|Gedecodeerd e-mailadres|Dekodierte E-Mail-Adresse|Adresse e-mail décodée|Correo decodificado
+Trash whole post/page…|Hele bericht/pagina naar prullenbak…|Trash whole post/page…|Trash whole post/page…|Trash whole post/page…
+Preparing post Trash preview…|Voorbeeld voor bericht naar prullenbak voorbereiden…|Preparing post Trash preview…|Preparing post Trash preview…|Preparing post Trash preview…
+Trash whole post/page preview|Voorbeeld hele bericht/pagina naar prullenbak|Trash whole post/page preview|Trash whole post/page preview|Trash whole post/page preview
+The whole post/page will leave the site, including normal content. Incoming links may stop working. A backup is saved first; restore it in WordPress before automatic Trash expiry.|Het hele bericht of de hele pagina verdwijnt van de site, inclusief normale inhoud. Inkomende links kunnen niet meer werken. Eerst wordt een back-up gemaakt; herstel in WordPress voordat de prullenbak automatisch wordt geleegd.|The whole post/page will leave the site, including normal content. Incoming links may stop working. A backup is saved first; restore it in WordPress before automatic Trash expiry.|The whole post/page will leave the site, including normal content. Incoming links may stop working. A backup is saved first; restore it in WordPress before automatic Trash expiry.|The whole post/page will leave the site, including normal content. Incoming links may stop working. A backup is saved first; restore it in WordPress before automatic Trash expiry.
+Trash whole post/page|Hele bericht/pagina naar prullenbak|Ganzen Beitrag/ganze Seite in den Papierkorb|Mettre tout l’article/la page à la corbeille|Enviar toda la entrada/página a la papelera
+Trash the whole post/page? Type the site name to confirm:|Het hele bericht of de hele pagina naar de prullenbak? Typ de sitenaam ter bevestiging:|Trash the whole post/page? Type the site name to confirm:|Trash the whole post/page? Type the site name to confirm:|Trash the whole post/page? Type the site name to confirm:
+Post moved to Trash. Purge any page cache and rescan to verify.|Bericht naar prullenbak verplaatst. Leeg eventuele paginacache en scan opnieuw ter controle.|Beitrag in den Papierkorb verschoben. Seitencache leeren und erneut scannen.|Article mis à la corbeille. Videz le cache puis relancez l’analyse.|Entrada enviada a la papelera. Vacíe la caché y vuelva a analizar.
+Last post cleanup|Laatste opruimactie voor berichten|Letzte Beitragsbereinigung|Dernier nettoyage d’article|Última limpieza de entradas
+Scan options|Scanopties|Scanoptionen|Options d’analyse|Opciones de análisis
+Scan all|Alles scannen|Alle scannen|Tout analyser|Analizar todo
+Database scan batch|Batch databasescans|Datenbankscan-Stapel|Lot d’analyses de bases de données|Lote de análisis de bases de datos
+Findings|Bevindingen|Funde|Résultats|Hallazgos
+Elapsed|Verstreken|Vergangene Zeit|Temps écoulé|Tiempo transcurrido
+Database rows checked|Gecontroleerde databaserijen|Geprüfte Datenbankzeilen|Lignes de base de données vérifiées|Filas de base de datos comprobadas
+Reading {table} · {count} rows checked|Lezen van {table} · {count} rijen gecontroleerd|Lese {table} · {count} Zeilen geprüft|Lecture de {table} · {count} lignes vérifiées|Leyendo {table} · {count} filas comprobadas
+TRASH|TRASH|PAPIERKORB|CORBEILLE|PAPELERA
+Trash comment|Reactie naar prullenbak|Kommentar in Papierkorb|Mettre le commentaire à la corbeille|Enviar comentario a la papelera
+Select comment|Reactie selecteren|Kommentar auswählen|Sélectionner le commentaire|Seleccionar comentario
+Select all comments|Alle reacties selecteren|Alle Kommentare auswählen|Sélectionner tous les commentaires|Seleccionar todos los comentarios
+No eligible items selected|Geen geschikte items geselecteerd|Keine geeigneten Einträge ausgewählt|Aucun élément admissible sélectionné|No hay elementos elegibles seleccionados
+Moved to Trash: {count}|Naar prullenbak: {count}|In Papierkorb verschoben: {count}|Mis à la corbeille : {count}|Enviados a la papelera: {count}
+Matched keyword|Gevonden trefwoord|Gefundenes Schlüsselwort|Mot-clé détecté|Palabra clave detectada
+Matched signature|Gevonden kenmerk|Gefundene Signatur|Signature détectée|Firma detectada
+Signals for review, not proof of infection. Scanning does not change content. Trash runs only when selected.|Signalen ter beoordeling, geen bewijs van infectie. Scannen verandert geen inhoud. Alleen de gekozen inhoud gaat naar de prullenbak.|Hinweise zur Prüfung, kein Infektionsnachweis. Scannen ändert keine Inhalte. Nur ausgewählte Inhalte werden in den Papierkorb verschoben.|Signaux à examiner, sans preuve d’infection. Le scan ne modifie aucun contenu. Seul le contenu sélectionné est mis à la corbeille.|Señales para revisar, sin prueba de infección. El análisis no cambia contenido. Solo se envía a la papelera el contenido seleccionado.
+Parent post/page ID|ID bovenliggend bericht/pagina|ID des übergeordneten Beitrags/der Seite|ID de l’article/page parent|ID de entrada/página principal
+DELETE|DELETE|LÖSCHEN|SUPPRIMER|ELIMINAR
+Settings deleted: {count}|Instellingen verwijderd: {count}|Gelöschte Einstellungen: {count}|Paramètres supprimés : {count}|Ajustes eliminados: {count}
+Delete entire setting; a private backup is saved. Plugin or theme behaviour may change.|Verwijder de hele instelling; er wordt een privéback-up opgeslagen. De werking van plugin of thema kan veranderen.|Gesamte Einstellung löschen; eine private Sicherung wird gespeichert. Plugin- oder Theme-Verhalten kann sich ändern.|Supprimer tout le paramètre ; une sauvegarde privée est conservée. Le comportement du plugin ou du thème peut changer.|Eliminar todo el ajuste; se guarda una copia privada. Puede cambiar el comportamiento del plugin o tema.
+WordPress forum reply|WordPress-forumreactie|WordPress-Forumantwort|Réponse de forum WordPress|Respuesta de foro WordPress
+Revert|Herstel|Zurück|Rétablir|Revertir
+Modified|Gewijzigd|Geändert|Modifié|Modificado
+Site time|Sitetijd|Website-Zeit|Heure du site|Hora del sitio
+Select all findings|Alle bevindingen selecteren|Alle Funde auswählen|Sélectionner tous les résultats|Seleccionar todos los hallazgos
+Select finding|Bevinding selecteren|Fund auswählen|Sélectionner le résultat|Seleccionar hallazgo
+Approve selected findings|Geselecteerde bevindingen goedkeuren|Ausgewählte Funde genehmigen|Approuver les résultats sélectionnés|Aprobar hallazgos seleccionados
+Findings approved: {count}|Bevindingen goedgekeurd: {count}|Genehmigte Funde: {count}|Résultats approuvés : {count}|Hallazgos aprobados: {count}
+Hide added and removed sites|Nieuwe en verdwenen sites verbergen|Hinzugefügte und entfernte Websites ausblenden|Masquer les sites ajoutés et retirés|Ocultar sitios añadidos y retirados
+No status changes remain after hiding added and removed sites.|Geen statuswijzigingen na het verbergen van nieuwe en verdwenen sites.|Keine Statusänderungen nach dem Ausblenden hinzugefügter und entfernter Websites.|Aucun changement après masquage des sites ajoutés et retirés.|No quedan cambios tras ocultar sitios añadidos y retirados.
+Not connected to a website|Niet gekoppeld aan een website|Nicht mit einer Website verbunden|Non connecté à un site web|Sin conexión a un sitio web
+Database content only; online exposure is not checked.|Alleen database-inhoud; online zichtbaarheid wordt niet gecontroleerd.|Nur Datenbankinhalte; Online-Sichtbarkeit wird nicht geprüft.|Contenu de la base uniquement ; exposition en ligne non vérifiée.|Solo contenido de base de datos; no se comprueba la exposición en línea.
+No connected website; online exposure was not checked|Geen gekoppelde website; online zichtbaarheid is niet gecontroleerd|Keine verbundene Website; Online-Sichtbarkeit wurde nicht geprüft|Aucun site connecté ; exposition en ligne non vérifiée|Sin sitio conectado; no se comprobó la exposición en línea
+Previous site address|Voormalig siteadres|Frühere Website-Adresse|Ancienne adresse du site|Dirección anterior del sitio
+Scan database content|Database-inhoud scannen|Datenbankinhalte scannen|Analyser le contenu de la base|Analizar contenido de la base
+Search domain, database or customer|Zoek domein, database of klant|Domain, Datenbank oder Kunde suchen|Rechercher un domaine, une base ou un client|Buscar dominio, base o cliente
+Site / database|Site / database|Website / Datenbank|Site / base de données|Sitio / base de datos
+Spam overview|Spamoverzicht|Spamübersicht|Aperçu du spam|Resumen de spam
+Total spam|Totaal spam|Spam insgesamt|Total du spam|Spam total
+Spam from the last 24 hours|Spam uit de laatste 24 uur|Spam der letzten 24 Stunden|Spam des dernières 24 heures|Spam de las últimas 24 horas
+WordPress spam status; the 24-hour count uses comment creation time.|WordPress-spamstatus; de telling over 24 uur gebruikt de aanmaaktijd van reacties.|WordPress-Spamstatus; die 24-Stunden-Zahl verwendet die Erstellungszeit des Kommentars.|Statut spam WordPress ; le décompte sur 24 heures utilise la date de création.|Estado spam de WordPress; el recuento de 24 horas usa la fecha de creación.
+Deep database scan|Diepe databasescan|Tiefer Datenbankscan|Analyse approfondie de la base|Análisis profundo de la base
+Open detailed database findings|Gedetailleerde databasebevindingen openen|Detaillierte Datenbankfunde öffnen|Ouvrir les résultats détaillés de la base|Abrir hallazgos detallados de la base
+Flagged database records: {count}|Gemarkeerde databaserecords: {count}|Markierte Datenbankeinträge: {count}|Enregistrements signalés : {count}|Registros señalados: {count}
+Search findings|Zoek in bevindingen|Funde durchsuchen|Rechercher dans les résultats|Buscar en hallazgos
+Matching records: {matched} / {total}|Gevonden records: {matched} / {total}|Passende Einträge: {matched} / {total}|Résultats correspondants : {matched} / {total}|Registros coincidentes: {matched} / {total}
+Database scan completed|Databasescan voltooid|Datenbankscan abgeschlossen|Analyse de la base terminée|Análisis de la base completado
+Approved in stored data|Goedgekeurd in opgeslagen data|In gespeicherten Daten genehmigt|Approuvé dans les données stockées|Aprobado en datos almacenados
+Loading Stingy Scanner…|Stingy Scanner laden…|Stingy Scanner wird geladen…|Chargement de Stingy Scanner…|Cargando Stingy Scanner…
+Loading statistics…|Statistieken laden…|Statistiken werden geladen…|Chargement des statistiques…|Cargando estadísticas…
+Loading database inventory…|Databaseoverzicht laden…|Datenbankübersicht wird geladen…|Chargement de la liste des bases…|Cargando lista de bases…
+Daily site-health score|Dagelijkse sitegezondheidsscore|Täglicher Website-Gesundheitswert|Score quotidien de santé des sites|Puntuación diaria de salud de sitios
+Clean site +1; infected, suspicious or exposed comment-spam site −1. Each site counts once.|Schone site +1; geïnfecteerde, verdachte of site met openbare commentspam −1. Elke site telt één keer.|Saubere Website +1; infizierte, verdächtige oder Website mit öffentlichem Kommentarspam −1. Jede Website zählt einmal.|Site sain +1 ; site infecté, suspect ou avec des commentaires indésirables publics −1. Chaque site compte une fois.|Sitio limpio +1; sitio infectado, sospechoso o con comentarios spam públicos −1. Cada sitio cuenta una vez.
+No daily database measurements recorded yet. Older days are not backfilled.|Nog geen dagelijkse databasemetingen vastgelegd. Oudere dagen worden niet aangevuld.|Noch keine täglichen Datenbankmessungen erfasst. Ältere Tage werden nicht nachträglich ergänzt.|Aucune mesure quotidienne de base de données enregistrée. Les jours précédents ne sont pas complétés.|Aún no hay mediciones diarias de bases de datos. No se rellenan días anteriores.
+Positive sites|Positieve sites|Positive Websites|Sites positifs|Sitios positivos
+Negative sites|Negatieve sites|Negative Websites|Sites négatifs|Sitios negativos
+Sites with exposed comment spam|Sites met openbare commentspam|Websites mit öffentlichem Kommentarspam|Sites avec commentaires indésirables publics|Sitios con comentarios spam públicos
+Exposed comment-spam sites: {count}|Sites met openbare commentspam: {count}|Websites mit öffentlichem Kommentarspam: {count}|Sites avec commentaires indésirables publics : {count}|Sitios con comentarios spam públicos: {count}
+Latest stored database reports: {checked} / {total} sites. Historical days without measurements stay unrecorded.|Laatst opgeslagen databaserapporten: {checked} / {total} sites. Historische dagen zonder metingen blijven ongeregistreerd.|Zuletzt gespeicherte Datenbankberichte: {checked} / {total} Websites. Historische Tage ohne Messungen bleiben unerfasst.|Derniers rapports de base de données : {checked} / {total} sites. Les jours sans mesures restent non enregistrés.|Últimos informes de bases de datos: {checked} / {total} sitios. Los días sin mediciones quedan sin registrar.
+Show daily health factors|Dagelijkse gezondheidsfactoren tonen|Tägliche Gesundheitsfaktoren anzeigen|Afficher les facteurs quotidiens de santé|Mostrar factores diarios de salud
+Finding access log files|Toegangslogbestanden zoeken|Zugriffsprotokolldateien suchen|Recherche des journaux d’accès|Buscando archivos de acceso
+Reading access log files|Toegangslogbestanden lezen|Zugriffsprotokolldateien lesen|Lecture des journaux d’accès|Leyendo archivos de acceso
+Checking firewall status|Firewallstatus controleren|Firewallstatus prüfen|Vérification du pare-feu|Comprobando el cortafuegos
+Checking mail activity|Mailactiviteit controleren|E-Mail-Aktivität prüfen|Vérification de l’activité mail|Comprobando actividad de correo
+Reading stored security records|Opgeslagen beveiligingsgegevens lezen|Gespeicherte Sicherheitsdaten lesen|Lecture des données de sécurité|Leyendo registros de seguridad
+Checking Wordfence login records|Wordfence-inloggegevens controleren|Wordfence-Anmeldedaten prüfen|Vérification des connexions Wordfence|Comprobando registros de acceso Wordfence
+Counting stored comments and spam|Opgeslagen reacties en spam tellen|Gespeicherte Kommentare und Spam zählen|Comptage des commentaires et indésirables|Contando comentarios y spam
+Checking WHMCS login records|WHMCS-inloggegevens controleren|WHMCS-Anmeldedaten prüfen|Vérification des connexions WHMCS|Comprobando registros de acceso WHMCS
+Log files: {done} / {total}|Logbestanden: {done} / {total}|Protokolldateien: {done} / {total}|Journaux : {done} / {total}|Archivos de registro: {done} / {total}
+Lines read: {count}|Gelezen regels: {count}|Gelesene Zeilen: {count}|Lignes lues : {count}|Líneas leídas: {count}
+Requests in last 24h: {count}|Verzoeken in afgelopen 24 uur: {count}|Anfragen der letzten 24 Std.: {count}|Requêtes des dernières 24 h : {count}|Solicitudes en las últimas 24 h: {count}
+Failed-login signals: {count}|Signalen van mislukte inlogpogingen: {count}|Signale fehlgeschlagener Anmeldungen: {count}|Signaux d’échecs de connexion : {count}|Señales de acceso fallido: {count}
+Stage progress; log reading is measured by bytes. Login signals are not confirmed attacks.|Voortgang per stap; logbestanden worden per byte gemeten. Inlogsignalen zijn geen bevestigde aanvallen.|Fortschritt nach Phase; Protokolllesen wird in Bytes gemessen. Anmeldesignale sind keine bestätigten Angriffe.|Progression par étape ; lecture mesurée en octets. Les signaux de connexion ne sont pas des attaques confirmées.|Progreso por etapa; lectura medida en bytes. Las señales de acceso no confirman ataques.
+Ready|Gereed|Bereit|Prêt|Listo
+Testing…|Testen…|Test läuft…|Test en cours…|Probando…
+This site is not available in your account.|Deze site is niet beschikbaar in uw account.|Diese Website ist in Ihrem Konto nicht verfügbar.|Ce site n’est pas disponible dans votre compte.|Este sitio no está disponible en su cuenta.
+Database scanner unavailable|Databasescanner niet beschikbaar|Datenbankscanner nicht verfügbar|Analyseur de base de données indisponible|Analizador de base de datos no disponible
+Stored email log|Opgeslagen e-maillog|Gespeichertes E-Mail-Protokoll|Journal d’e-mails archivé|Registro de correos almacenado
+Database|Database|Datenbank|Base de données|Base de datos
+item to review|item te beoordelen|Eintrag zu prüfen|élément à examiner|elemento para revisar
+items to review|items te beoordelen|Einträge zu prüfen|éléments à examiner|elementos para revisar
+Live WordPress sites are checked daily in the background. Disconnected databases remain manual.|Actieve WordPress-sites worden dagelijks op de achtergrond gecontroleerd. Niet-gekoppelde databases blijven handmatig.|Aktive WordPress-Websites werden täglich im Hintergrund geprüft. Nicht verbundene Datenbanken bleiben manuell.|Les sites WordPress actifs sont vérifiés chaque jour en arrière-plan. Les bases déconnectées restent manuelles.|Los sitios WordPress activos se comprueban a diario en segundo plano. Las bases desconectadas siguen siendo manuales.

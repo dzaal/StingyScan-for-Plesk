@@ -1,6 +1,6 @@
 # Changes
 
-## 2.24.138 — 2026-12-02
+## 2.24.76 — 2026-12-02
 
 Publishes the Juno-tested database scanner, framework detection and interface improvements through the normal GitHub updater. This includes the preview work since the previous public release, 2.24.75.
 
@@ -14,13 +14,13 @@ Publishes the Juno-tested database scanner, framework detection and interface im
 - Explain both VirusTotal and abuse.ch keys at startup and in installation instructions, including what each enables and provider usage terms. Add Italian and Turkish, with 1,054 messages in each of seven supported languages.
 - Update the README and Database scan guide with a selected actual saved Amstelglorie spam-reply capture, review/cleanup safeguards, scan limits, CMS log coverage and routing explanations.
 
-## 2.24.137 — 2026-12-02
+## Preview 2.24.137 — 2026-12-02
 
 - Fix framework-chart slice and label hover using shared pointer/focus handling and global styles; preserve active hover on unchanged statistics refreshes and keep an immediate highlight with reduced motion.
 
 - Increment the package version from 2.24.136.
 
-## 2.24.136 — 2026-12-02
+## Preview 2.24.136 — 2026-12-02
 
 - Explain both VirusTotal and abuse.ch account keys in installation steps and an all-tab startup setup panel; distinguish reputation/feed access from keyless local scans and preserve provider usage terms.
 
@@ -42,21 +42,21 @@ Publishes the Juno-tested database scanner, framework detection and interface im
 - Recognize active Wotan bootstrap v3/v4, document-root/ancestor expressions, local virtual-page routes and one-link HTML splash pages. All 16 supplied examples pass; two additional matches were approved. Cached identities populate the Wotan group in Tools → Frameworks.
 
 
-## 2.24.134 — 2026-12-02
+## Preview 2.24.134 — 2026-12-02
 
 - Show disconnected WordPress databases from authorized subscriptions under their stored site address, including subscriptions with no matching on-disk configuration. Avoid a duplicate invalid live-scan row.
 - Authorize database access by database ID and account/reseller ownership independently of website hosting; preserve disconnected scan-only safeguards.
 - Make Database scan indicators 30px and logo-only. Hide known framework names in Dashboard while retaining unknown/unavailable labels and tooltips.
 
 
-## 2.24.133 — 2026-12-02
+## Preview 2.24.133 — 2026-12-02
 
 - Add Tools → Frameworks: compact, searchable website lists grouped by cached framework, with counts, versions and account-scoped deep links.
 - Statistics framework names now link directly to the corresponding Frameworks tool group; the distribution chart sits below the other graphs and above History.
 - Keep the framework inventory independent of Dashboard startup and skip rendering when the tool is closed. Opening or refreshing the list reads cached results without running scans.
 
 
-## 2.24.131 — 2026-12-02
+## Preview 2.24.131 — 2026-12-02
 
 - Fix quoted Plesk DirectoryIndex values and follow literal local redirects to the active application; add Wotan layout and legacy Joomla/WHMCS variants.
 - Add Plesk redirect and Shopify identities, with explicit account-owner public-application confirmations kept distinct from local filesystem evidence.
@@ -64,7 +64,7 @@ Publishes the Juno-tested database scanner, framework detection and interface im
 - Avoid rendering hidden database/account/vendor tools; patch only changed administrator-risk rows, yielding between batches and filtering once. Keep secondary startup work in the progress indicator.
 - Show a red unresolved-domain error and cache identities before the first Dashboard row render.
 
-## 2.24.130 — 2026-12-02
+## Preview 2.24.130 — 2026-12-02
 
 - Recognize website applications through bounded, static entry-point and local bootstrap analysis; no tenant code execution, network requests or VirusTotal credits.
 - Recognize database applications independently from read-only table/column metadata, including arbitrary prefixes and multiple installations.
@@ -78,75 +78,75 @@ Publishes the Juno-tested database scanner, framework detection and interface im
 Every version of Stingy Scanner for Plesk (called StingyScan in 2.0–2.1.1, VT Site Scanner until 1.35), newest first.
 Install or update: see the [latest release](https://github.com/dzaal/StingyScan-for-Plesk/releases/latest).
 
-## 2.24.129 — 2026-12-02
+## Preview 2.24.129 — 2026-12-02
 
 - Show a separate labelled database-scan status beside the Dashboard reputation score, with last-check time and a link to the findings. Remove the ambiguous DB count inside Why?.
 - Use matching red circles and red item(s)-to-review text in site-panel database, file and administrator sections.
 - Automatically check live WordPress databases daily, independent of VirusTotal keys and budgets. A separate five-minute worker catches up due sites in bounded batches, shares manual scan locks and retries failures later. Disconnected databases remain manual.
 - Report background database tasks in Scan Monitor and update Dashboard badges from compact account-scoped status data without rebuilding open site panels.
 
-## 2.24.128 — 2026-12-02
+## Preview 2.24.128 — 2026-12-02
 
 - Update README, privacy notes and the daily Juno preview/validation documentation for the current database review, cleanup, progress, Statistics and gauge behaviour. Remove obsolete confirmation instructions.
 - Complete German, French and Spanish translations for 222 existing database-related messages and add five missing interface/status messages across all supported languages. Validate catalog keys, placeholders and packaged resources.
 
-## 2.24.127 — 2026-12-02
+## Preview 2.24.127 — 2026-12-02
 
 - Deliberately opening cached access-log results replays both gauge opening sweeps. Zero readings sweep from 100% down to 0% with the mirrored end-stop bounce; periodic open-panel refreshes stay still.
 
-## 2.24.126 — 2026-12-02
+## Preview 2.24.126 — 2026-12-02
 
 - Center section-chevron rotation on a fixed 16 px square; use matching animated arrows for Database scan groups, sites and expandable details. Respect reduced motion.
 - Prevent periodic refreshes replaying gauge opening sweeps or section-body entry animations. Gauge hover remains enabled; new scan results can animate once.
 
-## 2.24.125 — 2026-12-02
+## Preview 2.24.125 — 2026-12-02
 
 - At 0% and 100%, accelerate the needle toward its end stop and show three visible inward rebounds. Use the same opening easing and return settings on both access-log gauges.
 - Strengthen the damped overshoot at intermediate values so the spring return reads as a bounce.
 
-## 2.24.124 — 2026-12-02
+## Preview 2.24.124 — 2026-12-02
 
 - Replace whole-gauge mouse following with needle-only hover after the opening animation. Front and counterweight have enlarged invisible hit areas, smooth spring tracking, physical angle limits and damped return to the measured value. No click or drag is needed; values stay unchanged.
 - Thicken both needle sections by 1 px on each side. Stop spring frames when settled, detached or hidden; respect reduced motion.
 
-## 2.24.123 — 2026-12-02
+## Preview 2.24.123 — 2026-12-02
 
 - Show real access-log scan progress with current file, files/bytes/lines read, recent requests and failed-login signals, followed by firewall/mail/Wordfence/comment/WHMCS stages.
 - Add account-scoped progress polling with job/freshness checks. Update only the scan progress block; pause polling when its panel and monitor are closed.
 
-## 2.24.122 — 2026-12-02
+## Preview 2.24.122 — 2026-12-02
 
 - Group Statistics health-change events in the server timezone, matching daily history. Improvements after Amsterdam midnight now appear on the correct day instead of the previous UTC day.
 
-## 2.24.121 — 2026-12-02
+## Preview 2.24.121 — 2026-12-02
 
 - Show live queue countdowns only below 1,000 seconds. Update short counters directly instead of rebuilding all monitor rows every second; long waits remain static until the threshold.
 
-## 2.24.120 — 2026-12-02
+## Preview 2.24.120 — 2026-12-02
 
 - Suspend Scan Monitor rendering, countdown timer and child animations while closed, and resume with current task state on reopen. Suspend monitor rendering in background tabs.
 - Database progress updates patch only the slim progress line instead of rebuilding site lists and findings every poll.
 
-## 2.24.119 — 2026-12-02
+## Preview 2.24.119 — 2026-12-02
 
 - Remove the experimental daily site-health score graph from Statistics pending redesign. Existing Statistics charts remain.
 
-## 2.24.118 — 2026-12-02
+## Preview 2.24.118 — 2026-12-02
 
 - Exclude Post SMTP sent-mail archives and their metadata from content malware findings, including stored WAF reports. Dedicated plugin log tables remain outside the content-table allowlist; normal pages and security settings remain scanned. Cached log findings are removed on refresh without deleting content.
 
-## 2.24.117 — 2026-12-02
+## Preview 2.24.117 — 2026-12-02
 
 - Daily site-health factors include confirmed exposed comment spam once per site, with optional database-module capability checks and no invented historical data.
 - Unicode keyword boundaries prevent spécialisée being marked as cialis.
 - Larger page approvals fingerprint full content up to 1 MiB; sticky actions and larger clickable selection labels.
 - Scan Monitor button toggles closed with a short CSS animation and safely reopens during closing.
 
-## 2.24.116 — 2026-12-02
+## Preview 2.24.116 — 2026-12-02
 
 - Show the shared loading animation above all pages, including direct Statistics/Database scan startup. Keep it visible until pending page data settles; prevent an earlier completion timer from hiding a newer load.
 
-## 2.24.115 — 2026-12-02
+## Preview 2.24.115 — 2026-12-02
 
 - Panel notifications show previous → new verdict with improved/worsened direction, including per-site details for mixed batches.
 - Narrow the Where column and truncate long source titles while retaining full text in hover tooltips.
@@ -156,23 +156,23 @@ Install or update: see the [latest release](https://github.com/dzaal/StingyScan-
 - Add keyword filtering and matching-row counts above findings. Select all and bulk approval use only matching records; duplicate selection/Trash/Approve controls below the table.
 - Statistics defaults hide both newly added sites and sites that left the list; rename the checkbox accordingly.
 
-## 2.24.114 — 2026-12-02
+## Preview 2.24.114 — 2026-12-02
 
 - Fix undefined regex capture warnings when public finding metadata contains empty HTML URL attributes. Preserve quoted and unquoted URL evidence.
 
-## 2.24.113 — 2026-12-02
+## Preview 2.24.113 — 2026-12-02
 
 - Add Approve selected beside bulk Trash. Select all now includes approvable settings/posts/metadata as well as comments/replies; Trash remains limited to eligible comment/reply selections. Batch approval validates every current fingerprint before saving once, preserving changed-content re-flagging.
 
-## 2.24.112 — 2026-12-02
+## Preview 2.24.112 — 2026-12-02
 
 - Add a dedicated sticky checkbox column for individual comment/reply selection, with Select all in the table header. Approved items remain selectable without expanding Details.
 
-## 2.24.111 — 2026-12-02
+## Preview 2.24.111 — 2026-12-02
 
 - Exclude trashed comments/posts and metadata belonging to trashed posts from scans. Hide already-trashed rows in saved reports and remove successfully trashed findings immediately, adjusting totals without discarding findings beyond the display cap.
 
-## 2.24.110 — 2026-12-02
+## Preview 2.24.110 — 2026-12-02
 
 - Show source creation/modification timestamps for posts/pages/replies and comment creation time, converting stored UTC dates to browser-local display with explicit site-time fallback.
 
@@ -183,140 +183,140 @@ Install or update: see the [latest release](https://github.com/dzaal/StingyScan-
 - Open Database scan directly without waiting for Dashboard initialization; defer Dashboard work until needed, deduplicate site-list loads and reuse inventory for30s. Release read-only request session locks so update checks cannot block navigation.
 - Support Trash for published forum replies, through WordPress Trash and its forum hooks; identify reply findings explicitly.
 
-## 2.24.109 — 2026-12-01
+## Preview 2.24.109 — 2026-12-01
 
 - Finding rows and expanded panels use #efefef, replacing severity-tinted finding backgrounds. Severity labels/borders and approved green summaries remain visible.
 
-## 2.24.108 — 2026-12-01
+## Preview 2.24.108 — 2026-12-01
 
 - Expanded site/findings panels use a neutral light gray background independent of the site verdict colour.
 
 - Add compact DELETE action for saved primary-install WordPress setting findings, backed up privately before WordPress API deletion. Protect key core settings, bind displayed fingerprints and recheck values/names before deletion.
 - Preserve metadata guards in the post Trash helper payload.
 
-## 2.24.107 — 2026-12-01
+## Preview 2.24.107 — 2026-12-01
 
 - Approved finding summaries cap titles at 60 characters and previews at 100 characters; Details retains the full finding.
 
-## 2.24.106 — 2026-12-01
+## Preview 2.24.106 — 2026-12-01
 
 - Compact TRASH actions for comments and whole posts/pages; direct Trash without scrolling confirmation, selectable comments and bulk Trash. Permanent wipe removed; backups and changed-content guards retained.
 - Wider source column and 1.9× content previews with display-only CSS filtering and inverse red matched-keyword/feed-host highlights.
 
-## 2.24.105 — 2026-12-01
+## Preview 2.24.105 — 2026-12-01
 - Handle empty href/src/style/action attributes without PHP warnings, including previously unvisited rows in expanded scans.
 
-## 2.24.104 — 2026-12-01
+## Preview 2.24.104 — 2026-12-01
 - Remove the 1,000-row cap and SQL keyword prefilter: scan all eligible content rows using streamed 250-row keyset pages. Retain explicit time, field-size and finding-display limits; older rows and plain fields are included.
 - Improve findings contrast with darker text, stronger borders, severity row colours and clear excerpt backgrounds, while retaining green approved rows.
 - Place About this scan in the right-hand header column, with a narrow-screen layout beneath the title.
 
-## 2.24.103 — 2026-12-01
+## Preview 2.24.103 — 2026-12-01
 - Allow domain names in Dashboard and Database scan site lists to wrap after dots, preserving their copied text and link destinations and limiting very wide domain labels.
 
-## 2.24.102 — 2026-12-01
+## Preview 2.24.102 — 2026-12-01
 - Add category dropdown arrows with Rescan/Scan all actions to Database scan, using keyword-filtered category snapshots including collapsed groups. Remove the main Scan all shown button.
 - Add database tasks to Scan Monitor with live two-stage details, row/page counters, findings, elapsed time, errors and completion history. Replace site-list progress panels with one slim line spanning the URL row; detailed batch progress stays in Scan Monitor.
 
-## 2.24.101 — 2026-12-01
+## Preview 2.24.101 — 2026-12-01
 - Place Database scan keyword search immediately left of the category filter pills, using the same search class and responsive width as Dashboard.
 
-## 2.24.100 — 2026-12-01
+## Preview 2.24.100 — 2026-12-01
 - Move database scan progress and detailed stage counters into the website URL row in Dashboard and Database scan, on the same background; keep saved findings in the details panel.
 - Add Trash whole post/page beside approval for primary-install post/page findings. Require a single-item preview, typed site confirmation, content/config checks and a private backup before WordPress Trash. Refuse homepage/posts-index pages, pages with published children, internal record types and disabled WordPress Trash. No permanent post deletion is offered.
 
-## 2.24.99 — 2026-12-01
+## Preview 2.24.99 — 2026-12-01
 - Identify finding sources by WordPress content type, title, database/table, record ID and field. Add direct same-site view links for published primary-install content alongside WordPress edit links.
 - Display decoded email addresses from complete numeric character lists without executing stored code or guessing truncated excerpts. Recognise the legacy encoded email-link suffix used on inlivin.com.
 
-## 2.24.98 — 2026-12-01
+## Preview 2.24.98 — 2026-12-01
 - Add an individual Trash action beside Approve for comment findings, with a one-comment preview, backup and confirmation. Already trashed comments cannot be trashed again; permanent wipe stays separate.
 
-## 2.24.97 — 2026-12-01
+## Preview 2.24.97 — 2026-12-01
 - Apply the collapsed green approved-finding row to every database finding type, including posts and options, rather than only WordPress comments.
 
-## 2.24.96 — 2026-12-01
+## Preview 2.24.96 — 2026-12-01
 - Collapse approved comment findings into one green-tinted line by default, with expandable details retaining status, undo approval and wipe controls.
 
-## 2.24.95 — 2026-12-01
+## Preview 2.24.95 — 2026-12-01
 - Show a red flagged-website count in Database scan customer/reseller group headers, including collapsed groups, matching the Dashboard overview. Count infected and suspicious sites separately from urgent online-comment alerts.
 
-## 2.24.94 — 2026-12-01
+## Preview 2.24.94 — 2026-12-01
 - Remove the small shield beside the Database scan page title; retain the reduced database hero icon and settings logo.
 - Replace Database scan’s floating header layout with a two-column icon/title row and full-width help/content below, preventing narrow wrapping around the icon.
 
-## 2.24.93 — 2026-12-01
+## Preview 2.24.93 — 2026-12-01
 - Make permanent-wipe controls solid red with a trash icon, including per-comment and final-confirmation buttons.
 
-## 2.24.92 — 2026-12-01
+## Preview 2.24.92 — 2026-12-01
 - Halve the Database scan hero icon on desktop and mobile.
 - Show matching site counts inside every Database scan filter pill, updating with search and scan results independently of the selected verdict filter.
 
-## 2.24.91 — 2026-12-01
+## Preview 2.24.91 — 2026-12-01
 - Attribute hidden-link findings to the anchor or its enclosing elements instead of nearby unrelated markup. Visible internal/external links no longer inherit hiding styles from adjacent widgets, comments, stylesheets or script text; fractional font sizes are not treated as zero.
 
-## 2.24.90 — 2026-12-01
+## Preview 2.24.90 — 2026-12-01
 - Add the StingyScan logo to the native scanner settings heading (32px) and a small icon to Tools → Database scan (20px).
 - Add an administrator setting to allow narrowly recognised encoded email links and plain mailto document.write templates, without executing stored code or suppressing unrelated script signals. Rescan to apply it to old findings.
 - Show abuse.ch download details in Settings: feed scope, raw/retained record counts, unique domains/IP indicators, downloaded/cache bytes, successful/attempt/eligible update times and content-checksum snapshot versions. Older caches retain unknown fields until the next successful download.
 
-## 2.24.89 — 2026-12-01
+## Preview 2.24.89 — 2026-12-01
 - Keep spam-comment cleanup inside the details panel; remove its shortcut from the site row.
 
-## 2.24.88 — 2026-12-01
+## Preview 2.24.88 — 2026-12-01
 - Show a named WordPress moderation status for each comment finding, separate from public-page evidence and scanner approval.
 - Add Wipe comment to each primary-install comment finding, with a single-comment preview, typed site confirmation and backup. Explicit single-comment wiping can include an approved finding; bulk spam cleanup retains its exclusions. Arbitrary IDs, plugin notes and other tables remain excluded.
 
-## 2.24.87 — 2026-12-01
+## Preview 2.24.87 — 2026-12-01
 - Expose Delete spam comments directly beside Scan/Details for sites with scanned comments. Open the selectable Trash preview from that shortcut and keep cleanup controls visible when findings have been approved, explaining exclusions.
 
-## 2.24.86 — 2026-12-01
+## Preview 2.24.86 — 2026-12-01
 - Hide the Not checked public-status label on approved findings; undoing approval restores it. Keep observed public-status evidence visible.
 
-## 2.24.85 — 2026-12-01
+## Preview 2.24.85 — 2026-12-01
 - Add reviewed spam-comment cleanup with a selectable preview: move to WordPress Trash, or explicitly confirm permanent wipe by typing the site name.
 - Bind expiring, single-use cleanup plans to the account, site and WordPress configuration. Recheck comment content/status before changing anything, limit each batch to 100 and save comment/metadata backups in the root-only server folder.
 - Keep approved findings, corrected comments, posts and non-comment records out of cleanup; refuse Trash when WordPress has disabled it.
 
-## 2.24.84 — 2026-12-01
+## Preview 2.24.84 — 2026-12-01
 - Reduce the header logo to 28px outside Dashboard, including Database scan, and hide the tagline to keep those screens compact.
 
-## 2.24.83 — 2026-12-01
+## Preview 2.24.83 — 2026-12-01
 - Identify Cloudflare proxy IPs in login/activity details using published IPv4 and IPv6 ranges, without marking visitors trusted.
 
-## 2.24.82 — 2026-12-01
+## Preview 2.24.82 — 2026-12-01
 - Make Database scan site rows toggle their details with a click, Enter or Space, while preserving independent action buttons and links.
 - Restore light-gray detail trays and give open site rows a raised edge and shadow above the tray.
 
-## 2.24.81 — 2026-12-01
+## Preview 2.24.81 — 2026-12-01
 - Use the Dashboard table typography, verdict pills, status dots and row tints in Database scan.
 - Prominently mark harmful comments matched in public HTML with a dark-red row alert and details banner. Distinguish high/known-malware signals from other suspicious comments; approved and known non-public comments do not trigger this alert.
 - Stop retaining stale online evidence when publication metadata now marks a comment as spam, unpublished or private.
 
-## 2.24.80 — 2026-12-01
+## Preview 2.24.80 — 2026-12-01
 - Validate URLhaus/ThreatFox evidence before rendering it, ignore empty arrays and inherited properties, and deduplicate matching source/threat/date explanations. Missing metadata no longer generates repeated undefined labels.
 - Remove completed scan progress panels after two seconds, while preserving the saved result and error details.
 - Color Database scan details with the Dashboard status palette and animate opening/closing, respecting reduced-motion preferences. Format Last scan dates as day, short month and two-digit year.
 
-## 2.24.79 — 2026-12-01
+## Preview 2.24.79 — 2026-12-01
 - Combine database inspection and public HTML checks into a single Scan action and server job, preserving database results if the public stage fails.
 - Show a two-stage progress panel directly below each scanned site, with live table/row and public-page counters. Keep only a batch completion overview above the table; no central panel for a single site.
 - Add a Native database malware scanner settings section with its own explanation, trusted hosts and optional abuse.ch controls.
 - Compact the header and halve its logo; move Database scan Grouped/Sort controls right and add a persistent Collapsed checkbox with manual group overrides.
 - Fix grouped mode to reseller → client, remove the grouping dropdown and match Dashboard header backgrounds and spacing. Protect progress polling with existing account permissions and a per-job ID.
 
-## 2.24.78 — 2026-12-01
+## Preview 2.24.78 — 2026-12-01
 - Add an optional local abuse.ch URLhaus malicious-host list, using each server administrator's own Auth-Key, with an optional ThreatFox domain feed. No download occurs before a key is saved, in either edition.
 - Refresh at most hourly through the existing scheduled task, with locking, bounded HTTPS downloads, active-only CSV filtering, atomic replacement and previous-list preservation on errors.
 - Raise listed script/iframe hosts to High and listed links in posts/comments to Medium. Allowlisted hosts win; findings show source evidence, browse links and local list status. Parent matching respects bundled public-suffix boundaries.
 - Match Database scan category controls to the Dashboard, add Grouped/Sort controls, remove the client column and show request-completion progress. Confirmed online harmful comments receive urgent attention.
 
-## 2.24.77 — 2026-12-01
+## Preview 2.24.77 — 2026-12-01
 - Separate database findings into keyword, script/code, link-review and possible-phishing signals, with distinct confirmed-online counts. Add a bounded, same-site, DNS-pinned public HTML check; failed or incomplete checks remain unknown.
 - Recognize unpublished content, spam comments and private form submissions. Show saved-only findings neutrally, preserve scan coverage warnings, and retain counts beyond the displayed finding cap.
 - Add content-bound, reversible report approvals, public evidence links and publication metadata. Group and sort sites by reseller/customer like the Dashboard. WordPress databases remain read-only; no cleanup actions are executed.
 
-## 2.24.76 — 2026-12-01
+## Preview 2.24.76 — 2026-12-01
 - Add a manual, read-only WordPress Database scan in Tools and site details, with bounded content checks, severity counts, escaped findings, trusted-host settings, sequential bulk scans and per-account permissions. Results and history stay local; no WordPress content is changed and no VirusTotal quota is used.
 - Include removed clean sites in Statistics as Clean → Left the list, without counting deletions as health improvements.
 - Add Dutch database-scan translations, classifier/controller/escaping tests and a proposal for a later server-wide nightly phase. The proposal is documentation only.

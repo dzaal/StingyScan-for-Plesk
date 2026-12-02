@@ -1,10 +1,10 @@
 # Framework, database application and public-hosting detection
 
-Juno preview: 2.24.130, 2 December 2026. Source remains on `feature/database-content-scan`; this is not a main-branch release.
+Published in the Juno-tested 2.24.76 release, 2 December 2026. Source and installable packages are available from the main branch and GitHub Releases. Historical preview checkpoints below describe the validation that led to this release.
 
 ## Architecture and storage
 
-`VtFramework` is the static, independently testable detector. `plib/resources/frameworks.json` is the shared signature/identity registry (75 entries, including neutral/fallback identities). `VtFrameworkStore` integrates the detector with the existing JSON-cache architecture and five-minute/native-database worker. The additive `vt_frameworks.json` sidecar has `schema_version: 1`; existing site reputation, malware findings, approvals and settings are never migrated destructively or overwritten by detection. It stores the requested framework fields, secondary applications, configuration associations and metadata timestamps.
+`VtFramework` is the static, independently testable detector. `plib/resources/frameworks.json` is the shared signature/identity registry (77 entries, including neutral/fallback identities). `VtFrameworkStore` integrates the detector with the existing JSON-cache architecture and five-minute/native-database worker. The additive `vt_frameworks.json` sidecar has `schema_version: 1`; existing site reputation, malware findings, approvals and settings are never migrated destructively or overwritten by detection. It stores the requested framework fields, secondary applications, configuration associations and metadata timestamps.
 
 The privileged `site-scan frameworks` adapter resolves active Plesk document roots and subscription boundaries. Installed detector code and registry must be root-owned and not group/world writable. Tenant PHP, JavaScript, Composer, npm and application code are never executed. Composer/npm are read as JSON, not invoked. Directory-index directives come from generated Plesk configuration and a bounded local `.htaccess`. Only the active index and statically resolvable local includes/assets are followed; no recursive search for abandoned installations occurs. Backup/cache/vendor/node_modules trees are not traversed; a specifically referenced Composer autoloader may be read. An active nested bootstrap can identify an application below the document root; inactive sibling copies cannot.
 

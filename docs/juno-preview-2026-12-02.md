@@ -1,6 +1,6 @@
 # Juno preview — 2 December 2026
 
-These are historical validation notes for the Juno preview work now prepared for **GitHub release 2.24.138**. Juno received guarded incremental runtime deployments while its installed metadata remained 2.24.134. The release source is reconciled with that deployed runtime; the sections below retain their original checkpoint context. See [README](../README.md) for current user instructions, [validation history](database-scan-validation.md) for test evidence and [WORKFLOW](../WORKFLOW.md) for deployment/release checkpoints.
+These are historical validation notes for the Juno preview work now prepared for **GitHub release 2.24.76**. Juno received guarded incremental runtime deployments while its installed metadata remained 2.24.134. The release source is reconciled with that deployed runtime; the sections below retain their original checkpoint context. See [README](../README.md) for current user instructions, [validation history](database-scan-validation.md) for test evidence and [WORKFLOW](../WORKFLOW.md) for deployment/release checkpoints.
 
 ## Database review and cleanup
 
@@ -43,6 +43,6 @@ A separate Plesk task runs every five minutes to catch up live WordPress sites d
 Italian and Turkish now join English, Dutch, German, French and Spanish on Juno (1,020 strings per catalog). The language selector, locale detection and packaged inline runtime were updated and checked. The guarded deployment retains Juno metadata version **2.24.134**; no release was published. The [Database scan guide](database-scan-guide.md) includes an explicitly labelled saved Amstelglorie spam-reply capture and the Tools → Frameworks hosting application overview.
 
 
-## Release 2.24.138 coverage
+## Release 2.24.76 coverage
 
 The release includes native database review and daily checks, independent filesystem/database application detection, Tools → Frameworks and Statistics chart interactions, scoped Plesk routing labels, public DNS/HTTP evidence, CMS activity sources and seven complete language catalogs (1,054 messages each). Wotan/Joomla failed-login views distinguish daily activity from retained history. Craft revision history is not a full audit trail; Drupal watchdog support was fixture-tested where no live Drupal configuration was present in Juno's sample. The selected Amstelglorie screenshot renders actual saved findings and is not a fresh live scan.

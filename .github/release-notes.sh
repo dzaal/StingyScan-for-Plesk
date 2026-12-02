@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 # Print the GitHub release notes for one version, taken from CHANGELOG.md:
-# install instructions, the changes in that version, and all earlier versions.
+# install instructions, the changes in that version, and a link to the full history.
 # Usage: bash .github/release-notes.sh 1.15.6
 set -euo pipefail
 v="$1"
 repo="${GITHUB_REPOSITORY:-dzaal/StingyScan-for-Plesk}"
 changelog="$(dirname "$0")/../CHANGELOG.md"
 
-# The section of this version (without its heading), and everything older.
+# The section of this version only: embedding the entire history exceeds GitHub's body limit.
 this=$(awk -v v="$v" '/^## /{f=($2==v)} f && !/^## /' "$changelog")
-older=$(awk -v v="$v" '/^## /{if(f)o=1; f=($2==v)} o' "$changelog")
 
 cat <<NOTES
 ## What's new in $v
@@ -25,18 +24,5 @@ plesk bin extension --upgrade-url https://github.com/$repo/releases/latest/downl
 Or download \`stingyscan-$v.zip\` below and upload it in Plesk (Extensions → My Extensions → Upload Extension).
 
 NOTES
-
-if [ -n "$older" ]; then
-  cat <<NOTES
-## Earlier versions
-<details>
-<summary>Show all earlier versions</summary>
-
-$older
-
-</details>
-
-NOTES
-fi
 
 echo "Full history: [CHANGELOG.md](https://github.com/$repo/blob/main/CHANGELOG.md)"

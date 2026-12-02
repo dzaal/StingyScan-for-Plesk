@@ -15,7 +15,7 @@ When a site is hacked, the damage does not stop when the malware is gone. Browse
 
 Made by **Dirk Zaal** of **[Digizaal](https://www.digizaal.nl)**, a web development and hosting company in Amsterdam. Product and support page: **[digizaal.nl/stingy-scanner](https://www.digizaal.nl/stingy-scanner/)**. *Stingy* because it is sparing with every API call. Stingy Scanner was called **VT Site Scanner** until version 1.35; see [Coming from VT Site Scanner](#coming-from-vt-site-scanner-1x).
 
-## What’s new in 2.24.138
+## What’s new in 2.24.76
 
 This release brings the Juno-tested improvements to the normal GitHub updater, including installations still on **2.24.75**.
 
@@ -25,7 +25,7 @@ This release brings the Juno-tested improvements to the normal GitHub updater, i
 - **Hosting and routing:** clear DNS/HTTP observations, hosted-elsewhere explanations and labels for aliases, redirects and frame forwarding. Shared document roots keep their actual framework classification.
 - **Setup and languages:** startup instructions for the separate VirusTotal and abuse.ch keys; English, Dutch, German, French, Spanish, Italian and Turkish.
 
-Existing settings, keys and saved results are retained on update. For the complete changes, see [What’s New / changelog](CHANGELOG.md#224138--2026-12-02). [Install or update](#installation) using the release ZIPs, not GitHub’s source-code archive.
+Existing settings, keys and saved results are retained on update. For the complete changes, see [What’s New / changelog](CHANGELOG.md#22476--2026-12-02). [Install or update](#installation) using the release ZIPs, not GitHub’s source-code archive.
 
 
 > **Scans, lookups and breach checks read and report.** Content changes require an explicit action: file cleanup/quarantine, WordPress account actions, or the Database scan TRASH/DELETE controls. Some actions require confirmation; Database scan Trash runs immediately and saves a private backup first. Approval records a finding-specific exception without changing WordPress content. See the relevant sections for protections and recovery.

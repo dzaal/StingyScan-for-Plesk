@@ -638,6 +638,8 @@ label.vt-tr-ext{display:inline-flex;align-items:center;gap:6px;font-size:12px;fo
 /* Orphan databases: columns size to their content (no fixed widths), long names wrap */
 .vt-orph-tbl{table-layout:auto;width:100%}
 .vt-orph-tbl th,.vt-orph-tbl td{width:auto!important;min-width:0;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.vt-orph-tbl th:first-child,.vt-orph-tbl td:first-child{min-width:300px;width:30%!important}
+.vt-orph-tbl th:nth-child(2),.vt-orph-tbl td:nth-child(2){min-width:260px;width:28%!important}
 .vt-orph-tbl .num{text-align:right;white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
 .vt-orph-tbl .vt-orph-act{text-align:right}
 /* Action buttons stacked, one per line, all as wide as the widest */
@@ -826,6 +828,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 /* A tool page: its big icon floats top left; title, explanation and search bar sit to its right, the lists start below it */
 .vt-tool-hero{float:left;width:8em;height:8em;margin:0 20px 10px 0}
 .vt-tool-hero svg{width:8em;height:8em;stroke-width:1.5;display:block}
+#vtool-orphan>.vt-card{max-width:none}
 .vt-tool-host::after{content:"";display:block;clear:both}
 .vt-tool-host>h3{display:flow-root}
 #vt-pw-list,.vt-tool-host .vt-tbl-wrap,#vt-vnd-box,#vt-log-pre,#vt-aw-box .vt-aw-toolbar~*{clear:left}
@@ -1033,7 +1036,7 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
 .vt-dbs-finding-search{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.vt-dbs-finding-search input{width:240px;max-width:100%}.vt-dbs-finding-search span{font-size:12px;color:#374151}
 .vt-dbs-findings td.vt-dbs-checkcell{padding:0}.vt-dbs-select-label{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:36px;width:100%;padding:9px 8px;cursor:pointer}.vt-dbs-findings .vt-dbs-record-actions,.vt-dbs-findings>thead>tr>th:last-child{position:sticky;right:0;z-index:2;min-width:170px;background:#efefef;box-shadow:-3px 0 5px #11182714}.vt-dbs-findings>thead>tr>th:last-child{background:#e2e8f0}
 .vt-review-count{display:inline-flex;align-items:center;gap:6px;color:#b91c1c;font-size:12px;font-weight:600;white-space:nowrap}.vt-review-circle{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 4px;box-sizing:border-box;border-radius:50%;background:#c1322c;color:#fff;font-size:11px;font-weight:700}.vt-dbs-dashboard .vt-review-count,.vt-why-btn .vt-review-count{margin-left:2px}.vt-dbs-dashboard .vt-review-count>span:last-child,.vt-why-btn .vt-review-count>span:last-child{display:none}
-.vt-dbs-dashboard,.vt-why-btn{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:max-content;max-width:210px;margin-top:1px;padding:2px 5px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--muted);font:inherit;font-size:10px;cursor:pointer;white-space:nowrap}.vt-dbs-dashboard .vt-badge,.vt-why-btn .vt-badge{font-size:10px;padding:2px 4px}.vt-dbs-dashboard:hover,.vt-why-btn:hover,.vt-why-btn.open{border-color:var(--blue)}
+.vt-dbs-dashboard,.vt-why-btn{display:flex;flex-wrap:wrap;align-items:center;gap:4px;width:max-content;max-width:210px;margin-top:1px;padding:2px 5px;border:1px solid var(--border);border-radius:5px;background:var(--surface);color:var(--muted);font:inherit;font-size:10px;cursor:pointer;white-space:nowrap}.vt-dbs-dashboard>b,.vt-why-btn>b{display:block;flex:0 0 6.5em;width:6.5em;overflow:hidden;text-overflow:ellipsis;text-align:left}.vt-dbs-dashboard .vt-badge,.vt-why-btn .vt-badge{font-size:10px;padding:2px 4px}.vt-dbs-dashboard:hover,.vt-why-btn:hover,.vt-why-btn.open{border-color:var(--blue)}
 .vt-dbs-group-flagged{color:#b91c1c;font-weight:700}
 .vt-dbs-group-alert{display:inline-block;margin-left:8px;border-radius:4px;padding:2px 6px;background:#b91c1c;color:#fff;font-size:11px;font-weight:700}
 .vt-dbs-categories{display:grid;gap:3px;min-width:210px;font-size:11px;margin:6px 0}.vt-dbs-category{display:grid;grid-template-columns:104px 28px 42px 28px auto;align-items:baseline;gap:4px}.vt-dbs-category>span{color:var(--muted)}.vt-dbs-category.bad>strong{color:var(--red)}.vt-dbs-category .good,.vt-dbs-detail .good{color:#047857}.vt-dbs-sort,.vt-dbs-group-toggle{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:left}.vt-dbs-group-toggle{display:block;width:100%;padding:0;font:inherit;color:inherit}.vt-dbs-progress-row>td{padding:0 12px!important}.vt-dbs-stage{margin-top:12px}.vt-dbs-stage .hint{margin:5px 0 0}.vt-dbs-progress-row .vt-dbs-progress{margin:8px 0 12px}.vt-dbs-group-toggle:focus-visible,.vt-dbs-sort:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.vt-dbs-table>tbody>tr.vt-grp-r>td{background:#e8edf5;font-size:13px;font-weight:700;padding:8px 12px!important;border-top:2px solid #cbd5e1;color:#1f2937}.vt-dbs-table>tbody>tr.vt-grp-c>td{background:#f8fafc;font-size:12.5px;padding:6px 12px!important;color:#374151;font-weight:600}.vt-dbs-table>tbody>tr.vt-grp-c:hover>td{background:#f1f5f9}.vt-dbs-table>tbody>tr>td:first-child{min-width:165px}.vt-dbs-detail .vt-fs-tbl td:last-child{min-width:150px}.vt-tool-find select{max-width:100%;padding:6px;border:1px solid var(--border);border-radius:5px}
@@ -1139,8 +1142,8 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
 
   <div class="vt-tabs">
     <a class="vt-tab active" id="vtab-dashboard" href="#/dashboard" onclick="event.preventDefault();vtNavigate('dashboard')"><?= VtI18n::htmlText('Dashboard', $vtLanguage) ?></a>
-    <a class="vt-tab" id="vtab-tools" href="#/tools" onclick="event.preventDefault();vtNavigate('tools')"><?= VtI18n::htmlText('Tools', $vtLanguage) ?><span class="vt-tab-badge" id="vt-tools-badge" style="display:none"></span></a>
     <a class="vt-tab" id="vtab-trend" href="#/statistics" onclick="event.preventDefault();vtNavigate('statistics')"><?= VtI18n::htmlText('Statistics', $vtLanguage) ?></a>
+    <a class="vt-tab" id="vtab-tools" href="#/tools" onclick="event.preventDefault();vtNavigate('tools')"><?= VtI18n::htmlText('Tools', $vtLanguage) ?><span class="vt-tab-badge" id="vt-tools-badge" style="display:none"></span></a>
     <a class="vt-tab" id="vtab-settings" href="#/settings" onclick="event.preventDefault();vtNavigate('settings')"><?= VtI18n::htmlText('Settings', $vtLanguage) ?></a>
     <div style="flex:1"></div>
     <button class="vt-qopen-btn" id="vt-qopen-btn" onclick="vtQueueButtonToggle()" title="Scan Monitor">
@@ -1171,7 +1174,7 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
       &mdash; <a onclick="vtShowTab('tools');vtToolSelect('adminwatch')" style="cursor:pointer">Review in Tools &rarr;</a>
     </div>
     <div class="vt-alert warn" id="vt-api-warning" style="display:none">
-      <?= VtI18n::htmlText('VirusTotal needs a valid API key. Other local scans remain available.', $vtLanguage) ?>
+      <span id="vt-api-warning-text"><?= VtI18n::htmlText('VirusTotal needs a valid API key. Other local scans remain available.', $vtLanguage) ?></span>
       <a onclick="vtShowTab('settings')" style="cursor:pointer">Configure in Settings &rarr;</a>
     </div>
 
@@ -1415,16 +1418,10 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
     <div class="vt-tool-section" id="vtool-frameworks"><div class="vt-card" style="max-width:100%"><h3><?= VtI18n::htmlText('Frameworks', $vtLanguage) ?></h3><div class="vt-toolbar"><input id="vt-fw-tool-search" class="vt-search" type="search" placeholder="<?= VtI18n::htmlText('Search domain or framework', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Search domain or framework', $vtLanguage) ?>" oninput="vtFrameworkToolSearch()"><select id="vt-fw-tool-filter" class="vt-framework-filter" aria-label="<?= VtI18n::htmlText('Framework', $vtLanguage) ?>" onchange="vtFrameworkToolFilter(this.value)"></select><span class="hint" id="vt-fw-tool-count" role="status"></span><button type="button" class="vt-btn ghost" id="vt-fw-tool-refresh" onclick="vtFrameworkToolLoad(true)"><?= VtI18n::htmlText('Refresh list', $vtLanguage) ?></button></div><p class="bad" id="vt-fw-tool-error" role="alert" hidden></p><div id="vt-fw-tool-list"><p class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></p></div></div></div>
 
     <div class="vt-tool-section" id="vtool-orphan">
-      <div class="vt-card"><h3><?= VtI18n::htmlText('Database applications', $vtLanguage) ?></h3><div class="vt-toolbar"><input id="vt-db-app-search" class="vt-search" type="search" aria-label="<?= VtI18n::htmlText('Search databases', $vtLanguage) ?>" placeholder="<?= VtI18n::htmlText('Search databases', $vtLanguage) ?>" oninput="vtFrameworkDatabaseFilter()"><select class="vt-framework-filter" id="vt-db-framework-filter" aria-label="<?= VtI18n::htmlText('Framework', $vtLanguage) ?>" onchange="vtFrameworkDatabaseFilter()"></select></div><div class="vt-tbl-wrap"><table class="vt-db-app-list"><thead><tr><th><?= VtI18n::htmlText('Database', $vtLanguage) ?></th><th><?= VtI18n::htmlText('Associated websites', $vtLanguage) ?></th><th><?= VtI18n::htmlText('Actions', $vtLanguage) ?></th></tr></thead><tbody id="vt-db-app-rows"></tbody></table></div></div>
+      <div class="vt-card vt-rel" id="vt-rel">
+        <h3><?= VtI18n::htmlText('Orphan databases', $vtLanguage) ?> <span class="vt-rel-cnt" id="vt-rel-cnt"></span></h3>
+        <p class="hint"><?= VtI18n::htmlText('Unused databases may retain personal data, old credentials or passwords stored without encryption. A disconnected website does not make its database safe. Review each database, back up anything you need, and remove unused databases in Plesk.', $vtLanguage) ?></p>
 
-      <div class="vt-rel" id="vt-rel">
-        <h3>Orphan databases <span class="vt-rel-cnt" id="vt-rel-cnt"></span></h3>
-        <p class="hint">WordPress databases on this server for a hostname under one of your domains that doesn&rsquo;t exist in DNS:
-          usually old copies, test or staging sites. Nobody can visit them, but VirusTotal often still lists them, sometimes as infected,
-          and an old, never-updated copy is an easy target. <strong>Scan with ClamAV</strong> checks the data for known malware
-          (injected scripts, spam links, web shells): a temporary dump is made in a root-only folder, scanned and deleted again right after.
-          If the copy is no longer needed: click <strong>Back up</strong> (a <code>.sql.gz</code> copy in the subscription&rsquo;s <code>private/vt-db-backups</code> folder),
-          then delete it in Plesk. Stingy Scanner never deletes a database or a backup itself. Click a column heading to sort.</p>
         <div class="vt-orph-bar">
           <input type="search" id="vt-orph-q" class="vt-orph-q" placeholder="Search domain, database, prefix or subscription&hellip;" oninput="vtOrphanFilter()" aria-label="Search orphan databases">
           <span class="hint" id="vt-orph-shown"></span>
@@ -2712,8 +2709,7 @@ function orphEntries(){
   const list=[];
   for(const d of related){
     const os=orphans[d]||[];
-    if(!os.length) list.push({domain:d,o:null});
-    for(const o of os) list.push({domain:d,o});
+    for(const o of os)if(o.kind==='database'&&o.unused===true)list.push({domain:d,o});
   }
   const k=orphSort.col, m=orphSort.dir==='asc'?1:-1;
   const val=e=>{const o=e.o||{};
@@ -2747,8 +2743,8 @@ function vtRenderOrphans(force=false){
   });
   const rows=orphEntries().map(({domain,o})=>{
     const e=vtEsca(domain);
-    const dcell='<span class="vt-domain-name">'+vtDomainHTML(domain)+'</span>'+(o&&o.webspace&&o.webspace!==domain?'<div class="hint" style="font-size:11px">in '+vtEsc(o.webspace)+'</div>':'');
-    const search=(domain+' '+(o?[o.db,o.prefix,o.webspace,...(o.used_by||[]),...(o.subscription_sites||[])].join(' '):'')).toLowerCase();
+    const dcell='<span class="vt-domain-name">'+vtDomainHTML(domain)+'</span>'+(o?.site_name?'<div class="hint">'+vtEsc(o.site_name)+'</div>':'')+(o&&o.webspace&&o.webspace!==domain?'<div class="hint" style="font-size:11px">in '+vtEsc(o.webspace)+'</div>':'');
+    const search=(domain+' '+(o?[o.db,o.prefix,o.site_name,o.home_url,o.webspace,...(o.used_by||[]),...(o.subscription_sites||[])].join(' '):'')).toLowerCase();
     if(!o) return '<tr data-domain="'+vtEsc(domain)+'" data-q="'+vtEsc(search)+'"><td>'+dcell+'</td><td colspan="4" class="hint">No database details: the database is not in one of your subscriptions</td><td></td><td></td></tr>';
     const k=ORPHAN_KIND[o.kind]||ORPHAN_KIND.unknown, canDb=o.kind==='database'||o.kind==='tables';
     let act=canDb&&o.content_target?'<button class="vt-row-btn" data-content-target="'+vtEsc(o.content_target)+'" onclick="vtDbsOpenTarget(this.dataset.contentTarget,true)">'+vtEsc(vtI18n.text('Scan database content'))+'</button>':'';
@@ -2762,7 +2758,7 @@ function vtRenderOrphans(force=false){
     if(o.plesk_url) act+='<a class="vt-row-btn" href="'+vtEsc(o.plesk_url)+'" target="_top" title="Open the Databases page of '+vtEsc(o.webspace)+' in Plesk">Delete in Plesk ↗</a>';
     return '<tr data-domain="'+vtEsc(domain)+'" data-q="'+vtEsc(search)+'">'
       +'<td>'+dcell+'</td>'
-      +'<td><code>'+vtEsc(o.db)+'</code>'+(o.kind==='tables'?'<div class="hint" style="font-size:11px">tables <code>'+vtEsc(o.prefix)+'*</code></div>':'')
+      +'<td><code>'+vtEsc(o.db)+'</code>'+'<div class="hint" style="font-size:11px">WordPress · <code>'+vtEsc(o.prefix||'∅')+'</code></div>'
         +(o.in_plesk===false?'<div class="hint" style="font-size:11px" title="Created outside Plesk, so Plesk cannot show or delete it">not in Plesk: remove with phpMyAdmin or mysql</div>':'')+'</td>'
       +'<td class="num">'+(+o.tables||0)+'</td>'
       +'<td class="num"><strong>'+vtBytes(o.size)+'</strong></td>'
@@ -2874,12 +2870,14 @@ function renderTable(){
   if(!domains.length){tbody.innerHTML='<tr class="vt-empty"><td colspan="5">No sites found. Click Refresh.</td></tr>';return;}
   updateSortHeaders();
   tbody.innerHTML=viewMode==='sort'?sortedDomains().map(d=>rowHTML(d,results[d]||null)).join(''):groupedRowsHTML();
-  vtSet('vt-rel-cnt',related.length); vtSet('vt-cnt-orphan',related.length);
+  const orphanCount=new Set(orphEntries().map(e=>e.o.db)).size;
+  vtSet('vt-rel-cnt',orphanCount); vtSet('vt-cnt-orphan',orphanCount);
   const ocard=document.getElementById('vtcard-orphan'), obadge=document.getElementById('vttb-orphan');
   const onav=document.getElementById('vtnav-orphan'), onb=document.getElementById('vtnb-orphan');
-  if(obadge){ obadge.textContent=related.length; obadge.style.display=related.length?'':'none'; }
-  if(onb){ onb.textContent=related.length; onb.style.display=related.length?'':'none'; }
+  if(obadge){ obadge.textContent=orphanCount; obadge.style.display=orphanCount?'':'none'; }
+  if(onb){ onb.textContent=orphanCount; onb.style.display=orphanCount?'':'none'; }
   vtRenderOrphans();
+  frameworkRenderDatabases();
   vtApplyFilter();
 }
 
@@ -4940,11 +4938,12 @@ window.vtRetrySettings=async function(){
   const warning=document.getElementById('vt-api-warning');if(warning)warning.style.display=noKey?'flex':'none';
   vtToast('Saved settings loaded.','success');
 };
-function vtApiSetupNeeded(cfg,isAdmin){return vtSettingsValid(cfg)&&(!cfg.has_key||!!cfg.api_key_invalid||(isAdmin&&cfg.abusech_key_set===false));}
+function vtApiSetupNeeded(cfg,isAdmin){return vtSettingsValid(cfg)&&(!cfg.has_key||(isAdmin&&cfg.abusech_key_set===false));}
+function vtUpdateApiSetup(cfg,isAdmin){const setup=document.getElementById('vt-api-setup');if(setup)setup.style.display=vtApiSetupNeeded(cfg,isAdmin)?'block':'none';const valid=vtSettingsValid(cfg),warning=document.getElementById('vt-api-warning'),text=document.getElementById('vt-api-warning-text');if(warning)warning.style.display=valid&&(!cfg.has_key||cfg.api_key_invalid)?'flex':'none';if(text&&valid)text.textContent=cfg.has_key&&cfg.api_key_invalid?vtI18n.text('API key not accepted')+' · VirusTotal':vtI18n.text('VirusTotal needs a valid API key. Other local scans remain available.');}
 function loadSettingsForm(cfg){
+  vtUpdateApiSetup(cfg,scIsAdmin);
   if(!vtSettingsLoadState(cfg)) return false;
-  const setup=document.getElementById('vt-api-setup');
-  if(setup)setup.style.display=vtApiSetupNeeded(cfg,scIsAdmin)?'block':'none';
+  LABELS.nokey=cfg.has_key&&cfg.api_key_invalid?'API key not accepted':'Needs API key';
   document.getElementById('vt-av-card').style.display=scIsAdmin?'':'none';
   document.getElementById('vt-gsb-card').style.display=scIsAdmin?'':'none';
   const keyInput=document.getElementById('vt-s-apikey');

@@ -3,7 +3,15 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 class ReleaseNotesTest(unittest.TestCase):
  def notes(self,version):
   return subprocess.run(['bash','.github/release-notes.sh',version],cwd=ROOT,text=True,capture_output=True,check=True).stdout
- def test_current_release_is_bounded_and_complete(self):
+ def test_current_release(self):
+  notes=self.notes('2.25.0')
+  self.assertLess(len(notes.encode()),125000)
+  self.assertIn("What's new in 2.25.0",notes)
+  self.assertIn('unused databases',notes)
+  self.assertIn('stingyscan-2.25.0.zip',notes)
+  self.assertNotIn('## Preview',notes)
+  self.assertEqual((ROOT/'CHANGELOG.md').read_text().count('## 2.25.0 —'),1)
+ def test_previous_release_is_bounded_and_complete(self):
   notes=self.notes('2.24.76')
   self.assertLess(len(notes.encode()),125000)
   self.assertIn("What's new in 2.24.76",notes)

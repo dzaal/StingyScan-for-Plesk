@@ -417,3 +417,29 @@ Release automation diagnosis: both provisional2.24.138 runs failed only at publi
 Corrected release commit506e773e85a155e7677e9fd12815955cb35f764a was pushed to feature/database-content-scan and main. GitHub release v2.24.76 (id466636320) is public, non-draft/non-prerelease and returned by releases/latest; tag points to506e773. Release job46931436513 successfully built and published all four assets and then continued the separate older-notes refresh. No2.24.138 release or tag exists from the failed provisional attempt. All86 regression commands pass, including the new release-note length/version-selection tests.
 
 Downloaded and verified the versioned standard ZIP, stable latest/download/stingyscan.zip, legacy ZIP and Catalog ZIP: all GitHub SHA256 digests match, all ZIP integrity checks pass, metadata is2.24.76 with the correct module/edition IDs, and all seven catalogs contain1,054 strings. Standard published runtime matches all168 committed Git blobs exactly (two local working-copy text files differ only by CRLF/LF). Stable and versioned standard assets are byte-identical with SHA256 e4e1489dc25861c7c2d3aa4fa040538ff2b86641ab612c7d17994575bbbf0d7f. Legacy SHA25695d4b7106cc5fed2978fa0d56193f75f85efbe2618819980ac888bdf65d2dce0; Catalog SHA2569a6083b7bcdda23264d93a96b2b58d97bf5892b2deb1469027601a153c2f2dd6. The stable public updater now serves2.24.76 to standard GitHub installations on2.24.75. Catalog submission remains separate; Juno's preview metadata was not changed by publication.
+
+### Saved API-key startup prompt correction — 2026-12-02
+
+After updating a client server, user reported being asked to obtain API keys although both were saved. Requested the affected server hostname asynchronously; no credentials requested. Found a reproducible UI condition: vtApiSetupNeeded treated api_key_invalid as missing configuration, so a rejected saved VT key restarted both-key onboarding. Setup now depends only on missing key presence. Validation remains a separate specific API key not accepted warning, including the row label. Unavailable settings responses clear stale setup/validation banners while the existing settings-load error remains. Corrected README semantics and added transition tests for saved/rejected keys, fully valid keys and failed reloads. No key storage or provider requests changed.
+
+One-file guarded Juno preview deployment backup /root/stingyscan-before-dbpublic-20261202-181509; metadata unchanged. Client deployment/verification awaits its hostname. The published v2.24.76 assets remain unchanged; this follow-up is not yet a new public release. The prior verification-only commit initially included an unnecessary workflow comment that GitHub refused under the OAuth token's missing workflow scope. Removed that comment from the unpublished commit; verification-document-only commit8510901 successfully pushed to main and the feature branch. Release run46931436513 completed successfully.
+
+### Orphan Databases panel layout correction
+
+Restored the operational orphan database table as the first full-width card in Tools → Orphan Databases. Database application recognition remains below it, so its detection refresh action no longer displaces the table counts, sizes, content scan, backup and Plesk controls. The 600px generic card limit is overridden only for this tool. PHP lint and the existing site-details UI checks passed. Local change; not deployed.
+
+Deployed the Orphan Databases layout/title and seven-language unused-database safety note to Juno on 2026-12-02. Guarded nine-file deployment verified all before/after hashes, staged PHP lint and JSON parsing. Backup: `/root/stingyscan-before-dbpublic-20261202-185918`. Version unchanged; not published to GitHub.
+
+### Orphan-only database inventory
+
+Tools → Orphan Databases now filters both tables to databases positively unused by the server-wide WordPress/CMS configuration inventory and framework associations, rather than listing all recognized applications or old prefixes in connected databases. Failed usage inventories are excluded rather than presented as unused. Counters count distinct unused databases. Existing backup/content scan authorization paths are preserved. FrameworkStore, site-details and shared framework UI tests passed.
+
+Deployed orphan-only filtering and the wider Database name column (260px minimum, 28% preferred) to Juno. Four before/after hashes and staged PHP lint passed. Backup: `/root/stingyscan-before-dbpublic-20261202-190212`. No version change or GitHub publication.
+
+Orphan database domain column widened to 300px minimum / 30% preferred. WordPress source discovery now reads only bounded siteurl/home/blogname option values and upgrades old cached source records. Site titles and home URLs participate in keyword search; every installation row shows its prefix, including multiple installations in one database. Domain inventory, DB controller, UI rendering and PHP lint checks passed. Deployed three guarded files to Juno; backup `/root/stingyscan-before-dbpublic-20261202-192515`. Version unchanged.
+
+### Release 2.25.0
+
+User requested all current Juno changes committed and published under 2.25.0. Includes API prompt correction and incremental orphan database/menu/status alignment changes deployed through `/root/stingyscan-before-dbpublic-20261202-193148`. Updated metadata, README, changelog and orphan database guide; no website credentials or runtime caches are packaged.
+
+2.25.0 validation: all 86 test commands passed; release-note tests also cover 2.25.0. All three edition ZIPs pass integrity/module-ID/version and seven 1,056-message catalog checks. Compared 168 installed runtime paths with Juno: 166 byte-identical; WHMCS differs only in line endings (normalized content identical), and locales/source.json is historical extraction inventory rather than an active translation catalog. No missing deployed code.

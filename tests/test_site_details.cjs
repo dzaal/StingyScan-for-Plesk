@@ -112,7 +112,7 @@ h=t.vtLogSecHTML('mail.example');assert.match(h,/Email activity/);assert.match(h
 
 assert.match(t.vtLogSecHTML('mail.example'),/<div class="vt-ls-side"><section class="vt-ls-card"><h4>Access log[\s\S]*?<h4>Email activity/);
 
-t.related.push('old.example');t.orphans['old.example']=[{db:'old_database',prefix:'old_',kind:'database',content_target:'orphan:'+ 'a'.repeat(64),manage:false}];t.vtRenderOrphans(true);assert.match(nodes['vt-tbody-rel'].innerHTML,/Scan database content/);assert.match(nodes['vt-tbody-rel'].innerHTML,/vtDbsOpenTarget\(this.dataset.contentTarget,true\)/);assert.doesNotMatch(nodes['vt-tbody-rel'].innerHTML,/Make a .sql.gz/);
+t.related.push('old.example');t.orphans['old.example']=[{db:'old_database',prefix:'old_',site_name:'My archived garden',home_url:'https://garden.example/',kind:'database',unused:true,content_target:'orphan:'+ 'a'.repeat(64),manage:false}];t.vtRenderOrphans(true);assert.match(nodes['vt-tbody-rel'].innerHTML,/Scan database content/);assert.match(nodes['vt-tbody-rel'].innerHTML,/vtDbsOpenTarget\(this.dataset.contentTarget,true\)/);assert.doesNotMatch(nodes['vt-tbody-rel'].innerHTML,/Make a .sql.gz/);
 t.logSecData['totals.example']={failed_logins:0,comments_by_status:{spam:12},comment_spam:{marked_spam_total:12,marked_spam_24h:3,recent_comments:[]},database_content:{ok:true,ts:1,verdict:'suspicious',counts:{medium:7}}};h=t.vtLogSecHTML('totals.example');assert.match(h,/>12<\/b><span>Total spam/);assert.match(h,/>3<\/b><span>Spam from the last 24 hours/);assert.match(h,/Flagged database records: 7/);assert.match(h,/#\/tools\/dbscan\/totals.example/);assert.doesNotMatch(h,/latest 500|Promotional wording|Stored comment spam check/);
 // Background row refreshes reuse a scan result: only the first rendering may sweep the gauges.
 t.logSecData['refresh.example']={failed_logins:20,comments_total:100,comments_added_24h:10,unique_ips:2,total_requests:200};
@@ -139,3 +139,10 @@ console.log('CMS audit sources, missing logs, sampled limits and escaped attempt
 
 t.logSecData['site.example'].cms_logins.retained={checked:3,top_users:[{user:'historical',count:3}],top_ips:[]};h=t.vtLogSecHTML('site.example');assert(h.includes('Retained failed-login history (3)')&&h.includes('historical'));
 console.log('Retained CMS failures are labelled separately from daily counts');
+
+// An old prefix in a connected database is not an orphan database. Unknown usage stays out.
+t.orphans['old.example'].push({db:'active',kind:'tables',unused:false},{db:'active',kind:'inuse',unused:false},{db:'unknown',kind:'database',unused:false});
+t.vtRenderOrphans(true);assert.doesNotMatch(nodes['vt-tbody-rel'].innerHTML,/<code>active<\/code>|<code>unknown<\/code>/);assert.match(nodes['vt-tbody-rel'].innerHTML,/<code>old_database<\/code>/);
+
+assert.match(nodes['vt-tbody-rel'].innerHTML,/My archived garden/);assert.match(nodes['vt-tbody-rel'].innerHTML,/garden.example/);assert.match(nodes['vt-tbody-rel'].innerHTML,/WordPress · <code>old_<\/code>/);
+t.orphans['old.example'].push({db:'old_database',prefix:'second_',kind:'database',unused:true});t.vtRenderOrphans(true);assert.match(nodes['vt-tbody-rel'].innerHTML,/WordPress · <code>second_<\/code>/);

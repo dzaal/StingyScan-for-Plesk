@@ -94,6 +94,15 @@ class VtFrameworkStore
         $r['checked_at']=time();
         self::update(static function($a)use($database,$r){$a['databases'][$database]=$r;return $a;});return $r;
     }
+    /** Server-wide usage, never limited to the viewing account; null means unverified. */
+    public static function connectedDatabases(?array $wordpress, ?array $cms, array $associations): ?array
+    {
+        if($wordpress===null||$cms===null)return null;
+        $used=[];
+        foreach(array_merge($wordpress,$cms) as $config){$db=(string)($config['db']??'');if($db!=='')$used[$db]=true;}
+        foreach($associations as $db=>$sites)if($sites)$used[$db]=true;
+        return $used;
+    }
     /** Reuse credential-free configuration inventory; only exact active application roots associate. */
     public static function associations(array $roots,array $configs): array
     {

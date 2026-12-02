@@ -1052,5 +1052,7 @@
   "{code} redirect to {target}": "{code}-Weiterleitung zu {target}",
   "Redirect to {target}": "Weiterleitung zu {target}",
   "Configured in Plesk": "In Plesk konfiguriert",
-  "Observed HTTP redirect": "Beobachtete HTTP-Weiterleitung"
+  "Observed HTTP redirect": "Beobachtete HTTP-Weiterleitung",
+  "Orphan databases": "Verwaiste Datenbanken",
+  "Unused databases may retain personal data, old credentials or passwords stored without encryption. A disconnected website does not make its database safe. Review each database, back up anything you need, and remove unused databases in Plesk.": "Ungenutzte Datenbanken können personenbezogene Daten, alte Zugangsdaten oder unverschlüsselte Passwörter enthalten. Eine nicht mehr verbundene Website macht ihre Datenbank nicht sicher. Prüfen Sie jede Datenbank, sichern Sie benötigte Daten und entfernen Sie ungenutzte Datenbanken in Plesk."
 }

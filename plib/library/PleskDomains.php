@@ -319,7 +319,7 @@ class PleskDomains
         $file = VtDataDir::path('vt_wp_sources.json');
         if (!$fresh && is_file($file) && (time() - filemtime($file)) < self::DOMAIN_CACHE_TTL) {
             $d = json_decode((string)file_get_contents($file), true);
-            if (is_array($d)) return $d;
+            if (is_array($d) && !array_filter($d,static fn($row)=>!is_array($row)||!array_key_exists('site_name',$row))) return $d;
         }
         $pdo = self::pleskPdo();
         if (!$pdo) return null;
@@ -333,15 +333,16 @@ class PleskDomains
             )->fetchAll(\PDO::FETCH_NUM);
             foreach ($tables as [$db, $tbl]) {
                 try {
-                    $url = $pdo->query('SELECT option_value FROM `' . str_replace('`', '', $db) . '`.`'
-                        . str_replace('`', '', $tbl) . "` WHERE option_name = 'siteurl' LIMIT 1")->fetchColumn();
+                    $options = $pdo->query('SELECT option_name, LEFT(option_value,1024) FROM `' . str_replace('`', '', $db) . '`.`'
+                        . str_replace('`', '', $tbl) . "` WHERE option_name IN ('siteurl','home','blogname') LIMIT 3")->fetchAll(\PDO::FETCH_KEY_PAIR);
+                    $url=$options['siteurl']??'';
                 } catch (\PDOException $e) {
                     continue; // not a WordPress options table
                 }
                 $host = strtolower((string)parse_url(trim((string)$url), PHP_URL_HOST));
                 $host = preg_replace('/^www\./', '', $host);
                 if (!$host || !preg_match('/^[a-z0-9.\-]+\.[a-z0-9\-]{2,}$/', $host)) continue;
-                $out[] = ['host' => $host, 'db' => $db, 'prefix' => substr($tbl, 0, -strlen('options')), 'tables' => 0, 'size' => 0];
+                $out[] = ['host' => $host, 'db' => $db, 'prefix' => substr($tbl, 0, -strlen('options')), 'site_name' => trim(strip_tags((string)($options['blogname']??''))), 'home_url' => (string)($options['home']??''), 'tables' => 0, 'size' => 0];
             }
             // Table count and size per install; a table belongs to the longest prefix that matches
             $dbs = array_values(array_unique(array_column($out, 'db')));

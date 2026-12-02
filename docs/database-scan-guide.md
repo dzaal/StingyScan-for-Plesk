@@ -44,3 +44,9 @@ A framework logo identifies software, not its security or current hosting locati
 On the Dashboard, inspect the hosting/DNS explanation and HTTP status separately. **Hosted elsewhere** means public DNS points elsewhere; a local copy may be inactive. A successful **200** response reports HTTP availability, not that the responding site is hosted on this server. Proxy/CDN cases need their own hosting verification evidence. DNS and HTTP errors should be investigated independently of malware findings.
 
 For technical detection rules, scope and caching, see [Framework detection](framework-detection.md). For cleanup protections and scanning limits, see [Database scan in the README](../README.md#database-scan).
+
+## Orphan databases in 2.25.0
+
+Tools → Orphan databases shows one full-width operational list. It excludes databases referenced by the server-wide WordPress/CMS configuration inventory or cached framework associations, including old table prefixes inside a database still in use. If the usage inventory is unavailable, the database is not presented as verified unused. This is based on recognized configurations, not a guarantee that an unknown custom application has no connection. Review before removing anything.
+
+Search matches the stored WordPress site title and home URL, domain, database, table prefix and subscription. Each WordPress installation has its own displayed prefix; multiple installations can share one database. Table counts and sizes refer to that installation’s prefix. Existing content scan, backup and Plesk controls remain available according to permissions. Unused databases can retain personal data, old credentials or unencrypted passwords; keep a private backup of needed data and remove unused databases through Plesk.

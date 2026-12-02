@@ -33,6 +33,9 @@ try {
  $a=VtFrameworkStore::associations(['site.example'=>'site.example/httpdocs','nested.example'=>'site.example/active'],[
  ['db'=>'mine','root'=>'site.example/httpdocs','password'=>'secret'],['db'=>'backup','root'=>'site.example/backup'],['db'=>'second','path'=>'/var/www/vhosts/site.example/active/wp-config.php']]);
  fsAssert($a===['mine'=>['site.example'],'second'=>['nested.example']],'Only active exact configuration paths associated');fsAssert(!str_contains(json_encode($a),'secret'),'No credentials persisted');
+ $used=VtFrameworkStore::connectedDatabases([['db'=>'wp_shared','prefix'=>'live_']],[['db'=>'craft_live']],['another_customer'=>['other.example']]);
+ fsAssert(isset($used['wp_shared'],$used['craft_live'],$used['another_customer'])&&!isset($used['unused']),'Server-wide WP, CMS and cross-account associations exclude connected databases regardless of prefix');
+ fsAssert(VtFrameworkStore::connectedDatabases(null,[],[])===null&&VtFrameworkStore::connectedDatabases([],null,[])===null,'Failed inventory must not classify databases as unused');
  $dist=VtFrameworkStore::distribution(['site.example']);fsAssert($dist['total']===1&&$dist['applications'][0]['id']==='unavailable','Account scoped chart includes pending detection');
  $state=VtFrameworkStore::read();$state['websites']['site.example']=VtFramework::result('php');file_put_contents($base.'/vt_frameworks.json',json_encode($state));
  file_put_contents($base.'/vt_hosting.json',json_encode(['site.example'=>['state'=>'elsewhere','public_application'=>VtFramework::result('wordpress')],'foreign.example'=>['public_application'=>VtFramework::result('joomla')]]));

@@ -1052,5 +1052,7 @@
   "{code} redirect to {target}": "{target} adresine {code} yönlendirmesi",
   "Redirect to {target}": "{target} adresine yönlendirme",
   "Configured in Plesk": "Plesk’te yapılandırılmış",
-  "Observed HTTP redirect": "Gözlemlenen HTTP yönlendirmesi"
+  "Observed HTTP redirect": "Gözlemlenen HTTP yönlendirmesi",
+  "Orphan databases": "Sahipsiz veritabanları",
+  "Unused databases may retain personal data, old credentials or passwords stored without encryption. A disconnected website does not make its database safe. Review each database, back up anything you need, and remove unused databases in Plesk.": "Kullanılmayan veritabanları kişisel verileri, eski kimlik bilgilerini veya şifrelenmemiş parolaları saklayabilir. Bir web sitesinin bağlantısının kesilmesi veritabanını güvenli hale getirmez. Her veritabanını inceleyin, gereken verileri yedekleyin ve kullanılmayan veritabanlarını Plesk üzerinden kaldırın."
 }

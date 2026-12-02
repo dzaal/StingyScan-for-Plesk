@@ -2045,6 +2045,7 @@ class IndexController extends pm_Controller_Action
         $scans   = self::loadDbScans();
         // Subscription website names are search aliases, not claims that an orphan DB is connected.
         $subscriptionHosts=[];$associations=class_exists('VtFrameworkStore')?(VtFrameworkStore::read()['associations']??[]):[];
+        $connected=VtFrameworkStore::connectedDatabases($configs,VtPwned::cmsConfigs(),$associations);
         foreach($dbs as $database=>$meta){
             if($mine!==null&&!isset($mine[$database]))continue;
             $subscription=(string)($meta['webspace_name']??'');
@@ -2064,6 +2065,9 @@ class IndexController extends pm_Controller_Action
             $ws = $p['webspace'] ?? 0;
             $out[$s['host']][] = [
                 'content_target'=>'orphan:'.hash('sha256',$s['db'].'|'.$s['prefix']),
+                'site_name' => (string)($s['site_name']??''),
+                'home_url' => (string)($s['home_url']??''),
+                'unused' => $connected!==null&&!isset($connected[$s['db']]),
                 'db' => $s['db'], 'prefix' => $s['prefix'], 'tables' => $s['tables'], 'size' => $s['size'],
                 'kind'      => $configs === null ? 'unknown' : ($same ? 'inuse' : ($usedBy ? 'tables' : 'database')),
                 'used_by'   => array_values(array_unique($usedBy)),

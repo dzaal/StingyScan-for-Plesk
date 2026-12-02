@@ -1052,5 +1052,7 @@
   "{code} redirect to {target}": "{code}-omleiding naar {target}",
   "Redirect to {target}": "Omleiding naar {target}",
   "Configured in Plesk": "Ingesteld in Plesk",
-  "Observed HTTP redirect": "Waargenomen HTTP-omleiding"
+  "Observed HTTP redirect": "Waargenomen HTTP-omleiding",
+  "Orphan databases": "Verweesde databases",
+  "Unused databases may retain personal data, old credentials or passwords stored without encryption. A disconnected website does not make its database safe. Review each database, back up anything you need, and remove unused databases in Plesk.": "Ongebruikte databases kunnen persoonsgegevens, oude inloggegevens of onversleutelde wachtwoorden bevatten. Een losgekoppelde website maakt de database niet veilig. Controleer elke database, maak een back-up van wat u nodig hebt en verwijder ongebruikte databases in Plesk."
 }

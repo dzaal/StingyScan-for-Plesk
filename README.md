@@ -15,17 +15,16 @@ When a site is hacked, the damage does not stop when the malware is gone. Browse
 
 Made by **Dirk Zaal** of **[Digizaal](https://www.digizaal.nl)**, a web development and hosting company in Amsterdam. Product and support page: **[digizaal.nl/stingy-scanner](https://www.digizaal.nl/stingy-scanner/)**. *Stingy* because it is sparing with every API call. Stingy Scanner was called **VT Site Scanner** until version 1.35; see [Coming from VT Site Scanner](#coming-from-vt-site-scanner-1x).
 
-## What’s new in 2.24.76
+## What’s new in 2.25.0
 
-This release brings the Juno-tested improvements to the normal GitHub updater, including installations still on **2.24.75**.
+This release publishes the latest corrections tested on Juno.
 
-- **Database scan:** review suspicious WordPress content, spam comments and forum replies; inspect exposure, record details and timestamps; search findings and select records for approval or guarded Trash. Owned orphan databases remain clearly disconnected and read-only. See the [Amstelglorie spam-review guide](docs/database-scan-guide.md).
-- **Frameworks:** cached website and database application recognition with local SVG logos, a compact **Tools → Frameworks** inventory and a Statistics chart with linked labels and hover highlighting.
-- **CMS activity:** Wotan, Joomla, Drupal and Craft native logs or revision history where available, including Wotan/Joomla attempted usernames and separate historical failure lists.
-- **Hosting and routing:** clear DNS/HTTP observations, hosted-elsewhere explanations and labels for aliases, redirects and frame forwarding. Shared document roots keep their actual framework classification.
-- **Setup and languages:** startup instructions for the separate VirusTotal and abuse.ch keys; English, Dutch, German, French, Spanish, Italian and Turkish.
+- **Orphan databases:** one full-width, searchable operational list with sizes, table counts and existing scan/backup/Plesk controls. Connected databases and old prefixes inside connected databases are excluded; unverified usage is not labelled unused.
+- **WordPress details:** show installation prefixes and search the website title and home URL stored in WordPress, including databases containing multiple installations.
+- **Setup:** saved API keys no longer trigger missing-key onboarding when VirusTotal rejects an existing key. Validation warnings remain separate.
+- **Interface:** Statistics now precedes Tools; Dashboard status dots align, and orphan database risks are explained in all seven supported languages.
 
-Existing settings, keys and saved results are retained on update. For the complete changes, see [What’s New / changelog](CHANGELOG.md#22476--2026-12-02). [Install or update](#installation) using the release ZIPs, not GitHub’s source-code archive.
+Existing settings, keys and saved results are retained on update. For the complete changes, see [What’s New / changelog](CHANGELOG.md#2250--2026-12-02). [Install or update](#installation) using the release ZIPs, not GitHub’s source-code archive.
 
 
 > **Scans, lookups and breach checks read and report.** Content changes require an explicit action: file cleanup/quarantine, WordPress account actions, or the Database scan TRASH/DELETE controls. Some actions require confirmation; Database scan Trash runs immediately and saves a private backup first. Approval records a finding-specific exception without changing WordPress content. See the relevant sections for protections and recovery.
@@ -685,7 +684,7 @@ VirusTotal checks work after its key is configured. The **file scan** button in 
 
 ### Step 3: Obtain and configure both API keys
 
-**Obtain two different keys: VirusTotal and abuse.ch.** Stingy Scanner does not supply these keys. At startup, a setup panel explains both services and links to their account pages and the corresponding Settings sections. It remains visible to the administrator while either key is missing (or the VirusTotal key is invalid), whichever tab is opened.
+**Obtain two different keys: VirusTotal and abuse.ch.** Stingy Scanner does not supply these keys. At startup, a setup panel explains both services and links to their account pages and the corresponding Settings sections. It remains visible to the administrator while either key is missing, whichever tab is opened. A rejected saved key is reported separately as a validation error; it does not restart first-time setup.
 
 | Key | How to obtain it | Where to save it | What it enables |
 | --- | --- | --- | --- |

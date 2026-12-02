@@ -38,9 +38,11 @@ function frameworkDatabaseForSite(s){
 function frameworkRenderDatabases(){
   if(typeof currentTool!=='undefined'&&currentTool!=='orphan')return;
   const box=document.getElementById('vt-db-app-rows');if(!box)return;
-  frameworkFilterOptions('vt-db-framework-filter',databaseApplications.map(x=>x.application));
+  const unused=new Set(orphEntries().map(e=>e.o.db));
+  const orphanApplications=databaseApplications.filter(x=>unused.has(x.database));
+  frameworkFilterOptions('vt-db-framework-filter',orphanApplications.map(x=>x.application));
   const q=(document.getElementById('vt-db-app-search')?.value||'').trim().toLowerCase();
-  box.innerHTML=databaseApplications.filter(x=>frameworkMatches(x.application,'vt-db-framework-filter')&&(!q||(x.database+' '+x.webspace+' '+(x.application.associated_sites||[]).join(' ')).toLowerCase().includes(q))).map(x=>'<tr><td><div class="vt-framework-domain">'+frameworkIndicator(x.application)+'<div><strong>'+vtEsc(x.database)+'</strong><div class="hint">'+vtEsc(x.webspace)+'</div></div></div></td><td>'+vtEsc((x.application.associated_sites||[]).join(', ')||vtI18n.text('No verified website association'))+'</td><td><button type="button" class="vt-row-btn vt-fw-refresh" data-database="'+vtEsc(x.database)+'" onclick="vtFrameworkRefresh(this)">'+vtEsc(vtI18n.text('Refresh Framework Detection'))+'</button></td></tr>').join('')||'<tr><td colspan="3">'+vtEsc(vtI18n.text('No matching databases'))+'</td></tr>';
+  box.innerHTML=orphanApplications.filter(x=>frameworkMatches(x.application,'vt-db-framework-filter')&&(!q||(x.database+' '+x.webspace+' '+(x.application.associated_sites||[]).join(' ')).toLowerCase().includes(q))).map(x=>'<tr><td><div class="vt-framework-domain">'+frameworkIndicator(x.application)+'<div><strong>'+vtEsc(x.database)+'</strong><div class="hint">'+vtEsc(x.webspace)+'</div></div></div></td><td>'+vtEsc((x.application.associated_sites||[]).join(', ')||vtI18n.text('No verified website association'))+'</td><td><button type="button" class="vt-row-btn vt-fw-refresh" data-database="'+vtEsc(x.database)+'" onclick="vtFrameworkRefresh(this)">'+vtEsc(vtI18n.text('Refresh Framework Detection'))+'</button></td></tr>').join('')||'<tr><td colspan="3">'+vtEsc(vtI18n.text('No matching databases'))+'</td></tr>';
 }
 window.vtFrameworkRefresh=async function(button){
   if(button.disabled)return;button.disabled=true;

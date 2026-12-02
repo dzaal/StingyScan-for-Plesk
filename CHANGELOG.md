@@ -1,5 +1,15 @@
 # Changes
 
+## 2.25.0 — 2026-12-02
+
+- Fix API-key setup prompts when keys are already saved: show rejected VirusTotal keys separately from missing-key onboarding and clear stale warnings when settings cannot be loaded. Preserve saved credentials.
+- Restore Tools → Orphan Databases as a full-width operational table with size, table counts, content scan, backup and Plesk controls. Remove the duplicate database application search/list.
+- Show only verified unused databases in the orphan list, excluding databases referenced by server-wide WordPress/CMS configurations or framework associations, and old prefixes within connected databases. Do not label unverified usage as unused. Count distinct unused databases.
+- Widen the domain and database-name columns; show each WordPress installation’s table prefix, including separate installations sharing a database. Search stored WordPress site titles and home URLs as well as domains, database names, prefixes and subscriptions. Read only bounded siteurl/home/blogname values and refresh older inventory caches.
+- Explain the sensitive data and old unencrypted passwords that unused databases may retain, translated into all seven supported languages.
+- Place Statistics before Tools in the main menu. Align Dashboard VirusTotal and Database status dots using equal fixed-width labels.
+
+
 ## 2.24.76 — 2026-12-02
 
 Publishes the Juno-tested database scanner, framework detection and interface improvements through the normal GitHub updater. This includes the preview work since the previous public release, 2.24.75.

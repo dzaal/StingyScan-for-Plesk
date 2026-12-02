@@ -1,5 +1,9 @@
 # Changes
 
+## 2.24.137 — 2026-12-02
+
+- Increment the package version; application behaviour is unchanged from 2.24.136.
+
 ## 2.24.136 — 2026-12-02
 
 - Explain both VirusTotal and abuse.ch account keys in installation steps and an all-tab startup setup panel; distinguish reputation/feed access from keyless local scans and preserve provider usage terms.

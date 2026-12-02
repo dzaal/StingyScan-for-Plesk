@@ -410,3 +410,10 @@ Before publication completed, user explicitly required GitHub version2.24.76 (ne
 
 
 Release automation diagnosis: both provisional2.24.138 runs failed only at publication because the generated body exceeded GitHub's125,000-character limit; no2.24.138 release was published. Fixed .github/release-notes.sh to include the selected version plus full-history link, preserving CHANGELOG in the repository. Renamed old76–137 changelog checkpoints as Preview entries so the new public2.24.76 has one unambiguous heading and correct notes. Rebuilt all editions with metadata2.24.76.
+
+
+### GitHub2.24.76 publication verified — 2026-12-02
+
+Corrected release commit506e773e85a155e7677e9fd12815955cb35f764a was pushed to feature/database-content-scan and main. GitHub release v2.24.76 (id466636320) is public, non-draft/non-prerelease and returned by releases/latest; tag points to506e773. Release job46931436513 successfully built and published all four assets and then continued the separate older-notes refresh. No2.24.138 release or tag exists from the failed provisional attempt. All86 regression commands pass, including the new release-note length/version-selection tests.
+
+Downloaded and verified the versioned standard ZIP, stable latest/download/stingyscan.zip, legacy ZIP and Catalog ZIP: all GitHub SHA256 digests match, all ZIP integrity checks pass, metadata is2.24.76 with the correct module/edition IDs, and all seven catalogs contain1,054 strings. Standard published runtime matches all168 committed Git blobs exactly (two local working-copy text files differ only by CRLF/LF). Stable and versioned standard assets are byte-identical with SHA256 e4e1489dc25861c7c2d3aa4fa040538ff2b86641ab612c7d17994575bbbf0d7f. Legacy SHA25695d4b7106cc5fed2978fa0d56193f75f85efbe2618819980ac888bdf65d2dce0; Catalog SHA2569a6083b7bcdda23264d93a96b2b58d97bf5892b2deb1469027601a153c2f2dd6. The stable public updater now serves2.24.76 to standard GitHub installations on2.24.75. Catalog submission remains separate; Juno's preview metadata was not changed by publication.

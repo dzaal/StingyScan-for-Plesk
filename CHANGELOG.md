@@ -1,5 +1,21 @@
 # Changes
 
+## 2.25.3 — 2026-12-03
+
+- The Ban button keeps showing "Banning…" until the firewall has answered (it went back to Ban after 4 seconds, and when the panel was drawn again).
+- Scan Monitor: a moved monitor lies above Plesk's top bar, so it can be placed at the very top of the window and its header can always be grabbed.
+- Tools → Scan log is now **Stingy Activity log**. Every access log scan is written to it: a site's scan (with its failed logins, addresses and comment posts) and each read of all access logs by the Log file scanner (hourly, or Scan now).
+- New tool: **Log file scanner** (Tools). Every website with its failed logins, comment posts and attacking addresses of the past 24 hours, from all access logs in one pass (refreshed every hour, or with Scan now). Click a website for the same access log scan as in its dashboard panel, with the Ban buttons. Websites with possible botnet activity are marked and counted on the card.
+- Dashboard: the Imunify count button is gone from the URL list; Imunify results stay in the site's panel.
+- Fixed: the IP blocking method and ban length were not saved (the setting always fell back to 1 week).
+- Banned addresses shows the country (flag and name) under each address, and every website the address tried to log in on, with the number of attempts. The 5-minute task reads the websites from the access logs: new bans at once, bans of the past week again once a day. The country is looked up once and kept with the ban.
+- Settings → IP blocking is now its own section in the Settings index, with three parts: **Method and ban length**, **Blocking methods explained** and **Banned addresses**.
+- Ban length for every method: 1 day, 1 week, 30 days or permanent (until you unban it). Fail2ban uses Plesk's jails (plesk-one-week-ban for a week, plesk-permanent-ban for 30 days and permanent); every other limited ban is lifted by the 5-minute task when its time is up.
+- Blocking methods explained: per method (Imunify360, Fail2ban, CSF, firewalld, Plesk Firewall, iptables) whether this server has it and why not, how it blocks, how long a ban lasts, and whether it survives a reboot (iptables does not: its rules are put back within 5 minutes).
+- Banned addresses: every ban made with the Ban button, with method, jail, when and by whom, when it ends, and Unban.
+- Wider method and length selectors.
+- Includes the scan intervals, cache and cron forecast settings deployed to juno on 3 December.
+
 ## 2.25.0 — 2026-12-02
 
 - Fix API-key setup prompts when keys are already saved: show rejected VirusTotal keys separately from missing-key onboarding and clear stale warnings when settings cannot be loaded. Preserve saved credentials.

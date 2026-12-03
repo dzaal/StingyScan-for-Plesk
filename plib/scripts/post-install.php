@@ -50,17 +50,10 @@ if (str_contains($installed, 'virustotal-extension')) {
 $scheduler = pm_Scheduler::getInstance();
 $scheduler->removeAllTasks();
 
-$task = new pm_Scheduler_Task();
-// Every night at 03:00 server time
-$task->setSchedule([
-    'minute' => '0',
-    'hour'   => '3',
-    'dom'    => '*',
-    'month'  => '*',
-    'dow'    => '*',
-]);
-$task->setCmd('background_scan.php');
-$scheduler->putTask($task);
+require_once dirname(__DIR__) . '/library/VtSettings.php';
+require_once dirname(__DIR__) . '/library/VtSchedule.php';
+$scanTime = (string)(new VtSettings('admin'))->get('background_scan_time', '03:00');
+VtSchedule::register($scanTime);
 
 // Every 5 minutes: process the manual rescan queue (domains queued by clicking Rescan)
 $task2 = new pm_Scheduler_Task();
@@ -80,5 +73,5 @@ if(is_file(dirname(__DIR__).'/library/VtDbBackground.php')){
     VtDbBackground::registerTask();
 }
 
-echo "Stingy Scanner: nightly background scan scheduled (03:00), manual queue processor and daily database catch-up scheduled (every 5 min).\n";
+echo "Stingy Scanner: nightly background scan scheduled ($scanTime), manual queue processor and daily database catch-up scheduled (every 5 min).\n";
 exit(0);

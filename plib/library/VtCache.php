@@ -109,7 +109,7 @@ class VtCache
         // "pending" is a transient state (VT still analysing) — re-check after 10 min
         if ($status === 'pending') return (time() - ($entry['cached_at'] ?? 0)) > 600;
         $ttl = in_array($status, ['infected', 'suspicious'])
-            ? $this->settings->get('infected_ttl_days', 1)  * 86400
+            ? $this->settings->get('infected_ttl_days', 0.5)  * 86400
             : $this->settings->get('clean_ttl_days',    30) * 86400;
         return (time() - ($entry['cached_at'] ?? 0)) > $ttl;
     }

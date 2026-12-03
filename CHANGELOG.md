@@ -1,5 +1,13 @@
 # Changes
 
+## Unreleased — 2026-12-03
+
+- Add an indexed CRON jobs section with an upgrade-persistent VirusTotal start time and configurable database/admin-account scan intervals. Keep queue workers independent and preserve their locks.
+- Add logarithmic cache sliders from 12 minutes to 7 days, localized minutes/hours/days, and a 12-hour infected/suspicious default. Estimate next-cron calls and list domains, status dots and approximate start times while respecting cache expiry, shared-key limits and manual reservations; forecasting makes no provider requests.
+- Align Dashboard score controls and attention counts. Add 269 reviewed Italian/Turkish interface translations, activate their manual language selection and preserve raw error-prefix recognition before translation.
+- Update configuration/reference documentation and record the multilingual website manual work. Add schedule, interval, cache and forecast tests.
+
+
 ## 2.25.0 — 2026-12-02
 
 - Fix API-key setup prompts when keys are already saved: show rejected VirusTotal keys separately from missing-key onboarding and clear stale warnings when settings cannot be loaded. Preserve saved credentials.

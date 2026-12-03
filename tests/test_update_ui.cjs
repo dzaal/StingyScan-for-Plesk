@@ -4,7 +4,7 @@ const fn=s.slice(s.indexOf('window.vtInstallUpdate=async function'),s.indexOf('f
 async function test(mode){
   const nodes={'forgery_protection_token':{content:'csrf-test'},'vt-update-install-btn':{},'vt-update-msg':{}};
   let requested=0,reloaded=false;
-  const ctx={window:{},document:{getElementById:id=>nodes[id]},BASE:'/',URLSearchParams,vtEsc:x=>x,
+  const ctx={vtI18n:require('../htdocs/js/i18n.js').create('en',{}),window:{},document:{getElementById:id=>nodes[id]},BASE:'/',URLSearchParams,vtEsc:x=>x,
     location:{reload:()=>{reloaded=true;}},setTimeout:cb=>cb(),
     fetch:async(url,args)=>{
       requested++;assert.equal(args.headers['X-Forgery-Protection-Token'],'csrf-test');

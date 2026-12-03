@@ -8,6 +8,8 @@ require_once $_vtLib . '/VtDataDir.php';
 require_once $_vtLib . '/VtFrameworkStore.php';
 require_once $_vtLib . '/VtHosting.php';
 require_once $_vtLib . '/VtSettings.php';
+require_once $_vtLib . '/VtSchedule.php';
+require_once $_vtLib . '/VtCronForecast.php';
 require_once $_vtLib . '/VtCache.php';
 require_once $_vtLib . '/VtRateLimiter.php';
 require_once $_vtLib . '/VtApi.php';
@@ -1156,12 +1158,25 @@ class IndexController extends pm_Controller_Action
         $this->respond(['ok' => true]);
     }
 
+    public function cronForecastAction(): void
+    {
+        if ($this->role() !== 'admin') { $this->respond(['error'=>'Administrator only']); return; }
+        try {
+            $time=(string)$this->getRequest()->getParam('time',(new VtSettings('admin'))->get('background_scan_time','03:00'));
+            $this->respond(VtCronForecast::snapshot($time));
+        } catch (Throwable $e) { $this->respond(['available'=>false]); }
+    }
+
     public function getSettingsAction(): void
     {
         $s   = $this->settings->all();
         $ownKey = $s['api_key'] ?? '';
         $s['api_key_readable'] = $ownKey;
         $s['role']             = $this->role();
+        $s['background_scan_time'] = (new VtSettings('admin'))->get('background_scan_time', '03:00');
+        $s['schedule_timezone'] = date_default_timezone_get();
+        foreach (['db_scan_interval_minutes'=>1440,'admin_scan_interval_minutes'=>60] as $key=>$default) $s[$key]=(new VtSettings('admin'))->get($key,$default);
+        $s['database_scanner_available']=VtHistory::databaseScannerAvailable();
         $s['my_email']         = VtNotifier::emailOfLogin($this->settings->getUserId()) ?? '';
         $s['has_key']          = !empty($ownKey) || $this->usingAdminKey;
         $s['scanners']         = self::scannerSettings($this->role() === 'admin'); // admin opens Settings: detect again
@@ -1211,6 +1226,10 @@ class IndexController extends pm_Controller_Action
         else unset($s['dbscan_allow_email_links']);
         if ($this->role() === 'admin') $s['dbscan_allow_hosts'] = (array)(new VtSettings('admin'))->get('dbscan_allow_hosts',[]);
         else unset($s['dbscan_allow_hosts']);
+        if ($this->role() === 'admin') {
+            try { $s['cron_forecast']=VtCronForecast::snapshot((string)$s['background_scan_time']); }
+            catch (Throwable $e) { $s['cron_forecast']=['available'=>false]; }
+        }
         $this->respond($s);
     }
 
@@ -1222,6 +1241,20 @@ class IndexController extends pm_Controller_Action
         // Try JSON body first, fall back to form-encoded POST
         $raw = $this->getRequest()->getRawBody();
         $input = ($raw && $raw[0] === '{') ? (json_decode($raw, true) ?? []) : $this->getRequest()->getPost();
+
+        $intervalSave=[];
+        foreach (['db_scan_interval_minutes','admin_scan_interval_minutes'] as $key) {
+            if (!isset($input[$key])) continue;
+            if ($this->role()!=='admin') { $this->respond(['error'=>'Only the administrator can change scan intervals']); return; }
+            try { $intervalSave[$key]=VtSettings::intervalMinutes($input[$key]); }
+            catch (InvalidArgumentException $e) { $this->respond(['error'=>$e->getMessage()]); return; }
+        }
+        $scanTime = null;
+        if (isset($input['background_scan_time'])) {
+            if ($this->role() !== 'admin') { $this->respond(['error'=>'Only the administrator can change the scan schedule']); return; }
+            try { $scanTime = VtSchedule::validate((string)$input['background_scan_time']); }
+            catch (InvalidArgumentException $e) { $this->respond(['error'=>$e->getMessage()]); return; }
+        }
 
         $allowed = ['api_key', 'wordpress_only', 'wp_rogue_scan', 'wp_user_delete', 'ip_geo_lookup', 'notify_enabled', 'notify_events', 'notify_email', 'daily_limit', 'auto_scan_share', 'clean_ttl_days', 'infected_ttl_days', 'review_name', 'review_company', 'review_email'];
         $save    = [];
@@ -1248,7 +1281,10 @@ class IndexController extends pm_Controller_Action
                 $save[$k] = trim(mb_substr(preg_replace('/[\x00-\x1f<>]/', '', (string)$input[$k]), 0, 100));
             } elseif ($k === 'wordpress_only' || $k === 'notify_enabled' || $k === 'wp_rogue_scan' || $k === 'wp_user_delete' || $k === 'ip_geo_lookup') {
                 $save[$k] = filter_var($input[$k], FILTER_VALIDATE_BOOLEAN);
-            } elseif (in_array($k, ['daily_limit', 'clean_ttl_days', 'infected_ttl_days'])) {
+            } elseif (in_array($k, ['clean_ttl_days', 'infected_ttl_days'], true)) {
+                try { $save[$k] = VtSettings::cacheDays($input[$k]); }
+                catch (InvalidArgumentException $e) { $this->respond(['error'=>$e->getMessage()]); return; }
+            } elseif ($k === 'daily_limit') {
                 $save[$k] = max(1, (int)$input[$k]);
             } elseif ($k === 'auto_scan_share') {
                 $save[$k] = max(0.1, min(0.95, (float)$input[$k]));
@@ -1410,6 +1446,22 @@ class IndexController extends pm_Controller_Action
             if(filter_var($input['abusech_clear_key']??false,FILTER_VALIDATE_BOOLEAN))$threat['abusech_auth_key']='';
             if(isset($input['threatfox_domains']))$threat['threatfox_domains']=filter_var($input['threatfox_domains'],FILTER_VALIDATE_BOOLEAN);
             if($this->settings->getUserId()==='admin')$save=array_merge($save,$threat);else (new VtSettings('admin'))->setAll($threat);VtThreatHosts::clearCache();
+        }
+        if ($scanTime !== null) {
+            $scheduleSettings = new VtSettings('admin');
+            $previousTime = (string)$scheduleSettings->get('background_scan_time', '03:00');
+            try {
+                VtSchedule::register($scanTime);
+                $scheduleSettings->set('background_scan_time', $scanTime);
+            } catch (Throwable $e) {
+                try { VtSchedule::register($previousTime); } catch (Throwable $ignored) {}
+                $this->respond(['error'=>'The scan schedule could not be saved. Please try again.']); return;
+            }
+            if ($this->settings->getUserId() === 'admin') $save['background_scan_time'] = $scanTime;
+        }
+        if ($intervalSave) {
+            if ($this->settings->getUserId()==='admin') $save=array_merge($save,$intervalSave);
+            else (new VtSettings('admin'))->setAll($intervalSave);
         }
         $save['login'] = $this->settings->getUserId(); // lets the notifier find this user's address
         $this->settings->setAll($save);

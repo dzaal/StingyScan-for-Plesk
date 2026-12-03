@@ -984,3 +984,11 @@ Stingy Scanner is free. If it saves you time or catches a hacked site, you can [
 ### Framework and public-hosting recognition
 
 Dashboard and Database show cached local application identities, full-colour SVGs and counted Framework filters. Statistics includes an account-scoped distribution chart. Public DNS/HTTP status is separate from local findings; Cloudflare origins can be verified with a temporary static-file challenge. See [detection architecture, limits, privacy and validation](docs/framework-detection.md).
+
+### Automatic scan time
+
+The server administrator can set the daily reputation scan time under **Settings → CRON jobs → Daily automatic scan** (server time; default 03:00). The setting survives extension upgrades. Queue workers continue every five minutes. The automatic API allowance is a maximum: only websites whose cached results have expired are selected (by default 7 days for clean sites, 12 hours for infected or suspicious sites). More frequent scheduling does not bypass cache lifetimes or API budgets.
+
+Cache lifetimes use logarithmic horizontal sliders from 0.2 hours (12 minutes) to 7 days, with minute precision. Values below three hours display rounded minutes; values from three hours to one day display hours, and longer values display days. Legacy durations are bounded to this range for both the UI and cron. The live next-cron estimate reacts to unsaved cache, scope and budget changes, counts eligible sites at the selected server time and applies remaining automatic and shared-key allowances. It uses cached inventory/results only, makes no provider requests and shows deferred sites. Actual usage can differ after new scans, retries or activity on the same key outside this installation.
+
+Under **Settings → CRON jobs**, the administrator can also choose the database scan interval (default 1440 minutes/24 hours per live WordPress site) and admin-account change interval (default 60 minutes, including supported CMS accounts). Both accept 5–10080 minutes in five-minute steps. Existing workers wake every five minutes and only run checks that are due; intervals survive upgrades. Database scans use elapsed time since the last completed scan, not a calendar-day reset. Missing database-scanner editions disable that control. Neither local check consumes VirusTotal credits.

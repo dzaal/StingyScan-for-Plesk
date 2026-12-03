@@ -9,8 +9,8 @@ require_once __DIR__ . '/VtDataDir.php';
  *   daily_limit      int      Max API calls per day (auto-detected or manual)
  *   auto_scan_share  float    Fraction of daily_limit reserved for background scan (default 0.8)
  *                             Remaining fraction is kept for manual Reanalyze buttons.
- *   clean_ttl_days   int      Days before re-checking a clean site (default 30)
- *   infected_ttl_days int     Days before re-checking an infected site (default 1)
+ *   clean_ttl_days   float    Days before re-checking a clean site (0.2 hours–7 days; default 7)
+ *   infected_ttl_days float   Days before re-checking an infected site (0.2 hours–7 days; default 0.5)
  *   wordpress_only   bool     Scan WordPress sites only instead of every hosted website
  *   notify_enabled   bool     E-mail when a site's status changes
  *   notify_events    string[] Which new statuses to report: infected, suspicious, clean
@@ -46,8 +46,11 @@ class VtSettings
         'login'              => '',
         'daily_limit'        => 500,   // set to 0 for auto-detect via VT quota endpoint
         'auto_scan_share'    => 0.8,   // 80% for background, 20% for manual
-        'clean_ttl_days'     => 30,
-        'infected_ttl_days'  => 1,
+        'db_scan_interval_minutes' => 1440, // rolling per-site interval, five-minute worker
+        'admin_scan_interval_minutes' => 60, // server-wide admin change comparison interval
+        'background_scan_time' => '03:00', // server-wide Plesk scheduler time
+        'clean_ttl_days'     => 7,
+        'infected_ttl_days'  => 0.5,
         'tier'               => 'free', // 'free' | 'premium' | 'custom'
         'check_rates'        => [],     // per optional provider/scanner, 1–5 requests per minute
         'abusech_auth_key'   => '', // administrator, this server only; never returned to the browser
@@ -93,6 +96,10 @@ class VtSettings
         $this->userId = $userId;
         VtDataDir::ensureExists();
         $this->data = array_merge(self::$defaults, $this->load());
+        // Bring legacy longer lifetimes into the supported slider range, also for cron.
+        foreach (['clean_ttl_days','infected_ttl_days'] as $key) {
+            $this->data[$key] = max(1/120, min(7.0, (float)$this->data[$key]));
+        }
     }
 
     public function get(string $key, $default = null)
@@ -104,6 +111,24 @@ class VtSettings
     {
         $this->data[$key] = $value;
         $this->save();
+    }
+
+    public static function intervalMinutes($value): int
+    {
+        if (!is_numeric($value) || (float)$value!==(float)(int)$value || (int)$value<5 || (int)$value>10080 || (int)$value%5!==0) {
+            throw new InvalidArgumentException('Scan intervals must be 5–10080 minutes in steps of 5.');
+        }
+        return (int)$value;
+    }
+
+    public static function cacheDays($value): float
+    {
+        if (!is_numeric($value)) throw new InvalidArgumentException('Cache duration must be between 0.2 hours and 7 days.');
+        $days=(float)$value;
+        if (!is_finite($days) || $days<1/120 || $days>7) {
+            throw new InvalidArgumentException('Cache duration must be between 0.2 hours and 7 days.');
+        }
+        return $days;
     }
 
     public function setAll(array $values): void

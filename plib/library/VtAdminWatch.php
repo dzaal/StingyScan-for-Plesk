@@ -27,7 +27,7 @@ require_once __DIR__ . '/PleskDomains.php';
 class VtAdminWatch
 {
     const FILE  = 'vt_admin_watch.json';
-    const EVERY = 3600; // scan at most once an hour (the 5-minute task asks)
+    const EVERY = 3600; // default interval; administrator can change this in CRON jobs
     /** Capabilities that give control over the site: whoever has one of them can make themselves administrator */
     const DANGER = ['manage_options', 'promote_users', 'create_users', 'edit_users', 'delete_users', 'install_plugins', 'activate_plugins',
                     'edit_plugins', 'upload_plugins', 'install_themes', 'edit_themes', 'update_core', 'unfiltered_upload',
@@ -116,10 +116,16 @@ class VtAdminWatch
     // ── Scan all installs ───────────────────────────────────────
 
     /** Scan when the last scan is older than EVERY seconds (or $force). Returns the new events. */
+    public static function due(int $last,int $now,int $interval=self::EVERY): bool
+    {
+        return $now-$last>=max(300,min(604800,$interval));
+    }
+
     public static function scan(bool $force = false): array
     {
         $state = self::load();
-        if (!$force && time() - (int)($state['t'] ?? 0) < self::EVERY) return [];
+        $interval=(int)(new VtSettings('admin'))->get('admin_scan_interval_minutes',60)*60;
+        if (!$force && !self::due((int)($state['t']??0),time(),$interval)) return [];
         $lock = @fopen(VtDataDir::path('vt_admin_watch.lock'), 'c');
         if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return [];
         require_once __DIR__ . '/VtPwned.php';
@@ -127,6 +133,7 @@ class VtAdminWatch
         if (!$pdo) return [];
         $now = time(); $new = [];
         $state = self::load(); // again, inside the lock
+        if (!$force && !self::due((int)($state['t']??0),time(),$interval)) { flock($lock,LOCK_UN); fclose($lock); return []; }
         $seen  = [];
         foreach (VtPwned::wpInstalls() as $host => $list) {
             foreach ($list as $s) {

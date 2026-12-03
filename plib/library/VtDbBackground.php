@@ -58,11 +58,12 @@ class VtDbBackground
             }
         }return $out;
     }
-    public static function due(?array $report,array $target,int $now): bool
+    public static function due(?array $report,array $target,int $now,int $interval=86400): bool
     {
         if(!$report||($report['db']??'')!==$target['db']||($report['prefix']??'')!==$target['prefix'])return true;
-        $ts=(int)($report['ts']??0);if(empty($report['ok']))return $now-$ts>=3600;
-        return date('Y-m-d',$ts)!==date('Y-m-d',$now)||$now-$ts>=86400;
+        $interval=max(300,min(604800,$interval));
+        $ts=(int)($report['ts']??0);if(empty($report['ok']))return $now-$ts>=min(3600,$interval);
+        return $now-$ts>=$interval;
     }
     public static function jobs(array $allowed): array
     {
@@ -79,15 +80,15 @@ class VtDbBackground
         try{
             $sources=PleskDomains::wordPressSources();$configs=VtPwned::wpConfigs();if($sources===null||$configs===null)throw new RuntimeException('Live WordPress inventory unavailable');
             $targets=self::targets(PleskDomains::hostedAll(),$sources,$configs);$reports=self::read('vt_dbcontent.json');
-            $settings=new VtSettings('admin');$pdo=PleskDomains::pdo();if(!$pdo)throw new RuntimeException('Database unavailable');
+            $settings=new VtSettings('admin');$interval=max(300,min(604800,(int)$settings->get('db_scan_interval_minutes',1440)*60));$pdo=PleskDomains::pdo();if(!$pdo)throw new RuntimeException('Database unavailable');
             foreach($targets as $domain=>$wp){
-                if(microtime(true)-$start>=$budget)break;if(!self::due($reports[$domain]??null,$wp,time()))continue;
+                if(microtime(true)-$start>=$budget)break;if(!self::due($reports[$domain]??null,$wp,time(),$interval))continue;
                 $siteLock=fopen(VtDataDir::path('vt_dbcontent_'.md5($domain).'.lock'),'c');if(!$siteLock||!flock($siteLock,LOCK_EX|LOCK_NB)){if($siteLock)fclose($siteLock);continue;}
                 $job=['domain'=>$domain,'job'=>bin2hex(random_bytes(16)),'startedAt'=>(int)(microtime(true)*1000),'background'=>true,'phase'=>'database','rows'=>0];$last=0.;$lastPhase='';
                 $publish=function(array $state,bool $force=false)use(&$job,&$recent,&$last,&$lastPhase){$job=array_replace($job,$state);$phase=$job['phase'];if(!$force&&$phase===$lastPhase&&microtime(true)-$last<0.8)return;$last=microtime(true);$lastPhase=$phase;self::update('vt_db_daily.json',static fn($unused)=>['updated'=>time(),'current'=>empty($job['endedAt'])?$job:null,'recent'=>$recent]);};
                 try{
                     // A manual scan may have completed while this worker was waiting for inventory.
-                    $current=self::read('vt_dbcontent.json')[$domain]??null;if(!self::due($current,$wp,time()))continue;
+                    $current=self::read('vt_dbcontent.json')[$domain]??null;if(!self::due($current,$wp,time(),$interval))continue;
                     $publish([],true);
                     $r=VtDbScan::inspect($pdo,$wp['db'],$wp['prefix'],$domain,(array)$settings->get('dbscan_allow_hosts',[]),$publish,(bool)$settings->get('dbscan_allow_email_links',true));
                     $publish(['phase'=>'metadata','rows'=>array_sum($r['checked']),'findings'=>count($r['findings']??[]),'counts'=>$r['counts']]);$r=VtDbPublic::describe($pdo,$r,$domain);$r=VtDbPublic::applyApprovals($r,self::read('vt_dbcontent_approvals.json')[$domain]??[]);

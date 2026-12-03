@@ -3,7 +3,7 @@
  * background_scan.php — nightly VirusTotal background scan.
  *
  * Scheduled automatically by post-install.php through Plesk's scheduler
- * (runs as psaadm with Plesk's PHP, every night at 03:00). No manual cron needed.
+ * (runs as psaadm with Plesk's PHP, daily at the time selected in Settings (default 03:00)). No manual cron needed.
  *
  * Manual run (e.g. to test), as the panel user and with Plesk's PHP 8:
  *   sudo -u psaadm /usr/local/psa/admin/bin/php  *     /usr/local/psa/admin/plib/modules/stingyscan/scripts/background_scan.php

@@ -605,8 +605,11 @@ if ($mode === 'imunify-counts') out(imunify_summary());
 //   pleskfw   the Plesk Firewall extension: one deny rule "Stingy Scanner bans" holding every banned address
 //   iptables  plain iptables / ip6tables: chain STINGYSCAN (DROP per address); not kept by the system after a reboot,
 //             so the list is kept here and "ipban restore" (every 5 minutes) puts missing rules back
-//   site-scan ipban status [<period>] [<method>]
-//   site-scan ipban ban <ip> [<period>] [<method>]      period: week | permanent (fail2ban only)
+//   Ban length (Settings → IP blocking): day | week | month | permanent. Only fail2ban has lengths of its own
+//   (jails plesk-one-week-ban and plesk-permanent-ban); every other tool blocks until unban, and the
+//   extension's 5-minute task unbans a shorter ban when its time is up.
+//   site-scan ipban status [<period>] [<method>]          also says why a tool is not available ("why")
+//   site-scan ipban ban <ip> [<period>] [<method>]
 //   site-scan ipban unban <ip> [<method>]               with the method that made the ban, when given
 //   site-scan ipban restore                             iptables: put the rules of the kept list back
 const IPBAN_METHODS = ['imunify', 'fail2ban', 'csf', 'firewalld', 'pleskfw', 'iptables'];
@@ -620,33 +623,47 @@ function ipban_run(string $cmd, int $timeout = 60): array
     exec('timeout ' . $timeout . ' ' . $cmd . ' 2>&1', $lines, $code);
     return [$code, trim(implode(' ', $lines))];
 }
-function ipban_tools(string $period): array
+/**
+ * The tools this server can ban with. $why gets, per tool that is missing, a short reason (shown in Settings).
+ * fail2ban: a ban of a week or a day uses jail plesk-one-week-ban, 30 days or permanent plesk-permanent-ban
+ * (each falls back to the other jail when it is switched off); "jails" lists the active ones.
+ */
+function ipban_tools(string $period, ?array &$why = null): array
 {
-    $tools = [];
+    $tools = []; $why = [];
     $imu = bin_path('imunify360-agent');
     if ($imu !== '') {
         // Imunify360 without its firewall (or ImunifyAV) has no IP lists: then it is not used
         if (ipban_run(escapeshellarg($imu) . ' ip-list local --help')[0] === 0) $tools['imunify'] = ['bin' => $imu, 'style' => 'iplist'];
         elseif (ipban_run(escapeshellarg($imu) . ' blacklist --help')[0] === 0) $tools['imunify'] = ['bin' => $imu, 'style' => 'blacklist'];
-    }
+        else $why['imunify'] = 'no_firewall';
+    } else $why['imunify'] = 'not_installed';
     $plesk = bin_path('plesk');
     if ($plesk !== '') {
         [$code, $jails] = ipban_run(escapeshellarg($plesk) . ' bin ip_ban --jails');
         $week = (bool)preg_match('/plesk-one-week-ban\s+active/', $jails);
         $perm = (bool)preg_match('/plesk-permanent-ban\s+active/', $jails);
-        $jail = $period === 'permanent' ? ($perm ? 'plesk-permanent-ban' : ($week ? 'plesk-one-week-ban' : ''))
-                                        : ($week ? 'plesk-one-week-ban' : ($perm ? 'plesk-permanent-ban' : ''));
-        if ($code === 0 && $jail !== '') $tools['fail2ban'] = ['bin' => $plesk, 'jail' => $jail];
-    }
+        $long = in_array($period, ['permanent', 'month'], true);
+        $jail = $long ? ($perm ? 'plesk-permanent-ban' : ($week ? 'plesk-one-week-ban' : ''))
+                      : ($week ? 'plesk-one-week-ban' : ($perm ? 'plesk-permanent-ban' : ''));
+        if ($code === 0 && $jail !== '') {
+            $tools['fail2ban'] = ['bin' => $plesk, 'jail' => $jail,
+                                  'jails' => array_values(array_filter([$week ? 'plesk-one-week-ban' : '', $perm ? 'plesk-permanent-ban' : '']))];
+        } else $why['fail2ban'] = $code === 0 ? 'jails_off' : 'off';
+    } else $why['fail2ban'] = 'not_installed';
     $csf = bin_path('csf');
     if ($csf !== '' && is_file('/etc/csf/csf.conf')) $tools['csf'] = ['bin' => $csf];
+    else $why['csf'] = 'not_installed';
     $fwd = bin_path('firewall-cmd');
     if ($fwd !== '' && trim(ipban_run(escapeshellarg($fwd) . ' --state', 15)[1]) === 'running') $tools['firewalld'] = ['bin' => $fwd];
+    else $why['firewalld'] = $fwd !== '' ? 'not_running' : 'not_installed';
     // The Plesk Firewall only when its rule management is switched on (Tools & Settings → Firewall)
-    if (is_file(PLESKFW) && is_executable(PLESKFW) && trim(ipban_run(escapeshellarg(PLESKFW) . ' --is-enabled', 30)[1]) === 'enabled') {
-        $tools['pleskfw'] = ['bin' => PLESKFW];
-    }
+    if (is_file(PLESKFW) && is_executable(PLESKFW)) {
+        if (trim(ipban_run(escapeshellarg(PLESKFW) . ' --is-enabled', 30)[1]) === 'enabled') $tools['pleskfw'] = ['bin' => PLESKFW];
+        else $why['pleskfw'] = 'off';
+    } else $why['pleskfw'] = 'not_installed';
     if (bin_path('iptables') !== '') $tools['iptables'] = ['bin' => bin_path('iptables')];
+    else $why['iptables'] = 'not_installed';
     return $tools;
 }
 /** iptables for IPv4, ip6tables for IPv6 */
@@ -725,19 +742,47 @@ if ($mode === 'ipban' && ($argv[2] ?? '') === 'restore') {
     foreach (ipt_list() as $ip) if (!ipt_has($ip) && ipt_add($ip)[0]) $n++;
     out(['ok' => true, 'restored' => $n, 'kept' => count(ipt_list())]);
 }
+if ($mode === 'ipban' && ($argv[2] ?? '') === 'sites') {
+    // Settings → Banned addresses: on which websites these addresses tried to log in, from every site's access logs (read-only)
+    // ipban sites <ip,ip,…> → { ip: { domain: attempts } }, most attempts first
+    $want = [];
+    foreach (array_slice(explode(',', (string)($argv[3] ?? '')), 0, 100) as $ip) if (filter_var($ip, FILTER_VALIDATE_IP)) $want[$ip] = [];
+    if (!$want) out(['error' => 'Invalid arguments']);
+    $login = '#"POST [^"]*(?:wp-login\.php|xmlrpc\.php|wp-json/wp/v2/users|user/login|admin/login|/login|dologin\.php|clientarea\.php|com_users|com_login)[^"]*"|" 401 #i';
+    foreach (glob(VHOSTS . 'system/*/logs', GLOB_ONLYDIR) ?: [] as $dir) {
+        $dom = strtolower(basename(dirname($dir)));
+        if (!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z][a-z0-9\-]+$/', $dom)) continue;
+        $files = [];
+        foreach (['access_ssl_log', 'access_log'] as $f) foreach (['', '.processed'] as $x) if (is_file("$dir/$f$x")) $files[] = "$dir/$f$x";
+        if (!$files) foreach (['proxy_access_ssl_log', 'proxy_access_log'] as $f) if (is_file("$dir/$f")) $files[] = "$dir/$f";
+        foreach ($files as $file) {
+            $fh = @fopen($file, 'r'); if (!$fh) continue;
+            while (($line = fgets($fh)) !== false) {
+                $sp = strpos($line, ' ');
+                if ($sp === false || !isset($want[$ip = substr($line, 0, $sp)]) || !preg_match($login, $line)) continue;
+                $want[$ip][$dom] = ($want[$ip][$dom] ?? 0) + 1;
+            }
+            fclose($fh);
+        }
+    }
+    foreach ($want as &$s) arsort($s);
+    unset($s);
+    out(['ok' => true, 'sites' => $want]);
+}
 if ($mode === 'ipban') {
     $op = $argv[2] ?? '';
     // status [period] [method] · ban <ip> [period] [method] · unban <ip> [method]
     [$period, $method] = $op === 'status' ? [$argv[3] ?? '', $argv[4] ?? ''] : ($op === 'ban' ? [$argv[4] ?? '', $argv[5] ?? ''] : ['', $argv[4] ?? '']);
-    if ($period !== '' && !in_array($period, ['week', 'permanent'], true)) out(['error' => 'Invalid arguments']);
+    if ($period !== '' && !in_array($period, ['day', 'week', 'month', 'permanent'], true)) out(['error' => 'Invalid arguments']);
     if ($method !== '' && $method !== 'auto' && !in_array($method, IPBAN_METHODS, true)) out(['error' => 'Invalid arguments']);
-    $tools = ipban_tools($period === 'permanent' ? 'permanent' : 'week');
+    $tools = ipban_tools($period !== '' ? $period : 'week', $why);
     $chosen = $method === '' || $method === 'auto' ? (array_key_first($tools) ?? '') : $method;
     if ($op === 'status') {
         $hint = '';
         if ($chosen === '') $hint = 'Switch on Tools & Settings → IP Address Banning (Fail2Ban), start firewalld, or install the Plesk Firewall, Imunify360 or CSF';
         elseif (!isset($tools[$chosen])) $hint = 'The method chosen in Settings → IP blocking is not available on this server';
-        out(['tool' => isset($tools[$chosen]) ? $chosen : '', 'jail' => $tools['fail2ban']['jail'] ?? '', 'available' => array_keys($tools), 'hint' => $hint]);
+        out(['tool' => isset($tools[$chosen]) ? $chosen : '', 'jail' => $tools['fail2ban']['jail'] ?? '', 'available' => array_keys($tools), 'hint' => $hint,
+             'why' => $why, 'jails' => $tools['fail2ban']['jails'] ?? [], 'imunify_style' => $tools['imunify']['style'] ?? '']);
     }
     $ip = $argv[3] ?? '';
     if (!in_array($op, ['ban', 'unban'], true) || !filter_var($ip, FILTER_VALIDATE_IP)) out(['error' => 'Invalid arguments']);
@@ -867,6 +912,68 @@ if ($mode === 'adminlog') {
     krsort($hits);
     out(['hits' => array_values(array_slice($hits, 0, 80)), 'files' => array_map('basename', $files)]);
 }
+// Match POST login routes, including installations in subdirectories. Never inspect request bodies.
+function logsec_is_login(string $request): bool
+{
+    if (!preg_match('/^POST ([^ ]+) /i', $request, $match)) return false;
+    $url = parse_url($match[1]);
+    if (!is_array($url)) return false;
+    $path = rawurldecode($url['path'] ?? '/');
+    parse_str($url['query'] ?? '', $query);
+    $scalar = static fn($key) => isset($query[$key]) && is_string($query[$key]) ? $query[$key] : '';
+    // WordPress, Drupal, Wotan admin/member and WHMCS dedicated login routes.
+    if (preg_match('#/(?:wp-login\.php|wp-json/wp/v2/users|xmlrpc\.php|user/login|admin/login(?:\.php)?|(?:index\.php/)?login(?:\.php)?(?:/chklogin)?|memberlogin(?:/chklogin)?|dologin\.php)/?$#i', $path)) return true;
+    // WHMCS friendly-route fallback and legacy explicit client-area login action.
+    if (preg_match('#/index\.php$#i', $path) && preg_match('#^/login/?$#i', $scalar('rp'))) return true;
+    if (preg_match('#/clientarea\.php$#i', $path) && in_array(strtolower($scalar('action')), ['login','dologin'], true)) return true;
+    // Joomla login task may appear anywhere in the query string. Exclude registration, logout and admin edits.
+    $task = strtolower($scalar('task')); $option = strtolower($scalar('option'));
+    if ($task === 'user.login' && ($option === '' || $option === 'com_users')) return true;
+    if ($option === 'com_users' && $task === '' && strtolower($scalar('view')) === 'login') return true;
+    if (preg_match('#/administrator(?:/index\.php)?/?$#i', $path)) {
+        return ($option === '' || $option === 'com_login') && ($task === '' || $task === 'login');
+    }
+    return false;
+}
+if ($mode === 'logsummary') {
+    // Tools → Log file scanner: per website, the failed logins, comment posts and attacking addresses of the past 24 hours,
+    // from every site's access logs in one pass (read-only; the same rules as logsec)
+    $since = time() - 86400;
+    $mon   = ['Jan'=>1,'Feb'=>2,'Mar'=>3,'Apr'=>4,'May'=>5,'Jun'=>6,'Jul'=>7,'Aug'=>8,'Sep'=>9,'Oct'=>10,'Nov'=>11,'Dec'=>12];
+    $commentRe = '#^POST (?:/wp-comments-post\.php|/wp-json/wp/v2/comments)(?:[?/ "]|$)#i';
+    $sites = [];
+    foreach (glob(VHOSTS . 'system/*/logs', GLOB_ONLYDIR) ?: [] as $dir) {
+        $dom = strtolower(basename(dirname($dir)));
+        if (!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z][a-z0-9\-]+$/', $dom)) continue;
+        $files = [];
+        foreach (['access_ssl_log', 'access_log'] as $f) foreach (['', '.processed'] as $x) if (is_file("$dir/$f$x")) $files[] = "$dir/$f$x";
+        if (!$files) foreach (['proxy_access_ssl_log', 'proxy_access_log'] as $f) if (is_file("$dir/$f")) $files[] = "$dir/$f";
+        $failed = 0; $comments = 0; $ips = []; $requests = 0;
+        foreach ($files as $file) {
+            if (@filemtime($file) < $since) continue; // nothing of the past 24 hours in it
+            $fh = @fopen($file, 'r'); if (!$fh) continue;
+            while (($line = fgets($fh)) !== false) {
+                $requests++;
+                // Only POST requests and 401 answers can count: skip the rest without parsing
+                if (strpos($line, '"POST ') === false && strpos($line, '" 401 ') === false) continue;
+                if (!preg_match('#^(\S+) \S+ \S+ \[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})\] "([^"]+)" (\d{3}) #', $line, $m)) continue;
+                $ts  = gmmktime((int)$m[5],(int)$m[6],(int)$m[7],$mon[$m[3]]??1,(int)$m[2],(int)$m[4]);
+                $off = (int)substr($m[8],1,2)*3600+(int)substr($m[8],3,2)*60; $ts -= $m[8][0]==='-'?-$off:$off;
+                if ($ts < $since) continue;
+                $req = $m[9]; $status = (int)$m[10];
+                if (preg_match($commentRe, $req) || (strpos($req, 'rest_route=') !== false && (strpos($req, '/wp/v2/comments') !== false || strpos($req, '%2Fwp%2Fv2%2Fcomments') !== false))) $comments++;
+                if ($status === 401) { $failed++; $ips[$m[1]] = true; continue; }
+                if (!logsec_is_login($req) || in_array($status, [301, 302, 303, 307, 308], true)) continue;
+                $failed++; $ips[$m[1]] = true;
+            }
+            fclose($fh);
+        }
+        if (!$files) continue;
+        $sites[$dom] = ['failed' => $failed, 'comments' => $comments, 'ips' => count($ips), 'botnet' => count($ips) >= 5 && $failed >= 10];
+    }
+    ksort($sites);
+    out(['ok' => true, 'since' => $since, 'at' => time(), 'sites' => $sites]);
+}
 if ($mode === 'logsec') {
     // Security stats from the site's access logs for the past 24 hours: failed logins and possible botnet activity.
     // Failed logins = POST requests to known login paths that did NOT redirect (200 = form rejection, 4xx = auth failure).
@@ -890,28 +997,7 @@ if ($mode === 'logsec') {
     $totalBytes=array_sum(array_map(static fn($f)=>(int)@filesize($f),$files));$readBytes=0;$lines=0;$fileIndex=0;
     $since = time() - 86400;
     $mon   = ['Jan'=>1,'Feb'=>2,'Mar'=>3,'Apr'=>4,'May'=>5,'Jun'=>6,'Jul'=>7,'Aug'=>8,'Sep'=>9,'Oct'=>10,'Nov'=>11,'Dec'=>12];
-    // Match POST login routes, including installations in subdirectories. Never inspect request bodies.
-    $isLoginRequest = static function(string $request): bool {
-        if (!preg_match('/^POST ([^ ]+) /i', $request, $match)) return false;
-        $url = parse_url($match[1]);
-        if (!is_array($url)) return false;
-        $path = rawurldecode($url['path'] ?? '/');
-        parse_str($url['query'] ?? '', $query);
-        $scalar = static fn($key) => isset($query[$key]) && is_string($query[$key]) ? $query[$key] : '';
-        // WordPress, Drupal, Wotan admin/member and WHMCS dedicated login routes.
-        if (preg_match('#/(?:wp-login\.php|wp-json/wp/v2/users|xmlrpc\.php|user/login|admin/login(?:\.php)?|(?:index\.php/)?login(?:\.php)?(?:/chklogin)?|memberlogin(?:/chklogin)?|dologin\.php)/?$#i', $path)) return true;
-        // WHMCS friendly-route fallback and legacy explicit client-area login action.
-        if (preg_match('#/index\.php$#i', $path) && preg_match('#^/login/?$#i', $scalar('rp'))) return true;
-        if (preg_match('#/clientarea\.php$#i', $path) && in_array(strtolower($scalar('action')), ['login','dologin'], true)) return true;
-        // Joomla login task may appear anywhere in the query string. Exclude registration, logout and admin edits.
-        $task = strtolower($scalar('task')); $option = strtolower($scalar('option'));
-        if ($task === 'user.login' && ($option === '' || $option === 'com_users')) return true;
-        if ($option === 'com_users' && $task === '' && strtolower($scalar('view')) === 'login') return true;
-        if (preg_match('#/administrator(?:/index\.php)?/?$#i', $path)) {
-            return ($option === '' || $option === 'com_login') && ($task === '' || $task === 'login');
-        }
-        return false;
-    };
+    $isLoginRequest = 'logsec_is_login';
     // Username query-param pattern — catches scripts that PUT the username in the URL
     $userRe  = '/[?&](?:log|username|user_login|user|email|j_username)=([^&\s"<>]{1,64})/i';
     $failed401 = 0; $loginAttempts = 0; $successLogins = 0; $totalRequests = 0;

@@ -41,10 +41,31 @@ try { VtLogRotate::run(); } catch (\Throwable $e) {}
 // Bans made with iptables (Settings → IP blocking): iptables keeps no rules after a reboot, and a Plesk Firewall
 // rebuild removes them, so the root helper puts missing rules back. Only when such bans exist.
 try {
-    $bans = json_decode((string)@file_get_contents(VtDataDir::path('vt_ipbans.json')), true);
-    if (is_array($bans) && in_array('iptables', array_column($bans, 'tool'), true)) {
+    require_once $plibDir . '/VtIpBans.php';
+    $bans = VtIpBans::all();
+    if (in_array('iptables', array_column($bans, 'tool'), true)) {
         pm_ApiCli::callSbin('site-scan', ['ipban', 'restore'], pm_ApiCli::RESULT_FULL);
     }
+    // Bans with a length (Settings → IP blocking) that the tool does not end itself: lift them when the time is up
+    $ipbanLog = VtIpBans::expire(function (string $ip, string $tool): bool {
+        $res = pm_ApiCli::callSbin('site-scan', ['ipban', 'unban', $ip, $tool], pm_ApiCli::RESULT_FULL);
+        $o = json_decode(trim((string)($res['stdout'] ?? '')), true);
+        return is_array($o) && !empty($o['ok']) && empty($o['banned']);
+    });
+    // Settings → Banned addresses: the websites each banned address tried to log in on
+    VtIpBans::fillSites(function (array $ips): ?array {
+        $res = pm_ApiCli::callSbin('site-scan', ['ipban', 'sites', implode(',', $ips)], pm_ApiCli::RESULT_FULL);
+        $o = json_decode(trim((string)($res['stdout'] ?? '')), true);
+        return is_array($o) && !empty($o['ok']) && is_array($o['sites'] ?? null) ? $o['sites'] : null;
+    });
+    foreach ($ipbanLog as $line) @file_put_contents(VtDataDir::path('cron_admin.log'), '[' . date('Y-m-d H:i:s') . '] ' . $line . PHP_EOL, FILE_APPEND);
+} catch (\Throwable $e) {}
+
+// Tools → Log file scanner: read all access logs again once an hour
+try {
+    require_once $plibDir . '/VtLogSummary.php';
+    $line = VtLogSummary::refreshIfOld();
+    if ($line !== '') @file_put_contents(VtDataDir::path('cron_admin.log'), '[' . date('Y-m-d H:i:s') . '] ' . $line . PHP_EOL, FILE_APPEND);
 } catch (\Throwable $e) {}
 
 // Pwned?: test one or two addresses that were never tested (a minute at most; the breach

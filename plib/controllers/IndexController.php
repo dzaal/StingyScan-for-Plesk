@@ -8,6 +8,8 @@ require_once $_vtLib . '/VtDataDir.php';
 require_once $_vtLib . '/VtFrameworkStore.php';
 require_once $_vtLib . '/VtHosting.php';
 require_once $_vtLib . '/VtSettings.php';
+require_once $_vtLib . '/VtIpBans.php';
+require_once $_vtLib . '/VtLogSummary.php';
 require_once $_vtLib . '/VtSchedule.php';
 require_once $_vtLib . '/VtCronForecast.php';
 require_once $_vtLib . '/VtCache.php';
@@ -1403,7 +1405,7 @@ class IndexController extends pm_Controller_Action
         if ($this->role() === 'admin') {
             $logCfg = [];
             if (isset($input['quarantine_days'])) $logCfg['quarantine_days'] = max(0, min(3650, (int)$input['quarantine_days']));
-            if (isset($input['ipban_period'])) $logCfg['ipban_period'] = (string)$input['ipban_period'] === 'permanent' ? 'permanent' : 'week';
+            if (isset($input['ipban_period'])) $logCfg['ipban_period'] = VtIpBans::period((string)$input['ipban_period']);
             if (isset($input['ipban_method']) && in_array((string)$input['ipban_method'], self::IPBAN_METHODS, true)) $logCfg['ipban_method'] = (string)$input['ipban_method'];
             if (isset($input['mail_from'])) {
                 $mf = strtolower(trim((string)$input['mail_from']));
@@ -1627,10 +1629,10 @@ class IndexController extends pm_Controller_Action
         return $result;
     }
 
-    /** Settings → IP blocking: how long a fail2ban ban lasts, 'week' (default) or 'permanent' */
+    /** Settings → IP blocking: how long a ban lasts: 'day', 'week' (default), 'month' (30 days) or 'permanent' */
     private static function ipBanPeriod(): string
     {
-        return (string)(new VtSettings('admin'))->get('ipban_period', 'week') === 'permanent' ? 'permanent' : 'week';
+        return VtIpBans::period((string)(new VtSettings('admin'))->get('ipban_period', 'week'));
     }
 
     private const IPBAN_METHODS = ['auto', 'imunify', 'fail2ban', 'csf', 'firewalld', 'pleskfw', 'iptables'];
@@ -1642,14 +1644,16 @@ class IndexController extends pm_Controller_Action
         return in_array($m, self::IPBAN_METHODS, true) ? $m : 'auto';
     }
 
-    /** Bans made with the Ban button: { ip: {tool, at, by} } (which tool, so Unban uses the same one) */
+    /** A country name from the browser's lookup: plain text, at most 60 characters */
+    private static function geoName(string $s): string
+    {
+        return mb_substr(trim((string)preg_replace('/[\x00-\x1f<>"]+/u', '', $s)), 0, 60);
+    }
+
+    /** Bans made with the Ban button: { ip:{tool, at, by, period, until, lift} } (which tool, so Unban uses the same one) */
     private static function ipBans(?callable $change = null): array
     {
-        $f = VtDataDir::path('vt_ipbans.json');
-        $d = json_decode((string)@file_get_contents($f), true);
-        if (!is_array($d)) $d = [];
-        if ($change) { $d = $change($d); @file_put_contents($f, json_encode($d)); }
-        return $d;
+        return VtIpBans::all($change);
     }
 
     /**
@@ -1672,10 +1676,31 @@ class IndexController extends pm_Controller_Action
             if (!is_array($o)) { $this->respond(['tool' => '', 'hint' => 'The firewall tools could not be checked', 'bans' => self::ipBans()]); return; }
             $this->respond(['tool' => (string)($o['tool'] ?? ''), 'jail' => (string)($o['jail'] ?? ''), 'hint' => (string)($o['hint'] ?? ''),
                             'available' => array_values(array_filter((array)($o['available'] ?? []), 'is_string')),
+                            'why' => array_filter((array)($o['why'] ?? []), 'is_string'),
+                            'jails' => array_values(array_filter((array)($o['jails'] ?? []), 'is_string')),
                             'method' => self::ipBanMethod(), 'period' => self::ipBanPeriod(), 'bans' => self::ipBans()]);
             return;
         }
+        if ($op === 'geo') { // countries the browser looked up for bans without one: { ip: [cc, name] }
+            $geo = json_decode((string)$this->_getParam('geo', ''), true);
+            $bans = self::ipBans(function ($d) use ($geo) {
+                foreach (is_array($geo) ? array_slice($geo, 0, 500, true) : [] as $ip => $g) {
+                    if (!isset($d[$ip]) || !is_array($g) || !preg_match('/^[A-Z]{2}$/', strtoupper((string)($g[0] ?? '')))) continue;
+                    $d[$ip]['cc'] = strtoupper((string)$g[0]);
+                    $d[$ip]['country'] = self::geoName((string)($g[1] ?? ''));
+                }
+                return $d;
+            });
+            $this->respond(['ok' => true, 'bans' => $bans]);
+            return;
+        }
         $op = $op === 'unban' ? 'unban' : 'ban';
+        // Where the address was seen (the site whose access log was scanned) and its country, for Settings → Banned addresses
+        $site = strtolower(trim((string)$this->_getParam('domain', '')));
+        if (!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z][a-z0-9\-]+$/', $site)) $site = '';
+        $cc = strtoupper(trim((string)$this->_getParam('cc', '')));
+        $country = preg_match('/^[A-Z]{2}$/', $cc) ? self::geoName((string)$this->_getParam('country', '')) : '';
+        if ($country === '') $cc = '';
         $ip = trim((string)$this->_getParam('ip', ''));
         if (!filter_var($ip, FILTER_VALIDATE_IP)) { $this->respond(['error' => 'Not a valid IP address']); return; }
         $same = fn(string $a) => filter_var($a, FILTER_VALIDATE_IP) && inet_pton($a) === inet_pton($ip);
@@ -1701,12 +1726,17 @@ class IndexController extends pm_Controller_Action
         if (!is_array($o) || empty($o['ok'])) { $this->respond(['error' => (string)($o['error'] ?? 'The ban could not be changed')]); return; }
         $tool = (string)($o['tool'] ?? '');
         $by   = $this->resolveUserId();
-        $bans = self::ipBans(function ($d) use ($ip, $o, $tool, $by) {
-            if (!empty($o['banned'])) $d[$ip] = ['tool' => $tool, 'at' => time(), 'by' => $by] + (!empty($o['jail']) ? ['jail' => (string)$o['jail']] : []);
-            else unset($d[$ip]);
+        $period = self::ipBanPeriod(); $now = time();
+        $life = VtIpBans::lifetime($period, $tool, (string)($o['jail'] ?? ''), $now);
+        $bans = self::ipBans(function ($d) use ($ip, $o, $tool, $by, $op, $period, $life, $now, $site, $cc, $country) {
+            if (!empty($o['banned'])) {
+                // An Unban that did not work keeps the ban as it was
+                if ($op === 'ban') $d[$ip] = ['tool' => $tool, 'at' => $now, 'by' => $by, 'period' => $period] + $life + (!empty($o['jail']) ? ['jail' => (string)$o['jail']] : [])
+                    + ($site !== '' ? ['site' => $site] : []) + ($cc !== '' ? ['cc' => $cc, 'country' => $country] : []);
+            } else unset($d[$ip]);
             return $d;
         });
-        $this->appendLog('[ipban] ' . $ip . ($op === 'ban' ? ' banned' : ' unbanned') . ' (' . $tool . ') by ' . $by);
+        $this->appendLog('[ipban] ' . $ip . ($op === 'ban' ? ' banned (' . $period . ($life['until'] ? ', until ' . date('Y-m-d H:i', $life['until']) : '') . ')' : ' unbanned') . ' (' . $tool . ') by ' . $by . ($op === 'ban' && $site !== '' ? ', seen on ' . $site : ''));
         $this->respond(['ok' => true, 'ip' => $ip, 'banned' => (bool)$o['banned'], 'tool' => $tool, 'bans' => $bans]);
     }
 
@@ -1722,6 +1752,28 @@ class IndexController extends pm_Controller_Action
      * Failed logins and possible botnet activity from the site's access log in the last 24 hours.
      * Calls the logsec mode in the site-scan sbin helper (read-only).
      */
+    /**
+     * Tools → Log file scanner: failed logins and comment posts of the past 24 hours per website (all access logs).
+     * The kept result; refresh=1 reads the logs again (Scan now). Resellers and customers see only their own sites.
+     */
+    public function logSummaryAction(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
+        $d = VtLogSummary::cached();
+        $refresh = (string)$this->_getParam('refresh', '') === '1' && $this->getRequest()->isPost();
+        if ($refresh ? !$d || time() - (int)($d['at'] ?? 0) >= VtLogSummary::MIN_GAP : !$d) {
+            $new = VtLogSummary::refresh();
+            if ($new) $this->appendLog(VtLogSummary::logLine($new, $refresh ? 'Scan now' : 'first read'));
+            $d = $new ?? $d;
+        }
+        if (!$d) { $this->respond(['error' => 'The access logs could not be read']); return; }
+        if ($this->role() !== 'admin') {
+            $own = array_flip(PleskDomains::hostedForCurrentUser());
+            $d['sites'] = array_intersect_key($d['sites'], $own);
+        }
+        $this->respond(['at' => (int)$d['at'], 'since' => (int)$d['since'], 'sites' => $d['sites'], 'max_age' => VtLogSummary::MAX_AGE]);
+    }
+
     public function siteLogSecProgressAction(): void
     {
         $domain=strtolower(trim((string)$this->_getParam('domain','')));$job=(string)$this->_getParam('progress_id','');
@@ -1796,6 +1848,10 @@ class IndexController extends pm_Controller_Action
                 }
             }catch(\Throwable $e){}
             $report('complete',100);
+            // Stingy Activity log
+            $this->appendLog('[logsec] ' . $domain . ': access log scanned, ' . (int)($j['failed_logins'] ?? 0) . ' failed logins from '
+                . (int)($j['unique_ips'] ?? 0) . ' addresses, ' . (int)($j['comment_attempts'] ?? 0) . ' comment posts (24 h)'
+                . (!empty($j['botnet_possible']) ? ', possible botnet activity' : ''));
             $this->respond($j);
         } catch (\Throwable $e) {
             $report('error',100);

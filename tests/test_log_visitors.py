@@ -67,8 +67,8 @@ class VisitorsTest(unittest.TestCase):
 class LoginRoutesTest(unittest.TestCase):
     def test_real_matcher_for_whmcs_joomla_and_wotan(self):
         source=(Path(__file__).resolve().parents[1]/'sbin/site-scan').read_text()
-        start=source.index('    $isLoginRequest = static function')
-        end=source.index('    // Username query-param',start)
+        start=source.index('function logsec_is_login(string $request): bool')
+        end=source.index("if ($mode === 'logsummary')",start)
         yes=['/dologin.php','/billing/dologin.php','/billing/login','/billing/index.php/login',
              '/billing/index.php?rp=%2Flogin','/billing/admin/login.php',
              '/billing/clientarea.php?action=dologin','/index.php?task=user.login',
@@ -82,7 +82,7 @@ class LoginRoutesTest(unittest.TestCase):
             '/administrator/index.php?option=com_content&task=article.save',
             '/billing/login/password/reset','/index.php?rp=/logout','/index.php?task[]=user.login']
         requests=['POST '+x+' HTTP/1.1' for x in yes+no]+['GET '+x+' HTTP/1.1' for x in yes]
-        script='<?php '+source[start:end]+'$requests=json_decode(stream_get_contents(STDIN),true);echo json_encode(array_map($isLoginRequest,$requests));'
+        script='<?php '+source[start:end]+'$requests=json_decode(stream_get_contents(STDIN),true);echo json_encode(array_map("logsec_is_login",$requests));'
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'routes.php';path.write_text(script)
             result=json.loads(subprocess.check_output([shutil.which('php'),str(path)],input=json.dumps(requests),text=True))

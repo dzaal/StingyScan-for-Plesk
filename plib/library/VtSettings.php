@@ -75,6 +75,8 @@ class VtSettings
         'admin_trusted'      => [],     // trusted admin addresses and @domains: their admin changes are approved, they are left out of Pwned Admins (admin only)
         'trusted_ips'        => '',     // trusted admin IP addresses, one per line (IPv4 and IPv6)
         'trusted_hosts'      => '',     // DNS hostnames whose resolved IPs are trusted, one per line
+        'ipban_period'       => 'week',   // Settings → IP blocking: day | week | month | permanent (admin only)
+        'ipban_method'       => 'auto',   // auto | imunify | fail2ban | csf | firewalld | pleskfw | iptables (admin only)
         'ip_geo_lookup'      => false,  // show country flag next to admin IP addresses (all users)
         'admin_watch_mail'   => true,   // e-mail the administrator when admin rights change (admin only)
         'wp_rogue_scan'      => true,   // list and score the WordPress admin accounts of a site (Settings → WordPress admin accounts)

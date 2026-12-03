@@ -190,6 +190,10 @@ th.vt-sortable{cursor:pointer;user-select:none}th.vt-sortable:hover{color:var(--
 .vt-tbl-wrap tbody tr[data-status=suspicious]{background:#fffbeb;border-left-color:#f59e0b}
 .vt-tbl-wrap tbody tr[data-status=suspicious]:hover{background:#fef3c7}
 .vt-tbl-wrap tbody td{padding:9px 13px;vertical-align:middle}
+.vt-ban-tbl-wrap{overflow-x:auto}.vt-ban-tbl{min-width:860px;font-size:13px}.vt-ban-tbl td{vertical-align:top!important}.vt-ban-tbl td:first-child{white-space:nowrap}
+#vt-ban-card .vt-field select{width:100%;max-width:100%}@media(max-width:700px){#vt-ban-card .vt-settings-numbers .vt-field{grid-column:span 12}}
+.vt-ban-scroll{max-height:480px;overflow:auto}.vt-ban-scroll thead th{position:sticky;top:0}
+.vt-ban-sites{white-space:nowrap}.vt-ban-sites summary{cursor:pointer;color:var(--blue);font-size:12px}.vt-ban-sites details[open] summary{margin-bottom:2px}.vt-ban-sub{font-size:11px;color:var(--muted);margin-top:3px}.vt-ban-keep{color:var(--green)}.vt-ban-lost{color:var(--yellow)}.vt-ban-notes{margin:12px 0 0;padding-left:18px}.vt-ban-notes li{margin:3px 0}
 .vt-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
 .vt-badge .vt-dot{width:7px;height:7px;border-radius:50%}
 .vt-badge.infected  {background:var(--red-bg);   color:var(--red);   border:1px solid var(--red-border)}
@@ -298,7 +302,7 @@ th.vt-sortable{cursor:pointer;user-select:none}th.vt-sortable:hover{color:var(--
 .vt-rt-acts{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .vt-vnd-how li{margin:2px 0}
 .vt-vnd-group>.vt-why-tbl{border-left:3px solid var(--border)}
-/* Find box above a tool (Vendors, Scan log) */
+/* Find box above a tool (Vendors, Stingy Activity log) */
 .vt-tool-find{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
 .vt-tool-find input{width:340px;max-width:100%;padding:6px 9px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface);color:var(--text)}
 mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
@@ -369,7 +373,7 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-queue.vt-q-collapsed{max-height:none;overflow:visible}
 .vt-queue.vt-q-collapsed .vt-q-body{display:none}
 .vt-q-head{display:flex;align-items:center;gap:8px;padding:9px 13px;background:var(--blue-bg);border-bottom:1px solid var(--blue-border);position:sticky;top:0;z-index:1;cursor:grab;touch-action:none;user-select:none}
-.vt-queue.vt-q-floating{right:auto;bottom:auto;border-right:1px solid var(--blue-border);border-radius:10px}
+.vt-queue.vt-q-floating{right:auto;bottom:auto;z-index:2147483000;border-right:1px solid var(--blue-border);border-radius:10px}
 .vt-q-dragging .vt-q-head{cursor:grabbing}
 .vt-q-dragging{user-select:none}
 .vt-q-head button,.vt-q-head a{cursor:pointer}
@@ -480,9 +484,6 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 
 .vt-fs-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:12px;font-weight:600}
 .vt-fs-tools .hint{font-weight:400}
-.vt-imunify-count{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:2px 7px;border-radius:5px;border:1px solid var(--border);background:var(--gray-bg);color:var(--muted);font-size:11px;cursor:pointer;white-space:nowrap}
-.vt-imunify-count.infected{background:#fef2f2;border-color:#fecaca;color:#b91c1c}
-.vt-imunify-count.infected strong{background:#dc2626;color:#fff;border-radius:8px;padding:0 5px}
 .vt-fs-n{background:var(--red);color:#fff;border-radius:8px;padding:0 5px;font-size:10px;font-weight:700}
 .vt-scanbar{display:inline-flex;border:1px solid var(--border);border-radius:5px;overflow:hidden;vertical-align:middle;margin-right:6px}
 .vt-sbtn{padding:4px 9px;border:0;border-left:1px solid var(--border);background:var(--gray-bg);color:#374151;font-size:11px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
@@ -813,6 +814,10 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:800;padding:0 4px;margin-left:5px;vertical-align:-2px;line-height:17px}
 /* Tool cards grid: responsive, 240 px minimum per card */
 .vt-tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:24px}
+.vt-ls-banbtn.busy{opacity:.85;cursor:progress;display:inline-flex;align-items:center;gap:5px}
+.vt-lsc-tbl{width:100%;font-size:13px}.vt-lsc-row{cursor:pointer}.vt-lsc-row:hover td{background:var(--gray-bg)}.vt-lsc-row.open td{background:var(--blue-bg)}
+.vt-lsc-caret{display:inline-block;width:12px;color:var(--muted)}.vt-lsc-sort{background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer}
+.vt-lsc-num{font-variant-numeric:tabular-nums;font-weight:600}.vt-lsc-num.warn{color:#b45309}.vt-lsc-num.danger{color:var(--red)}.vt-lsc-panel>td{padding:0 0 10px!important;background:var(--surface)}
 .vt-tool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;cursor:pointer;transition:border-color .15s,box-shadow .15s;display:flex;flex-direction:column;gap:10px;border-left:4px solid transparent}
 .vt-tool-card:hover{border-color:var(--blue-border);box-shadow:0 2px 8px rgba(37,99,235,.08)}
 .vt-tool-card.active,.vt-tool-card:focus-visible{border-color:var(--blue);border-left-color:var(--blue);box-shadow:0 2px 14px rgba(37,99,235,.13);outline:none}
@@ -1302,7 +1307,8 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
       <a class="vt-tools-nav-item" id="vtnav-frameworks" href="#/tools/frameworks" onclick="event.preventDefault();vtNavigate('tools/frameworks')"><?= VtI18n::htmlText('Frameworks', $vtLanguage) ?></a>
       <a class="vt-tools-nav-item" id="vtnav-orphan" href="#/tools/orphan" onclick="event.preventDefault();vtNavigate('tools/orphan')"><?= VtI18n::htmlText('Orphan DBs ', $vtLanguage) ?><span class="vt-tools-nav-badge gray" id="vtnb-orphan" style="display:none"></span></a>
       <a class="vt-tools-nav-item" id="vtnav-dbscan" href="#/tools/dbscan" onclick="event.preventDefault();vtNavigate('tools/dbscan')"><?= VtI18n::htmlText('Database scan', $vtLanguage) ?> <span class="vt-tools-nav-badge red" id="vtnb-dbscan" style="display:none"></span></a>
-      <a class="vt-tools-nav-item" id="vtnav-log" href="#/tools/log" onclick="event.preventDefault();vtNavigate('tools/log')"><?= VtI18n::htmlText('Scan log', $vtLanguage) ?></a>
+      <a class="vt-tools-nav-item" id="vtnav-logscan" href="#/tools/logscan" onclick="event.preventDefault();vtNavigate('tools/logscan')"><?= VtI18n::htmlText('Log file scanner', $vtLanguage) ?> <span class="vt-tools-nav-badge red" id="vtnb-logscan" style="display:none"></span></a>
+      <a class="vt-tools-nav-item" id="vtnav-log" href="#/tools/log" onclick="event.preventDefault();vtNavigate('tools/log')"><?= VtI18n::htmlText('Stingy Activity log', $vtLanguage) ?></a>
     </nav>
 
     <!-- Tool launcher: grid of cards, hidden when a tool is open -->
@@ -1370,14 +1376,28 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
 
         <div class="vt-tool-card" id="vtcard-dbscan" tabindex="0" onclick="vtToolSelect('dbscan')" onkeydown="if(event.key==='Enter')vtToolSelect('dbscan')"><div class="vt-tool-top"><div class="vt-tool-icon" style="color:#0891b2"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="7" rx="8" ry="4"/><path d="M4 7v14c0 3 6 5 10 4M20 7v6M4 14c3 3 9 4 14 1"/><circle cx="23" cy="22" r="6"/><path d="m27 27 4 4"/></svg></div><div class="vt-tool-info"><div class="vt-tool-title"><?= VtI18n::htmlText('Database scan', $vtLanguage) ?> <span class="vt-tool-badge red" id="vttb-dbscan" style="display:none"></span></div><div class="vt-tool-desc"><?= VtI18n::htmlText('Looks inside each WordPress database for injected scripts, redirects, hidden spam links and a hijacked site address. Read-only: nothing is changed.', $vtLanguage) ?></div></div></div><div class="vt-tool-open"><?= VtI18n::htmlText('Open', $vtLanguage) ?> &rarr;</div></div>
 
-        <!-- Scan log -->
+        <!-- Log file scanner -->
+        <div class="vt-tool-card" id="vtcard-logscan" tabindex="0" onclick="vtToolSelect('logscan')" onkeydown="if(event.key==='Enter')vtToolSelect('logscan')">
+          <div class="vt-tool-top">
+            <div class="vt-tool-icon" style="color:#e11d48">
+              <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14,28 H6 V3 H18 L23,8 V13 M18,3 V8 H23 M10,10 H17 M10,14 H16 M10,18 H13 M10,22 H12"/><circle cx="21" cy="21" r="6"/><path d="M25.5,25.5 L30,30 M19,19 L23,23 M23,19 L19,23"/></svg>
+            </div>
+            <div class="vt-tool-info">
+              <div class="vt-tool-title"><?= VtI18n::htmlText('Log file scanner', $vtLanguage) ?> <span class="vt-tool-badge red" id="vttb-logscan" style="display:none"></span></div>
+              <div class="vt-tool-desc"><?= VtI18n::htmlText('Failed logins and comment posts of the past 24 hours on every website, from the access logs — open a site to see who attacks it and ban them', $vtLanguage) ?></div>
+            </div>
+          </div>
+          <div class="vt-tool-open"><?= VtI18n::htmlText('Open &rarr;', $vtLanguage) ?></div>
+        </div>
+
+        <!-- Stingy Activity log -->
         <div class="vt-tool-card" id="vtcard-log" tabindex="0" onclick="vtToolSelect('log')" onkeydown="if(event.key==='Enter')vtToolSelect('log')">
           <div class="vt-tool-top">
             <div class="vt-tool-icon" style="color:#6b7280">
               <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8,4 H21 Q24,4 24,7 V12 Q24,15 19,16 Q15,17 15,20 Q15,23 23,23 Q28,23 28,27 Q28,30 24,30 H13 Q9,30 9,27 V24 Q9,21 13,20 M8,4 Q4,4 4,8 Q4,11 8,11 H11 V8 Q11,4 8,4 M14,8 H20 M14,12 H19 M19,26 H24"/></svg>
             </div>
             <div class="vt-tool-info">
-              <div class="vt-tool-title"><?= VtI18n::htmlText('Scan log', $vtLanguage) ?></div>
+              <div class="vt-tool-title"><?= VtI18n::htmlText('Stingy Activity log', $vtLanguage) ?></div>
               <div class="vt-tool-desc"><?= VtI18n::htmlText('Background scan history, errors and event log', $vtLanguage) ?></div>
             </div>
           </div>
@@ -1390,6 +1410,20 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
     <div class="vt-tool-section" id="vtool-dbscan"><div class="vt-card"><h3 class="vt-dbscanner-heading"><?= VtI18n::htmlText('Database scan', $vtLanguage) ?></h3><details class="vt-dbs-help"><summary><?= VtI18n::htmlText('About this scan', $vtLanguage) ?></summary><p class="hint"><?= VtI18n::htmlText('Signals for review, not proof of infection. Scanning does not change content. Trash runs only when selected.', $vtLanguage) ?></p><p class="hint"><?= VtI18n::htmlText('Online means matched in public HTML. Drafts, spam comments and internal form submissions are separated. A failed or partial public check is not proof that a finding is offline.', $vtLanguage) ?></p></details><p class="hint" id="vt-dbs-threat-status" role="status"></p><div class="vt-tool-find"><button type="button" class="vt-btn" id="vt-dbs-stop" style="display:none" onclick="dbsStop=true"><?= VtI18n::htmlText('Stop', $vtLanguage) ?></button><div class="vt-dbs-view-controls"><div class="vt-seg" id="vt-dbs-view"><button type="button" data-mode="group" onclick="vtDbsGroup('client')"><?= VtI18n::htmlText('Grouped', $vtLanguage) ?></button><button type="button" data-mode="sort" onclick="vtDbsGroup('none')"><?= VtI18n::htmlText('Sort', $vtLanguage) ?></button></div><span id="vt-dbs-collapse-wrap"><label><input type="checkbox" id="vt-dbs-collapse" onchange="vtDbsCollapse(this.checked)"> <?= VtI18n::htmlText('Collapsed', $vtLanguage) ?></label></span></div></div><div class="vt-toolbar vt-dbs-filter-toolbar"><input class="vt-search" type="search" id="vt-dbs-search" placeholder="<?= VtI18n::htmlText('Search domain, database or customer', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Search domain, database or customer', $vtLanguage) ?>" oninput="dbsRender()"><select class="vt-framework-filter" id="vt-dbs-framework-filter" aria-label="<?= VtI18n::htmlText('Framework', $vtLanguage) ?>" onchange="vtDbsFrameworkFilter()"></select><div class="vt-dbs-filters vt-filters"><div class="vt-fgroup" data-dbs-category="all"><button type="button" class="vt-fbtn" data-dbs-filter="all" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('All', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="all" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-all"><button type="button" data-dbs-scan="all" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="infected"><button type="button" class="vt-fbtn" data-dbs-filter="infected" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Infected', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="infected" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-infected"><button type="button" data-dbs-scan="infected" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="suspicious"><button type="button" class="vt-fbtn" data-dbs-filter="suspicious" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Suspicious', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="suspicious" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-suspicious"><button type="button" data-dbs-scan="suspicious" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="review"><button type="button" class="vt-fbtn" data-dbs-filter="review" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Review', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="review" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-review"><button type="button" data-dbs-scan="review" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="clean"><button type="button" class="vt-fbtn" data-dbs-filter="clean" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Clean', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="clean" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-clean"><button type="button" data-dbs-scan="clean" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="stored-only"><button type="button" class="vt-fbtn" data-dbs-filter="stored-only" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Stored only', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="stored-only" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-stored-only"><button type="button" data-dbs-scan="stored-only" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="approved"><button type="button" class="vt-fbtn" data-dbs-filter="approved" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Approved', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="approved" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-approved"><button type="button" data-dbs-scan="approved" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="not-scanned"><button type="button" class="vt-fbtn" data-dbs-filter="not-scanned" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Not scanned', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="not-scanned" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-not-scanned"><button type="button" data-dbs-scan="not-scanned" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Scan all', $vtLanguage) ?></button></div></div></div></div><div id="vt-dbs-progress" class="vt-dbs-progress" role="status" aria-live="polite" hidden></div><p id="vt-dbs-error" class="bad" role="alert" style="display:none"></p><div class="vt-tbl-wrap"><table class="vt-dbs-table"><thead><tr><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('domain')"><?= VtI18n::htmlText('Site / database', $vtLanguage) ?> ↕</button></th><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('verdict')"><?= VtI18n::htmlText('Verdict', $vtLanguage) ?> ↕</button></th><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('online')"><?= VtI18n::htmlText('Findings / confirmed online', $vtLanguage) ?> ↕</button></th><th><?= VtI18n::htmlText('Last scan', $vtLanguage) ?></th><th><?= VtI18n::htmlText('Actions', $vtLanguage) ?></th></tr></thead><tbody id="vt-dbs-rows"></tbody></table></div></div></div>
 
     <!-- ── Tool sections ─────────────────────────────────────────── -->
+
+    <div class="vt-tool-section" id="vtool-logscan">
+      <div class="vt-card" style="max-width:100%">
+        <h3 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><?= VtI18n::htmlText('Log file scanner', $vtLanguage) ?> <span class="hint" style="font-weight:400" id="vt-lsc-sub"></span></h3>
+        <div class="hint"><?= VtI18n::htmlText('Failed logins and comment posts of the past 24 hours, per website, from the access logs of every site on this server. Click a website for the full access log scan: the attacking addresses, the user names they tried, and a Ban button.', $vtLanguage) ?></div>
+        <div class="vt-toolbar" style="margin-top:10px">
+          <input class="vt-search" type="search" id="vt-lsc-search" placeholder="<?= VtI18n::htmlText('Search website', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Search website', $vtLanguage) ?>" oninput="vtLscRender()" style="width:260px">
+          <label class="hint" style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="vt-lsc-active" checked onchange="vtLscRender()"> <?= VtI18n::htmlText('Only websites with activity', $vtLanguage) ?></label>
+          <div class="vt-spacer"></div>
+          <button type="button" class="vt-btn" id="vt-lsc-scan" onclick="vtLscLoad(true)"><?= VtI18n::htmlText('Scan now', $vtLanguage) ?></button>
+        </div>
+        <div id="vt-lsc-list"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
+      </div>
+    </div>
 
     <div class="vt-tool-section" id="vtool-pwned">
       <div class="vt-card" style="max-width:100%">
@@ -1471,9 +1505,7 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
 
     <div class="vt-tool-section" id="vtool-log">
       <div class="vt-card" style="max-width:100%">
-        <h3 style="display:flex;align-items:center;gap:10px"><?= VtI18n::htmlText('
-          Scan Log
-          ', $vtLanguage) ?><span style="font-size:11px;font-weight:400;color:var(--muted)" id="vt-log-meta"></span>
+        <h3 style="display:flex;align-items:center;gap:10px"><?= VtI18n::htmlText('Stingy Activity log', $vtLanguage) ?><span style="font-size:11px;font-weight:400;color:var(--muted)" id="vt-log-meta"></span>
           <div style="flex:1"></div>
           <button class="vt-btn ghost" onclick="vtLoadLog()"><?= VtI18n::htmlText('Refresh', $vtLanguage) ?></button>
           <button class="vt-btn danger" onclick="vtClearLog()" style="margin-left:4px"><?= VtI18n::htmlText('Clear log', $vtLanguage) ?></button>
@@ -1763,36 +1795,6 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
     </div>
 <?php endif; ?>
 
-    <div class="vt-card" id="vt-ban-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="<?= VtI18n::htmlText('IP blocking', $vtLanguage) ?>">
-      <h3><?= VtI18n::htmlText('IP blocking', $vtLanguage) ?></h3>
-      <div class="hint"><?= VtI18n::htmlText('How the Ban button in a site\'s access log scan blocks an address: for all sites, mail, FTP and SSH. Methods that are not on this server cannot be chosen.', $vtLanguage) ?></div>
-      <div class="vt-settings-numbers">
-        <div class="vt-field">
-          <label for="vt-s-ban-method"><?= VtI18n::htmlText('Block with', $vtLanguage) ?></label>
-          <select id="vt-s-ban-method" onchange="vtBanSetUi()">
-            <option value="auto"><?= VtI18n::htmlText('Automatic (the first available)', $vtLanguage) ?></option>
-            <option value="imunify">Imunify360</option>
-            <option value="fail2ban"><?= VtI18n::htmlText('Fail2ban (Plesk IP Address Banning)', $vtLanguage) ?></option>
-            <option value="csf">CSF (ConfigServer Firewall)</option>
-            <option value="firewalld">firewalld</option>
-            <option value="pleskfw"><?= VtI18n::htmlText('Plesk Firewall', $vtLanguage) ?></option>
-            <option value="iptables">iptables</option>
-          </select>
-        </div>
-        <div class="vt-field" id="vt-ban-period-field">
-          <label for="vt-s-ban-period"><?= VtI18n::htmlText('Ban for', $vtLanguage) ?></label>
-          <select id="vt-s-ban-period">
-            <option value="week"><?= VtI18n::htmlText('1 week (jail plesk-one-week-ban)', $vtLanguage) ?></option>
-            <option value="permanent"><?= VtI18n::htmlText('Permanent (jail plesk-permanent-ban)', $vtLanguage) ?></option>
-          </select>
-        </div>
-      </div>
-      <div class="hint" id="vt-ban-set-note"></div>
-      <div class="vt-save-row">
-        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
-      </div>
-    </div>
-
     <div class="vt-card" id="vt-q-card" style="display:none" data-toc="<?= VtI18n::htmlText('Quarantine', $vtLanguage) ?>">
       <h3><?= VtI18n::htmlText('Quarantine', $vtLanguage) ?></h3>
       <div class="hint">Files you move to quarantine from a site's file scan are kept in <code>/var/lib/stingyscan/quarantine</code>, a folder only root can open. <strong><?= VtI18n::htmlText('Restore', $vtLanguage) ?></strong> in the site's details puts a file back; deleted files are gone for good.</div>
@@ -1808,6 +1810,86 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
       <div class="vt-save-row">
         <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
       </div>
+    </div>
+
+    <div class="vt-set-group" id="vt-grp-ban" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc-group="<?= VtI18n::htmlText('IP blocking', $vtLanguage) ?>"><h2><?= VtI18n::htmlText('IP blocking', $vtLanguage) ?></h2><span><?= VtI18n::htmlText('How the Ban button blocks an address, for how long, and which addresses are banned', $vtLanguage) ?></span></div>
+    <div class="vt-card" id="vt-ban-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="<?= VtI18n::htmlText('Method and ban length', $vtLanguage) ?>">
+      <h3><?= VtI18n::htmlText('Method and ban length', $vtLanguage) ?></h3>
+      <div class="hint"><?= VtI18n::htmlText('How the Ban button in a site\'s access log scan blocks an address: for all sites, mail, FTP and SSH. Methods that are not on this server cannot be chosen.', $vtLanguage) ?></div>
+      <div class="vt-settings-numbers">
+        <div class="vt-field wide">
+          <label for="vt-s-ban-method"><?= VtI18n::htmlText('Block with', $vtLanguage) ?></label>
+          <select id="vt-s-ban-method" onchange="vtBanSetUi()">
+            <option value="auto"><?= VtI18n::htmlText('Automatic (the first available)', $vtLanguage) ?></option>
+            <option value="imunify">Imunify360</option>
+            <option value="fail2ban"><?= VtI18n::htmlText('Fail2ban (Plesk IP Address Banning)', $vtLanguage) ?></option>
+            <option value="csf">CSF (ConfigServer Firewall)</option>
+            <option value="firewalld">firewalld</option>
+            <option value="pleskfw"><?= VtI18n::htmlText('Plesk Firewall', $vtLanguage) ?></option>
+            <option value="iptables">iptables</option>
+          </select>
+        </div>
+        <div class="vt-field wide" id="vt-ban-period-field">
+          <label for="vt-s-ban-period"><?= VtI18n::htmlText('Ban for', $vtLanguage) ?></label>
+          <select id="vt-s-ban-period" onchange="vtBanSetUi()">
+            <option value="day"><?= VtI18n::htmlText('1 day', $vtLanguage) ?></option>
+            <option value="week"><?= VtI18n::htmlText('1 week', $vtLanguage) ?></option>
+            <option value="month"><?= VtI18n::htmlText('30 days', $vtLanguage) ?></option>
+            <option value="permanent"><?= VtI18n::htmlText('Permanent (until you unban it)', $vtLanguage) ?></option>
+          </select>
+        </div>
+      </div>
+      <div class="hint" id="vt-ban-set-note"></div>
+      <div class="vt-save-row">
+        <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
+        <span class="hint"><?= VtI18n::htmlText('A new length applies to new bans; existing bans keep theirs.', $vtLanguage) ?></span>
+      </div>
+    </div>
+
+    <div class="vt-card" id="vt-ban-methods-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="<?= VtI18n::htmlText('Blocking methods explained', $vtLanguage) ?>">
+      <h3><?= VtI18n::htmlText('Blocking methods explained', $vtLanguage) ?></h3>
+      <div class="hint" style="margin-bottom:10px"><?= VtI18n::htmlText('Stingy Scanner can ban with six tools. The column On this server shows which ones this server has.', $vtLanguage) ?></div>
+      <div class="vt-tbl-wrap vt-ban-tbl-wrap"><table class="vt-ban-tbl">
+        <thead><tr><th><?= VtI18n::htmlText('Method', $vtLanguage) ?></th><th><?= VtI18n::htmlText('On this server', $vtLanguage) ?></th><th><?= VtI18n::htmlText('How it blocks', $vtLanguage) ?></th><th><?= VtI18n::htmlText('How long', $vtLanguage) ?></th><th><?= VtI18n::htmlText('After a reboot', $vtLanguage) ?></th></tr></thead>
+        <tbody>
+          <tr><td><strong>Imunify360</strong></td><td id="vt-banm-imunify"><span class="vt-spin"></span></td>
+            <td><?= VtI18n::htmlText('Puts the address on Imunify360\'s own block list (Imunify360 → Firewall → Black list).', $vtLanguage) ?></td>
+            <td><?= VtI18n::htmlText('Until you unban it. With 1 day, 1 week or 30 days, Stingy Scanner lifts the ban when the time is up.', $vtLanguage) ?></td>
+            <td class="vt-ban-keep"><?= VtI18n::htmlText('Kept', $vtLanguage) ?></td></tr>
+          <tr><td><strong><?= VtI18n::htmlText('Fail2ban (Plesk IP Address Banning)', $vtLanguage) ?></strong></td><td id="vt-banm-fail2ban"><span class="vt-spin"></span></td>
+            <td><?= VtI18n::htmlText('Bans the address in a Plesk jail. All bans are listed, and can be lifted, under Tools & Settings → IP Address Banning.', $vtLanguage) ?></td>
+            <td><?= VtI18n::htmlText('1 week: jail plesk-one-week-ban, fail2ban lifts the ban itself. 30 days and permanent: jail plesk-permanent-ban. Stingy Scanner lifts bans of 1 day and 30 days.', $vtLanguage) ?></td>
+            <td class="vt-ban-keep"><?= VtI18n::htmlText('Kept: fail2ban restores its bans from its database when it starts', $vtLanguage) ?></td></tr>
+          <tr><td><strong>CSF</strong></td><td id="vt-banm-csf"><span class="vt-spin"></span></td>
+            <td><?= VtI18n::htmlText('csf -d: the address is added to /etc/csf/csf.deny.', $vtLanguage) ?></td>
+            <td><?= VtI18n::htmlText('Until you unban it. With 1 day, 1 week or 30 days, Stingy Scanner lifts the ban when the time is up.', $vtLanguage) ?></td>
+            <td class="vt-ban-keep"><?= VtI18n::htmlText('Kept', $vtLanguage) ?></td></tr>
+          <tr><td><strong>firewalld</strong></td><td id="vt-banm-firewalld"><span class="vt-spin"></span></td>
+            <td><?= VtI18n::htmlText('Adds the address to the zone "drop", in the running firewall and in its saved configuration (no reload).', $vtLanguage) ?></td>
+            <td><?= VtI18n::htmlText('Until you unban it. With 1 day, 1 week or 30 days, Stingy Scanner lifts the ban when the time is up.', $vtLanguage) ?></td>
+            <td class="vt-ban-keep"><?= VtI18n::htmlText('Kept', $vtLanguage) ?></td></tr>
+          <tr><td><strong><?= VtI18n::htmlText('Plesk Firewall', $vtLanguage) ?></strong></td><td id="vt-banm-pleskfw"><span class="vt-spin"></span></td>
+            <td><?= VtI18n::htmlText('One deny rule, "Stingy Scanner bans", holds every banned address (Tools & Settings → Firewall). Each ban or unban applies the firewall again, which can take a minute.', $vtLanguage) ?></td>
+            <td><?= VtI18n::htmlText('Until you unban it. With 1 day, 1 week or 30 days, Stingy Scanner lifts the ban when the time is up.', $vtLanguage) ?></td>
+            <td class="vt-ban-keep"><?= VtI18n::htmlText('Kept', $vtLanguage) ?></td></tr>
+          <tr><td><strong>iptables</strong></td><td id="vt-banm-iptables"><span class="vt-spin"></span></td>
+            <td><?= VtI18n::htmlText('A DROP rule per address in the iptables chain STINGYSCAN.', $vtLanguage) ?></td>
+            <td><?= VtI18n::htmlText('Until you unban it. With 1 day, 1 week or 30 days, Stingy Scanner lifts the ban when the time is up.', $vtLanguage) ?></td>
+            <td class="vt-ban-lost"><?= VtI18n::htmlText('Lost after a reboot or a firewall reload. Stingy Scanner puts the rules back within 5 minutes.', $vtLanguage) ?></td></tr>
+        </tbody>
+      </table></div>
+      <ul class="hint vt-ban-notes">
+        <li><?= VtI18n::htmlText('Automatic uses the first available method in this order: Imunify360, Fail2ban, CSF, firewalld, Plesk Firewall, iptables.', $vtLanguage) ?></li>
+        <li><?= VtI18n::htmlText('Stingy Scanner checks every 5 minutes for bans whose time is up. If you remove Stingy Scanner, the bans it would lift stay until you lift them in the tool itself.', $vtLanguage) ?></li>
+        <li><?= VtI18n::htmlText('Unban always uses the method that made the ban, also after you choose another method.', $vtLanguage) ?></li>
+        <li><?= VtI18n::htmlText('Never banned: the address you are logged in from, your trusted admin IPs and hosts, the addresses of this server, and private addresses.', $vtLanguage) ?></li>
+      </ul>
+    </div>
+
+    <div class="vt-card" id="vt-banlist-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="<?= VtI18n::htmlText('Banned addresses', $vtLanguage) ?>">
+      <h3><?= VtI18n::htmlText('Banned addresses', $vtLanguage) ?></h3>
+      <div class="hint" style="margin-bottom:10px"><?= VtI18n::htmlText('Addresses banned with the Ban button. Bans made in the tools themselves are not listed here.', $vtLanguage) ?></div>
+      <div id="vt-banlist"><span class="vt-spin"></span></div>
     </div>
 
     <div class="vt-set-group" id="vt-grp-mail" data-toc-group="<?= VtI18n::htmlText('Notifications', $vtLanguage) ?>"><h2><?= VtI18n::htmlText('Notifications', $vtLanguage) ?></h2><span><?= VtI18n::htmlText('E-mail and Plesk notifications, and the address e-mail is sent from', $vtLanguage) ?></span></div>
@@ -2156,7 +2238,6 @@ async function init(){
   updateBudget(); renderTable(); updateCounts(); vtRenderExternal();
   vndLoaded=true; vtVendorsRender(); // the scan results are in: draw the vendor list (and its badges) now
   await new Promise(resolve=>setTimeout(resolve,0));
-  vtRefreshImunifyCounts(); // load existing detections without starting a scan
   vtLoadPwned(); // load in background so clean-site health bars can reflect pwned admin counts
 
   if(vtSettingsValid(cfg)&&(!cfg.has_key||cfg.api_key_invalid)) document.getElementById('vt-api-warning').style.display='flex';
@@ -2255,7 +2336,7 @@ function vtParseRoute(hash=location.hash){
   if(first==='statistics'||first==='trend')return {tab:'trend'};
   if(first==='settings')return {tab:'settings',section:/^[a-z0-9-]+$/.test(path[1]||'')?path[1]:null};
   if(first==='about')return {tab:'about'};
-  if(first==='tools')return {tab:'tools',tool:['vendors','pwned','adminwatch','orphan','frameworks','dbscan','log'].includes(path[1])?path[1]:null,target:['dbscan','frameworks'].includes(path[1])?path[2]||null:null};
+  if(first==='tools')return {tab:'tools',tool:['vendors','pwned','adminwatch','orphan','frameworks','dbscan','logscan','log'].includes(path[1])?path[1]:null,target:['dbscan','frameworks'].includes(path[1])?path[2]||null:null};
   if(first==='log')return {tab:'tools',tool:'log'};
   if(first==='scan-monitor')return {tab:'dashboard',filter:'all',monitor:true};
   return {tab:'dashboard',filter:'all'};
@@ -2377,6 +2458,7 @@ window.vtToolSelect=function(name){
   if(name==='orphan'){vtRenderOrphans();frameworkRenderDatabases();}
   if(name==='frameworks') vtFrameworkToolLoad();
   if(name==='dbscan')     vtDbsLoad();
+  if(name==='logscan')    vtTrackPageLoad(vtLscLoad(false),vtI18n.text('Loading…'));
   if(name==='log')        vtTrackPageLoad(vtLoadLog(),vtI18n.text('Loading…'));
 };
 function vtToolsBadge(){
@@ -3191,7 +3273,6 @@ function rowHTML(domain,data){
     +(scSeesAccounts&&!extSet.has(domain)?'<a onclick="vtAdminClick(\''+vtEsca(domain)+'\')" title="Admin accounts — click to open" aria-label="Admin accounts">'+ICO.users+'</a>':'')
     +(extSet.has(domain)?'':'<button type="button" class="vt-row-btn vt-fw-refresh" data-domain="'+vtEsc(domain)+'" onclick="event.stopPropagation();vtFrameworkRefresh(this)" title="'+vtEsc(vtI18n.text('Refresh Framework Detection'))+'">↻</button>')
     +'</span>'+ipHtml+domainRoutingHTML(domain);
-  domainCell+=vtImunifyCountHTML(domain);
   if(relSet.has(domain)) domainCell+=orphanInfoHTML(domain);
 
   let score=relSet.has(domain)?'<span style="color:var(--muted)">—</span>':vtScoreBadge(domain,data);
@@ -4431,8 +4512,11 @@ function vtPlaceQueue(){
   if(!box||!vtQueuePosition||box.style.display==='none')return;
   const head=box.querySelector('.vt-q-head');
   const width=box.getBoundingClientRect().width,headerHeight=head?.getBoundingClientRect().height||42;
+  // As high as the top of the window: a moved monitor lies above Plesk's own top bar, so its header can always be grabbed
+  const top=0;
   const x=Math.max(0,Math.min(vtQueuePosition.x,Math.max(0,innerWidth-width)));
-  const y=Math.max(0,Math.min(vtQueuePosition.y,Math.max(0,innerHeight-headerHeight-8)));
+  const y=Math.max(top,Math.min(vtQueuePosition.y,Math.max(top,innerHeight-headerHeight-8)));
+  if(x!==vtQueuePosition.x||y!==vtQueuePosition.y){ try{localStorage.setItem('vt_q_position',JSON.stringify({x,y}));}catch{} }
   vtQueuePosition={x,y};
   box.classList.add('vt-q-floating');box.style.left=x+'px';box.style.top=y+'px';
   box.style.maxHeight=Math.max(headerHeight,innerHeight-y-8)+'px';
@@ -5103,7 +5187,7 @@ function loadSettingsForm(cfg){
     document.getElementById('vt-gsb-key').value='';
   }
   vtRenderQuarantine(cfg.quarantine||null);
-  if(cfg.ipban_period) document.getElementById('vt-s-ban-period').value=cfg.ipban_period==='permanent'?'permanent':'week';
+  if(cfg.ipban_period) document.getElementById('vt-s-ban-period').value=['day','week','month','permanent'].includes(cfg.ipban_period)?cfg.ipban_period:'week';
   if(cfg.ipban_method) document.getElementById('vt-s-ban-method').value=cfg.ipban_method;
   if(scIsAdmin) vtBanSetLoad();
   vtRenderPwCfg(cfg.pwned||null);
@@ -5818,7 +5902,7 @@ window.vtLogFilter=function(){
     let esc=l.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]||c));
     if(re) esc=esc.replace(re,'<mark class="vt-hit">$1</mark>');
     if(/\[!\]|\[ERR\]|INFECTED/.test(l)) return '<span style="color:#dc2626;font-weight:600">'+esc+'</span>';
-    if(/\[\?]|suspicious/.test(l))       return '<span style="color:#d97706;font-weight:600">'+esc+'</span>';
+    if(/\[\?]|suspicious|possible botnet/.test(l)) return '<span style="color:#d97706;font-weight:600">'+esc+'</span>';
     if(/\[ok\]|\[manual\]/.test(l))      return '<span style="color:#16a34a">'+esc+'</span>';
     if(/Done —/.test(l))                 return '<span style="font-weight:600">'+esc+'</span>';
     return esc;
@@ -5868,30 +5952,6 @@ function vtCopyNow(text){
   const t=document.createElement('textarea'); t.value=text; t.setAttribute('readonly',''); t.style.position='fixed'; t.style.top='-1000px';
   document.body.appendChild(t); t.select(); let ok=false; try{ok=document.execCommand('copy');}catch(e){} t.remove(); return ok;
 }
-// Imunify's existing detections are read automatically, independently of manual file scans.
-let imunifyCounts={}, imunifyCheckedAt=0, imunifyCountError=false, imunifyCountBusy=false;
-function vtImunifyCountHTML(domain){
-  if(relSet.has(domain)||extSet.has(domain)||!scanners.some(sc=>sc.id==='imunify'&&!sc.disabled)) return '';
-  const value=imunifyCounts[domain], known=Number.isInteger(value)&&value>=0;
-  const stale=imunifyCountError||!imunifyCheckedAt||Date.now()/1000-imunifyCheckedAt>180;
-  const tip=(!known?vtI18n.text('Imunify count unavailable'):vtI18n.text('Known infected files in Imunify; no new scan was started'))
-    +(known&&stale?' · '+vtI18n.text('Last known count; refresh unavailable'):'');
-  return '<button type="button" data-imunify-domain="'+vtEsc(domain)+'" class="vt-imunify-count'+(known&&value>0?' infected':'')+'" title="'+vtEsc(tip)+'" onclick="vtFsClick(\''+vtEsca(domain)+'\',\'imunify\')">Imunify <strong>'+(known?value:'—')+'</strong>'+(known&&stale?' !':'')+'</button>';
-}
-async function vtRefreshImunifyCounts(){
-  if(imunifyCountBusy||!scanners.some(sc=>sc.id==='imunify'&&!sc.disabled)) return;
-  imunifyCountBusy=true;
-  try{
-    const data=await vtFetch('?action=imunify-counts');
-    if(!data.enabled){imunifyCounts={};imunifyCheckedAt=0;return;}
-    if(data.error||!data.counts||!data.checked_at) throw new Error(vtI18n.literal('Imunify counts unavailable'));
-    imunifyCounts={};
-    for(const [domain,n] of Object.entries(data.counts)) if(Number.isInteger(n)&&n>=0) imunifyCounts[domain]=n;
-    imunifyCheckedAt=data.checked_at;imunifyCountError=false;
-  }catch(e){imunifyCountError=true;}
-  finally{imunifyCountBusy=false;document.querySelectorAll('[data-imunify-domain]').forEach(node=>{const html=vtImunifyCountHTML(node.dataset.imunifyDomain);if(html!==node.outerHTML)node.outerHTML=html;});}
-}
-setInterval(()=>{if(document.visibilityState!=='hidden') vtRefreshImunifyCounts();},60000);
 
 // Read-only database content review. Scans share one serial browser queue; cleanup requires a separate confirmation.
 const dbsSelectedComments=new Map(),dbsTrashChains=new Map(),dbsFindingQueries=new Map();
@@ -7131,28 +7191,105 @@ function vtLogSecHTML(domain){
 // Top IPs: ban an address in Plesk's permanent fail2ban jail, or take it out again (administrator)
 const IPBAN_TOOLS={imunify:'Imunify360',fail2ban:'Fail2ban',csf:'CSF',firewalld:'firewalld',pleskfw:'Plesk Firewall',iptables:'iptables'};
 // Settings → IP blocking: which methods this server has (asked once), and what the chosen one does
-let banAvail=null;
+let banAvail=null, banInfo={why:{},jails:[],bans:{}};
 async function vtBanSetLoad(){
   const r=await vtPostAct('ip-ban',{op:'status'});
   banAvail=Array.isArray(r.available)?r.available:[];
-  vtBanSetUi();
+  banInfo={why:r.why&&typeof r.why==='object'?r.why:{},jails:Array.isArray(r.jails)?r.jails:[],bans:r.bans&&typeof r.bans==='object'&&!Array.isArray(r.bans)?r.bans:{}};
+  vtBanSetUi(); vtBanListDraw();
 }
+const IPBAN_WHY={not_installed:'Not installed',no_firewall:'Installed without its firewall (no IP lists)',off:'Installed, but switched off',
+  jails_off:'On, but the jails plesk-one-week-ban and plesk-permanent-ban are both off',not_running:'Installed, but not running'};
+const IPBAN_PERIODS={day:'1 day',week:'1 week',month:'30 days',permanent:'Permanent'};
 window.vtBanSetUi=function(){
   const sel=document.getElementById('vt-s-ban-method'), note=document.getElementById('vt-ban-set-note');
   if(!sel||!note) return;
   if(banAvail) [...sel.options].forEach(o=>{ if(o.value==='auto') return; const has=banAvail.includes(o.value);
     o.disabled=!has&&o.value!==sel.value; o.textContent=o.textContent.replace(/ \(.*not on this server.*\)$/,'')+(has?'':' ('+vtI18n.text('not on this server')+')'); });
-  const m=sel.value, eff=m==='auto'?(banAvail||[])[0]||'':m;
-  document.getElementById('vt-ban-period-field').style.display=eff==='fail2ban'?'':'none';
-  const say={fail2ban:'Unban works for both lengths. All bans are also listed, and can be lifted, under Tools & Settings → IP Address Banning.',
-    firewalld:'The address is added to the firewalld zone "drop", permanently and at once (no reload). It stays blocked until you unban it.',
+  const m=sel.value, eff=m==='auto'?(banAvail||[])[0]||'':m, per=document.getElementById('vt-s-ban-period').value;
+  // Explanation table: which methods this server has, and which one the Ban button uses now
+  for(const k of Object.keys(IPBAN_TOOLS)){
+    const td=document.getElementById('vt-banm-'+k); if(!td||banAvail===null) continue;
+    const has=banAvail.includes(k);
+    td.innerHTML=has
+      ?'<span class="vt-badge clean">'+vtEsc(vtI18n.text('Available'))+'</span>'+(k===eff?' <span class="vt-badge pending">'+vtEsc(vtI18n.text('In use'))+'</span>':'')
+        +(k==='fail2ban'&&banInfo.jails.length?'<div class="vt-ban-sub">'+vtEsc(vtI18n.text('Active jails:'))+' '+banInfo.jails.map(vtEsc).join(', ')+'</div>':'')
+      :'<span class="vt-badge gone">'+vtEsc(vtI18n.text(IPBAN_WHY[banInfo.why[k]]||'Not available'))+'</span>';
+  }
+  // What the chosen method and length do together
+  let len='';
+  if(eff==='fail2ban'){
+    const wk=banInfo.jails.includes('plesk-one-week-ban'), pm=banInfo.jails.includes('plesk-permanent-ban');
+    len=per==='week'?(wk?'Jail plesk-one-week-ban: fail2ban lifts the ban itself after a week.':'Jail plesk-permanent-ban (plesk-one-week-ban is off): Stingy Scanner lifts the ban after a week.')
+      :per==='permanent'?(pm?'Jail plesk-permanent-ban: the address stays banned until you unban it.':'plesk-permanent-ban is off, so the ban goes in plesk-one-week-ban and ends after a week. Switch the jail on under Tools & Settings → IP Address Banning → Jails.')
+      :per==='month'?(pm?'Jail plesk-permanent-ban; Stingy Scanner lifts the ban after 30 days.':'plesk-permanent-ban is off, so the ban goes in plesk-one-week-ban and ends after a week.')
+      :wk?'Jail plesk-one-week-ban; Stingy Scanner lifts the ban after a day.':'Jail plesk-permanent-ban; Stingy Scanner lifts the ban after a day.';
+  } else if(eff){
+    len=per==='permanent'?'The address stays banned until you unban it.':vtI18n.format('Stingy Scanner lifts the ban after {length}.',{length:vtI18n.text(IPBAN_PERIODS[per]).toLowerCase()});
+  }
+  const say={fail2ban:'All bans are also listed, and can be lifted, under Tools & Settings → IP Address Banning. Kept after a reboot.',
+    firewalld:'The address is added to the firewalld zone "drop", in the running firewall and in its saved configuration. Kept after a reboot.',
     pleskfw:'All banned addresses are kept in one deny rule, "Stingy Scanner bans", in the Plesk Firewall (Tools & Settings → Firewall). Every ban or unban applies the firewall again, which can take a minute.',
-    iptables:'The address is dropped in the iptables chain STINGYSCAN until you unban it. iptables keeps no rules after a reboot: Stingy Scanner keeps the list and puts missing rules back every 5 minutes.',
-    imunify:'The address goes on Imunify360\'s blacklist until you unban it.',csf:'The address is denied in CSF (csf -d) until you unban it.'};
+    iptables:'The address is dropped in the iptables chain STINGYSCAN. iptables keeps no rules after a reboot: Stingy Scanner keeps the list and puts missing rules back every 5 minutes.',
+    imunify:'The address goes on Imunify360\'s block list. Kept after a reboot.',csf:'The address is denied in CSF (csf -d, /etc/csf/csf.deny). Kept after a reboot.'};
   note.innerHTML=banAvail===null?'<span class="vt-spin"></span>'
     :!eff?'<strong>'+vtEsc(vtI18n.text('No method is available:'))+'</strong> '+vtEsc(vtI18n.text('Switch on Tools & Settings → IP Address Banning (Fail2Ban), start firewalld, or install the Plesk Firewall, Imunify360 or CSF'))
-    :(m==='auto'?vtEsc(vtI18n.format('Now: {tool}.',{tool:IPBAN_TOOLS[eff]||eff}))+' ':'')+vtEsc(vtI18n.text(say[eff]||''))
+    :(m==='auto'?vtEsc(vtI18n.format('Now: {tool}.',{tool:IPBAN_TOOLS[eff]||eff}))+' ':'')+vtEsc(vtI18n.text(len))+' '+vtEsc(vtI18n.text(say[eff]||''))
       +(banAvail.includes(eff)?'':' <strong>'+vtEsc(vtI18n.text('This method is not on this server: the Ban button will not work until you choose another one.'))+'</strong>');
+};
+// Settings → Banned addresses: every ban made with the Ban button, when it ends, and Unban
+// Every website the address tried to log in on (most attempts first), or the site the Ban button was pressed on
+function vtBanSites(b){
+  const s=b.sites&&typeof b.sites==='object'&&!Array.isArray(b.sites)?Object.entries(b.sites):[];
+  if(!s.length) return b.site?vtEsc(b.site)+(b.sites_at?'':'<div class="vt-ban-sub">'+vtEsc(vtI18n.text('looking up other sites…'))+'</div>'):'<span class="hint">—</span>';
+  const line=([d,n])=>'<div>'+vtEsc(d)+(+n>0?' <span class="vt-ban-sub" style="display:inline">×'+(+n)+'</span>':'')+'</div>';
+  // At most 3 lines; the rest folds open
+  if(s.length<=3) return '<div class="vt-ban-sites">'+s.map(line).join('')+'</div>';
+  return '<div class="vt-ban-sites">'+s.slice(0,2).map(line).join('')
+    +'<details><summary>'+vtEsc(vtI18n.format('+{count} more sites',{count:s.length-2}))+'</summary>'+s.slice(2).map(line).join('')+'</details></div>';
+}
+function vtBanListDraw(){
+  const box=document.getElementById('vt-banlist'); if(!box) return;
+  const rows=Object.entries(banInfo.bans).filter(([,b])=>b&&typeof b==='object').sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  if(!rows.length){ box.innerHTML='<span class="hint">'+vtEsc(vtI18n.text('No addresses are banned with the Ban button.'))+'</span>'; return; }
+  box.innerHTML='<div class="hint" style="margin-bottom:6px">'+vtEsc(vtI18n.format('{count} addresses',{count:rows.length}))+'</div><div class="vt-tbl-wrap vt-ban-tbl-wrap vt-ban-scroll"><table class="vt-ban-tbl"><thead><tr><th>'+vtEsc(vtI18n.text('IP address'))+'</th><th>'+vtEsc(vtI18n.text('Seen on'))+'</th><th>'+vtEsc(vtI18n.text('Method'))+'</th><th>'
+    +vtEsc(vtI18n.text('Banned'))+'</th><th>'+vtEsc(vtI18n.text('Ends'))+'</th></tr></thead><tbody>'
+    +rows.map(([ip,b])=>{
+      const until=+b.until||0, known='until' in b;
+      const ends=!known?vtI18n.text('Set by the tool')
+        :!until?vtI18n.text('Permanent')
+        :fmtDT(until)+' · '+vtI18n.text(b.lift==='tool'?'lifted by the tool':'lifted by Stingy Scanner');
+      const geo=b.cc?'<span class="vt-geoip" title="'+vtEsc(b.country||b.cc)+'">'+vtGeoFlag(b.cc)+' '+vtEsc(b.country||b.cc)+'</span>'
+        :(geoLookup?vtGeoSpan(ip):'');
+      return '<tr><td><code>'+vtEsc(ip)+'</code><div class="vt-ban-sub">'+geo+'</div></td><td>'+vtBanSites(b)+'</td><td>'+vtEsc(IPBAN_TOOLS[b.tool]||b.tool||'?')+(b.jail?'<div class="vt-ban-sub">'+vtEsc(b.jail)+'</div>':'')+'</td>'
+        +'<td>'+vtEsc(fmtDT(+b.at||0))+(b.by?'<div class="vt-ban-sub">'+vtEsc(b.by)+'</div>':'')+'</td><td>'+vtEsc(ends)
+        +'<div style="margin-top:6px"><button type="button" class="vt-btn ghost" onclick="vtBanListUnban(this,\''+vtEsca(ip)+'\')">'+vtEsc(vtI18n.text('Unban'))+'</button></div></td></tr>';
+    }).join('')+'</tbody></table></div>'
+    +(geoLookup?'':'<div class="hint" style="margin-top:6px">'+vtEsc(vtI18n.text('Switch on «Show country flag for admin IP addresses» under Trusted admin IPs to see the country of each address.'))+'</div>');
+  vtBanGeoFill(box);
+}
+// Countries looked up for bans that have none are saved with the ban, so the list does not look them up again
+let banGeoBusy=false;
+async function vtBanGeoFill(box){
+  if(!geoLookup||banGeoBusy) return;
+  banGeoBusy=true;
+  try{
+    await vtGeoFill(box);
+    const found={};
+    for(const [ip,b] of Object.entries(banInfo.bans)){ const g=geoCache[ip]; if(b&&!b.cc&&g&&g.cc) found[ip]=[g.cc,g.name||g.cc]; }
+    if(Object.keys(found).length){
+      const r=await vtPostAct('ip-ban',{op:'geo',geo:JSON.stringify(found)});
+      if(r.ok&&r.bans&&typeof r.bans==='object'&&!Array.isArray(r.bans)){ banInfo.bans=r.bans; ipBan.bans=r.bans; }
+    }
+  }finally{ banGeoBusy=false; }
+}
+window.vtBanListUnban=async function(btn,ip){
+  btn.disabled=true; btn.innerHTML='<span class="vt-spin"></span>';
+  const r=await vtPostAct('ip-ban',{ip,op:'unban'});
+  if(!r.ok){ vtToast(r.error||vtI18n.literal('Could not change the ban'),'error'); btn.disabled=false; btn.textContent=vtI18n.text('Unban'); return; }
+  if(r.bans&&typeof r.bans==='object'&&!Array.isArray(r.bans)){ banInfo.bans=r.bans; ipBan.bans=r.bans; }
+  vtBanListDraw();
+  vtToast(vtI18n.format('{ip} is no longer banned',{ip}),'ok');
 };
 const IPBAN_JAILS=['plesk-one-week-ban','plesk-permanent-ban']; // the Plesk jails the button bans in, or undoes
 const ipBan={loaded:false,loading:false,tool:'',hint:'',bans:{}};
@@ -7163,30 +7300,44 @@ async function vtIpBanStatus(){
   const r=await vtPostAct('ip-ban',{op:'status'});
   Object.assign(ipBan,{loaded:true,loading:false,tool:r.tool||'',jail:r.jail||'',hint:r.hint||'',bans:r.bans&&typeof r.bans==='object'&&!Array.isArray(r.bans)?r.bans:{}});
   for(const domain of Object.keys(logSecData)){
-    const el=document.getElementById('vtls-'+rid(domain));
-    if(el&&logSecData[domain]&&typeof logSecData[domain]==='object'){ el.innerHTML=vtLogSecHTML(domain); vtGeoFill(el); }
+    if(logSecData[domain]&&typeof logSecData[domain]==='object') vtLsPaint(domain);
   }
 }
 function vtIpBanBtn(domain,ip,banned){
   if(!ipBan.loaded){ vtIpBanStatus(); return ''; }
   banned=banned||!!ipBan.bans[ip];
+  // Still banning or unbanning (also after the panel was drawn again): a busy button until the firewall answers
+  if(ipBanBusy.has(ip)) return '<button type="button" class="vt-ls-banbtn busy" disabled title="'+vtEsc(vtI18n.text(ipBanBusy.get(ip)==='ban'?'Banning…':'Unbanning…'))+'"><span class="vt-spin"></span> '+vtEsc(vtI18n.text(ipBanBusy.get(ip)==='ban'?'Banning…':'Unbanning…'))+'</button>';
   if(!ipBan.tool&&!banned) return ''; // no tool: no Ban button (the note under the list says what to switch on)
   const a='\''+vtEsca(domain)+'\',\''+vtEsca(ip)+'\'';
   return banned
     ?'<button type="button" class="vt-ls-banbtn off" onclick="vtIpBan(this,'+a+',\'unban\')" title="'+vtEsc(vtI18n.format('Remove the ban ({tool})',{tool:IPBAN_TOOLS[ipBan.bans[ip]?.tool||'fail2ban']}))+'">'+vtEsc(vtI18n.text('Unban'))+'</button>'
     :'<button type="button" class="vt-ls-banbtn" onclick="vtIpBan(this,'+a+',\'ban\')" title="'+vtEsc(vtI18n.format('Block this address on the whole server: all sites, mail, FTP and SSH ({tool}).',{tool:IPBAN_TOOLS[ipBan.tool]||ipBan.tool}))+'">'+vtEsc(vtI18n.text('Ban'))+'</button>';
 }
+const ipBanBusy=new Map(); // ip → 'ban' | 'unban' while the firewall is being changed
 window.vtIpBan=async function(btn,domain,ip,op){
+  if(ipBanBusy.has(ip)) return;
   // Banning asks for a second click; unbanning does not
   if(op==='ban'&&!btn.dataset.armed){
     btn.dataset.armed='1'; btn.classList.add('armed'); btn.textContent=vtI18n.text('Click again to ban');
     setTimeout(()=>{ if(btn.isConnected&&btn.dataset.armed){ delete btn.dataset.armed; btn.classList.remove('armed'); btn.textContent=vtI18n.text('Ban'); } },4000);
     return;
   }
-  btn.disabled=true; btn.innerHTML='<span class="vt-spin"></span>';
-  const r=await vtPostAct('ip-ban',{ip,op});
-  if(!r.ok){ vtToast(r.error||vtI18n.literal('Could not change the ban'),'error'); btn.disabled=false; btn.textContent=vtI18n.text(op==='ban'?'Ban':'Unban'); delete btn.dataset.armed; btn.classList.remove('armed'); return; }
-  if(r.bans&&typeof r.bans==='object'&&!Array.isArray(r.bans)) ipBan.bans=r.bans;
+  delete btn.dataset.armed; btn.classList.remove('armed'); // the 4-second reset of the first click must not touch a busy button
+  ipBanBusy.set(ip,op);
+  btn.disabled=true; btn.classList.add('busy'); btn.innerHTML='<span class="vt-spin"></span> '+vtEsc(vtI18n.text(op==='ban'?'Banning…':'Unbanning…'));
+  const g=geoCache[ip]||null;
+  let r;
+  try{ r=await vtPostAct('ip-ban',Object.assign({ip,op,domain},op==='ban'&&g&&g.cc?{cc:g.cc,country:g.name||g.cc}:{})); }
+  finally{ ipBanBusy.delete(ip); }
+  if(!r.ok){
+    vtToast(r.error||vtI18n.literal('Could not change the ban'),'error');
+    // Draw the button again where it is shown now (the panel may have been drawn again meanwhile)
+    if(btn.isConnected){ btn.disabled=false; btn.classList.remove('busy'); btn.textContent=vtI18n.text(op==='ban'?'Ban':'Unban'); }
+    for(const dm of Object.keys(logSecData)) if(logSecData[dm]&&typeof logSecData[dm]==='object') vtLsPaint(dm);
+    return;
+  }
+  if(r.bans&&typeof r.bans==='object'&&!Array.isArray(r.bans)){ ipBan.bans=r.bans; banInfo.bans=r.bans; vtBanListDraw(); }
   // Show it at once in the list; the next scan reads the firewall again
   const d=logSecData[domain];
   if(d&&typeof d==='object'){
@@ -7196,8 +7347,74 @@ window.vtIpBan=async function(btn,domain,ip,op){
     if(r.banned&&r.tool==='fail2ban') cur.jails.push(r.jail||'plesk-one-week-ban');
     if(cur.jails.length||cur.chains?.length) bs.ips[ip]=cur; else delete bs.ips[ip];
   }
-  const el=document.getElementById('vtls-'+rid(domain)); if(el&&d&&typeof d==='object'){ el.innerHTML=vtLogSecHTML(domain); vtGeoFill(el); }
+  // Every panel that shows this address (dashboard and Log file scanner) gets its Ban / Unban button back
+  for(const dm of Object.keys(logSecData)) if(logSecData[dm]&&typeof logSecData[dm]==='object') vtLsPaint(dm);
   vtToast(r.banned?vtI18n.format('{ip} is banned on the whole server ({tool})',{ip,tool:IPBAN_TOOLS[r.tool]||r.tool}):vtI18n.format('{ip} is no longer banned',{ip}),'ok');
+};
+// A site's access log scan is shown in its dashboard panel and in Tools → Log file scanner: draw it in both
+function vtLsPaint(domain,geo=true){
+  const els=[document.getElementById('vtls-'+rid(domain)),...[...document.querySelectorAll('[data-ls-tool]')].filter(e=>e.dataset.lsTool===domain)];
+  for(const el of els) if(el){ el.innerHTML=vtLogSecHTML(domain); if(geo) vtGeoFill(el); }
+  if(typeof vtLscRowCounts==='function') vtLscRowCounts(domain);
+}
+// ── Tools → Log file scanner ──────────────────────────────────
+let lsc=null, lscBusy=false, lscOpen=new Set(), lscSort={key:'failed',dir:-1};
+window.vtLscLoad=async function(refresh){
+  if(lscBusy) return; lscBusy=true;
+  const btn=document.getElementById('vt-lsc-scan');
+  if(refresh&&btn){ btn.disabled=true; btn.innerHTML='<span class="vt-spin"></span> '+vtEsc(vtI18n.text('Reading the access logs…')); }
+  if(refresh) document.getElementById('vt-lsc-sub').textContent=vtI18n.text('Reading the access logs of every website; this takes up to a minute…');
+  try{
+    const r=refresh?await vtPostAct('log-summary',{refresh:'1'}):await vtFetch('?action=log-summary').catch(e=>({error:vtRequestError(e)}));
+    if(r&&r.sites&&typeof r.sites==='object'&&!Array.isArray(r.sites)) lsc=r;
+    else if(!lsc) lsc={error:r?.error||vtI18n.literal('The access logs could not be read')};
+    else vtToast(r?.error||vtI18n.literal('The access logs could not be read'),'error');
+  }finally{
+    lscBusy=false;
+    if(btn){ btn.disabled=false; btn.textContent=vtI18n.text('Scan now'); }
+    vtLscRender();
+  }
+};
+// A detailed scan of a site is newer than the overview: show its numbers in the row
+function vtLscRowCounts(domain){
+  const d=logSecData[domain]; if(!lsc?.sites?.[domain]||!d||typeof d!=='object'||d.error) return;
+  const s=lsc.sites[domain]; s.failed=+d.failed_logins||0; s.comments=+d.comment_attempts||0; s.ips=+d.unique_ips||0; s.botnet=!!d.botnet_possible;
+  const row=document.querySelector('#vt-lsc-list tr[data-lsc="'+CSS.escape(domain)+'"]');
+  if(row){ row.querySelector('.vt-lsc-f').innerHTML=vtLscNum(s.failed,s.failed>10?'danger':s.failed>0?'warn':''); row.querySelector('.vt-lsc-c').innerHTML=vtLscNum(s.comments,s.comments>0?'warn':''); row.querySelector('.vt-lsc-i').textContent=Number(s.ips).toLocaleString(vtI18n.language); }
+}
+function vtLscNum(n,tone){ return '<span class="vt-lsc-num'+(tone?' '+tone:'')+'">'+Number(n||0).toLocaleString(vtI18n.language)+'</span>'; }
+window.vtLscSortBy=function(key){ lscSort=lscSort.key===key?{key,dir:-lscSort.dir}:{key,dir:key==='domain'?1:-1}; vtLscRender(); };
+window.vtLscRender=function(){
+  const box=document.getElementById('vt-lsc-list'), sub=document.getElementById('vt-lsc-sub'); if(!box) return;
+  if(!lsc){ box.innerHTML='<span class="hint">'+vtEsc(vtI18n.text('Loading…'))+'</span>'; return; }
+  if(lsc.error){ box.innerHTML='<span style="color:var(--red)">'+vtEsc(lsc.error)+'</span>'; return; }
+  const all=Object.entries(lsc.sites), attacked=all.filter(([,s])=>s.botnet).length;
+  for(const id of ['vttb-logscan','vtnb-logscan']){ const el=document.getElementById(id); if(el){ el.textContent=attacked; el.style.display=attacked?'':'none'; el.title=vtI18n.text('Websites with possible botnet activity'); } }
+  if(sub&&!lscBusy) sub.textContent=vtI18n.format('{count} websites · read {time}',{count:all.length,time:fmtDT(lsc.at)});
+  const q=(document.getElementById('vt-lsc-search')?.value||'').trim().toLowerCase();
+  const active=document.getElementById('vt-lsc-active')?.checked;
+  let rows=all.filter(([d,s])=>(!q||d.includes(q))&&(!active||s.failed>0||s.comments>0||lscOpen.has(d)));
+  const k=lscSort.key, dir=lscSort.dir;
+  rows.sort((a,b)=>k==='domain'?dir*a[0].localeCompare(b[0]):(dir*((a[1][k]||0)-(b[1][k]||0))||a[0].localeCompare(b[0])));
+  const th=(key,label)=>'<th><button type="button" class="vt-lsc-sort" onclick="vtLscSortBy(\''+key+'\')">'+vtEsc(vtI18n.text(label))+(lscSort.key===key?(lscSort.dir>0?' ▲':' ▼'):'')+'</button></th>';
+  if(!rows.length){ box.innerHTML='<span class="hint">'+vtEsc(vtI18n.text(q?'No website matches the search.':'No failed logins or comment posts in the past 24 hours.'))+'</span>'; return; }
+  box.innerHTML='<div class="vt-tbl-wrap"><table class="vt-lsc-tbl"><thead><tr>'+th('domain','Website')+th('failed','Failed logins (24h)')+th('comments','Comment posts (24h)')+th('ips','Attacking addresses')+'</tr></thead><tbody>'
+    +rows.map(([d,s])=>{
+      const open=lscOpen.has(d);
+      return '<tr class="vt-lsc-row'+(open?' open':'')+'" data-lsc="'+vtEsc(d)+'" tabindex="0" onclick="vtLscToggle(this.dataset.lsc)" onkeydown="if(event.key===\'Enter\')vtLscToggle(this.dataset.lsc)">'
+        +'<td><span class="vt-lsc-caret">'+(open?'▾':'▸')+'</span> <b>'+vtEsc(d)+'</b>'+(s.botnet?' <span class="vt-sh-pill bad" title="'+vtEsc(vtI18n.text('At least 5 addresses and 10 failed logins in 24 hours'))+'">'+vtEsc(vtI18n.text('possible botnet'))+'</span>':'')+'</td>'
+        +'<td class="vt-lsc-f">'+vtLscNum(s.failed,s.failed>10?'danger':s.failed>0?'warn':'')+'</td>'
+        +'<td class="vt-lsc-c">'+vtLscNum(s.comments,s.comments>0?'warn':'')+'</td>'
+        +'<td class="vt-lsc-i">'+Number(s.ips||0).toLocaleString(vtI18n.language)+'</td></tr>'
+        +(open?'<tr class="vt-lsc-panel"><td colspan="4"><div class="vt-fs" data-ls-tool="'+vtEsc(d)+'">'+vtLogSecHTML(d)+'</div></td></tr>':'');
+    }).join('')+'</tbody></table></div>';
+  vtGeoFill(box);
+};
+window.vtLscToggle=function(domain){
+  if(lscOpen.has(domain)){ lscOpen.delete(domain); vtLscRender(); return; }
+  lscOpen.add(domain); vtLscRender();
+  if(!logSecData[domain]) vtLogSecToggle({open:true},domain);
+  else { logSecOpen[domain]=true; vtLsPaint(domain); }
 };
 window.vtLogSecRetry=function(domain){ delete logSecData[domain]; vtLogSecToggle({open:true},domain); };
 window.vtLogSecToggle=async function(det,domain){
@@ -7207,14 +7424,12 @@ window.vtLogSecToggle=async function(det,domain){
   if(logSecData[domain]){
     // An intentional reopen gets the opening sweep; remounted open details do not.
     if(!wasOpen&&typeof logSecData[domain]==='object')logSecMeterSeen.delete(logSecData[domain]);
-    const cached=document.getElementById('vtls-'+rid(domain));
-    if(cached){cached.innerHTML=vtLogSecHTML(domain);vtGeoFill(cached);}
+    vtLsPaint(domain);
     return;
   }
   delete logSecProgress[domain];logSecData[domain]='loading';
   const rid2=rid(domain);
-  const el=document.getElementById('vtls-'+rid2);
-  if(el) el.innerHTML=vtLogSecHTML(domain);
+  vtLsPaint(domain,false);
   // Create a Scan Monitor job for this log scan
   const lsj={id:'ls-'+(++jobSeq),logsec:true,domain,state:'running',startedAt:Date.now(),endedAt:null,result:null,msg:'',job:Date.now().toString(16).padStart(16,'0')+Math.random().toString(16).slice(2).padEnd(16,'0'),progress:{phase:'discover',percent:0}};
   logSecProgress[domain]=lsj;
@@ -7228,8 +7443,7 @@ window.vtLogSecToggle=async function(det,domain){
   lsj.result=r&&!r.error?r:null;
   lsj.endedAt=Date.now();if(lsj.progressTimer)clearTimeout(lsj.progressTimer);
   renderQueue();
-  const el2=document.getElementById('vtls-'+rid2);
-  if(el2){ el2.innerHTML=vtLogSecHTML(domain); vtGeoFill(el2); }
+  vtLsPaint(domain);
   const sum=document.getElementById('vtls-sum-'+rid2);
   if(sum&&r&&!r.error) sum.textContent=r.failed_logins+' failed login'+(r.failed_logins===1?'':'s')+(r.botnet_possible?' · possible botnet activity':'');
 };

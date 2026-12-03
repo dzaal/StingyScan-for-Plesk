@@ -6,6 +6,8 @@ $end = strpos($source, '            $this->respond($j);', $start);
 $body = substr($source, $start, $end - $start);
 class CommentsFixture {
     public static PDO $pdo;
+    public static array $logs=[];
+    protected function appendLog(string $message): void { self::$logs[]=$message; }
     protected static function getWpInstall($domain): array {
         return ['pdo' => self::$pdo, 'db' => 'main', 'prefix' => 'wp_'];
     }
@@ -18,6 +20,7 @@ foreach ([[-3600, '', '1'],[-7200,'comment','spam'],[-90000,'comment','trash'],[
     $stmt->execute([gmdate('Y-m-d H:i:s', time()+$offset),$type,$status]);
 }
 $r=(new CountsController)->read();
+if (!CommentsFixture::$logs) throw new RuntimeException('Access-log scan was not recorded');
 if ($r['comments_total']!==4 || $r['comments_added_24h']!==2) throw new RuntimeException(json_encode($r));
 if ($r['comments_by_status']!==['approved'=>2,'pending'=>0,'spam'=>1]) throw new RuntimeException('Incorrect status totals');
 CommentsFixture::$pdo->exec('DROP TABLE wp_comments');

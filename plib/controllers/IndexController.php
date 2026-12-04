@@ -2717,9 +2717,14 @@ class IndexController extends pm_Controller_Action
         try{
             $wp=self::getWpInstall($domain);$scan=self::loadDbContent()[$domain]??null;
             if(!$scan||empty($scan['ok'])||$wp['db']!==$scan['db']||$wp['prefix']!==$scan['prefix']||empty($wp['wp_path']))throw new RuntimeException('Scan this WordPress database first');
+            if($this->_getParam('stage','')==='comment-clean-status'){
+                $outcome=(string)$this->_getParam('outcome','');if(!in_array($outcome,['done','stopped','failed'],true))throw new RuntimeException('Invalid cleanup parameters');
+                $counts=[];foreach(['checked','trashed','skipped'] as $name){$n=(string)$this->_getParam($name,'0');if(!preg_match('/^[0-9]{1,15}$/',$n))throw new RuntimeException('Invalid cleanup parameters');$counts[$name]=$n;}
+                $this->appendLog('[comment-clean] '.$domain.' '.$outcome.'; checked '.$counts['checked'].'; trashed '.$counts['trashed'].'; skipped '.$counts['skipped']);$this->respond(['ok'=>true]);return;
+            }
             $file=VtDataDir::path('vt_dbcleanup_'.hash('sha256',$this->settings->getUserId().'|'.$domain).'.json');
             $operation=(string)$this->_getParam('operation','trash');if(!in_array($operation,['trash','delete-option'],true))throw new RuntimeException('Invalid cleanup operation');
-            if($this->_getParam('stage','preview')==='preview'){
+            if(in_array($this->_getParam('stage','preview'),['preview','comment-batch'],true)){
                 $commentId=(string)$this->_getParam('comment_id','0');if(!preg_match('/^(?:0|[1-9][0-9]{0,9})$/',$commentId))throw new RuntimeException('Invalid comment ID');
                 $postId=(string)$this->_getParam('post_id','0');if(!preg_match('/^(?:0|[1-9][0-9]{0,9})$/',$postId))throw new RuntimeException('Invalid post ID');
                 $rawIds=(string)$this->_getParam('comment_ids','');$commentIds=[];
@@ -2728,12 +2733,19 @@ class IndexController extends pm_Controller_Action
                 $kind=$optionId!=='0'?'option':($postId!=='0'?'post':'comment');
                 if(($kind==='option')!==($operation==='delete-option')||($kind==='option'&&($postId!=='0'||$commentId!=='0'||$commentIds)))throw new RuntimeException('Select one setting to delete');
                 if($kind==='post'&&($operation!=='trash'||$commentId!=='0'||!empty($commentIds)))throw new RuntimeException('Only one whole-post Trash action is supported');
-                $plan=$kind==='option'?VtDbCleanup::optionPlan($wp['pdo'],$scan,(int)$optionId):($kind==='post'?VtDbCleanup::postPlan($wp['pdo'],$scan,(int)$postId):VtDbCleanup::plan($wp['pdo'],$scan,$domain,$operation,(int)$commentId,$commentIds));
+                $plan=$this->_getParam('stage','')==='comment-batch'?[]:($kind==='option'?VtDbCleanup::optionPlan($wp['pdo'],$scan,(int)$optionId):($kind==='post'?VtDbCleanup::postPlan($wp['pdo'],$scan,(int)$postId):VtDbCleanup::plan($wp['pdo'],$scan,$domain,$operation,(int)$commentId,$commentIds)));
+                if($this->_getParam('stage','preview')==='comment-batch'){
+                    if($kind!=='comment'||$operation!=='trash'||$commentId!=='0'||$commentIds)throw new RuntimeException('Invalid cleanup parameters');
+                    $cursor=(string)$this->_getParam('cursor','0');$ceiling=(string)$this->_getParam('ceiling','0');
+                    if(!preg_match('/^[0-9]{1,15}$/',$cursor)||!preg_match('/^[0-9]{1,15}$/',$ceiling))throw new RuntimeException('Invalid cleanup parameters');
+                    $plan=VtDbCleanup::commentBatch($wp['pdo'],$scan,$domain,(int)$cursor,(int)$ceiling,self::dbContentApprovals()[$domain]??[]);$plan['automatic_comments']=true;
+                    $this->appendLog('[comment-clean] '.$domain.' database '.$wp['db'].' table '.$wp['prefix'].'comments: checked '.$plan['checked'].'; candidates '.count($plan['items']).'; skipped '.$plan['skipped'].'; cursor '.$plan['cursor'].'/'.$plan['ceiling'].'; '.($plan['done']?'search complete':'searching'));
+                }
                 $plan['kind']=$kind;
                 if($this->_getParam('direct','0')==='1'){$expected=json_decode((string)$this->_getParam('expected',''),true);if(!is_array($expected)||count($expected)>200)throw new RuntimeException('Invalid displayed findings');VtDbCleanup::verifyExpected($wp['pdo'],$scan,$plan,$expected);}
                 $plan+=['token'=>bin2hex(random_bytes(24)),'expires'=>time()+600,'operation'=>$operation,'db'=>$wp['db'],'prefix'=>$wp['prefix'],'wp_path'=>$wp['wp_path']];
                 if(file_put_contents($file,json_encode($plan,JSON_THROW_ON_ERROR),LOCK_EX)===false)throw new RuntimeException('Could not save cleanup preview');
-                @chmod($file,0600);$this->respond(['preview'=>['token'=>$plan['token'],'operation'=>$operation,'items'=>$plan['items'],'limited'=>$plan['limited'],'kind'=>$plan['kind']]]);return;
+                @chmod($file,0600);$this->respond(['preview'=>['token'=>$plan['token'],'operation'=>$operation,'items'=>$plan['items'],'limited'=>$plan['limited'],'kind'=>$plan['kind']]+array_intersect_key($plan,array_flip(['cursor','ceiling','checked','skipped','done']))]);return;
             }
             $plan=json_decode((string)@file_get_contents($file),true);
             if(!$plan||($plan['expires']??0)<time()||!hash_equals($plan['token'],(string)$this->_getParam('token',''))||$plan['db']!==$wp['db']||$plan['prefix']!==$wp['prefix']||$plan['wp_path']!==$wp['wp_path'])throw new RuntimeException('Cleanup preview expired or changed; preview again');
@@ -2743,6 +2755,11 @@ class IndexController extends pm_Controller_Action
             if(!$selected||count($selected)!==count(array_unique($ids)))throw new RuntimeException('Select comments from the preview');
             // Consume before invoking the helper: retries require a fresh preview, even after a timeout.
             if(!unlink($file))throw new RuntimeException('Could not consume cleanup preview');
+            if(!empty($plan['automatic_comments'])){
+                $approved=self::dbContentApprovals()[$domain]??[];
+                $selected=array_values(array_filter($selected,static fn($item)=>!isset($approved[hash('sha256',$wp['prefix'].'comments|'.$item['id'].'|comment_content')])&&!isset($approved[hash('sha256',$wp['prefix'].'comments|'.$item['id'].'|comment_author_url')])));
+                if(!$selected){$this->respond(['ok'=>true,'changed'=>[]]);return;}
+            }
             set_time_limit(180);
             $res=pm_ApiCli::callSbin('site-scan',[(($plan['kind']??'comment')==='option'?'wpoptiondelete':(($plan['kind']??'comment')==='post'?'wpposttrash':'wpcomments')),$wp['wp_path'],$plan['operation'],base64_encode(json_encode(['db'=>$wp['db'],'prefix'=>$wp['prefix'],'items'=>array_map(static fn($item)=>array_intersect_key($item,array_flip(['id','hash','status','type','meta_guards','name','autoload'])),$selected)]))],pm_ApiCli::RESULT_FULL);
             $out=json_decode(trim((string)($res['stdout']??'')),true);

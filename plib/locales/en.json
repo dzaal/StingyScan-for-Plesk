@@ -1568,5 +1568,10 @@
   "Core restoration failed; review the backup and scan again.": "Core restoration failed; review the backup and scan again.",
   "Automatic rollback incomplete. Keep the backup and check the site.": "Automatic rollback incomplete. Keep the backup and check the site.",
   "Another WordPress review is running": "Another WordPress review is running",
-  "Website folder not found": "Website folder not found"
+  "Website folder not found": "Website folder not found",
+  "Clean comments": "Clean comments",
+  "Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.": "Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.",
+  "Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}": "Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}",
+  "Stopped": "Stopped",
+  "Complete": "Complete"
 }

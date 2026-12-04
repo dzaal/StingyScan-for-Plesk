@@ -6303,6 +6303,49 @@ function dbsDatabaseInfoHTML(r){
   const url=databaseApplications.find(item=>item.database===r.db)?.plesk_url||'',manage=/^\/(?:admin\/subscription\/login\/id\/|smb\/database\/list\/domainId\/)[1-9]\d*(?:\?|$)/.test(url)?'<a class="vt-row-btn vt-dbs-plesk" href="'+vtEsc(url)+'" target="_top">'+vtEsc(vtI18n.text('Open in Plesk'))+' ↗</a>':'';
   return '<aside class="vt-dbs-database-info"><strong>'+vtEsc(vtI18n.text('Database information'))+'</strong><dl><dt>'+vtEsc(vtI18n.text('Database'))+'</dt><dd><code>'+vtEsc(r.db||'—')+'</code></dd><dt>'+vtEsc(vtI18n.text('Table prefix'))+'</dt><dd><code>'+vtEsc(r.prefix||'—')+'</code></dd>'+versionInfo+'<dt>'+vtEsc(vtI18n.text('Tables'))+'</dt><dd>'+number(info.tables)+'</dd><dt>'+vtEsc(vtI18n.text('Rows (estimated)'))+'</dt><dd>'+number(info.rows_estimate)+'</dd><dt>'+vtEsc(vtI18n.text('Database size'))+'</dt><dd>'+(info.size_bytes===undefined?'—':vtEsc(vtBytes(info.size_bytes)))+'</dd><dt>'+vtEsc(vtI18n.text('Rows scanned'))+'</dt><dd>'+number(checked)+'</dd></dl><small>'+vtEsc(vtI18n.text('Whole database; row totals are metadata estimates.'))+'</small>'+manage+'</aside>';
 }
+const dbsCommentCleanJobs=new Map();
+function dbsCommentCleanHTML(r,domain){
+  if(r.orphan||!r.ok)return '';
+  const active=dbsCommentCleanJobs.get(domain);
+  return '<div class="vt-dbs-clean-comments"><button type="button" class="vt-btn primary vt-scan-action" data-domain="'+vtEsc(domain)+'" onclick="vtDbsCleanComments(this)" '+(active?'disabled aria-busy="true"':'')+'>'+vtEsc(vtI18n.text('Clean comments'))+'</button> <button type="button" class="vt-btn ghost" data-domain="'+vtEsc(domain)+'" onclick="vtDbsStopCleanComments(this)" '+(active?'':'hidden')+'>'+vtEsc(vtI18n.text('Stop'))+'</button><p class="hint">'+vtEsc(vtI18n.text('Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.'))+'</p><div role="status" data-comment-clean-status="'+vtEsc(domain)+'"></div></div>';
+}
+window.vtDbsStopCleanComments=function(button){const state=dbsCommentCleanJobs.get(button.dataset.domain);if(state)state.stop=true;button.disabled=true;};
+window.vtDbsCleanComments=async function(button){
+  const domain=button.dataset.domain;if(dbsCommentCleanJobs.has(domain)||dbsTrashChains.has(domain))return;
+  const state={stop:false,checked:0,trashed:0,skipped:0,cursor:0,ceiling:0};dbsCommentCleanJobs.set(domain,state);
+  button.disabled=true;button.setAttribute('aria-busy','true');const stop=button.nextElementSibling;if(stop)stop.hidden=false;
+  const job=addFsJob(domain,'comment-clean');job.label=vtI18n.text('Clean comments');job.indet=true;
+  let error='';
+  const progress=()=>{
+    const text=vtI18n.format('Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}',state);
+    job.msg=(dbsResults[domain]?.db||'')+' · '+(dbsResults[domain]?.prefix||'')+'comments · '+text;
+    if(state.ceiling){job.indet=false;job.pct=Math.min(99,100*state.cursor/state.ceiling);}renderQueue();
+    document.querySelectorAll('[data-comment-clean-status]').forEach(node=>{if(node.dataset.commentCleanStatus===domain)node.textContent=text;});
+  };
+  progress();
+  try{
+    while(!state.stop){
+      const prepared=await vtPostAct('db-content-cleanup',{domain,stage:'comment-batch',cursor:state.cursor,ceiling:state.ceiling});
+      if(!prepared.preview)throw new Error(prepared.error||vtI18n.text('Request failed'));
+      const page=prepared.preview;state.checked+=page.checked;state.skipped+=page.skipped;state.cursor=page.cursor;state.ceiling=page.ceiling;progress();
+      if(state.stop)break;
+      if(page.items.length){
+        const data=await vtPostAct('db-content-cleanup',{domain,stage:'apply',operation:'trash',token:page.token,ids:page.items.map(x=>x.id).join(',')});
+        state.trashed+=(data.changed||[]).length;if(data.result){dbsResults[domain]=data.result;dbsSummary[domain]=data.result;}progress();
+        if(data.error)throw new Error(data.error);
+      }
+      if(page.done)break;
+      await new Promise(resolve=>setTimeout(resolve,30));
+    }
+  }catch(e){error=e.message;}
+  finally{
+    const outcome=error?'failed':state.stop?'stopped':'done';
+    try{const logged=await vtPostAct('db-content-cleanup',{domain,stage:'comment-clean-status',outcome,checked:state.checked,trashed:state.trashed,skipped:state.skipped});if(logged.error&&!error)error=logged.error;}catch(e){if(!error)error=e.message;}
+    progress();updateFsJob(domain,'comment-clean',error?'failed':'done',null,job.msg+' · '+(error||vtI18n.text(state.stop?'Stopped':'Complete')));
+    dbsCommentCleanJobs.delete(domain);dbsUpdateBadges();dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);
+    vtToast(error||job.msg,error?'error':undefined);if(state.trashed)vtDbsScan(domain);
+  }
+};
 function dbsFindingsHTML(r,domain){
   if(!r)return '<p class="hint">'+vtEsc(vtI18n.text('Not scanned. Click Scan to read the database.'))+'</p>';
   if(!r.ok)return '<p class="bad">'+vtEsc(dbsText(r.error||'Request failed'))+'</p>';
@@ -6312,6 +6355,7 @@ function dbsFindingsHTML(r,domain){
     +dbsCategoryHTML(r)+'<p class="hint">'+vtEsc(vtI18n.text('Signals for review, not proof of infection. Scanning does not change content. Trash runs only when selected.'))+'</p>'
     +'<div><strong>siteurl:</strong> <code>'+vtEsc(r.siteurl||'')+'</code> · <strong>home:</strong> <code>'+vtEsc(r.home||'')+'</code></div>'
     +'<p class="hint">'+vtEsc(vtI18n.text('Database rows checked'))+': '+Object.entries(checked).map(([k,v])=>vtEsc(k)+': '+Number(v||0)).join(' · ')+' · '+Number(r.secs||0)+'s</p></div>'+dbsDatabaseInfoHTML(r)+'</div>';
+  h+=dbsCommentCleanHTML(r,domain);
   h+='<div class="vt-dbs-finding-search"><input type="search" class="vt-search" data-dbs-finding-search data-domain="'+vtEsc(domain)+'" placeholder="'+vtEsc(vtI18n.text('Search findings'))+'" aria-label="'+vtEsc(vtI18n.text('Search findings'))+'" value="'+vtEsc(dbsFindingQueries.get(domain)||'')+'" oninput="vtDbsFindingSearch(this)"><span role="status">'+vtEsc(vtI18n.format('Matching records: {matched} / {total}',{matched:visibleFindings.length,total:(r.findings||[]).length}))+'</span></div>';
   const cleanupCandidates=visibleFindings.some(f=>dbsSelectableKey(r,f)!==null);
   const bulkHTML=cleanupCandidates?'<div class="vt-dbs-comment-bulk"><label><input type="checkbox" data-dbs-select-all data-domain="'+vtEsc(domain)+'" onchange="vtDbsSelectAllComments(this)"> '+vtEsc(vtI18n.text('Select all findings'))+'</label> <button type="button" class="vt-btn danger vt-dbs-trash" title="'+vtEsc(vtI18n.text('Trash selected comments'))+'" data-dbs-trash-selected data-domain="'+vtEsc(domain)+'" onclick="vtDbsTrashSelected(this)" '+(dbsSelectedTrashCount(domain)?'':'disabled')+'>'+vtEsc(vtI18n.text('TRASH'))+' ('+dbsSelectedTrashCount(domain)+')</button> <button type="button" class="vt-btn primary vt-dbs-action" data-dbs-approve-selected data-domain="'+vtEsc(domain)+'" title="'+vtEsc(vtI18n.text('Approve selected findings'))+'" onclick="vtDbsApproveSelected(this)" '+(dbsSelectedApprovable(domain).length?'':'disabled')+'>'+vtEsc(vtI18n.text('Approve'))+'</button></div>':'';h+=bulkHTML;

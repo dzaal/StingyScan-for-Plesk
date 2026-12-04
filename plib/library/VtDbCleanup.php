@@ -33,6 +33,31 @@ class VtDbCleanup
         }
         return ['items'=>$items,'limited'=>$limited];
     }
+    /** Keyset page independent of the capped findings list. Only clear link spam is automatic. */
+    public static function commentBatch(PDO $pdo,array $scan,string $domain,int $after,int $ceiling,array $approvals=[]): array
+    {
+        $db=(string)($scan['db']??'');$prefix=(string)($scan['prefix']??'');
+        if($after<0||$ceiling<0||!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/',$db)||!preg_match('/^[a-zA-Z0-9_]{1,64}$/',$prefix))throw new RuntimeException('Invalid cleanup parameters');
+        $table="`$db`.`{$prefix}comments`";
+        if(!$ceiling)$ceiling=(int)$pdo->query("SELECT MAX(comment_ID) FROM $table")->fetchColumn();
+        $q=$pdo->prepare("SELECT comment_ID,comment_approved,comment_type,CASE WHEN LENGTH(comment_content)<=65536 AND LENGTH(comment_author_url)<=4096 THEN comment_content ELSE NULL END AS content,CASE WHEN LENGTH(comment_author_url)<=4096 THEN comment_author_url ELSE NULL END AS author_url FROM $table WHERE comment_ID>? AND comment_ID<=? ORDER BY comment_ID LIMIT 100");
+        $q->execute([$after,$ceiling]);$rows=$q->fetchAll(PDO::FETCH_ASSOC);$q->closeCursor();$items=[];$skipped=0;
+        foreach($rows as $row){
+            $id=(int)$row['comment_ID'];$after=$id;
+            if(!in_array((string)$row['comment_type'],['','comment'],true)||!in_array((string)$row['comment_approved'],['0','1','spam'],true)){$skipped++;continue;}
+            // Preserve explicit scanner approvals, even if an old signature has since changed.
+            if(isset($approvals[hash('sha256',$prefix.'comments|'.$id.'|comment_content')])||isset($approvals[hash('sha256',$prefix.'comments|'.$id.'|comment_author_url')])){$skipped++;continue;}
+            if($row['content']===null){$skipped++;continue;}
+            $c=VtDbScan::classify(preg_replace('~\[url\s*=\s*~i','<a href=',(string)$row['content']),$domain,[],'comments');
+            // A word alone or an ordinary linked discussion is never enough for automatic trash.
+            preg_match_all('~https?://[^\s<>"\x27\[\]]+~i',(string)$row['content'],$links);
+            $external=0;foreach(array_unique($links[0]) as $url){$host=strtolower((string)parse_url($url,PHP_URL_HOST));if($host!==''&&preg_replace('/^www\./','',$host)!==preg_replace('/^www\./','',strtolower($domain)))$external++;}
+            if($row['comment_approved']!=='spam'&&(!in_array('spam-words',$c['sigs']??[],true)||$external<3)){$skipped++;continue;}
+            $items[]=['id'=>$id,'hash'=>hash('sha256',$row['content']."\0".$row['author_url']),'status'=>(string)$row['comment_approved'],'type'=>(string)$row['comment_type'],'excerpt'=>mb_substr(trim(strip_tags($row['content'])),0,220)];
+        }
+        return ['items'=>$items,'limited'=>false]+['cursor'=>$after,'ceiling'=>$ceiling,'checked'=>count($rows),'skipped'=>$skipped,'done'=>count($rows)<100||$after>=$ceiling];
+    }
+
     /** A post action always targets one saved primary-install post/page, never a setting or metadata row. */
     public static function postPlan(PDO $pdo,array $scan,int $id): array
     {

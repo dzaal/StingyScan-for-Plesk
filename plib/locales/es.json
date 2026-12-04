@@ -1568,5 +1568,10 @@
   "Core restoration failed; review the backup and scan again.": "Error al restaurar el núcleo; revise la copia y vuelva a analizar.",
   "Automatic rollback incomplete. Keep the backup and check the site.": "Reversión automática incompleta. Conserve la copia y compruebe el sitio.",
   "Another WordPress review is running": "Ya hay una revisión de WordPress en curso",
-  "Website folder not found": "Carpeta del sitio no encontrada"
+  "Website folder not found": "Carpeta del sitio no encontrada",
+  "Clean comments": "Limpiar comentarios",
+  "Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.": "Envía a la papelera el spam de WordPress y los textos claramente publicitarios con al menos tres enlaces externos. Omite los comentarios aprobados en el escáner.",
+  "Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}": "Comentarios revisados: {checked}; en papelera: {trashed}; omitidos: {skipped}",
+  "Stopped": "Detenido",
+  "Complete": "Completado"
 }

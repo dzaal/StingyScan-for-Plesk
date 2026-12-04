@@ -1568,5 +1568,10 @@
   "Core restoration failed; review the backup and scan again.": "Çekirdek geri yükleme başarısız; yedeği kontrol edip yeniden tarayın.",
   "Automatic rollback incomplete. Keep the backup and check the site.": "Otomatik geri alma tamamlanamadı. Yedeği saklayıp siteyi kontrol edin.",
   "Another WordPress review is running": "Başka bir WordPress incelemesi çalışıyor",
-  "Website folder not found": "Web sitesi klasörü bulunamadı"
+  "Website folder not found": "Web sitesi klasörü bulunamadı",
+  "Clean comments": "Yorumları temizle",
+  "Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.": "WordPress spamini ve en az üç harici bağlantı içeren belirgin spam metinlerini çöpe taşır. Tarayıcıda onaylanan yorumlar atlanır.",
+  "Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}": "Kontrol edilen yorumlar: {checked}; çöpe taşınan: {trashed}; atlanan: {skipped}",
+  "Stopped": "Durduruldu",
+  "Complete": "Tamamlandı"
 }

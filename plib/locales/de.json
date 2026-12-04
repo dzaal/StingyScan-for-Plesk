@@ -1568,5 +1568,10 @@
   "Core restoration failed; review the backup and scan again.": "Core-Wiederherstellung fehlgeschlagen; Sicherung prüfen und erneut scannen.",
   "Automatic rollback incomplete. Keep the backup and check the site.": "Automatisches Zurücksetzen unvollständig. Sicherung behalten und Website prüfen.",
   "Another WordPress review is running": "Eine WordPress-Prüfung läuft bereits",
-  "Website folder not found": "Websiteordner nicht gefunden"
+  "Website folder not found": "Websiteordner nicht gefunden",
+  "Clean comments": "Kommentare bereinigen",
+  "Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.": "Verschiebt WordPress-Spam und eindeutige Spamtexte mit mindestens drei externen Links in den Papierkorb. Im Scanner freigegebene Kommentare werden übersprungen.",
+  "Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}": "Kommentare geprüft: {checked}; im Papierkorb: {trashed}; übersprungen: {skipped}",
+  "Stopped": "Gestoppt",
+  "Complete": "Abgeschlossen"
 }

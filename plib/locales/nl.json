@@ -1568,5 +1568,10 @@
   "Core restoration failed; review the backup and scan again.": "Coreherstel mislukt; controleer de back-up en scan opnieuw.",
   "Automatic rollback incomplete. Keep the backup and check the site.": "Automatisch terugzetten onvolledig. Bewaar de back-up en controleer de website.",
   "Another WordPress review is running": "Er loopt al een WordPress-controle",
-  "Website folder not found": "Websitemap niet gevonden"
+  "Website folder not found": "Websitemap niet gevonden",
+  "Clean comments": "Reacties opschonen",
+  "Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.": "Verplaatst WordPress-spam en duidelijke spamtekst met minstens drie externe links naar de prullenbak. In de scanner goedgekeurde reacties worden overgeslagen.",
+  "Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}": "Reacties gecontroleerd: {checked}; in prullenbak: {trashed}; overgeslagen: {skipped}",
+  "Stopped": "Gestopt",
+  "Complete": "Voltooid"
 }

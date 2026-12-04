@@ -674,7 +674,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-why-tbl td:first-child{font-family:inherit;font-weight:600}
 /* Access log security stats */
 .vt-ls-cards{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;align-items:flex-start}.vt-ls-side{flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px}.vt-ls-side>.vt-ls-card{flex:0 0 auto;box-sizing:border-box;width:100%}.vt-ls-card{flex:1 1 280px;min-width:0;max-width:100%;border:1px solid var(--border);border-radius:6px;padding:12px;background:transparent}.vt-ls-card h4{font-size:14px;margin:0 0 12px}.vt-ls-card p{font-size:12px;line-height:1.6;margin:8px 0}.vt-ls-key{display:flex;align-items:center;justify-content:space-between;gap:8px}.vt-ls-key>div:first-child{min-width:0}.vt-ls-card .vt-ls-val.vt-ls-secondary{margin-top:12px;color:var(--text)}.vt-ls-key strong{font-size:13px}.vt-ls-val{font-size:30px;font-weight:700;line-height:1.25;margin-bottom:5px;font-variant-numeric:tabular-nums}.vt-ls-card.danger{border-top:3px solid #c1322c}.vt-ls-card.warn{border-top:3px solid #c68100}.vt-ls-card.danger .vt-ls-val{color:#ad201d}.vt-ls-card.warn .vt-ls-val{color:#8a5900}
-.vt-ls-alert{background:transparent;border:0;border-left:4px solid #667788;padding:6px 12px;margin:10px 0}.vt-ls-alert strong{font-size:16px;display:block}.vt-ls-alert small{display:block;font-size:12px;margin:5px 0;line-height:1.6}.vt-ls-alert.danger{border-color:#c1322c}.vt-ls-alert.warn{border-color:#c68100}.vt-ls-alert.danger strong{color:#ad201d}.vt-ls-alert.warn strong{color:#8a5900}.vt-ls-alert-period{font-size:11px}
+.vt-ls-alert{box-sizing:border-box;width:calc((100% - 24px)/3);min-width:0;background:transparent;border:0;border-left:4px solid #667788;padding:6px 12px;margin:10px 0}.vt-ls-alert strong{font-size:16px;display:block}.vt-ls-alert small{display:block;font-size:12px;margin:5px 0;line-height:1.6}.vt-ls-alert.danger{border-color:#a51e1a;background:#b42320;color:#fff}.vt-ls-alert.danger .vt-review-count,.vt-ls-alert.danger strong,.vt-ls-alert.danger small,.vt-ls-alert.danger .vt-ls-alert-period{color:#fff}.vt-ls-alert.danger .vt-review-circle{outline:1px solid #fff}@media(max-width:760px){.vt-ls-alert{width:100%}}.vt-ls-alert.warn{border-color:#c68100}.vt-ls-alert.danger strong{color:#fff}.vt-ls-alert.warn strong{color:#8a5900}.vt-ls-alert-period{font-size:11px}
 @keyframes vtLsNeedleSettle{0%{transform:rotate(var(--needle-start))}65%{transform:rotate(var(--needle-over))}80%{transform:rotate(var(--needle-under))}91%{transform:rotate(var(--needle-settle))}100%{transform:rotate(var(--needle-end))}}
 @keyframes vtLsNeedleEndStop{0%{transform:rotate(var(--needle-start));animation-timing-function:cubic-bezier(.55,0,1,.55)}56%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}70%{transform:rotate(calc(var(--needle-end) + var(--needle-rebound) * 9deg));animation-timing-function:ease-in}82%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}89%{transform:rotate(calc(var(--needle-end) + var(--needle-rebound) * 3deg));animation-timing-function:ease-in}95%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}98%{transform:rotate(calc(var(--needle-end) + var(--needle-rebound) * .8deg));animation-timing-function:ease-in}100%{transform:rotate(var(--needle-end))}}
 @keyframes vtLsEaseOutBounce{0%{transform:rotate(var(--needle-start));animation-timing-function:cubic-bezier(.5,0,1,.65)}52%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}65%{transform:rotate(calc(var(--needle-end) - clamp(0deg,calc((var(--needle-end) - var(--needle-start)) * .08),6.666667deg)));animation-timing-function:ease-in}76%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}84%{transform:rotate(calc(var(--needle-end) - clamp(0deg,calc((var(--needle-end) - var(--needle-start)) * .024),2.0deg)));animation-timing-function:ease-in}91%{transform:rotate(var(--needle-end));animation-timing-function:ease-out}96%{transform:rotate(calc(var(--needle-end) - clamp(0deg,calc((var(--needle-end) - var(--needle-start)) * .0064),0.533333deg)));animation-timing-function:ease-in}100%{transform:rotate(var(--needle-end))}}
@@ -7120,7 +7120,7 @@ function vtWhyRowHTML(domain,st){
   const rid2=rid(domain);
   h+='<details class="vt-collapsible"'+(logSecOpen[domain]===true?' open':'')+' ontoggle="vtLogSecToggle(this,\''+e+'\')">'
     +vtI18n.literal('<summary>Access log security scan')
-    +' <span style="font-weight:400;color:var(--muted)" id="vtls-sum-'+rid2+'"></span>'
+    +' <span style="font-weight:400;color:var(--muted)" id="vtls-sum-'+rid2+'">'+vtReviewCount(vtLogSecReviewCount(logSecData[domain]))+'</span>'
     +'</summary>'
     +'<div id="vtls-'+rid2+'">'+vtLogSecHTML(domain)+'</div>'
     +'</details>';
@@ -7321,6 +7321,8 @@ function vtLsMeter(value,total,gaugeLabel,meterSub=null,dailyLogins=false,animat
     +`<div class="vt-ls-meter-reading" style="color:${color}">${reading}<small>${state}</small></div>`
     +(meterSub?'<div class="vt-ls-meter-sub">'+vtEsc(meterSub)+'</div>':'')+'</div>';
 }
+function vtLogSecSpamAlert(d){return Number(d?.comment_spam?.marked_spam_24h||0)>0||Number(d?.database_content?.online_comment_alerts||0)>0;}
+function vtLogSecReviewCount(d){return d&&d!=='loading'&&!d.error?(Number(d.failed_logins)>10?1:0)+(vtLogSecSpamAlert(d)?1:0):0;}
 function vtLogSecHTML(domain){
   const d=logSecData[domain];
   const toolbar='<div class="vt-ls-rescan">'+(d?._at?'<span class="hint">'+vtEsc(vtI18n.format('Scanned at {time}',{time:new Date(d._at).toLocaleTimeString(vtI18n.language,{hour:'2-digit',minute:'2-digit'})}))+'</span>':'')+scanActionHTML('vtLogSecRetry(\''+vtEsca(domain)+'\')',d==='loading',d&&d!=='loading'?'Rescan logs':'Scan')+'</div>';
@@ -7342,15 +7344,15 @@ function vtLogSecHTML(domain){
   const badge=(n,label,tip='')=>'<span class="vt-ls-stat"'+(tip?' title="'+vtEsc(tip)+'"':'')+'><b>'+count(n)+'</b>'+label+'</span>';
   const level=(n,total)=>n!=null&&total>0?(n/total>=.25?2:n/total>=.1?1:0):0;
   const loginLevel=d.failed_logins>10?2:d.failed_logins>0?1:0, commentLevel=level(d.comments_added_24h,d.comments_total);
-  const risk=Math.max(loginLevel,commentLevel,d.botnet_possible?2:0);
+  const risk=Math.max(loginLevel,commentLevel,d.botnet_possible||vtLogSecSpamAlert(d)?2:0);
   const tone=n=>n===2?' danger':n===1?' warn':'';
   const comparable=d.failed_logins!=null||d.comments_total>0;
   const status=risk===2?vtI18n.literal('High activity · investigate'):risk===1?vtI18n.literal('Elevated activity · review'):comparable?vtI18n.literal('No elevated activity detected'):vtI18n.literal('Activity comparison unavailable');
-  let h=toolbar+'<div class="vt-ls-alert'+tone(risk)+'" role="status"><div><strong>'+status+'</strong><small>'
+  let h=toolbar+'<div class="vt-ls-alert'+tone(risk)+'" role="status"><div><strong>'+status+vtReviewCount(vtLogSecReviewCount(d))+'</strong><small>'
     +(risk?vtI18n.literal('Review login requests, comment growth and the source IPs below. Activity alone does not confirm an attack.'):vtI18n.literal('Based on access-log signals and stored WordPress comments.'))
     +'</small></div><span class="vt-ls-alert-period">'+vtEsc(periodLabel)+'</span></div>';
   h+='<div class="vt-ls-cards">';
-  h+='<section class="vt-ls-card'+tone(Math.max(loginLevel,d.botnet_possible?2:0))+'"><h4>'+vtEsc(vtI18n.text('Login activity'))+' <span class="vt-ls-period">'+vtEsc(periodLabel)+'</span></h4>'
+  h+='<section class="vt-ls-card'+tone(Math.max(loginLevel,d.botnet_possible?2:0))+'"><h4>'+vtEsc(vtI18n.text('Login activity'))+vtReviewCount(Number(d.failed_logins)>10?1:0)+' <span class="vt-ls-period">'+vtEsc(periodLabel)+'</span></h4>'
     +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.failed_logins)+vtI18n.literal('</div><strong>Suspected failed login requests</strong>')+'<div class="vt-ls-val vt-ls-secondary">'+count(d.visitors_24h)+'</div><strong>'+vtEsc(vtI18n.text('Estimated visitors'))+'</strong></div>'
     +vtLsMeter(d.failed_logins,null,vtI18n.text((d.period_seconds||86400)===86400?'Failed login requests per day':'Failed login requests'),null,true,animateMeters)+'</div>'
     +'<div class="vt-ls-traffic"><div><b>'+count(d.total_requests)+'</b><span>'+vtEsc(vtI18n.text('Total requests'))+'</span></div></div>'
@@ -7443,7 +7445,7 @@ function vtLogSecHTML(domain){
       +'<div>'+vtEsc(c.excerpt)+'</div></div>').join('');
   }
   h+='</details>';
-  h+='<div class="vt-ls-spam"><strong>'+vtEsc(vtI18n.text('Spam overview'))+'</strong><div class="vt-ls-traffic"><div><b>'+count(spam?.marked_spam_total??d.comments_by_status?.spam)+'</b><span>'+vtEsc(vtI18n.text('Total spam'))+'</span></div><div><b>'+count(spam?.marked_spam_24h)+'</b><span>'+vtEsc(vtI18n.text('Spam in selected period'))+'</span></div></div><p class="hint">'+vtEsc(vtI18n.text('WordPress spam status; the period count uses comment creation time.'))+'</p>';
+  h+='<div class="vt-ls-spam"><strong>'+vtEsc(vtI18n.text('Spam overview'))+vtReviewCount(vtLogSecSpamAlert(d)?1:0)+'</strong><div class="vt-ls-traffic"><div><b>'+count(spam?.marked_spam_total??d.comments_by_status?.spam)+'</b><span>'+vtEsc(vtI18n.text('Total spam'))+'</span></div><div><b>'+count(spam?.marked_spam_24h)+'</b><span>'+vtEsc(vtI18n.text('Spam in selected period'))+'</span></div></div><p class="hint">'+vtEsc(vtI18n.text('WordPress spam status; the period count uses comment creation time.'))+'</p>';
   if(spam?.error)h+='<p class="hint">'+vtEsc(vtI18n.text(spam.error))+'</p>';
   const deep=d.database_content;
   h+='<p>'+vtEsc(vtI18n.text('Deep database scan'))+': '+(deep?dbsVerdict(deep)+' · '+vtEsc(new Date(deep.ts*1000).toLocaleString(vtI18n.language)):vtEsc(vtI18n.text('Not scanned')))+'</p>';
@@ -7857,7 +7859,7 @@ window.vtLogSecToggle=async function(det,domain){
   renderQueue();
   vtLsPaint(domain);
   const sum=document.getElementById('vtls-sum-'+rid2);
-  if(sum&&r&&!r.error&&logSecPeriods.get(domain)===period) sum.textContent=r.failed_logins+' failed login'+(r.failed_logins===1?'':'s')+(r.botnet_possible?' · possible botnet activity':'');
+  if(sum&&r&&!r.error&&logSecPeriods.get(domain)===period) sum.innerHTML=vtReviewCount(vtLogSecReviewCount(r))+Number(r.failed_logins||0)+' failed login'+(r.failed_logins===1?'':'s')+(r.botnet_possible?' · possible botnet activity':'');
 };
 // ── IP-to-country (ipwho.is, HTTPS, free, no key) ────────────────────────
 let geoLookup=false; // enabled via Settings → Trusted admin IPs

@@ -32,6 +32,8 @@ try{
  $raw="prefix\x00\xFF<?=not-code\\suffix";file_put_contents($dir.'/sample.jpg',$raw);$r=VtWpPersistence::preview($dir,'sample.jpg',hash('sha256',$raw));
  check($r['ok']&&$r['markers'][0]['offset']===8&&$r['markers'][0]['marker']==='<?=', 'Binary marker offset and exact opening sequence');
  check(str_contains($r['markers'][0]['before'],'\\x00')&&str_contains($r['markers'][0]['after'],'\\\\suffix'),'Binary controls and literal backslashes distinguishable');
+ $apache="AuthUserFile /secret/passwords\nSetEnv PRIVATE_TOKEN SECRET\nphp_value auto_prepend_file '/private/wordfence-waf.php'\nphp_value auto_append_file append.php\nAddHandler application/x-httpd-php .jpg\n";
+ file_put_contents($dir.'/.htaccess',$apache);$preview=VtWpPersistence::preview($dir,'.htaccess',hash('sha256',$apache));check(!empty($preview['ok'])&&!empty($preview['configuration_preview']),'Apache configuration gets redacted preview');check(str_contains($preview['text'],'3: auto_prepend_file = …/wordfence-waf.php')&&str_contains($preview['text'],'4: auto_append_file = append.php')&&str_contains($preview['text'],'5: AddHandler [PHP handler]'),'All matching directives retain line numbers');check(!str_contains(json_encode($preview),'SECRET')&&!str_contains(json_encode($preview),'private')&&!str_contains(json_encode($preview),'passwords'),'Apache secrets and directories hidden');
  $events=[];VtWpPersistence::scan($dir,[],function($d,$t,$b)use(&$events){$events[]=[$d,$t,$b];});check(count($events)>0,'Uploads emit progress');
  echo "Evidence-bound safe previews, no execution, secrets, traversal, links, raster/SVG handling and real progress passed\n";
 }finally{

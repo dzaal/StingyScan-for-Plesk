@@ -1585,5 +1585,10 @@
   "Comment spam needs a look": "Yorum spamini inceleyin",
   "Review the comments below. Trash obvious spam and keep the replies you recognise.": "Aşağıdaki yorumları inceleyin. Belirgin spamleri çöpe taşıyın, tanıdığınız yanıtları saklayın.",
   "More comments than usual": "Normalden daha fazla yorum",
-  "Take a quick look at the new replies below. A busy conversation is not automatically spam.": "Aşağıdaki yeni yanıtlara göz atın. Hareketli bir sohbet her zaman spam değildir."
+  "Take a quick look at the new replies below. A busy conversation is not automatically spam.": "Aşağıdaki yeni yanıtlara göz atın. Hareketli bir sohbet her zaman spam değildir.",
+  "Delete file": "Dosyayı sil",
+  "Core and startup files cannot be deleted here. Use core restoration or review them manually.": "Çekirdek ve başlangıç dosyaları burada silinemez. Çekirdeği geri yükleyin veya elle inceleyin.",
+  "Remove this file from the website? A private quarantine copy is kept so you can restore it. Removing a legitimate file can affect the site.": "Bu dosya siteden kaldırılsın mı? Geri yüklemek için özel bir karantina kopyası saklanır. Geçerli bir dosyayı kaldırmak siteyi etkileyebilir.",
+  "File removed from the website. Restore is available under quarantined files.": "Dosya siteden kaldırıldı. Karantinadaki dosyalardan geri yükleyebilirsiniz.",
+  "Preview deletion is only available for reviewed uploads.": "Önizlemeden silme yalnızca incelenmiş yüklemeler için kullanılabilir."
 }

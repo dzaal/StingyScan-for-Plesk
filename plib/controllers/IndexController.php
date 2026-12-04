@@ -889,7 +889,14 @@ class IndexController extends pm_Controller_Action
             $r = self::faSbin([$op, $qid]);
         } else {
             if ($file === '' || strlen($file) > 4000) { $this->respond(['error' => 'Invalid file path']); return; }
-            $r = self::faSbin($op === 'quarantine' ? [$op, $domain, $file, $by] : [$op, $domain, $file]);
+            $expected=(string)$this->_getParam('expected','');
+            if($expected!==''){
+                if($op!=='quarantine'||!preg_match('/^[a-f0-9]{64}$/D',$expected)||!VtWpPersistence::previewDeleteAllowed($file)){$this->respond(['error'=>'Preview deletion is only available for reviewed uploads.']);return;}
+                $status=pm_ApiCli::callSbin('site-scan',['wp-review-status',$domain],pm_ApiCli::RESULT_FULL);$saved=json_decode((string)($status['stdout']??''),true);$found=false;
+                foreach($saved['result']['audit']['findings']??[] as $finding)if(($finding['file']??'')===$file&&hash_equals((string)($finding['sha256']??''),$expected)){$found=true;break;}
+                if(!$found){$this->respond(['error'=>'File changed or preview unavailable; scan again']);return;}
+            }
+            $r = self::faSbin($op === 'quarantine' ? array_merge([$op, $domain, $file, $by],$expected!==''?[$expected]:[]) : [$op, $domain, $file]);
         }
         if (!empty($r['ok'])) {
             $sig = (string)($r['item']['type'] ?? '');

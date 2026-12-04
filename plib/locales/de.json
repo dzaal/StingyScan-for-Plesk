@@ -1585,5 +1585,10 @@
   "Comment spam needs a look": "Kommentar-Spam prüfen",
   "Review the comments below. Trash obvious spam and keep the replies you recognise.": "Prüfen Sie die Kommentare unten. Verschieben Sie eindeutigen Spam in den Papierkorb und behalten Sie bekannte Antworten.",
   "More comments than usual": "Mehr Kommentare als üblich",
-  "Take a quick look at the new replies below. A busy conversation is not automatically spam.": "Werfen Sie einen Blick auf die neuen Antworten unten. Eine lebhafte Diskussion ist nicht automatisch Spam."
+  "Take a quick look at the new replies below. A busy conversation is not automatically spam.": "Werfen Sie einen Blick auf die neuen Antworten unten. Eine lebhafte Diskussion ist nicht automatisch Spam.",
+  "Delete file": "Datei entfernen",
+  "Core and startup files cannot be deleted here. Use core restoration or review them manually.": "Core- und Startdateien können hier nicht entfernt werden. Nutzen Sie die Core-Wiederherstellung oder prüfen Sie sie manuell.",
+  "Remove this file from the website? A private quarantine copy is kept so you can restore it. Removing a legitimate file can affect the site.": "Diese Datei von der Website entfernen? Eine private Quarantänekopie bleibt zur Wiederherstellung erhalten. Das Entfernen einer legitimen Datei kann die Website beeinträchtigen.",
+  "File removed from the website. Restore is available under quarantined files.": "Datei von der Website entfernt. Wiederherstellung ist bei den Quarantänedateien verfügbar.",
+  "Preview deletion is only available for reviewed uploads.": "Löschen in der Vorschau ist nur für geprüfte Uploads verfügbar."
 }

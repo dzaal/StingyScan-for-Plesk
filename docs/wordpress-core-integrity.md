@@ -64,3 +64,9 @@ Backups remain under `/var/lib/stingyscan/core-repair-<id>` (root-only). To undo
 ```
 
 Rollback restores the backed-up originals, including any previous malware/custom edits, and refuses files whose contents changed after repair. Keep backups private and check the site afterward.
+
+### Duplicate observations and preview deletion
+
+Startup observations for the same file and SHA-256 are grouped into one row, preserving each matching rule and line number. `.htaccess` preview shows only startup directives, safe script basenames and handler labels; credentials, other directives and absolute directories are withheld. Core evidence is not merged into startup observations.
+
+An administrator can choose **Delete file** in a reviewed upload's preview and confirm removal. The existing private quarantine stores the file for restoration under the configured retention policy. The controller checks saved evidence, and the filesystem helper checks the copied bytes against the preview SHA-256 before unlinking the original. Changed files, symlinks, hard links and oversized preview deletions are refused. Core/startup/configuration files cannot use preview deletion; use core restoration or manual investigation instead. Removing a legitimate image/upload can affect the website. Every successful quarantine is recorded in the existing action log and site history; a fresh WordPress review follows.

@@ -25,9 +25,24 @@ class VtWpPersistence
     {
         return basename($file)==='.user.ini'||in_array($file,['wp-content/maintenance.php','wp-content/mu-plugins/wp-toolkit.php'],true);
     }
+    /** Preview deletion is restricted to reviewed uploads; startup and core files need manual repair. */
+    public static function previewDeleteAllowed(string $file): bool
+    {
+        return str_starts_with($file,'wp-content/uploads/')&&preg_match('~^[A-Za-z0-9_. /@+(),-]+$~D',$file)&&!preg_match('~(?:^|/)\.{1,2}(?:/|$)~',$file)&&!in_array(strtolower(basename($file)),['.htaccess','.user.ini','php.ini'],true);
+    }
     public static function applyCurrentExclusions(array $review): array
     {
-        if(isset($review['audit']['findings'])&&is_array($review['audit']['findings']))$review['audit']['findings']=array_values(array_filter($review['audit']['findings'],static fn($f)=>!self::excludedFromReview((string)($f['file']??''))));
+        if(isset($review['audit']['findings'])&&is_array($review['audit']['findings'])){
+            $files=[];
+            foreach($review['audit']['findings'] as $finding){
+                if(!is_array($finding)||self::excludedFromReview((string)($finding['file']??'')))continue;
+                $key=(string)($finding['file']??'')."\0".(string)($finding['sha256']??'');
+                if(!isset($files[$key])){$files[$key]=$finding;continue;}
+                $observations=array_merge($files[$key]['observations']??[array_intersect_key($files[$key],array_flip(['rule','line']))],$finding['observations']??[array_intersect_key($finding,array_flip(['rule','line']))]);
+                $unique=[];foreach($observations as $o)$unique[json_encode($o)]=$o;$files[$key]['observations']=array_values($unique);
+            }
+            $review['audit']['findings']=array_values($files);
+        }
         return $review;
     }
 
@@ -55,8 +70,9 @@ class VtWpPersistence
             foreach($tokens as $token)if(is_array($token)&&!in_array($token[0],[T_COMMENT,T_DOC_COMMENT],true))$active.=$token[1];elseif(!is_array($token))$active.=$token;
             if(preg_match('/\bdefine\s*\(\s*[\'"](?:WP_CONTENT_DIR|WPMU_PLUGIN_DIR|UPLOADS)[\'"]/i',$active))$scan->gap('custom_paths_not_checked');
         }
-        return ['state'=>$scan->gaps?'partial':'complete','checked_at'=>time(),'files'=>$scan->files,'bytes'=>$scan->bytes,'entries'=>$scan->entries,
+        $report=['state'=>$scan->gaps?'partial':'complete','checked_at'=>time(),'files'=>$scan->files,'bytes'=>$scan->bytes,'entries'=>$scan->entries,
             'findings'=>$scan->findings,'recognised'=>$scan->recognised,'coverage'=>array_keys($scan->gaps)];
+        return self::applyCurrentExclusions(['audit'=>$report])['audit'];
     }
 
     /** Only literal release metadata from the conventional version file, never tenant execution. */
@@ -107,12 +123,25 @@ class VtWpPersistence
     /** Evidence-bound sample only: no execution, no HTML/SVG rendering, no secret configuration. */
     public static function preview(string $root,string $file,string $expected): array
     {
-        if(!preg_match('/^[a-f0-9]{64}$/D',$expected)||preg_match('~(?:^|/)(?:wp-config[^/]*|\.env[^/]*|php\.ini|\.htaccess|[^/]*config[^/]*\.php)$~i',$file))return ['error'=>'Preview unavailable'];
+        if(!preg_match('/^[a-f0-9]{64}$/D',$expected)||preg_match('~(?:^|/)(?:wp-config[^/]*|\.env[^/]*|php\.ini|[^/]*config[^/]*\.php)$~i',$file))return ['error'=>'Preview unavailable'];
         if(!preg_match('~^[A-Za-z0-9_. /@+(),-]+$~D',$file))return ['error'=>'Preview unavailable'];
         $reader=self::reader($root,['entries'=>10,'bytes'=>8388608,'file_bytes'=>8388608,'findings'=>1,'depth'=>16,'seconds'=>5]);
         $r=$reader?$reader->read($file):null;
         if(!$r||!hash_equals($expected,$r['sha256']))return ['error'=>'File changed or preview unavailable; scan again'];
         $data=$r['text'];
+        if(strtolower(basename($file))==='.htaccess'){
+            $lines=[];
+            foreach(preg_split('/\r\n|\n|\r/',$data) as $n=>$line){
+                if(preg_match('/^\s*(?:php_value|php_admin_value)\s+(auto_prepend_file|auto_append_file|zend_extension|extension)\s+(.+)$/i',$line,$m)){
+                    $value=trim(preg_replace('/\s*[;#].*$/','',$m[2])," \t\"'");$base=basename(str_replace('\\','/',$value));
+                    $shown=preg_match('/^[A-Za-z0-9_.-]+\.(?:php[0-9]?|phtml|phar|inc|so|dll)$/iD',$base)?($value===$base?$base:'…/'.$base):'[hidden]';
+                    $lines[]=($n+1).': '.strtolower($m[1]).' = '.$shown;
+                }elseif(preg_match('/^\s*(AddHandler|AddType|SetHandler)\b.*(?:php|x-httpd)/i',$line,$m))$lines[]=($n+1).': '.$m[1].' [PHP handler]';
+                if(count($lines)>=200)break;
+            }
+            if(!$lines)return ['error'=>'Preview unavailable'];
+            return ['ok'=>true,'file'=>$file,'text'=>implode("\n",$lines),'configuration_preview'=>true];
+        }
         if(strtolower(basename($file))==='.user.ini'){
             $lines=[];
             foreach(preg_split('/\r\n|\n|\r/',$data) as $n=>$line){

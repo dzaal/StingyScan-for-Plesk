@@ -586,7 +586,9 @@ if(in_array($mode,['wp-review','wp-review-enqueue','wp-review-status','wp-review
         $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpPersistence.php';
         if(is_link($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))out(['error'=>'Preview unavailable']);
         require_once $library;
-        out(VtWpPersistence::preview($root,$wanted,$evidence['sha256']));
+        $preview=VtWpPersistence::preview($root,$wanted,$evidence['sha256']);
+        if(!empty($preview['ok']))$preview+=['sha256'=>$evidence['sha256'],'delete_allowed'=>VtWpPersistence::previewDeleteAllowed($wanted)];
+        out($preview);
     }
     $lock=fopen($private.'/wp-review.lock','c');
     if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))out(['error'=>'Another WordPress review is running']);
@@ -1902,7 +1904,7 @@ if ($mode === 'fileact') {
         case 'diff':       fa_out(imu_diff($site));
         case 'clean':      fa_out(imu_clean($site));
         case 'restore':    fa_out(imu_restore($site));
-        case 'quarantine': fa_out(q_add($site, substr(preg_replace('/[^\w.@ -]/u', '', (string)($argv[5] ?? '')), 0, 100)));
+        case 'quarantine': fa_out(q_add($site, substr(preg_replace('/[^\w.@ -]/u', '', (string)($argv[5] ?? '')), 0, 100),(string)($argv[6]??'')));
     }
     out(['error' => 'Unknown action']);
 }
@@ -2036,7 +2038,7 @@ function imu_restore(array $site): array
 function py_fileop_src(): string
 {
     return <<<'PY'
-import errno, json, os, stat, sys
+import errno, hashlib, json, os, stat, sys
 
 def walk(base, parts):
     fd = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -2048,11 +2050,15 @@ def walk(base, parts):
         fd = nfd
     return fd
 
-def copy(r, w):
+def copy(r, w, limit=None):
+    total = 0
     while True:
         b = r.read(1 << 20)
         if not b:
             break
+        total += len(b)
+        if limit is not None and total > limit:
+            raise ValueError('File exceeds preview deletion limit')
         w.write(b)
 
 def main():
@@ -2071,7 +2077,16 @@ def main():
         if st.st_nlink > 1:
             raise ValueError('The file has other hard links, so it was not moved')
         with os.fdopen(fd, 'rb') as r, os.fdopen(os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'wb') as w:
-            copy(r, w)
+            copy(r, w, 8388608 if len(sys.argv) > 5 else None)
+            w.flush()
+            os.fsync(w.fileno())
+            after = os.fstat(r.fileno())
+        if len(sys.argv) > 5:
+            with open(out, 'rb') as backed_up:
+                digest = hashlib.sha256(backed_up.read()).hexdigest()
+            if digest != sys.argv[5] or (after.st_size, after.st_mtime_ns, after.st_ctime_ns) != (st.st_size, st.st_mtime_ns, st.st_ctime_ns):
+                os.unlink(out)
+                raise ValueError('File changed since preview; scan again')
         now = os.stat(name, dir_fd=pfd, follow_symlinks=False)
         if (now.st_ino, now.st_dev) != (st.st_ino, st.st_dev) or os.path.getsize(out) != st.st_size:
             os.unlink(out)
@@ -2126,8 +2141,9 @@ function vh_rel(string $path): string
     return substr($path, strlen(VHOSTS));
 }
 
-function q_add(array $site, string $by = ''): array
+function q_add(array $site, string $by = '',string $expected=''): array
 {
+    if($expected!==''&&!preg_match('/^[a-f0-9]{64}$/D',$expected))return ['error'=>'Invalid file fingerprint'];
     root_dir();
     if (!is_dir(QDIR)) @mkdir(QDIR, 0700);
     if (is_link(QDIR) || @fileowner(QDIR) !== 0) return ['error' => 'The quarantine folder is not root-owned'];
@@ -2135,7 +2151,7 @@ function q_add(array $site, string $by = ''): array
     $dir = QDIR . '/' . $qid;
     if (!@mkdir($dir, 0700)) return ['error' => 'Could not create the quarantine folder'];
     $copy = $dir . '/file';
-    $r = py_fileop(['take', rtrim(VHOSTS, '/'), vh_rel($site['path']), $copy]);
+    $r = py_fileop(array_merge(['take', rtrim(VHOSTS, '/'), vh_rel($site['path']), $copy],$expected!==''?[$expected]:[]));
     if (empty($r['ok'])) { @unlink($copy); @rmdir($dir); return ['error' => $r['error'] ?? 'The file could not be moved']; }
     $meta = [
         'qid' => $qid, 'domain' => $site['host'], 'rel' => $site['rel'], 'path' => $site['path'], 'user' => $site['user'],

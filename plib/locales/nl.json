@@ -1585,5 +1585,10 @@
   "Comment spam needs a look": "Even naar de reactiespam kijken",
   "Review the comments below. Trash obvious spam and keep the replies you recognise.": "Bekijk de reacties hieronder. Zet duidelijke spam in de prullenbak en bewaar reacties die je herkent.",
   "More comments than usual": "Meer reacties dan normaal",
-  "Take a quick look at the new replies below. A busy conversation is not automatically spam.": "Kijk even naar de nieuwe reacties hieronder. Een druk gesprek is niet automatisch spam."
+  "Take a quick look at the new replies below. A busy conversation is not automatically spam.": "Kijk even naar de nieuwe reacties hieronder. Een druk gesprek is niet automatisch spam.",
+  "Delete file": "Bestand verwijderen",
+  "Core and startup files cannot be deleted here. Use core restoration or review them manually.": "Core- en opstartbestanden kun je hier niet verwijderen. Gebruik core-herstel of controleer ze handmatig.",
+  "Remove this file from the website? A private quarantine copy is kept so you can restore it. Removing a legitimate file can affect the site.": "Dit bestand van de website verwijderen? Er blijft een privékopie in quarantaine om het terug te zetten. Het verwijderen van een legitiem bestand kan de site beïnvloeden.",
+  "File removed from the website. Restore is available under quarantined files.": "Bestand van de website verwijderd. Terugzetten kan bij de bestanden in quarantaine.",
+  "Preview deletion is only available for reviewed uploads.": "Verwijderen vanuit de preview kan alleen voor gecontroleerde uploads."
 }

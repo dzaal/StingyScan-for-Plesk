@@ -10,8 +10,8 @@ try{
  put('.htaccess',"# AddHandler php .jpg\nAddHandler application/x-httpd-php .jpg\nphp_value auto_append_file append.php\n");
  put('wp-content/mu-plugins/wp-toolkit.php','<?php // WP Toolkit');
  put('wp-content/mu-plugins/ordinary.php','<?php // legitimate startup plugin');put('wp-content/object-cache.php','<?php // legitimate cache');
- $r=VtWpPersistence::scan($root);$rules=array_column($r['findings'],'rule');check($r['state']==='complete','Complete conventional scan');foreach(['executable_upload','php_in_media','startup_setting','php_handler','mu_plugin','dropin'] as $rule)check(in_array($rule,$rules,true),'Rule '.$rule);
- check(count(array_filter($r['findings'],fn($f)=>$f['rule']==='startup_setting'))===1,'User ini excluded; Apache startup setting remains checked');
+ $r=VtWpPersistence::scan($root);$rules=[];foreach($r['findings'] as $f)foreach($f['observations']??[$f] as $o)$rules[]=$o['rule'];check($r['state']==='complete','Complete conventional scan');foreach(['executable_upload','php_in_media','startup_setting','php_handler','mu_plugin','dropin'] as $rule)check(in_array($rule,$rules,true),'Rule '.$rule);
+ check(count(array_filter($r['findings'],fn($f)=>$f['file']==='.htaccess'))===1,'One file row for multiple Apache settings');check(in_array('startup_setting',$rules,true),'Apache startup setting remains checked');
  check(!array_filter($r['findings'],fn($f)=>$f['file']==='wp-content/mu-plugins/wp-toolkit.php'),'Exact WP Toolkit MU-plugin excluded from review count');
  check(!file_exists($dir.'/EXECUTED'),'No tenant PHP executed');$json=json_encode($r);check(strpos($json,'SUPER_SECRET')===false&&strpos($json,'SECRET_PATH')===false&&strpos($json,$root)===false,'No contents, credentials, values or absolute paths');
  foreach($r['findings'] as $f)check(strlen($f['sha256'])===64,'Complete evidence hash');
@@ -32,3 +32,7 @@ try{
 }
 $old=['audit'=>['checked_at'=>123,'findings'=>[['file'=>'.user.ini'],['file'=>'wp-content/maintenance.php'],['file'=>'wp-content/mu-plugins/wp-toolkit.php'],['file'=>'wp-content/uploads/evil.php']]],'core'=>['findings'=>[['file'=>'wp-includes/version.php']],'counts'=>['changed'=>1]]];
 $filtered=VtWpPersistence::applyCurrentExclusions($old);check(array_column($filtered['audit']['findings'],'file')===['wp-content/uploads/evil.php'],'Old cached exclusions');check($filtered['core']===$old['core']&&$filtered['audit']['checked_at']===123,'Keep core evidence and original check timestamp');check(VtWpPersistence::applyCurrentExclusions($filtered)===$filtered,'Exclusion migration idempotent');
+
+$multi=['audit'=>['findings'=>[['file'=>'.htaccess','rule'=>'startup_setting','line'=>2,'sha256'=>'same'],['file'=>'.htaccess','rule'=>'startup_setting','line'=>4,'sha256'=>'same'],['file'=>'.htaccess','rule'=>'php_handler','line'=>5,'sha256'=>'same']]]];
+$merged=VtWpPersistence::applyCurrentExclusions($multi);check(count($merged['audit']['findings'])===1&&count($merged['audit']['findings'][0]['observations'])===3,'Duplicate file observations merged with all rules and lines');check(VtWpPersistence::applyCurrentExclusions($merged)===$merged,'Merged reports remain stable');
+check(VtWpPersistence::previewDeleteAllowed('wp-content/uploads/2026/test.php'),'Reviewed upload path eligible');foreach(['index.php','.htaccess','wp-content/uploads/.htaccess','wp-content/uploads/.user.ini','wp-content/uploads/../wp-config.php','/wp-content/uploads/test.php'] as $path)check(!VtWpPersistence::previewDeleteAllowed($path),'Protected deletion path '.$path);

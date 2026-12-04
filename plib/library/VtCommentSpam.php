@@ -2,14 +2,14 @@
 /** Read-only spam totals and bounded recent-comment list. Content detection lives in VtDbScan. */
 class VtCommentSpam
 {
-    public static function inspect(PDO $pdo, string $db, string $prefix): array
+    public static function inspect(PDO $pdo, string $db, string $prefix,int $period=86400): array
     {
         // Identifiers originate in getWpInstall, but still reject unexpected characters.
         if (!preg_match('/^[a-zA-Z0-9_$.-]+$/', $db) || !preg_match('/^[a-zA-Z0-9_]+$/', $prefix)) {
             throw new RuntimeException('Invalid WordPress database identifier');
         }
         $table = "`$db`.`{$prefix}comments`";
-        $since = gmdate('Y-m-d H:i:s', time()-86400);
+        $since = gmdate('Y-m-d H:i:s', time()-$period);
         $until = gmdate('Y-m-d H:i:s');
         $q=$pdo->prepare("SELECT COUNT(*) AS total,COALESCE(SUM(comment_date_gmt BETWEEN ? AND ?),0) AS recent FROM $table WHERE comment_type IN ('','comment') AND comment_approved='spam'");
         $q->execute([$since,$until]);$counts=$q->fetch(PDO::FETCH_ASSOC);$q->closeCursor();

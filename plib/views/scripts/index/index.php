@@ -205,7 +205,7 @@ th.vt-sortable{cursor:pointer;user-select:none}th.vt-sortable:hover{color:var(--
 .vt-badge.loading,.vt-badge.unchecked,.vt-badge.error,.vt-badge.ratelimit,.vt-badge.quota_exceeded,.vt-badge.budget_exceeded{background:var(--gray-bg);color:var(--gray);border:1px solid var(--border)}
 .vt-fs-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:10px;background:var(--red-bg);color:var(--red);border:1px solid var(--red-border);cursor:pointer;margin-top:3px;white-space:nowrap}
 .vt-fs-badge:hover{background:var(--red);color:#fff}
-.vt-fw-compact-group{margin:8px 0;border:1px solid var(--border);border-radius:6px;overflow:hidden}.vt-fw-compact-group summary{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#f3f4f6;cursor:pointer;list-style:none;font-size:13px}.vt-fw-compact-group summary::-webkit-details-marker{display:none}.vt-fw-compact-group summary img{height:20px;width:auto;max-width:40px;object-fit:contain}.vt-fw-group-count{font-size:11px;color:var(--muted);margin-left:auto}.vt-fw-group-arrow{width:12px;height:12px;flex:none;background:center/12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m6 3 5 5-5 5' fill='none' stroke='%236b7280' stroke-width='2'/%3E%3C/svg%3E");transform-origin:center;transition:transform .2s}.vt-fw-compact-group[open] .vt-fw-group-arrow{transform:rotate(90deg)}.vt-fw-compact-group ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 16px;list-style:none;padding:3px 10px;margin:0}.vt-fw-compact-group li{display:flex;align-items:center;gap:6px;padding:5px 0;min-width:0;border-bottom:1px solid #f1f3f5;font-size:12px}.vt-fw-compact-group li a{color:var(--heading);overflow-wrap:anywhere;min-width:0;text-decoration:none}.vt-fw-compact-group li a:hover{text-decoration:underline;color:var(--blue)}.vt-fw-compact-group li a span{color:var(--muted);font-size:10px}.vt-fw-compact-group li small{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:10px}@media(max-width:600px){.vt-fw-compact-group ul{grid-template-columns:minmax(0,1fr)}}
+.vt-fw-compact-group{margin:8px 0;border:1px solid var(--border);border-radius:6px;overflow:hidden}.vt-fw-compact-group summary{display:flex;align-items:center;gap:8px;padding:7px 10px;background:#f3f4f6;cursor:pointer;list-style:none;font-size:16px}.vt-fw-compact-group summary::-webkit-details-marker{display:none}.vt-fw-compact-group summary img{height:20px;width:auto;max-width:40px;object-fit:contain}.vt-fw-group-count{font-size:13px;color:var(--muted);margin-left:auto}.vt-fw-group-arrow{width:12px;height:12px;flex:none;background:center/12px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m6 3 5 5-5 5' fill='none' stroke='%236b7280' stroke-width='2'/%3E%3C/svg%3E");transform-origin:center;transition:transform .2s}.vt-fw-compact-group[open] .vt-fw-group-arrow{transform:rotate(90deg)}.vt-fw-compact-group ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 16px;list-style:none;padding:3px 10px;margin:0}.vt-fw-compact-group li{display:flex;align-items:center;gap:6px;padding:5px 0;min-width:0;border-bottom:1px solid #f1f3f5;font-size:15px}.vt-fw-compact-group li a{color:var(--heading);overflow-wrap:anywhere;min-width:0;text-decoration:none}.vt-fw-compact-group li a:hover{text-decoration:underline;color:var(--blue)}.vt-fw-compact-group li a span{color:var(--muted);font-size:12px}.vt-fw-compact-group li small{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:12px}@media(max-width:600px){.vt-fw-compact-group ul{grid-template-columns:minmax(0,1fr)}}
 .vt-fw-stats-section{margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}.vt-fw-chart-link{cursor:pointer}.vt-fw-chart-link:hover text{text-decoration:underline}.vt-fw-chart-list button{font:inherit;border:0;background:transparent;color:var(--blue);padding:3px 0;cursor:pointer}.vt-fw-chart-list button:hover{text-decoration:underline}.vt-framework-active-filter{font-size:12px;border:1px solid var(--border);background:var(--blue-bg);color:var(--blue);padding:7px 10px;border-radius:6px;cursor:pointer}
 .vt-framework-pie .vt-fw-slice{transform:translate(0,0);transition:transform .24s cubic-bezier(.2,.7,.25,1),filter .24s ease-out}.vt-framework-pie .vt-fw-slice.is-hovered{transform:translate(var(--pie-lift-x),var(--pie-lift-y));filter:drop-shadow(0 2px 2px #0f172a30)}.vt-fw-piece-trigger,.vt-fw-chart-link{cursor:pointer}@media(prefers-reduced-motion:reduce){.vt-framework-pie .vt-fw-slice{transition:none!important}}
 .vt-framework-pie{display:block;width:100%;max-width:780px;margin:auto;overflow:visible}.vt-fw-chart-label{font-size:11px;font-weight:600;fill:var(--text)}.vt-fw-chart-number{font-size:10px;fill:var(--muted)}.vt-fw-chart-total{font-size:28px;font-weight:700;fill:var(--heading)}.vt-fw-chart-list{display:flex;gap:8px 20px;flex-wrap:wrap;list-style:none;padding:0;font-size:12px;color:var(--muted)}.vt-hosting{font-size:10px;line-height:1.35;margin-top:3px;color:var(--muted);max-width:300px}.vt-hosting.elsewhere,.vt-hosting.unresolved{color:#b91c1c}.vt-hosting.mixed,.vt-hosting.proxy{color:#92400e}.vt-hosting.local_verified>strong,.vt-hosting.local_proxy>strong,.vt-hosting.local>strong{color:#15803d}.vt-hosting small{display:block;font-size:10px;font-weight:400}.vt-http{display:inline-block;margin-left:6px;white-space:nowrap;font-weight:600}@media(max-width:600px){.vt-fw-chart-label{font-size:12px}.vt-fw-chart-list{font-size:11px}}
@@ -213,7 +213,8 @@ th.vt-sortable{cursor:pointer;user-select:none}th.vt-sortable:hover{color:var(--
 .vt-framework-score .vt-framework-indicator:not([data-framework="unknown"]):not([data-framework="unavailable"]) .vt-fw-name>span{display:none}
 .vt-framework-score .vt-framework-indicator{flex-basis:72px;width:72px}.vt-framework-score .vt-framework-indicator img{height:36px!important;max-width:72px}.vt-framework-score .vt-fw-name{width:72px;max-width:72px}
 .vt-framework-domain{display:flex;align-items:center;gap:8px;min-width:0}.vt-framework-domain>div{min-width:0}.vt-framework-indicator{display:inline-flex;flex:0 0 62px;width:62px;align-items:center;justify-content:center;flex-direction:column;gap:1px;text-align:center;line-height:1.05;vertical-align:middle;background:transparent;color:var(--muted);border:0;box-shadow:none}.vt-framework-indicator .vt-fw-label{font-size:7.5px;letter-spacing:.04em}.vt-framework-indicator img{height:20px!important;width:auto!important;max-width:40px;object-fit:contain;display:block}.vt-framework-indicator .vt-fw-name{display:flex;align-items:center;justify-content:center;gap:2px;width:62px;font-size:8.5px;text-transform:uppercase;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vt-fw-name>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.vt-fw-more{flex:none;font-size:8px;font-weight:700;color:var(--heading)}.vt-framework-filter{max-width:190px;min-width:130px;padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text)}.vt-fw-refresh{font-size:11px}.vt-db-app-list td{vertical-align:middle}@media(max-width:600px){.vt-framework-domain{gap:4px}.vt-framework-indicator{flex-basis:54px;width:54px}.vt-framework-filter{max-width:150px}}
-#vt-wrap #vt-fw-tool-filter{padding:3px 24px 3px 8px;height:30px;min-height:30px;font:inherit;font-size:13px;line-height:20px;width:240px;min-width:160px;max-width:260px}
+#vtool-frameworks .vt-toolbar,#vtool-frameworks .vt-search{font-size:15px}
+#vt-wrap #vt-fw-tool-filter{padding:3px 24px 3px 8px;height:34px;min-height:34px;font:inherit;font-size:15px;line-height:24px;width:240px;min-width:160px;max-width:260px}
 .vt-domain-name{display:inline-block;max-width:240px;white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:middle;font-weight:600;font-size:13px;color:var(--heading)}
 .vt-domain-route{font-size:11px;line-height:1.4;margin-top:3px;color:var(--muted);max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vt-domain-route a{color:var(--blue)}
 .vt-domain-ip{font-size:11px;color:var(--muted);margin-top:1px}
@@ -682,11 +683,8 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-ls-card h4>.vt-ls-period{display:block;width:fit-content;margin:6px 0 0;padding:3px 7px;border:1px solid var(--border);border-radius:4px;font-size:13px;font-weight:700;color:var(--heading)}.vt-ls-traffic{display:flex;flex-wrap:wrap;gap:12px 24px;margin:12px 0;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}.vt-ls-traffic b{display:block;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}.vt-ls-traffic span{font-size:12px}.vt-ls-period{display:inline-block;font-size:10px;font-weight:500;white-space:nowrap;margin-left:4px;color:var(--muted)}.vt-ls-ipbox{max-width:100%;overflow-x:hidden;margin-top:12px}.vt-ls-ipbox summary,.vt-ls-comments summary,.vt-ls-users summary,.vt-ls-spam summary{cursor:pointer;font-size:12px;font-weight:600}.vt-ls-ipbox table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:7px}.vt-ls-ipbox th,.vt-ls-ipbox td{padding:4px;font-size:11px;text-align:left;white-space:nowrap;word-break:normal;overflow-wrap:normal}.vt-ls-ipbox th:last-child,.vt-ls-ipbox td:last-child{text-align:right;width:65px;vertical-align:top;font-weight:700}.vt-ls-ip-address{display:block;white-space:nowrap;overflow-x:auto;max-width:100%}.vt-ls-ip-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;margin-top:3px}.vt-ls-ban{display:inline-block;font-size:10px;color:#8a5900;margin-top:3px;white-space:normal}
 .vt-ls-ban.mine{color:#b42318;font-weight:600}
 .vt-ls-ban-tool{margin:6px 0 0}
-.vt-ls-banbtn{margin-left:8px;padding:1px 8px;font-size:11px;font-weight:600;border:1px solid #e3a3a0;border-radius:4px;background:#fff5f5;color:#b42318;cursor:pointer;vertical-align:middle}
-.vt-ls-banbtn:hover:not(:disabled){background:#b42318;border-color:#b42318;color:#fff}
-.vt-ls-banbtn.armed{background:#b42318;border-color:#b42318;color:#fff}
-.vt-ls-banbtn.off{border-color:var(--border);background:var(--surface);color:var(--text)}
-.vt-ls-banbtn.off:hover:not(:disabled){background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}.vt-ls-ban-note{font-size:10px!important;line-height:1.5!important}.vt-ls-user-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.vt-ls-user-badges>span{display:inline-flex;align-items:baseline;gap:4px;max-width:100%;overflow-wrap:anywhere;white-space:normal;padding:3px 7px;border:1px solid var(--border);border-radius:4px;font-size:12px;background:var(--surface)}
+.vt-ls-banbtn{margin-left:8px;vertical-align:middle}.vt-ls-banbtn.armed{background:var(--blue);color:#fff}
+.vt-ls-ban-note{font-size:10px!important;line-height:1.5!important}.vt-ls-user-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.vt-ls-user-badges>span{display:inline-flex;align-items:baseline;gap:4px;max-width:100%;overflow-wrap:anywhere;white-space:normal;padding:3px 7px;border:1px solid var(--border);border-radius:4px;font-size:12px;background:var(--surface)}
 .vt-ls-user-badges>span b{font-weight:700;color:var(--heading);font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .vt-ls-user-badges>span small{font-size:11px;color:var(--muted)}
 .vt-ls-cloud{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 14px;margin:10px 0;padding:12px 14px;border:1px solid var(--border);border-radius:6px;background:#fffafa;line-height:1.15}
@@ -815,7 +813,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 /* Tool cards grid: responsive, 240 px minimum per card */
 .vt-tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:24px}
 .vt-ls-banbtn.busy{opacity:.85;cursor:progress;display:inline-flex;align-items:center;gap:5px}
-.vt-lsc-tbl{width:100%;font-size:13px}.vt-lsc-row{cursor:pointer}.vt-lsc-row:hover td{background:var(--gray-bg)}.vt-lsc-row.open td{background:var(--blue-bg)}
+.vt-lsc-bulk-progress{margin-top:8px;color:var(--text);font-size:13px;line-height:1.5;opacity:1}.vt-lsc-bulk-progress strong{display:block}.vt-lsc-tbl{width:100%;font-size:13px}.vt-lsc-row{cursor:pointer}.vt-lsc-row:hover td{background:var(--gray-bg)}.vt-lsc-row.open td{background:var(--blue-bg)}
 .vt-lsc-caret{display:inline-block;width:12px;color:var(--muted)}.vt-lsc-sort{background:none;border:0;padding:0;font:inherit;font-weight:600;color:inherit;cursor:pointer}
 .vt-lsc-num{font-variant-numeric:tabular-nums;font-weight:600}.vt-lsc-num.warn{color:#b45309}.vt-lsc-num.danger{color:var(--red)}.vt-lsc-panel>td{padding:0 0 10px!important;background:var(--surface)}
 .vt-tool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;cursor:pointer;transition:border-color .15s,box-shadow .15s;display:flex;flex-direction:column;gap:10px;border-left:4px solid transparent}
@@ -1308,6 +1306,7 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
       <a class="vt-tools-nav-item" id="vtnav-orphan" href="#/tools/orphan" onclick="event.preventDefault();vtNavigate('tools/orphan')"><?= VtI18n::htmlText('Orphan DBs ', $vtLanguage) ?><span class="vt-tools-nav-badge gray" id="vtnb-orphan" style="display:none"></span></a>
       <a class="vt-tools-nav-item" id="vtnav-dbscan" href="#/tools/dbscan" onclick="event.preventDefault();vtNavigate('tools/dbscan')"><?= VtI18n::htmlText('Database scan', $vtLanguage) ?> <span class="vt-tools-nav-badge red" id="vtnb-dbscan" style="display:none"></span></a>
       <a class="vt-tools-nav-item" id="vtnav-logscan" href="#/tools/logscan" onclick="event.preventDefault();vtNavigate('tools/logscan')"><?= VtI18n::htmlText('Log file scanner', $vtLanguage) ?> <span class="vt-tools-nav-badge red" id="vtnb-logscan" style="display:none"></span></a>
+      <?php if ($this->isAdmin): ?><a class="vt-tools-nav-item" id="vtnav-bannedips" href="#/tools/bannedips" onclick="event.preventDefault();vtNavigate('tools/bannedips')"><?= VtI18n::htmlText('Banned IP addresses', $vtLanguage) ?></a><?php endif; ?>
       <a class="vt-tools-nav-item" id="vtnav-log" href="#/tools/log" onclick="event.preventDefault();vtNavigate('tools/log')"><?= VtI18n::htmlText('Stingy Activity log', $vtLanguage) ?></a>
     </nav>
 
@@ -1390,6 +1389,13 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
           <div class="vt-tool-open"><?= VtI18n::htmlText('Open &rarr;', $vtLanguage) ?></div>
         </div>
 
+        <?php if ($this->isAdmin): ?>
+        <div class="vt-tool-card" id="vtcard-bannedips" tabindex="0" onclick="vtToolSelect('bannedips')" onkeydown="if(event.key==='Enter')vtToolSelect('bannedips')">
+          <div class="vt-tool-top"><div class="vt-tool-icon" style="color:#2563eb"><svg viewBox="0 0 32 32" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 3 28 8v8c0 6-7 11-12 14C11 27 4 22 4 16V8Z"/><circle cx="16" cy="15" r="6"/><path d="m12 11 8 8"/></svg></div><div class="vt-tool-info"><div class="vt-tool-title"><?= VtI18n::htmlText('Banned IP addresses', $vtLanguage) ?></div><div class="vt-tool-desc"><?= VtI18n::htmlText('Find blocked IP addresses, review failed logins, change ban durations or unban.', $vtLanguage) ?></div></div></div>
+          <div class="vt-tool-open"><?= VtI18n::htmlText('Open', $vtLanguage) ?> →</div>
+        </div>
+        <?php endif; ?>
+
         <!-- Stingy Activity log -->
         <div class="vt-tool-card" id="vtcard-log" tabindex="0" onclick="vtToolSelect('log')" onkeydown="if(event.key==='Enter')vtToolSelect('log')">
           <div class="vt-tool-top">
@@ -1407,7 +1413,7 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
       </div>
     </div><!-- end vt-tools-home -->
 
-    <div class="vt-tool-section" id="vtool-dbscan"><div class="vt-card"><h3 class="vt-dbscanner-heading"><?= VtI18n::htmlText('Database scan', $vtLanguage) ?></h3><details class="vt-dbs-help"><summary><?= VtI18n::htmlText('About this scan', $vtLanguage) ?></summary><p class="hint"><?= VtI18n::htmlText('Signals for review, not proof of infection. Scanning does not change content. Trash runs only when selected.', $vtLanguage) ?></p><p class="hint"><?= VtI18n::htmlText('Online means matched in public HTML. Drafts, spam comments and internal form submissions are separated. A failed or partial public check is not proof that a finding is offline.', $vtLanguage) ?></p></details><p class="hint" id="vt-dbs-threat-status" role="status"></p><div class="vt-tool-find"><button type="button" class="vt-btn" id="vt-dbs-stop" style="display:none" onclick="dbsStop=true"><?= VtI18n::htmlText('Stop', $vtLanguage) ?></button><div class="vt-dbs-view-controls"><div class="vt-seg" id="vt-dbs-view"><button type="button" data-mode="group" onclick="vtDbsGroup('client')"><?= VtI18n::htmlText('Grouped', $vtLanguage) ?></button><button type="button" data-mode="sort" onclick="vtDbsGroup('none')"><?= VtI18n::htmlText('Sort', $vtLanguage) ?></button></div><span id="vt-dbs-collapse-wrap"><label><input type="checkbox" id="vt-dbs-collapse" onchange="vtDbsCollapse(this.checked)"> <?= VtI18n::htmlText('Collapsed', $vtLanguage) ?></label></span></div></div><div class="vt-toolbar vt-dbs-filter-toolbar"><input class="vt-search" type="search" id="vt-dbs-search" placeholder="<?= VtI18n::htmlText('Search domain, database or customer', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Search domain, database or customer', $vtLanguage) ?>" oninput="dbsRender()"><select class="vt-framework-filter" id="vt-dbs-framework-filter" aria-label="<?= VtI18n::htmlText('Framework', $vtLanguage) ?>" onchange="vtDbsFrameworkFilter()"></select><div class="vt-dbs-filters vt-filters"><div class="vt-fgroup" data-dbs-category="all"><button type="button" class="vt-fbtn" data-dbs-filter="all" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('All', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="all" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-all"><button type="button" data-dbs-scan="all" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="infected"><button type="button" class="vt-fbtn" data-dbs-filter="infected" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Infected', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="infected" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-infected"><button type="button" data-dbs-scan="infected" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="suspicious"><button type="button" class="vt-fbtn" data-dbs-filter="suspicious" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Suspicious', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="suspicious" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-suspicious"><button type="button" data-dbs-scan="suspicious" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="review"><button type="button" class="vt-fbtn" data-dbs-filter="review" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Review', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="review" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-review"><button type="button" data-dbs-scan="review" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="clean"><button type="button" class="vt-fbtn" data-dbs-filter="clean" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Clean', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="clean" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-clean"><button type="button" data-dbs-scan="clean" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="stored-only"><button type="button" class="vt-fbtn" data-dbs-filter="stored-only" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Stored only', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="stored-only" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-stored-only"><button type="button" data-dbs-scan="stored-only" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="approved"><button type="button" class="vt-fbtn" data-dbs-filter="approved" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Approved', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="approved" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-approved"><button type="button" data-dbs-scan="approved" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="not-scanned"><button type="button" class="vt-fbtn" data-dbs-filter="not-scanned" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Not scanned', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="not-scanned" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-not-scanned"><button type="button" data-dbs-scan="not-scanned" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Scan all', $vtLanguage) ?></button></div></div></div></div><div id="vt-dbs-progress" class="vt-dbs-progress" role="status" aria-live="polite" hidden></div><p id="vt-dbs-error" class="bad" role="alert" style="display:none"></p><div class="vt-tbl-wrap"><table class="vt-dbs-table"><thead><tr><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('domain')"><?= VtI18n::htmlText('Site / database', $vtLanguage) ?> ↕</button></th><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('verdict')"><?= VtI18n::htmlText('Verdict', $vtLanguage) ?> ↕</button></th><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('online')"><?= VtI18n::htmlText('Findings / confirmed online', $vtLanguage) ?> ↕</button></th><th><?= VtI18n::htmlText('Last scan', $vtLanguage) ?></th><th><?= VtI18n::htmlText('Actions', $vtLanguage) ?></th></tr></thead><tbody id="vt-dbs-rows"></tbody></table></div></div></div>
+    <div class="vt-tool-section" id="vtool-dbscan"><div class="vt-card"><h3 class="vt-dbscanner-heading"><?= VtI18n::htmlText('Database scan', $vtLanguage) ?></h3><details class="vt-dbs-help"><summary><?= VtI18n::htmlText('About this scan', $vtLanguage) ?></summary><p class="hint"><?= VtI18n::htmlText('Signals for review, not proof of infection. Scanning does not change content. Trash runs only when selected.', $vtLanguage) ?></p><p class="hint"><?= VtI18n::htmlText('Online means matched in public HTML. Drafts, spam comments and internal form submissions are separated. A failed or partial public check is not proof that a finding is offline.', $vtLanguage) ?></p></details><p class="hint" id="vt-dbs-threat-status" role="status"></p><div class="vt-tool-find"><button type="button" class="vt-btn" id="vt-dbs-stop" style="display:none" onclick="dbsStop=true"><?= VtI18n::htmlText('Stop', $vtLanguage) ?></button><div class="vt-dbs-view-controls"><div class="vt-seg" id="vt-dbs-view"><button type="button" data-mode="group" onclick="vtDbsGroup('client')"><?= VtI18n::htmlText('Grouped', $vtLanguage) ?></button><button type="button" data-mode="sort" onclick="vtDbsGroup('none')"><?= VtI18n::htmlText('Sort', $vtLanguage) ?></button></div><span id="vt-dbs-collapse-wrap"><label><input type="checkbox" id="vt-dbs-collapse" onchange="vtDbsCollapse(this.checked)"> <?= VtI18n::htmlText('Collapsed', $vtLanguage) ?></label></span></div></div><div class="vt-toolbar vt-dbs-filter-toolbar"><input class="vt-search" type="search" id="vt-dbs-search" placeholder="<?= VtI18n::htmlText('Search domain, database or customer', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Search domain, database or customer', $vtLanguage) ?>" oninput="dbsRender()"><label class="hint" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="vt-dbs-orphans" onchange="dbsRender()"> <?= VtI18n::htmlText('Include orphaned databases', $vtLanguage) ?></label><select class="vt-framework-filter" id="vt-dbs-framework-filter" aria-label="<?= VtI18n::htmlText('Framework', $vtLanguage) ?>" onchange="vtDbsFrameworkFilter()"></select><div class="vt-dbs-filters vt-filters"><div class="vt-fgroup" data-dbs-category="all"><button type="button" class="vt-fbtn" data-dbs-filter="all" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('All', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="all" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-all"><button type="button" data-dbs-scan="all" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="infected"><button type="button" class="vt-fbtn" data-dbs-filter="infected" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Infected', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="infected" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-infected"><button type="button" data-dbs-scan="infected" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="suspicious"><button type="button" class="vt-fbtn" data-dbs-filter="suspicious" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Suspicious', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="suspicious" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-suspicious"><button type="button" data-dbs-scan="suspicious" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="review"><button type="button" class="vt-fbtn" data-dbs-filter="review" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Review', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="review" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-review"><button type="button" data-dbs-scan="review" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="clean"><button type="button" class="vt-fbtn" data-dbs-filter="clean" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Clean', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="clean" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-clean"><button type="button" data-dbs-scan="clean" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="stored-only"><button type="button" class="vt-fbtn" data-dbs-filter="stored-only" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Stored only', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="stored-only" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-stored-only"><button type="button" data-dbs-scan="stored-only" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="approved"><button type="button" class="vt-fbtn" data-dbs-filter="approved" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Approved', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="approved" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-approved"><button type="button" data-dbs-scan="approved" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Rescan', $vtLanguage) ?></button></div></div><div class="vt-fgroup" data-dbs-category="not-scanned"><button type="button" class="vt-fbtn" data-dbs-filter="not-scanned" onclick="vtDbsFilter(this.dataset.dbsFilter)"><?= VtI18n::htmlText('Not scanned', $vtLanguage) ?></button><button type="button" class="vt-fcaret" data-dbs-menu="not-scanned" onclick="vtDbsToggleMenu(event,this.dataset.dbsMenu)" aria-label="<?= VtI18n::htmlText('Scan options', $vtLanguage) ?>" aria-haspopup="true" aria-expanded="false">▾</button><div class="vt-fmenu" id="vt-fmenu-dbs-not-scanned"><button type="button" data-dbs-scan="not-scanned" onclick="event.stopPropagation();vtDbsCategoryScan(this.dataset.dbsScan)"><?= VtI18n::htmlText('Scan all', $vtLanguage) ?></button></div></div></div></div><div id="vt-dbs-progress" class="vt-dbs-progress" role="status" aria-live="polite" hidden></div><p id="vt-dbs-error" class="bad" role="alert" style="display:none"></p><div class="vt-tbl-wrap"><table class="vt-dbs-table"><thead><tr><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('domain')"><?= VtI18n::htmlText('Site / database', $vtLanguage) ?> ↕</button></th><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('verdict')"><?= VtI18n::htmlText('Verdict', $vtLanguage) ?> ↕</button></th><th><button type="button" class="vt-dbs-sort" onclick="vtDbsSort('online')"><?= VtI18n::htmlText('Findings / confirmed online', $vtLanguage) ?> ↕</button></th><th><?= VtI18n::htmlText('Last scan', $vtLanguage) ?></th><th><?= VtI18n::htmlText('Actions', $vtLanguage) ?></th></tr></thead><tbody id="vt-dbs-rows"></tbody></table></div></div></div>
 
     <!-- ── Tool sections ─────────────────────────────────────────── -->
 
@@ -1419,6 +1425,7 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
           <input class="vt-search" type="search" id="vt-lsc-search" placeholder="<?= VtI18n::htmlText('Search website', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Search website', $vtLanguage) ?>" oninput="vtLscRender()" style="width:260px">
           <label class="hint" style="display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="vt-lsc-active" checked onchange="vtLscRender()"> <?= VtI18n::htmlText('Only websites with activity', $vtLanguage) ?></label>
           <div class="vt-spacer"></div>
+          <label class="hint" for="vt-lsc-period"><?= VtI18n::htmlText('Log period', $vtLanguage) ?></label><select id="vt-lsc-period" onchange="vtLscPeriodChange(this.value)"><option value="3600"><?= VtI18n::htmlText('Last hour', $vtLanguage) ?></option><option value="86400" selected><?= VtI18n::htmlText('1 day', $vtLanguage) ?></option><option value="172800"><?= VtI18n::htmlText('2 days', $vtLanguage) ?></option><option value="604800"><?= VtI18n::htmlText('1 week', $vtLanguage) ?></option></select>
           <button type="button" class="vt-btn" id="vt-lsc-scan" onclick="vtLscLoad(true)"><?= VtI18n::htmlText('Scan now', $vtLanguage) ?></button>
         </div>
         <div id="vt-lsc-list"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
@@ -1458,6 +1465,15 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
       <h3 style="margin:0 0 12px"><?= VtI18n::htmlText('Admin changes ', $vtLanguage) ?><span class="hint" style="font-weight:400"><?= VtI18n::htmlText('New or changed admin accounts since the last hourly scan', $vtLanguage) ?></span></h3>
       <div id="vt-aw-box"></div>
     </div>
+
+    <?php if ($this->isAdmin): ?>
+    <div class="vt-tool-section" id="vtool-bannedips"><div class="vt-card" style="max-width:100%">
+      <h3><?= VtI18n::htmlText('Banned IP addresses', $vtLanguage) ?></h3>
+      <div class="vt-toolbar"><input id="vt-ban-search" class="vt-search" type="search" placeholder="<?= VtI18n::htmlText('Search IP address', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Search IP address', $vtLanguage) ?>" oninput="vtBanListSearch()"><span class="hint" id="vt-ban-search-count" role="status"></span><button type="button" class="vt-btn ghost" onclick="vtTrackPageLoad(vtBanSetLoad(),vtI18n.text('Loading…'))"><?= VtI18n::htmlText('Refresh list', $vtLanguage) ?></button></div>
+      <p class="hint"><?= VtI18n::htmlText('Addresses banned with the Ban button. Bans made in the tools themselves are not listed here.', $vtLanguage) ?></p>
+      <div id="vt-banlist"><span class="vt-spin"></span></div>
+    </div></div>
+    <?php endif; ?>
 
     <div class="vt-tool-section" id="vtool-frameworks"><div class="vt-card" style="max-width:100%"><h3><?= VtI18n::htmlText('Frameworks', $vtLanguage) ?></h3><div class="vt-toolbar"><input id="vt-fw-tool-search" class="vt-search" type="search" placeholder="<?= VtI18n::htmlText('Search domain or framework', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Search domain or framework', $vtLanguage) ?>" oninput="vtFrameworkToolSearch()"><select id="vt-fw-tool-filter" class="vt-framework-filter" aria-label="<?= VtI18n::htmlText('Framework', $vtLanguage) ?>" onchange="vtFrameworkToolFilter(this.value)"></select><span class="hint" id="vt-fw-tool-count" role="status"></span><button type="button" class="vt-btn ghost" id="vt-fw-tool-refresh" onclick="vtFrameworkToolLoad(true)"><?= VtI18n::htmlText('Refresh list', $vtLanguage) ?></button></div><p class="bad" id="vt-fw-tool-error" role="alert" hidden></p><div id="vt-fw-tool-list"><p class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></p></div></div></div>
 
@@ -1838,8 +1854,15 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
             <option value="permanent"><?= VtI18n::htmlText('Permanent (until you unban it)', $vtLanguage) ?></option>
           </select>
         </div>
+        <div class="vt-field wide">
+          <label for="vt-s-ban-threshold"><?= VtI18n::htmlText('Failed-login threshold', $vtLanguage) ?></label>
+          <input type="number" id="vt-s-ban-threshold" min="0" max="100000" step="1" value="5">
+          <div class="hint"><?= VtI18n::htmlText('Bulk ban includes only IP addresses with more failed logins than this number in the selected log period. Default: 5.', $vtLanguage) ?></div>
+        </div>
       </div>
+      <div style="margin:8px 0"><button type="button" class="vt-btn ghost" onclick="vtBanMethodsRefresh(this)"><?= VtI18n::htmlText('Recheck blocking methods', $vtLanguage) ?></button><span class="hint" id="vt-ban-method-status" role="status" style="margin-left:8px"></span></div>
       <div class="hint" id="vt-ban-set-note"></div>
+      <div id="vt-ban-fail2ban-options" style="margin-top:12px" hidden><button type="button" class="vt-btn primary" id="vt-ban-jails-setup" onclick="vtBanJailsSetup(this)"><?= VtI18n::htmlText('Check and create Fail2ban jails', $vtLanguage) ?></button><p class="hint"><?= VtI18n::htmlText('Creates separate StingyScan jails for 1 day, 1 week, 30 days and permanent blocks, and verifies their active durations.', $vtLanguage) ?></p><p class="hint"><?= VtI18n::htmlText('Existing StingyScan blocks are moved without extending their expiry.', $vtLanguage) ?></p><div id="vt-ban-jails-result" role="status" aria-live="polite"></div></div>
       <div class="vt-save-row">
         <button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button>
         <span class="hint"><?= VtI18n::htmlText('A new length applies to new bans; existing bans keep theirs.', $vtLanguage) ?></span>
@@ -1884,12 +1907,6 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
         <li><?= VtI18n::htmlText('Unban always uses the method that made the ban, also after you choose another method.', $vtLanguage) ?></li>
         <li><?= VtI18n::htmlText('Never banned: the address you are logged in from, your trusted admin IPs and hosts, the addresses of this server, and private addresses.', $vtLanguage) ?></li>
       </ul>
-    </div>
-
-    <div class="vt-card" id="vt-banlist-card" style="display:<?= $this->isAdmin ? '' : 'none' ?>" data-toc="<?= VtI18n::htmlText('Banned addresses', $vtLanguage) ?>">
-      <h3><?= VtI18n::htmlText('Banned addresses', $vtLanguage) ?></h3>
-      <div class="hint" style="margin-bottom:10px"><?= VtI18n::htmlText('Addresses banned with the Ban button. Bans made in the tools themselves are not listed here.', $vtLanguage) ?></div>
-      <div id="vt-banlist"><span class="vt-spin"></span></div>
     </div>
 
     <div class="vt-set-group" id="vt-grp-mail" data-toc-group="<?= VtI18n::htmlText('Notifications', $vtLanguage) ?>"><h2><?= VtI18n::htmlText('Notifications', $vtLanguage) ?></h2><span><?= VtI18n::htmlText('E-mail and Plesk notifications, and the address e-mail is sent from', $vtLanguage) ?></span></div>
@@ -2164,26 +2181,9 @@ function vtLoadProgress(pct,msg,sub){
   if(pct>=100&&!vtPageLoadCount)vtLoadHideTimer=setTimeout(()=>{if(!vtPageLoadCount)bar.classList.add('vt-load-done');},600);
 }
 
-const VT_LOAD_STEPS=[
-  {pct:38, msg:vtI18n.literal('Fetching scan results…'),        sub:'Reading cached VirusTotal data'},
-  {pct:46, msg:vtI18n.literal('Fetching scan results…'),        sub:'Loading domain reputation data'},
-  {pct:54, msg:'Loading vendor data…',          sub:'Mapping security vendor flags'},
-  {pct:62, msg:'Reading scan history…',         sub:vtI18n.literal('Loading detection timeline')},
-  {pct:69, msg:vtI18n.literal('Loading admin watch events…'),   sub:vtI18n.literal('Checking admin account events')},
-  {pct:76, msg:vtI18n.literal('Checking file scan results…'),   sub:'Reading ClamAV / maldet data'},
-  {pct:82, msg:'Loading site ownership…',       sub:'Mapping resellers and customers'},
-  {pct:87, msg:vtI18n.literal('Almost ready…'),                 sub:vtI18n.literal('Finalising dashboard data')},
-];
-let _ltIdx=0, _ltTimer=null;
+let _ltTimer=null;
 function vtStartLoadTick(){
-  _ltIdx=0;
-  if(_ltTimer) clearInterval(_ltTimer);
   document.getElementById('vt-load-fill')?.classList.add('ticking');
-  _ltTimer=setInterval(()=>{
-    if(_ltIdx>=VT_LOAD_STEPS.length){ clearInterval(_ltTimer); _ltTimer=null; return; }
-    const s=VT_LOAD_STEPS[_ltIdx++];
-    vtLoadProgress(s.pct, s.msg, s.sub);
-  }, 1200);
 }
 function vtStopLoadTick(){
   if(_ltTimer){ clearInterval(_ltTimer); _ltTimer=null; }
@@ -2220,9 +2220,11 @@ async function init(){
 
   // Phase 2 — full data and settings in parallel
   vtBuildToc(); // show static settings TOC immediately while data loads
+  const pending=new Set(['Scan results','Settings']);
+  const loaded=label=>{pending.delete(label);vtLoadProgress(pending.size?65:85,vtI18n.text('Loading…'),[...pending].map(x=>vtI18n.text(x)).join(' · '));};
   const [data,cfg]=await Promise.all([
-    vtFetch('?action=all').catch(()=>({})),
-    vtFetch('?action=get-settings').catch(e=>({error:vtRequestError(e)}))
+    vtFetch('?action=all&bootstrap=1').catch(()=>({})).finally(()=>loaded('Scan results')),
+    vtFetch('?action=get-settings&bootstrap=1').catch(e=>({error:vtRequestError(e)})).finally(()=>loaded('Settings'))
   ]);
   vtStopLoadTick();
   vtLoadProgress(90,vtI18n.literal('Building dashboard…'),'Rendering site list and vendor data');
@@ -2336,7 +2338,7 @@ function vtParseRoute(hash=location.hash){
   if(first==='statistics'||first==='trend')return {tab:'trend'};
   if(first==='settings')return {tab:'settings',section:/^[a-z0-9-]+$/.test(path[1]||'')?path[1]:null};
   if(first==='about')return {tab:'about'};
-  if(first==='tools')return {tab:'tools',tool:['vendors','pwned','adminwatch','orphan','frameworks','dbscan','logscan','log'].includes(path[1])?path[1]:null,target:['dbscan','frameworks'].includes(path[1])?path[2]||null:null};
+  if(first==='tools')return {tab:'tools',tool:['vendors','pwned','adminwatch','orphan','frameworks','dbscan','logscan','bannedips','log'].includes(path[1])?path[1]:null,target:['dbscan','frameworks'].includes(path[1])?path[2]||null:null};
   if(first==='log')return {tab:'tools',tool:'log'};
   if(first==='scan-monitor')return {tab:'dashboard',filter:'all',monitor:true};
   return {tab:'dashboard',filter:'all'};
@@ -2417,7 +2419,8 @@ window.vtShowTab=function(name){
   document.getElementById('vtpanel-'+name)?.classList.add('active');
   document.getElementById('vt-wrap')?.setAttribute('data-tab',name); // the API usage rings in the header are for the Dashboard only
   vtRouteSync();
-  if(name==='settings'&&document.getElementById('vt-q-card').style.display!=='none')
+  if(name==='settings'&&scIsAdmin&&typeof vtBanSetLoad==='function')vtBanSetLoad();
+  if(name==='settings'&&scIsAdmin)
     vtFetch('?action=quarantine-info').then(r=>{ if(r?.quarantine) vtRenderQuarantine(r.quarantine); }).catch(()=>{});
 };
 
@@ -2428,7 +2431,7 @@ let currentTool=null;
 (function vtToolHeroes(){
   document.querySelectorAll('.vt-tool-section').forEach(sec=>{
     const name=sec.id.replace(/^vtool-/,''), ico=document.querySelector('#vtcard-'+name+' .vt-tool-icon');
-    if(!ico||name==='frameworks') return;
+    if(!ico||['frameworks','bannedips'].includes(name)) return;
     const put=()=>{
       const h=sec.querySelector('h3'), host=h?.parentElement; if(!host||host.querySelector(':scope>.vt-tool-hero')) return;
       const hero=document.createElement('div'); hero.className='vt-tool-hero'; hero.setAttribute('aria-hidden','true');
@@ -2440,6 +2443,7 @@ let currentTool=null;
   });
 })();
 window.vtToolSelect=function(name){
+  if(name==='bannedips'&&!scIsAdmin)name=null;
   if(!['dbscan','frameworks'].includes(name))vtEnsureDashboardInit();
   currentTool=name;vtRouteSync();
   document.querySelectorAll('.vt-tool-card').forEach(c=>c.classList.remove('active'));
@@ -2458,6 +2462,7 @@ window.vtToolSelect=function(name){
   if(name==='orphan'){vtRenderOrphans();frameworkRenderDatabases();}
   if(name==='frameworks') vtFrameworkToolLoad();
   if(name==='dbscan')     vtDbsLoad();
+  if(name==='bannedips') vtTrackPageLoad(vtBanSetLoad(),vtI18n.text('Loading…'));
   if(name==='logscan')    vtTrackPageLoad(vtLscLoad(false),vtI18n.text('Loading…'));
   if(name==='log')        vtTrackPageLoad(vtLoadLog(),vtI18n.text('Loading…'));
 };
@@ -2913,7 +2918,7 @@ function vtRenderOrphans(force=false){
     if(o.plesk_url) act+='<a class="vt-row-btn" href="'+vtEsc(o.plesk_url)+'" target="_top" title="Open the Databases page of '+vtEsc(o.webspace)+vtI18n.literal(' in Plesk">Delete in Plesk ↗</a>');
     return '<tr data-domain="'+vtEsc(domain)+'" data-q="'+vtEsc(search)+'">'
       +'<td>'+dcell+'</td>'
-      +'<td><code>'+vtEsc(o.db)+'</code>'+'<div class="hint" style="font-size:11px">WordPress · <code>'+vtEsc(o.prefix||'∅')+'</code></div>'
+      +'<td><code>'+vtEsc(o.db)+'</code>'+'<div class="hint" style="font-size:11px">WordPress'+(dbApplicationInfo(o.db,o.prefix).version?' '+vtEsc(dbApplicationInfo(o.db,o.prefix).version):'')+' · <code>'+vtEsc(o.prefix||'∅')+'</code></div>'
         +(o.in_plesk===false?'<div class="hint" style="font-size:11px" title="Created outside Plesk, so Plesk cannot show or delete it">not in Plesk: remove with phpMyAdmin or mysql</div>':'')+'</td>'
       +'<td class="num">'+(+o.tables||0)+'</td>'
       +'<td class="num"><strong>'+vtBytes(o.size)+'</strong></td>'
@@ -3756,7 +3761,7 @@ function vtTrendDraw(onlyLines){
   const totalWorse=chgDays.reduce((a,d)=>a+d.worse,0);
   const totalBetter=chgDays.reduce((a,d)=>a+d.better,0);
   const subEl=document.getElementById('vt-chg-sub');
-  if(subEl) subEl.textContent=vtI18n.format('First appearances excluded · {worse} worsened, {better} improved',{worse:totalWorse,better:totalBetter})+(extOn.size?' · VirusTotal + '+[...extOn].join(', '):'');
+  if(subEl) subEl.textContent=vtI18n.format('First appearances excluded · {worse} worsened, {better} improved',{worse:totalWorse,better:totalBetter})+(extOn.size?' · VirusTotal + '+[...extOn].join(', '):'')+ ' · '+chgDays.filter(d=>!d.demo).slice(-3).map(d=>trDate(d.date)+': +'+d.better+' / −'+d.worse).join(' · ');
   const net=totalBetter-totalWorse,netEl=document.getElementById('vt-chg-net');
   if(netEl){
     const value=(net>0?'+':net<0?'-':'')+Math.abs(net).toLocaleString(vtI18n.language);
@@ -4767,6 +4772,7 @@ function geoJobHTML(){
 // ── Access log security scan jobs in the Scan Monitor ─────────────────────
 let logSecJobs=[];
 function logSecJobHTML(j){
+  if(j.bulkban)return vtBulkBanJobHTML(j);
   let icon;
   if(j.state==='done')        icon='<div class="vt-q-icon ok">✓</div>';
   else if(j.state==='failed') icon='<div class="vt-q-icon bad">✕</div>';
@@ -4871,7 +4877,7 @@ function pwJobStart(email){
   pwJobs=pwJobs.filter(x=>!(x.domain===email&&!x.endedAt)); pwJobs.push(j);
   startQTicker(); renderQueue(); return j;
 }
-function pwJobWait(j,secs){j.state='queued'; j.until=Date.now()+secs*1000; renderQueue();}
+function pwJobWait(j,secs){j.state='queued'; j.until=Date.now()+secs*1000;if(j.av){j.estimated=false;avQueueSchedule(j.av.id,j);} renderQueue();}
 // Wait, but stop early when the entry is skipped in the Scan Monitor
 function pwJobDelay(j,ms){return new Promise(res=>{const t=setTimeout(res,ms); j.wake=()=>{clearTimeout(t); res();};});}
 function pwJobEnd(j,state,result,msg){j.state=state; j.result=result||null; j.msg=msg||''; j.endedAt=Date.now(); renderQueue();}
@@ -4900,6 +4906,16 @@ function pwJobHTML(j){
 }
 
 // ── AVG / Avast checks in the Scan Monitor (Vendor requests → Check all again with AVG / Avast) ──
+function avQueueSchedule(product,waiting=null){
+  const interval=60000/Math.max(1,Math.min(5,Number(checkRates[Number(product)===147?'avg':'avast'])||2));
+  const pending=pwJobs.filter(j=>Number(j.av?.id)===Number(product)&&!j.endedAt&&!j.skipped);
+  const current=waiting||pending.find(j=>j.state==='running');
+  let next=current?Math.max(Date.now(),Number(current.until)||0)+interval:Date.now();
+  for(const j of pending){
+    if(j===current)continue;
+    if(j.state==='queued'){j.until=next;j.estimated=true;next+=interval;}
+  }
+}
 function avJobHTML(j){
   const n=j.av.name;
   let icon, msg=j.msg, right='';
@@ -4917,7 +4933,7 @@ function avJobHTML(j){
     const fs=j.result.findings||[];
     right=fs.length?'<span class="vt-badge infected"><span class="vt-dot dot-r"></span>'+vtEsc(n+': '+String(fs[0].classification||fs[0].raw||'flagged').replace(/^URL:/,''))+'</span>'
                    :'<span class="vt-badge clean"><span class="vt-dot dot-g"></span>'+vtEsc(n)+': no classification</span>';
-  }else if(!j.endedAt) right=(j.state==='queued'&&j.until>Date.now()?vtQueueCountdown(Math.max(0,Math.ceil((j.until-Date.now())/1000)),false):j.state==='queued'?'':'<div>'+fmtSecs(Date.now()-j.startedAt)+'</div>')+vtQueueControlsHTML('pw',j.id,false,j.state==='queued');
+  }else if(!j.endedAt) right=(j.state==='queued'&&j.until>Date.now()?vtQueueCountdown(Math.max(0,Math.ceil((j.until-Date.now())/1000)),!!j.estimated):j.state==='queued'?'':'<div>'+fmtSecs(Date.now()-j.startedAt)+'</div>')+vtQueueControlsHTML('pw',j.id,false,j.state==='queued');
   return '<div'+vtQueueMoveAttrs('pw',j.id)+' class="vt-q-item vt-q-pw '+j.state+'">'+icon
     +'<div class="vt-q-main"><div class="vt-q-dom">'+vtEsc(j.domain)+'<span class="vt-q-kind pw">'+vtBrandIco(String(j.av.id))+vtEsc(n)+'</span></div>'
     +'<div class="vt-q-msg">'+vtEsc(msg)+'</div></div>'
@@ -4931,12 +4947,12 @@ window.vtAvRecheckAll=async function(vendor){
   if(avRecheckBusy[pr.id]){vtToast(vtI18n.format('{name} is already checking these sites: see the Scan Monitor.',{name:pr.name}),'info');return;}
   avRecheckBusy[pr.id]=true;
   const js=list.map(d=>({id:'av-'+(++jobSeq),pw:true,av:pr,domain:d,state:'queued',startedAt:Date.now(),endedAt:null,result:null,msg:'',until:0}));
-  pwJobs.push(...js); startQTicker(); renderQueue();
+  pwJobs.push(...js); avQueueSchedule(pr.id); startQTicker(); renderQueue();
   vtToast(vtI18n.format('{count} sites will be checked again with {name}: follow it in the Scan Monitor.',{count:js.length,name:pr.name}),'info');
   try{
     for(const j of js){
       if(j.skipped) continue;
-      j.state='running'; j.startedAt=Date.now(); renderQueue();
+      j.state='running'; j.until=0;j.estimated=false;j.startedAt=Date.now();avQueueSchedule(pr.id); renderQueue();
       let r;
       for(;;){
         r=await vtFetch('?action=avast-live&domain='+encodeURIComponent(j.domain)+'&product='+pr.id+'&force=1').catch(e=>({error:vtRequestError(e)}));
@@ -5089,7 +5105,7 @@ function vtSettingsLoadState(cfg){
   return valid;
 }
 window.vtRetrySettings=async function(){
-  const cfg=await vtFetch('?action=get-settings').catch(e=>({error:vtRequestError(e)}));
+  const cfg=await vtFetch('?action=get-settings&verify_key=1').catch(e=>({error:vtRequestError(e)}));
   if(!loadSettingsForm(cfg)) return;
   noKey=!cfg.has_key||!!cfg.api_key_invalid;
   const warning=document.getElementById('vt-api-warning');if(warning)warning.style.display=noKey?'flex':'none';
@@ -5186,8 +5202,9 @@ function loadSettingsForm(cfg){
     vtSet('vt-gsb-stored',cfg.gsb.key?'stored key '+cfg.gsb.key:vtI18n.literal('no key stored'));
     document.getElementById('vt-gsb-key').value='';
   }
-  vtRenderQuarantine(cfg.quarantine||null);
+  if(Object.prototype.hasOwnProperty.call(cfg,'quarantine')) vtRenderQuarantine(cfg.quarantine||null);
   if(cfg.ipban_period) document.getElementById('vt-s-ban-period').value=['day','week','month','permanent'].includes(cfg.ipban_period)?cfg.ipban_period:'week';
+  lscBanThreshold=Number(cfg.ipban_min_failures??5);document.getElementById('vt-s-ban-threshold').value=lscBanThreshold;
   if(cfg.ipban_method) document.getElementById('vt-s-ban-method').value=cfg.ipban_method;
   if(scIsAdmin) vtBanSetLoad();
   vtRenderPwCfg(cfg.pwned||null);
@@ -5460,6 +5477,9 @@ window.vtSaveSettings=async function(){
   if(scIsAdmin){
     payload.ipban_period=document.getElementById('vt-s-ban-period').value;
     payload.ipban_method=document.getElementById('vt-s-ban-method').value;
+    const threshold=document.getElementById('vt-s-ban-threshold').value;
+    if(!/^(?:0|[1-9][0-9]{0,5})$/.test(threshold)||Number(threshold)>100000){vtToast(vtI18n.text('Failed-login threshold must be a whole number from 0 to 100000.'),'error');return;}
+    payload.ipban_min_failures=threshold;
     payload.admin_trusted=document.getElementById('vt-aw-trusted').value;
     payload.admin_watch_mail=document.getElementById('vt-aw-mail').checked?'true':'false';
     payload.trusted_ips=document.getElementById('vt-trusted-ips').value;
@@ -5490,7 +5510,7 @@ window.vtSaveSettings=async function(){
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
   vtSaveBtns('busy');
   const res=await fetch(BASE+'?action=save-settings',{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body}).then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
-  if(res.ok){ipBan.loaded=false;vtApplyBudget(res.budget);vtSaveBtns('ok','✓ Saved'); vtToast(vtI18n.literal('Settings saved')+(res.gsb_message?': '+res.gsb_message:''),'ok');}
+  if(res.ok){if(payload.ipban_min_failures!==undefined){lscBanThreshold=Number(payload.ipban_min_failures);for(const [key,state] of lscBulk)if(!state.busy)lscBulk.delete(key);}ipBan.loaded=false;vtApplyBudget(res.budget);vtSaveBtns('ok','✓ Saved'); vtToast(vtI18n.literal('Settings saved')+(res.gsb_message?': '+res.gsb_message:''),'ok');}
   else{vtSaveBtns('err','✕ Not saved'); vtToast(res.error??vtI18n.literal('Error saving'),'err');}
   // Two save buttons (top and bottom of Settings): show the message next to both
   const msgs=['vt-smsg','vt-smsg2','vt-cron-msg'].map(id=>document.getElementById(id)).filter(Boolean);
@@ -5501,7 +5521,7 @@ window.vtSaveSettings=async function(){
     msg.className='vt-smsg ok'; msg.textContent='Saved!'+(res.gsb_message?' '+res.gsb_message:'');
     document.getElementById('vt-api-warning').style.display='none';
     document.getElementById('vt-s-apikey').value='';
-    if(noKey&&key){setTimeout(()=>location.reload(),800);} // key added: start looking sites up
+    if(key){setTimeout(()=>location.reload(),800);} // discard old-key quota/rate-wait UI after a saved key
     const scopeChanged=wpOnly!==savedWpOnly;
     const cfg=await vtFetch('?action=get-settings').catch(e=>({error:vtRequestError(e)}));
     loadSettingsForm(cfg);
@@ -5511,11 +5531,14 @@ window.vtSaveSettings=async function(){
 };
 
 // ── External sites ────────────────────────────────────────────
-function vtPostAct(action,params){
+function vtPostAct(action,params,timeoutMs=0){
   const fpToken=document.getElementById('forgery_protection_token')?.content||'';
-  return fetch(BASE+'?action='+action,{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body:new URLSearchParams(params)})
-    .then(r=>r.json()).catch(()=>({error:vtI18n.literal('Network error')}));
+  const controller=timeoutMs&&typeof AbortController==='function'?new AbortController():null;
+  const timeout=controller?setTimeout(()=>controller.abort(),timeoutMs):null;
+  return fetch(BASE+'?action='+action,{method:'POST',headers:{'X-Forgery-Protection-Token':fpToken},body:new URLSearchParams(params),...(controller?{signal:controller.signal}:{})})
+    .then(r=>r.json()).catch(()=>({error:vtI18n.text(controller?.signal.aborted?'Request timed out; the server may still finish this address.':'Network error'),network_error:true,timed_out:!!controller?.signal.aborted})).finally(()=>{if(timeout!==null)clearTimeout(timeout);});
 }
+
 function extNoteHTML(domain){
   if(!extSet.has(domain)) return '';
   const e=vtEsca(domain), x=external.find(x=>x.domain===domain)||{};
@@ -6007,11 +6030,15 @@ function dbsVerdict(r){const c=r?.pending_counts||r?.counts||{},n=(c.high||0)+(c
 function vtDomainHTML(domain){return vtEsc(domain).replace(/\./g,'.<wbr>');}
 function dbsTargetLabel(domain){const target=dbsSites.find(s=>s.domain===domain);return target?.orphan?(target.origin?target.origin+' · ':'')+target.db+' · '+target.prefix+'*':domain;}
 window.vtDbsReveal=async function(domain){
-  const site=dbsSites.find(s=>s.domain===domain);if(!site){vtToast(vtI18n.text('This site is not available in your account.'),'warn');return;}
+  const site=dbsSites.find(s=>s.domain===domain);if(site?.orphan){const include=document.getElementById('vt-dbs-orphans');if(include)include.checked=true;}if(!site){vtToast(vtI18n.text('This site is not available in your account.'),'warn');return;}
   const search=document.getElementById('vt-dbs-search');if(search)search.value='';dbsFilter='all';const owner=dbsOwner(site),keys=['r:'+(owner.rl||'-'),'c:'+dbsCustomerKey(site)];for(const key of keys){dbsClosed.delete(key);dbsManual.add(key);}dbsExpanded.add(domain);dbsRender();await dbsFetchResult(domain);document.getElementById(dbsPanelId(domain))?.scrollIntoView?.({block:'nearest'});
 };
 window.vtDbsOpenTarget=async function(domain,scan=false){vtNavigate('tools/dbscan/'+encodeURIComponent(domain));await vtDbsLoad();await vtDbsReveal(domain);if(scan)return vtDbsScan(domain);};
-function dbsMatchingSites(){const q=(document.getElementById('vt-dbs-search')?.value||'').trim().toLowerCase();return dbsSites.filter(s=>frameworkMatches(frameworkDatabaseForSite(s),'vt-dbs-framework-filter')).filter(s=>!q||(s.domain+' '+(s.db||'')+' '+(s.prefix||'')+' '+(s.origin||'')+' '+s.owner+' '+(s.owner_info?.r||'')+' '+(s.owner_info?.cl||'')).toLowerCase().includes(q));}
+function dbsMatchingSites(){
+  const q=(document.getElementById('vt-dbs-search')?.value||'').trim().toLowerCase();
+  const includeOrphans=!!document.getElementById('vt-dbs-orphans')?.checked;
+  return dbsSites.filter(s=>includeOrphans||!s.orphan).filter(s=>frameworkMatches(frameworkDatabaseForSite(s),'vt-dbs-framework-filter')).filter(s=>!q||[s.domain,s.db,s.prefix,s.origin,s.site_name,s.home_url,s.owner,s.owner_info?.r,s.owner_info?.cl,s.owner_info?.c].filter(Boolean).join(' ').toLowerCase().includes(q));
+}
 function dbsFilterCounts(){const counts={all:0};for(const s of dbsMatchingSites()){counts.all++;const key=dbsEffectiveVerdict(dbsSummary[s.domain]);counts[key]=(counts[key]||0)+1;}return counts;}
 function dbsVisible(){return dbsMatchingSites().filter(s=>dbsFilter==='all'||dbsEffectiveVerdict(dbsSummary[s.domain])===dbsFilter).sort((a,b)=>{const A=dbsSort==='owner'?a.owner:dbsSort==='verdict'?dbsEffectiveVerdict(dbsSummary[a.domain]):dbsSort==='online'?Object.values(dbsSummary[a.domain]?.categories||{}).reduce((n,c)=>n+(c.online_unapproved||0),0):a.domain;const B=dbsSort==='owner'?b.owner:dbsSort==='verdict'?dbsEffectiveVerdict(dbsSummary[b.domain]):dbsSort==='online'?Object.values(dbsSummary[b.domain]?.categories||{}).reduce((n,c)=>n+(c.online_unapproved||0),0):b.domain;return (typeof A==='number'?A-B:String(A||'').localeCompare(String(B||'')))*dbsDirection;});}
 window.vtDbsFilter=function(value){dbsFilter=value;dbsRender();};
@@ -6060,7 +6087,7 @@ function dbsRender(){
       '<div class="vt-dbs-site-identity"><span class="vt-dbs-disclosure" data-arrow-key="'+vtEsc('s:'+d)+'" aria-hidden="true" style="transform:rotate('+(open?90:0)+'deg)"></span>'+frameworkIndicator(frameworkDatabaseForSite(s),false)+'<div>'+(disconnected||'<strong class="vt-domain-name">'+vtDomainHTML(d)+'</strong>')+'</div></div>',
       dbsVerdict(r)+(dbsOnlineComments(r)?dbsCriticalPill(r):''),
       r?dbsCategoryHTML(r):'—',r?.ts?vtEsc(dbsDate(r.ts)):'—',
-      '<div class="vt-dbs-actions"><button type="button" class="vt-btn" data-domain="'+vtEsc(d)+'" onclick="vtDbsScan(this.dataset.domain)" '+(busy?'disabled':'')+'>'+(busy?'<span class="vt-spin"></span> '+vtEsc(vtI18n.text(busy==='public'?'Checking public pages…':busy==='running'?'Scanning…':'Queued')):vtEsc(vtI18n.text('Scan')))+'</button><button type="button" class="vt-btn ghost" data-domain="'+vtEsc(d)+'" onclick="vtDbsDetails(this.dataset.domain)" aria-expanded="'+open+'">'+vtEsc(vtI18n.text('Details'))+'</button></div>'
+      '<div class="vt-dbs-actions"><button type="button" class="vt-btn" data-domain="'+vtEsc(d)+'" onclick="vtDbsScan(this.dataset.domain)" '+(busy||s.scan_supported===false?'disabled':'')+'>'+(busy?'<span class="vt-spin"></span> '+vtEsc(vtI18n.text(busy==='public'?'Checking public pages…':busy==='running'?'Scanning…':'Queued')):vtEsc(vtI18n.text('Scan')))+'</button><button type="button" class="vt-btn ghost" data-domain="'+vtEsc(d)+'" onclick="vtDbsDetails(this.dataset.domain)" aria-expanded="'+open+'">'+vtEsc(vtI18n.text('Details'))+'</button></div>'
     ];
     return '<tr data-dbs-domain="'+vtEsc(d)+'" data-status="'+dbsDetailTone(r)+'" class="vt-dbs-site-row'+(open?' vt-dbs-open':'')+(dbsOnlineComments(r)?' vt-dbs-urgent':'')+'" tabindex="0" aria-expanded="'+open+'" aria-controls="'+vtEsc(dbsPanelId(d))+'" onclick="vtDbsRowToggle(event,this.dataset.dbsDomain)" onkeydown="vtDbsRowToggle(event,this.dataset.dbsDomain)">'
       +(dbsSiteProgress.has(d)?dbsProgressCells(d,cells):cells.map(x=>'<td>'+x+'</td>').join(''))+'</tr>'
@@ -6108,7 +6135,13 @@ window.vtDbsToggleMenu=function(event,filter){
 window.vtDbsCategoryScan=function(filter){document.querySelectorAll('.vt-fmenu.open').forEach(x=>x.classList.remove('open'));document.querySelectorAll('[data-dbs-menu]').forEach(x=>x.setAttribute('aria-expanded','false'));return vtDbsBatch(filter);};
 
 function dbsProgressCells(domain,cells){return '<td colspan="5" class="vt-dbs-url-cell"><div class="vt-dbs-url-summary">'+cells.map(x=>'<div>'+x+'</div>').join('')+'</div><div class="vt-dbs-progress-row vt-dbs-url-progress">'+dbsSlimProgressHTML(domain)+'</div></td>';}
-function dbsResultBody(domain){if(dbsLoading.has(domain))return '<span class="vt-spin"></span> '+vtEsc(vtI18n.text('Loading…'));return dbsFindingsHTML(dbsResults[domain],domain);}
+function dbsResultBody(domain){
+  const target=dbsSites.find(s=>s.domain===domain);
+  if(target?.scan_supported===false)return '<strong>'+vtEsc(vtI18n.text('Orphaned database'))+'</strong><p><code>'+vtEsc(target.db)+'</code></p><p>'+vtEsc(vtI18n.text('Application recognition only; the native content scanner supports WordPress databases.'))+'</p>'+(target.plesk_url?'<a class="vt-btn" href="'+vtEsc(target.plesk_url)+'" target="_top">'+vtEsc(vtI18n.text('Open in Plesk'))+'</a>':'');
+if(dbsLoading.has(domain))return '<span class="vt-spin"></span> '+vtEsc(vtI18n.text('Loading…'));
+  const result=dbsResults[domain],body=dbsFindingsHTML(result,domain);
+  return !result?.ok&&target?.db?'<div class="vt-dbs-result-overview"><div>'+body+'</div>'+dbsDatabaseInfoHTML({...result,db:result?.db||target.db,prefix:result?.prefix||target.prefix})+'</div>':body;
+}
 function dbsDate(ts){if(!Number.isFinite(Number(ts))||!ts)return '—';const date=new Date(Number(ts)*1000);if(!Number.isFinite(date.getTime()))return '—';const parts=new Intl.DateTimeFormat(vtI18n.language,{day:'numeric',month:'short',year:'2-digit'}).formatToParts(date),get=type=>parts.find(p=>p.type===type)?.value||'';return get('day')+' '+get('month').replace(/\.$/,'').toLocaleLowerCase(vtI18n.language)+' '+get('year');}
 function dbsPanelId(domain){return 'vt-dbs-detail-'+encodeURIComponent(domain);}
 function dbsDetailTone(r){const value=dbsEffectiveVerdict(r);return value==='infected'?'infected':value==='suspicious'?'suspicious':['clean','approved'].includes(value)?'clean':'neutral';}
@@ -6125,6 +6158,7 @@ window.vtDbsDetails=async function(domain){
   dbsExpanded.add(domain);dbsRender();await dbsFetchResult(domain);if(!dbsExpanded.has(domain))return;const panel=document.getElementById(dbsPanelId(domain));if(panel?.animate&&!reduced){const animation=panel.animate([{height:'0px',opacity:0,overflow:'hidden',paddingTop:'0px',paddingBottom:'0px'},{height:panel.scrollHeight+'px',opacity:1,overflow:'hidden'}],{duration:240,easing:'cubic-bezier(.2,.7,.2,1)'});dbsDetailMotion.set(domain,animation);animation.onfinish=()=>{if(dbsDetailMotion.get(domain)===animation)dbsDetailMotion.delete(domain);animation.cancel();};}
 };
 async function dbsFetchResult(domain){
+  if(dbsSites.find(s=>s.domain===domain)?.scan_supported===false)return;
   if(dbsLoading.has(domain)||Object.prototype.hasOwnProperty.call(dbsResults,domain))return;
   dbsLoading.add(domain);dbsRender();
   try{const data=await vtFetch('?action=db-content-result&domain='+encodeURIComponent(domain));if(data.error)throw new Error(data.error);dbsResults[domain]=data.result||null;if(data.result){dbsSummary[domain]=data.result;dbsUpdateBadges();}}
@@ -6143,6 +6177,7 @@ async function dbsPollProgress(domain,p){
   if(p.running&&typeof setTimeout==='function')p.timer=setTimeout(()=>dbsPollProgress(domain,p),900);
 }
 function dbsQueueWork(domain){
+  if(dbsSites.find(s=>s.domain===domain)?.scan_supported===false)return Promise.resolve();
   if(dbsPending.has(domain))return dbsPending.get(domain+'|promise')||Promise.resolve();
   const p={phase:'queued',rows:0,pages:0,dbDone:0,dbTotal:0,publicDone:0,publicTotal:0,running:false,job:Date.now().toString(16).padStart(16,'0')+Math.random().toString(16).slice(2).padEnd(16,'0')};
   dbsSiteProgress.set(domain,p);dbsPending.set(domain,'queued');dbsMonitorUpdate(domain,p);if(!dbsBatchBusy&&typeof vtQueueOpen==='function')vtQueueOpen();dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);
@@ -6173,7 +6208,7 @@ function dbsSiteProgressHTML(domain,progress=null){
   return '<section class="vt-dbs-progress" aria-label="'+vtEsc(domain)+'"><div class="vt-dbs-progress-head"><strong>'+vtEsc(dbsTargetLabel(domain))+'</strong><span>'+vtEsc(vtI18n.text(p.phase==='complete'?(disconnected?'Database scan completed':'Database and online scan completed'):p.phase==='partial'?'Database checked; online check needs attention':p.phase==='error'?'Scan failed':p.phase==='queued'?'Queued':'Database and online scan'))+'</span></div>'+dbsStageBar('1. Database content',dbDescription,afterDb?'complete':p.phase==='error'?'error':p.phase==='queued'?'waiting':'active',p.dbDone,p.dbTotal)+dbsStageBar('2. Online exposure',onlineDescription,disconnected?'skipped':p.phase==='complete'?'complete':p.phase==='partial'?'error':['public','metadata'].includes(p.phase)?'active':'waiting',p.publicDone,p.publicTotal)+(p.error?'<p class="bad">'+vtEsc(dbsText(p.error))+'</p>':'')+(finished&&p.limited?'<p class="hint">'+vtEsc(vtI18n.text('Limited scan: review the notes; this is not a full clean bill of health.'))+'</p>':'')+'</section>';
 }
 window.vtDbsBatch=async function(category=null){
-  if(dbsBatchBusy)return;const shown=(category?dbsMatchingSites().filter(s=>category==='all'||dbsEffectiveVerdict(dbsSummary[s.domain])===category):dbsVisible().filter(s=>!dbsGroupHidden(s))).map(s=>s.domain);dbsBatchBusy=true;dbsStop=false;dbsProgress={mode:'scan',total:shown.length,done:0,errors:0,domain:'',started:Date.now()};
+  if(dbsBatchBusy)return;const shown=(category?dbsMatchingSites().filter(s=>category==='all'||dbsEffectiveVerdict(dbsSummary[s.domain])===category):dbsVisible().filter(s=>!dbsGroupHidden(s))).filter(s=>s.scan_supported!==false).map(s=>s.domain);dbsBatchBusy=true;dbsStop=false;dbsProgress={mode:'scan',total:shown.length,done:0,errors:0,domain:'',started:Date.now()};
   if(typeof vtQueueOpen==='function')vtQueueOpen();
   try{for(let i=0;i<shown.length;i++){if(dbsStop)break;dbsProgress.domain=shown[i];dbsStatus=vtI18n.format('Scanning {index} of {total}: {domain}',{index:i+1,total:shown.length,domain:shown[i]});dbsRender();if(typeof renderQueue==='function')renderQueue();await vtDbsScan(shown[i]);}}
   finally{dbsBatchBusy=false;const completed=dbsProgress;if(typeof setTimeout==='function')setTimeout(()=>{if(!dbsBatchBusy&&dbsProgress===completed){dbsProgress=null;dbsRender();}},2000);if(dbsProgress)dbsProgress.stopped=dbsStop;dbsStatus=vtI18n.text(dbsStop?'Stopped after the current scan':'Database scans completed');dbsRender();if(typeof renderQueue==='function')renderQueue();}
@@ -6250,11 +6285,18 @@ window.vtDbsFindingSearch=function(input){
   const domain=input.dataset.domain,start=input.selectionStart,end=input.selectionEnd,host=input.closest('[data-dbs-finding-scope]');dbsFindingQueries.set(domain,input.value);if(!host)return;
   const parent=host.parentNode,index=Array.from(parent.children).indexOf(host);host.outerHTML=dbsFindingsHTML(dbsResults[domain],domain);const next=parent.children[index]?.querySelector('[data-dbs-finding-search]');next?.focus?.({preventScroll:true});try{next?.setSelectionRange(start,end);}catch{}dbsSyncCommentSelection(domain);
 };
+function dbApplicationInfo(db,prefix,report={}){
+  const application=databaseApplications.find(item=>item.database===db)?.application;
+  const exact=(application?.installations||[]).find(item=>String(item.prefix??'')===String(prefix??''))||(String(application?.prefix??'')===String(prefix??'')?application:null);
+  return {name:exact?.framework_name||'WordPress',id:exact?.framework_id||'wordpress',version:report.wordpress_version||exact?.framework_version||null,schema:report.wordpress_schema_version??exact?.wordpress_schema_version??null};
+}
 function dbsDatabaseInfoHTML(r){
+  const application=dbApplicationInfo(r.db,r.prefix,r);
+  const versionInfo='<dt>'+vtEsc(vtI18n.text('Application'))+'</dt><dd>'+vtEsc(application.name)+'</dd>'+(application.version?'<dt>'+vtEsc(vtI18n.text('Installed version'))+'</dt><dd>'+vtEsc(application.version)+'</dd>':application.id==='wordpress'?'<dt>'+vtEsc(vtI18n.text('Installed version'))+'</dt><dd>'+vtEsc(vtI18n.text('Unknown'))+'</dd>':'')+(application.schema!==null?'<dt>'+vtEsc(vtI18n.text('Database schema version'))+'</dt><dd>'+vtEsc(application.schema)+'</dd>':'');
   const info=r.database_info||{},number=v=>Number.isFinite(Number(v))&&v!==null&&v!==undefined?Number(v).toLocaleString(vtI18n.language):'—';
   const checked=Object.values(r.checked||{}).reduce((sum,n)=>sum+Number(n||0),0);
   const url=databaseApplications.find(item=>item.database===r.db)?.plesk_url||'',manage=/^\/(?:admin\/subscription\/login\/id\/|smb\/database\/list\/domainId\/)[1-9]\d*(?:\?|$)/.test(url)?'<a class="vt-row-btn vt-dbs-plesk" href="'+vtEsc(url)+'" target="_top">'+vtEsc(vtI18n.text('Open in Plesk'))+' ↗</a>':'';
-  return '<aside class="vt-dbs-database-info"><strong>'+vtEsc(vtI18n.text('Database information'))+'</strong><dl><dt>'+vtEsc(vtI18n.text('Database'))+'</dt><dd><code>'+vtEsc(r.db||'—')+'</code></dd><dt>'+vtEsc(vtI18n.text('Table prefix'))+'</dt><dd><code>'+vtEsc(r.prefix||'—')+'</code></dd><dt>'+vtEsc(vtI18n.text('Tables'))+'</dt><dd>'+number(info.tables)+'</dd><dt>'+vtEsc(vtI18n.text('Rows (estimated)'))+'</dt><dd>'+number(info.rows_estimate)+'</dd><dt>'+vtEsc(vtI18n.text('Database size'))+'</dt><dd>'+(info.size_bytes===undefined?'—':vtEsc(vtBytes(info.size_bytes)))+'</dd><dt>'+vtEsc(vtI18n.text('Rows scanned'))+'</dt><dd>'+number(checked)+'</dd></dl><small>'+vtEsc(vtI18n.text('Whole database; row totals are metadata estimates.'))+'</small>'+manage+'</aside>';
+  return '<aside class="vt-dbs-database-info"><strong>'+vtEsc(vtI18n.text('Database information'))+'</strong><dl><dt>'+vtEsc(vtI18n.text('Database'))+'</dt><dd><code>'+vtEsc(r.db||'—')+'</code></dd><dt>'+vtEsc(vtI18n.text('Table prefix'))+'</dt><dd><code>'+vtEsc(r.prefix||'—')+'</code></dd>'+versionInfo+'<dt>'+vtEsc(vtI18n.text('Tables'))+'</dt><dd>'+number(info.tables)+'</dd><dt>'+vtEsc(vtI18n.text('Rows (estimated)'))+'</dt><dd>'+number(info.rows_estimate)+'</dd><dt>'+vtEsc(vtI18n.text('Database size'))+'</dt><dd>'+(info.size_bytes===undefined?'—':vtEsc(vtBytes(info.size_bytes)))+'</dd><dt>'+vtEsc(vtI18n.text('Rows scanned'))+'</dt><dd>'+number(checked)+'</dd></dl><small>'+vtEsc(vtI18n.text('Whole database; row totals are metadata estimates.'))+'</small>'+manage+'</aside>';
 }
 function dbsFindingsHTML(r,domain){
   if(!r)return '<p class="hint">'+vtEsc(vtI18n.text('Not scanned. Click Scan to read the database.'))+'</p>';
@@ -6341,7 +6383,7 @@ function dbsCategoryHTML(r){
 }
 function dbsOwner(s){return s.owner_info||{c:s.owner||'',cl:s.owner||'',rl:'',r:'',ct:'client'};}
 function dbsCustomerKey(s){const o=dbsOwner(s);return (o.rl||'-')+'|'+(o.cl||o.c||'');}
-function dbsIsClosed(key){return dbsClosed.has(key)||(dbsCollapse&&key.startsWith('c:')&&!dbsManual.has(key));}
+function dbsIsClosed(key){if((document.getElementById('vt-dbs-search')?.value||'').trim())return false;return dbsClosed.has(key)||(dbsCollapse&&key.startsWith('c:')&&!dbsManual.has(key));}
 window.vtDbsCollapse=function(on){dbsCollapse=!!on;dbsManual.clear();dbsClosed.clear();dbsGroup='client';try{localStorage.setItem('vt_dbs_collapsed',on?'1':'0');localStorage.setItem('vt_dbs_group','client');}catch{}dbsRender();};
 function dbsGroupHidden(s){return dbsGroup!=='none'&&(dbsIsClosed('r:'+(dbsOwner(s).rl||'-'))||dbsGroup==='client'&&dbsIsClosed('c:'+dbsCustomerKey(s)));}
 window.vtDbsGroup=function(value){dbsGroup=value==='none'?'none':'client';try{localStorage.setItem('vt_dbs_group',value);}catch{}dbsRender();};
@@ -6878,24 +6920,29 @@ let avChecking={};
 /** Google Safe Browsing as its own vendor row in the details: official API, checked live and every night */
 let gsbChecking={};
 // ── Access log security stats (logsec) ───────────────────────────────────
-const logSecData={}, logSecOpen={}, logSecListOpen={},logSecProgress={};
+const logSecData={}, logSecOpen={}, logSecListOpen={},logSecProgress={},logSecPeriods=new Map();
 const logSecMeterSeen=new WeakSet();
 function vtLogSecProgressBody(domain){
   const j=logSecProgress[domain],p=j?.progress||{phase:'discover',percent:0};
   const labels={discover:'Finding access log files',logs:'Reading access log files',firewall:'Checking firewall status',mail:'Checking mail activity',records:'Reading stored security records',wordfence:'Checking Wordfence login records',comments:'Counting stored comments and spam',whmcs:'Checking WHMCS login records',complete:'Completed',error:'Error'};
   const pct=Math.max(0,Math.min(100,Number(p.percent)||0)),num=n=>Number(n||0).toLocaleString(vtI18n.language),meta=[];
+  if(p.period_seconds||j?.period)meta.push(vtLogPeriodLabel(p.period_seconds||j.period));
+  if(p.bytes&&!p.bytes_total)meta.push((Number(p.bytes)/1048576).toFixed(1)+' MB');
+  if(p.sites_total)meta.push(vtI18n.format('Websites: {done} / {total}',{done:num(p.sites_done),total:num(p.sites_total)}));
   if(p.files_total)meta.push(vtI18n.format('Log files: {done} / {total}',{done:num(p.files_done),total:num(p.files_total)}));
   if(p.lines!==undefined)meta.push(vtI18n.format('Lines read: {count}',{count:num(p.lines)}));
-  if(p.requests!==undefined)meta.push(vtI18n.format('Requests in last 24h: {count}',{count:num(p.requests)}));
+  if(p.requests!==undefined)meta.push(vtI18n.format('Requests in selected period: {count}',{count:num(p.requests)}));
   if(p.failed!==undefined)meta.push(vtI18n.format('Failed-login signals: {count}',{count:num(p.failed)}));
   if(p.bytes_total)meta.push((Number(p.bytes||0)/1048576).toFixed(1)+' / '+(Number(p.bytes_total)/1048576).toFixed(1)+' MB');
-  return '<div class="vt-dbs-progress-head"><strong>'+vtEsc(vtI18n.text(labels[p.phase]||labels.discover))+'</strong><span>'+Math.round(pct)+'%</span></div><div class="vt-dbs-progress-track" role="progressbar" aria-label="'+vtEsc(vtI18n.text('Access log security scan'))+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><div class="vt-dbs-progress-fill" style="width:'+pct+'%"></div></div>'+(p.file?'<div class="hint"><code>'+vtEsc(p.file)+'</code></div>':'')+'<div class="vt-dbs-progress-meta">'+meta.map(vtEsc).join(' · ')+'</div><p class="hint">'+vtEsc(vtI18n.text('Stage progress; log reading is measured by bytes. Login signals are not confirmed attacks.'))+'</p>';
+  const site=p.domain||(j?.logsummary?'':domain),framework=p.framework||(websiteFrameworks[site]?.framework_name)||vtI18n.text('Unknown');
+  const context=site?'<div class="vt-dbs-progress-meta"><strong>'+vtEsc(site)+'</strong> · '+vtEsc(framework)+'</div>':'';
+  return context+'<div class="vt-dbs-progress-head"><strong>'+vtEsc(vtI18n.text(labels[p.phase]||labels.discover))+'</strong><span>'+Math.round(pct)+'%</span></div><div class="vt-dbs-progress-track" role="progressbar" aria-label="'+vtEsc(vtI18n.text('Access log security scan'))+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><div class="vt-dbs-progress-fill" style="width:'+pct+'%"></div></div>'+(p.file?'<div class="hint"><code>'+vtEsc(p.file)+'</code></div>':'')+'<div class="vt-dbs-progress-meta">'+meta.map(vtEsc).join(' · ')+'</div><p class="hint">'+vtEsc(vtI18n.text(p.measurement==='files'?'Stage progress is based on completed log files. Login signals are not confirmed attacks.':'Stage progress; log reading is measured by bytes. Login signals are not confirmed attacks.'))+'</p>';
 }
 function vtLogSecProgressHTML(domain){return '<div class="vt-dbs-progress" data-ls-progress-domain="'+vtEsc(domain)+'">'+vtLogSecProgressBody(domain)+'</div>';}
 async function vtPollLogSecProgress(j){
   if(j.endedAt||logSecProgress[j.domain]!==j)return;
   if(document.visibilityState!=='hidden'&&(logSecOpen[j.domain]||!queueDismissed)){
-    try{const r=await vtFetch('?action=site-log-sec-progress&domain='+encodeURIComponent(j.domain)+'&progress_id='+j.job);if(!j.endedAt&&logSecProgress[j.domain]===j&&r.progress){
+    try{const r=await vtFetch(j.logsummary?'?action=log-summary-progress&progress_id='+j.job:'?action=site-log-sec-progress&domain='+encodeURIComponent(j.domain)+'&progress_id='+j.job);if(!j.endedAt&&logSecProgress[j.domain]===j&&r.progress){
       j.progress=r.progress;
       if(document.visibilityState!=='hidden')document.querySelectorAll('[data-ls-progress-domain]').forEach(node=>{if(node.dataset.lsProgressDomain!==j.domain)return;if(node.closest('#vt-queue')?queueDismissed:!logSecOpen[j.domain])return;node.innerHTML=vtLogSecProgressBody(j.domain);});
     }}catch{}
@@ -7045,6 +7092,7 @@ function vtLogSecHTML(domain){
   if(!d) return vtI18n.literal('<span class="hint">Open to scan the access log for the last 24 hours…</span>');
   if(d==='loading') return vtLogSecProgressHTML(domain);
   if(d.error) return '<span style="color:var(--red)">'+vtEsc(d.error)+'</span> · <a onclick="vtLogSecRetry(\''+vtEsca(domain)+vtI18n.literal('\')">Retry</a>');
+  const periodLabel=(d.period_seconds||86400)===86400?vtI18n.text('Last 24h'):vtLogPeriodLabel(d.period_seconds);
   const animateMeters=!logSecMeterSeen.has(d);logSecMeterSeen.add(d);
   const count=n=>n==null?'—':Number(n).toLocaleString(vtI18n.language);
   const redirects=d.login_redirects??d.success_logins??0, loginIps=d.login_ips??d.unique_ips??0;
@@ -7065,20 +7113,20 @@ function vtLogSecHTML(domain){
   const status=risk===2?vtI18n.literal('High activity · investigate'):risk===1?vtI18n.literal('Elevated activity · review'):comparable?vtI18n.literal('No elevated activity detected'):vtI18n.literal('Activity comparison unavailable');
   let h='<div class="vt-ls-alert'+tone(risk)+'" role="status"><div><strong>'+status+'</strong><small>'
     +(risk?vtI18n.literal('Review login requests, comment growth and the source IPs below. Activity alone does not confirm an attack.'):vtI18n.literal('Based on access-log signals and stored WordPress comments.'))
-    +vtI18n.literal('</small></div><span class="vt-ls-alert-period">Last 24 hours</span></div>');
+    +'</small></div><span class="vt-ls-alert-period">'+vtEsc(periodLabel)+'</span></div>';
   h+='<div class="vt-ls-rescan">'+(d._at?'<span class="hint">'+vtEsc(vtI18n.format('Scanned at {time}',{time:new Date(d._at).toLocaleTimeString(vtI18n.language,{hour:'2-digit',minute:'2-digit'})}))+'</span>':'')
-    +'<button type="button" class="vt-btn ghost sm" onclick="vtLogSecRetry(\''+vtEsca(domain)+'\')" title="'+vtEsc(vtI18n.text('Read the access logs and the Wordfence records of the last 24 hours again'))+'">↻ '+vtEsc(vtI18n.text('Rescan logs'))+'</button></div>';
+    +'<button type="button" class="vt-btn ghost sm" onclick="vtLogSecRetry(\''+vtEsca(domain)+'\')" title="'+vtEsc(vtI18n.text('Read the access logs and Wordfence records for the selected period again'))+'">↻ '+vtEsc(vtI18n.text('Rescan logs'))+'</button></div>';
   h+='<div class="vt-ls-cards">';
-  h+='<section class="vt-ls-card'+tone(Math.max(loginLevel,d.botnet_possible?2:0))+vtI18n.literal('"><h4>Login activity <span class="vt-ls-period">Last 24 hours</span></h4>')
+  h+='<section class="vt-ls-card'+tone(Math.max(loginLevel,d.botnet_possible?2:0))+'"><h4>'+vtEsc(vtI18n.text('Login activity'))+' <span class="vt-ls-period">'+vtEsc(periodLabel)+'</span></h4>'
     +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.failed_logins)+vtI18n.literal('</div><strong>Suspected failed login requests</strong>')+'<div class="vt-ls-val vt-ls-secondary">'+count(d.visitors_24h)+'</div><strong>'+vtEsc(vtI18n.text('Estimated visitors'))+'</strong></div>'
-    +vtLsMeter(d.failed_logins,null,vtI18n.text('Failed login requests per day'),null,true,animateMeters)+'</div>'
+    +vtLsMeter(d.failed_logins,null,vtI18n.text((d.period_seconds||86400)===86400?'Failed login requests per day':'Failed login requests'),null,true,animateMeters)+'</div>'
     +'<div class="vt-ls-traffic"><div><b>'+count(d.total_requests)+'</b><span>'+vtEsc(vtI18n.text('Total requests'))+'</span></div></div>'
     +'<p class="hint">'+vtEsc(vtI18n.text('Visitors are counted by distinct IP addresses; requests include bots and repeat visits.'))+'</p>'
     +vtI18n.literal('<p>These requests came from <strong>')+count(d.unique_ips)+vtI18n.literal('</strong> different IP addresses.</p>')
     +vtI18n.literal('<p class="hint">Access-log responses suggest a failed login. They do not confirm that a password was rejected.</p>')
     +'<p class="vt-ls-risk-text">'+(d.botnet_possible?vtI18n.literal('Possible distributed login activity. Review the source IPs below.'):vtI18n.literal('No distributed login pattern was detected.'))+'</p>';
   if(d.top_ips?.length){
-    h+='<details class="vt-ls-ipbox"'+(logSecListOpen[domain]?.ips?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'ips\')"><summary>Top '+Math.min(d.top_ips.length,10)+vtI18n.literal(' IPs · failed requests <span class="vt-ls-period">Last 24h</span></summary>')
+    h+='<details class="vt-ls-ipbox"'+(logSecListOpen[domain]?.ips?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'ips\')"><summary>Top '+Math.min(d.top_ips.length,10)+vtI18n.literal(' IPs · failed requests <span class="vt-ls-period">Last 24h</span></summary>').replace(/(<span class="vt-ls-period">)[^<]*(<\/span>)/,'$1'+vtEsc(periodLabel)+'$2')
       +vtI18n.literal('<table><thead><tr><th>IP address</th><th>Attempts</th></tr></thead><tbody>');
     const bans=d.ban_status;
     d.top_ips.slice(0,10).forEach(({ip,count,users})=>{
@@ -7095,10 +7143,10 @@ function vtLogSecHTML(domain){
   }
   const wf=d.wordfence_logins;
   if(wf?.available){
-    h+='<details class="vt-ls-users"'+(logSecListOpen[domain]?.users?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'users\')"><summary>'+vtEsc(vtI18n.text('Attempted usernames · Wordfence'))+' <span class="vt-ls-period">'+vtEsc(vtI18n.text('Last 24 hours'))+'</span></summary>';
+    h+='<details class="vt-ls-users"'+(logSecListOpen[domain]?.users?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'users\')"><summary>'+vtEsc(vtI18n.text('Attempted usernames · Wordfence'))+' <span class="vt-ls-period">'+vtEsc(periodLabel)+'</span></summary>';
     h+='<p class="hint">'+vtEsc(vtI18n.text('Retained failed-login records from Wordfence, separate from access-log estimates.'))+'</p>';
     if(wf.top_users?.length) h+=userCloud(wf.top_users);
-    else h+='<p class="hint">'+vtEsc(vtI18n.text('Wordfence has no retained failed-login usernames for the last 24 hours.'))+'</p>';
+    else h+='<p class="hint">'+vtEsc(vtI18n.text('Wordfence has no retained failed-login usernames for the selected period.'))+'</p>';
     if(wf.top_ips?.length) h+='<div class="vt-ls-wf-ips">'+wf.top_ips.map(ip=>'<div class="vt-ls-comment"><strong>'+vtEsc(ip.ip)+'</strong>'+vtGeoSpan(ip.ip)+trustedOnly(ip.ip)+'<div class="vt-ls-user-badges">'+ip.users.map(userBadge).join('')+'</div></div>').join('')+'</div>'
       +(geoLookup?'':'<p class="hint">'+vtEsc(vtI18n.text('Countries of IP addresses: switch on the IP lookup in Settings → Trusted admin IPs.'))+'</p>');
     if(wf.limited) h+='<p class="hint">'+vtEsc(vtI18n.text('Latest 2,000 Wordfence failures sampled; displayed counts may be incomplete.'))+'</p>';
@@ -7139,21 +7187,21 @@ function vtLogSecHTML(domain){
     h+='</details>';
   }
   if(!wf?.available&&!wh?.available&&!cms?.available&&d.top_users?.length){
-    h+='<details class="vt-ls-users"'+(logSecListOpen[domain]?.users?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'users\')"><summary>'+vtEsc(vtI18n.text('Attempted usernames'))+' <span class="vt-ls-period">'+vtEsc(vtI18n.text('Last 24 hours'))+'</span></summary>'
+    h+='<details class="vt-ls-users"'+(logSecListOpen[domain]?.users?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'users\')"><summary>'+vtEsc(vtI18n.text('Attempted usernames'))+' <span class="vt-ls-period">'+vtEsc(periodLabel)+'</span></summary>'
       +userCloud(d.top_users)
       +'<p class="hint">'+vtEsc(vtI18n.text('Only usernames present in HTTP Basic Auth or login URL parameters can be shown. Standard access logs omit submitted form fields. Passwords are never displayed.'))+'</p></details>';
   }
   h+='</section>';
-  h+='<section class="vt-ls-card'+tone(commentLevel)+vtI18n.literal('"><h4>WordPress comments <span class="vt-ls-period">Last 24 hours</span></h4>')
-    +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.comments_added_24h)+'</div><strong>'+vtEsc(vtI18n.text('New comments in the last 24 hours'))+'</strong><div class="vt-ls-val vt-ls-secondary">'+count(d.comments_total)+'</div><strong>'+vtEsc(vtI18n.text('Total comments'))+'</strong></div>'
+  h+='<section class="vt-ls-card'+tone(commentLevel)+vtI18n.literal('"><h4>WordPress comments <span class="vt-ls-period">Last 24 hours</span></h4>').replace(/(<span class="vt-ls-period">)[^<]*(<\/span>)/,'$1'+vtEsc(periodLabel)+'$2')
+    +'<div class="vt-ls-key"><div><div class="vt-ls-val">'+count(d.comments_added_24h)+'</div><strong>'+vtEsc(vtI18n.text((d.period_seconds||86400)===86400?'New comments in the last 24 hours':'New comments in selected period'))+'</strong><div class="vt-ls-val vt-ls-secondary">'+count(d.comments_total)+'</div><strong>'+vtEsc(vtI18n.text('Total comments'))+'</strong></div>'
     +vtLsMeter(d.comments_added_24h,d.comments_total,vtI18n.literal('New comments / all comments'),null,false,animateMeters)+'</div>';
   h+='<p><strong>'+vtEsc(vtI18n.text('All-time comment totals'))+'</strong></p><div class="vt-ls-traffic">'
     +[[d.comments_by_status?.approved,'Approved'],[d.comments_by_status?.pending,'Awaiting moderation'],[d.comments_by_status?.spam,'Spam']].map(([n,label])=>'<div><b>'+count(n)+'</b><span>'+vtEsc(vtI18n.text(label))+'</span></div>').join('')+'</div>'
     +'<p class="hint">'+vtEsc(vtI18n.text('Total includes comments in the trash and other statuses.'))+'</p>';
   const spam=d.comment_spam;
-  h+='<details class="vt-ls-comments"'+(logSecListOpen[domain]?.comments?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'comments\')"><summary>'+vtEsc(vtI18n.text('View comments'))+vtI18n.literal(' <span class="vt-ls-period">Last 24 hours</span>')+'</summary>';
+  h+='<details class="vt-ls-comments"'+(logSecListOpen[domain]?.comments?' open':'')+' ontoggle="vtLogSecListToggle(this,\''+vtEsca(domain)+'\',\'comments\')"><summary>'+vtEsc(vtI18n.text('View comments'))+vtI18n.literal(' <span class="vt-ls-period">Last 24 hours</span>').replace(/(<span class="vt-ls-period">)[^<]*(<\/span>)/,'$1'+vtEsc(periodLabel)+'$2')+'</summary>';
   if(!spam||spam.error||!Array.isArray(spam.recent_comments)) h+='<p class="hint">'+vtEsc(vtI18n.text('Recent comments unavailable'))+'</p>';
-  else if(!spam.recent_comments.length) h+='<p class="hint">'+vtEsc(vtI18n.text('No comments were added in the last 24 hours.'))+'</p>';
+  else if(!spam.recent_comments.length) h+='<p class="hint">'+vtEsc(vtI18n.text('No comments were added in the selected period.'))+'</p>';
   else{
     h+='<p class="hint">'+vtEsc(vtI18n.text('Latest 10 comments, including those awaiting moderation or marked as spam.'))+'</p>';
     const moderation={'1':'Approved','0':'Awaiting moderation',spam:'Spam',trash:'Trash'};
@@ -7162,7 +7210,7 @@ function vtLogSecHTML(domain){
       +'<div>'+vtEsc(c.excerpt)+'</div></div>').join('');
   }
   h+='</details>';
-  h+='<div class="vt-ls-spam"><strong>'+vtEsc(vtI18n.text('Spam overview'))+'</strong><div class="vt-ls-traffic"><div><b>'+count(spam?.marked_spam_total??d.comments_by_status?.spam)+'</b><span>'+vtEsc(vtI18n.text('Total spam'))+'</span></div><div><b>'+count(spam?.marked_spam_24h)+'</b><span>'+vtEsc(vtI18n.text('Spam from the last 24 hours'))+'</span></div></div><p class="hint">'+vtEsc(vtI18n.text('WordPress spam status; the 24-hour count uses comment creation time.'))+'</p>';
+  h+='<div class="vt-ls-spam"><strong>'+vtEsc(vtI18n.text('Spam overview'))+'</strong><div class="vt-ls-traffic"><div><b>'+count(spam?.marked_spam_total??d.comments_by_status?.spam)+'</b><span>'+vtEsc(vtI18n.text('Total spam'))+'</span></div><div><b>'+count(spam?.marked_spam_24h)+'</b><span>'+vtEsc(vtI18n.text('Spam in selected period'))+'</span></div></div><p class="hint">'+vtEsc(vtI18n.text('WordPress spam status; the period count uses comment creation time.'))+'</p>';
   if(spam?.error)h+='<p class="hint">'+vtEsc(vtI18n.text(spam.error))+'</p>';
   const deep=d.database_content;
   h+='<p>'+vtEsc(vtI18n.text('Deep database scan'))+': '+(deep?dbsVerdict(deep)+' · '+vtEsc(new Date(deep.ts*1000).toLocaleString(vtI18n.language)):vtEsc(vtI18n.text('Not scanned')))+'</p>';
@@ -7170,7 +7218,7 @@ function vtLogSecHTML(domain){
   h+='<a class="vt-btn ghost" href="#/tools/dbscan/'+encodeURIComponent(domain)+'">'+vtEsc(vtI18n.text('Open detailed database findings'))+'</a> <button type="button" class="vt-btn" data-domain="'+vtEsc(domain)+'" onclick="vtDbsOpenTarget(this.dataset.domain,true)">'+vtEsc(vtI18n.text('Scan database content'))+'</button>';
   h+='</div></section>';
   h+='<div class="vt-ls-side">';
-  h+=vtI18n.literal('<section class="vt-ls-card"><h4>Access log <span class="vt-ls-period">Last 24 hours</span></h4><dl class="vt-ls-counts">')
+  h+=vtI18n.literal('<section class="vt-ls-card"><h4>Access log <span class="vt-ls-period">Last 24 hours</span></h4><dl class="vt-ls-counts">').replace(/(<span class="vt-ls-period">)[^<]*(<\/span>)/,'$1'+vtEsc(periodLabel)+'$2')
     +vtI18n.literal('<div><dt>Comment submission attempts</dt><dd>')+count(d.comment_attempts??0)+'</dd></div>'
     +vtI18n.literal('<div><dt>Login requests that redirected</dt><dd>')+count(redirects)+'</dd></div>'
     +vtI18n.literal('<div><dt>IP addresses on login paths</dt><dd>')+count(loginIps)+'</dd></div>'
@@ -7189,15 +7237,40 @@ function vtLogSecHTML(domain){
   return h;
 }
 // Top IPs: ban an address in Plesk's permanent fail2ban jail, or take it out again (administrator)
+const IPBAN_NATIVE_JAILS=<?= json_encode(array_map(static fn($d)=>$d['name'],VtBanJails::DEFINITIONS),JSON_UNESCAPED_SLASHES) ?>;
 const IPBAN_TOOLS={imunify:'Imunify360',fail2ban:'Fail2ban',csf:'CSF',firewalld:'firewalld',pleskfw:'Plesk Firewall',iptables:'iptables'};
 // Settings → IP blocking: which methods this server has (asked once), and what the chosen one does
 let banAvail=null, banInfo={why:{},jails:[],bans:{}};
-async function vtBanSetLoad(){
-  const r=await vtPostAct('ip-ban',{op:'status'});
-  banAvail=Array.isArray(r.available)?r.available:[];
-  banInfo={why:r.why&&typeof r.why==='object'?r.why:{},jails:Array.isArray(r.jails)?r.jails:[],bans:r.bans&&typeof r.bans==='object'&&!Array.isArray(r.bans)?r.bans:{}};
-  vtBanSetUi(); vtBanListDraw();
+let banSetPromise=null;
+function vtBanSetLoad(){
+  if(banSetPromise)return banSetPromise;
+  banSetPromise=(async()=>{
+    try{
+      const r=await vtPostAct('ip-ban',{op:'status'},180000);
+      if(r.error){vtToast(r.error,'error');return r;}
+      banAvail=Array.isArray(r.available)?r.available:[];
+      banInfo={why:r.why&&typeof r.why==='object'?r.why:{},jails:Array.isArray(r.jails)?r.jails:[],bans:r.bans&&typeof r.bans==='object'&&!Array.isArray(r.bans)?r.bans:{}};
+      vtBanSetUi();vtBanListDraw();return r;
+    }finally{banSetPromise=null;}
+  })();
+  return banSetPromise;
 }
+window.vtBanMethodsRefresh=async function(button){
+  if(!scIsAdmin)return;button.disabled=true;
+  const status=document.getElementById('vt-ban-method-status');if(status)status.textContent=vtI18n.text('Checking blocking methods…');
+  try{const r=await vtBanSetLoad();if(status)status.textContent=r?.error||vtI18n.text('Blocking methods checked');}finally{button.disabled=false;}
+};
+window.vtBanJailsSetup=async function(button){
+  if(!scIsAdmin)return;
+  const box=document.getElementById('vt-ban-jails-result');button.disabled=true;
+  box.textContent=vtI18n.text('Checking jails and updating existing StingyScan blocks…');
+  try{
+    const r=await vtPostAct('ip-ban',{op:'jails-setup'},300000);
+    if(!r.ok||!r.ready){box.textContent=r.error||vtI18n.text('Fail2ban jail setup failed');vtToast(box.textContent,'error');return;}
+    box.innerHTML=(r.jails||[]).map(j=>'<div><strong>'+vtEsc(j.name)+'</strong> · '+vtEsc(vtI18n.text(IPBAN_PERIODS[j.period]||j.period))+' · '+vtEsc(j.actual_seconds<0?'∞':String(j.actual_seconds)+' s')+' ✓ · '+vtEsc(vtI18n.format('{count} blocked IP addresses',{count:j.banned_count===null||j.banned_count===undefined?'—':Number(j.banned_count).toLocaleString(vtI18n.language)}))+'</div>').join('')+'<p>'+vtEsc(vtI18n.format('Moved {migrated} existing blocks; {remaining} remaining. Original expiry times are preserved.',{migrated:r.migrated||0,remaining:r.remaining||0}))+'</p>';
+    vtToast(vtI18n.text('StingyScan jail durations verified'),'ok');ipBan.loaded=false;await vtBanSetLoad();
+  }finally{button.disabled=false;}
+};
 const IPBAN_WHY={not_installed:'Not installed',no_firewall:'Installed without its firewall (no IP lists)',off:'Installed, but switched off',
   jails_off:'On, but the jails plesk-one-week-ban and plesk-permanent-ban are both off',not_running:'Installed, but not running'};
 const IPBAN_PERIODS={day:'1 day',week:'1 week',month:'30 days',permanent:'Permanent'};
@@ -7207,6 +7280,8 @@ window.vtBanSetUi=function(){
   if(banAvail) [...sel.options].forEach(o=>{ if(o.value==='auto') return; const has=banAvail.includes(o.value);
     o.disabled=!has&&o.value!==sel.value; o.textContent=o.textContent.replace(/ \(.*not on this server.*\)$/,'')+(has?'':' ('+vtI18n.text('not on this server')+')'); });
   const m=sel.value, eff=m==='auto'?(banAvail||[])[0]||'':m, per=document.getElementById('vt-s-ban-period').value;
+  const fail2banOptions=document.getElementById('vt-ban-fail2ban-options');if(fail2banOptions)fail2banOptions.hidden=eff!=='fail2ban';
+  const fail2banRow=document.getElementById('vt-banm-fail2ban')?.closest?.('tr');if(fail2banRow)fail2banRow.hidden=eff!=='fail2ban';
   // Explanation table: which methods this server has, and which one the Ban button uses now
   for(const k of Object.keys(IPBAN_TOOLS)){
     const td=document.getElementById('vt-banm-'+k); if(!td||banAvail===null) continue;
@@ -7219,8 +7294,9 @@ window.vtBanSetUi=function(){
   // What the chosen method and length do together
   let len='';
   if(eff==='fail2ban'){
+    const native=IPBAN_NATIVE_JAILS[per];
     const wk=banInfo.jails.includes('plesk-one-week-ban'), pm=banInfo.jails.includes('plesk-permanent-ban');
-    len=per==='week'?(wk?'Jail plesk-one-week-ban: fail2ban lifts the ban itself after a week.':'Jail plesk-permanent-ban (plesk-one-week-ban is off): Stingy Scanner lifts the ban after a week.')
+    len=native&&banInfo.jails.includes(native)?(per==='permanent'?vtI18n.format('Jail {jail}: permanent until unbanned.',{jail:native}):vtI18n.format('Jail {jail}: Fail2ban enforces {length}.',{jail:native,length:vtI18n.text(IPBAN_PERIODS[per])})):per==='week'?(wk?'Jail plesk-one-week-ban: fail2ban lifts the ban itself after a week.':'Jail plesk-permanent-ban (plesk-one-week-ban is off): Stingy Scanner lifts the ban after a week.')
       :per==='permanent'?(pm?'Jail plesk-permanent-ban: the address stays banned until you unban it.':'plesk-permanent-ban is off, so the ban goes in plesk-one-week-ban and ends after a week. Switch the jail on under Tools & Settings → IP Address Banning → Jails.')
       :per==='month'?(pm?'Jail plesk-permanent-ban; Stingy Scanner lifts the ban after 30 days.':'plesk-permanent-ban is off, so the ban goes in plesk-one-week-ban and ends after a week.')
       :wk?'Jail plesk-one-week-ban; Stingy Scanner lifts the ban after a day.':'Jail plesk-permanent-ban; Stingy Scanner lifts the ban after a day.';
@@ -7248,26 +7324,63 @@ function vtBanSites(b){
   return '<div class="vt-ban-sites">'+s.slice(0,2).map(line).join('')
     +'<details><summary>'+vtEsc(vtI18n.format('+{count} more sites',{count:s.length-2}))+'</summary>'+s.slice(2).map(line).join('')+'</details></div>';
 }
+let banListSort={key:'at',dir:-1},banListLimit=200;
+function vtBanAttempts(b){
+  if(!('attempts' in b)&&!b.sites)return null;
+  return Math.max(0,Number(b.attempts)||0,Object.values(b.sites||{}).reduce((n,v)=>n+(Number(v)||0),0));
+}
+function vtBanCompare(a,b,key){
+  if(key==='ip'){
+    const aa=vtIpBytes(a[0]),bb=vtIpBytes(b[0]);
+    if(aa&&bb){if(aa.length!==bb.length)return aa.length-bb.length;for(let i=0;i<aa.length;i++)if(aa[i]!==bb[i])return aa[i]-bb[i];return 0;}
+    return a[0].localeCompare(b[0]);
+  }
+  const value=entry=>key==='attempts'?(vtBanAttempts(entry[1])??-1):key==='until'?('until' in entry[1]?(Number(entry[1].until)||Number.MAX_SAFE_INTEGER):-1):(Number(entry[1].at)||0);
+  return value(a)-value(b);
+}
+function vtBanListRows(bans,query=''){
+  const q=query.trim().toLowerCase(),bytes=q?vtIpBytes(q):null;
+  return Object.entries(bans).filter(([ip,b])=>{
+    if(!b||typeof b!=='object'||Array.isArray(b))return false;
+    if(!q)return true;
+    if(!bytes)return ip.toLowerCase().includes(q);
+    const address=vtIpBytes(ip);
+    return !!address&&address.length===bytes.length&&address.every((v,i)=>v===bytes[i]);
+  });
+}
+window.vtBanListSearch=function(){banListLimit=200;vtBanListDraw();};
+window.vtBanListMore=function(){banListLimit+=200;vtBanListDraw();};
+window.vtBanListSort=function(key){
+  if(!['ip','attempts','at','until'].includes(key))return;
+  banListSort={key,dir:banListSort.key===key?-banListSort.dir:key==='ip'?1:-1};vtBanListDraw();
+};
 function vtBanListDraw(){
+  if(!scIsAdmin||currentTool!=='bannedips')return;
   const box=document.getElementById('vt-banlist'); if(!box) return;
-  const rows=Object.entries(banInfo.bans).filter(([,b])=>b&&typeof b==='object').sort((a,b)=>(b[1].at||0)-(a[1].at||0));
-  if(!rows.length){ box.innerHTML='<span class="hint">'+vtEsc(vtI18n.text('No addresses are banned with the Ban button.'))+'</span>'; return; }
-  box.innerHTML='<div class="hint" style="margin-bottom:6px">'+vtEsc(vtI18n.format('{count} addresses',{count:rows.length}))+'</div><div class="vt-tbl-wrap vt-ban-tbl-wrap vt-ban-scroll"><table class="vt-ban-tbl"><thead><tr><th>'+vtEsc(vtI18n.text('IP address'))+'</th><th>'+vtEsc(vtI18n.text('Seen on'))+'</th><th>'+vtEsc(vtI18n.text('Method'))+'</th><th>'
-    +vtEsc(vtI18n.text('Banned'))+'</th><th>'+vtEsc(vtI18n.text('Ends'))+'</th></tr></thead><tbody>'
-    +rows.map(([ip,b])=>{
-      const until=+b.until||0, known='until' in b;
-      const ends=!known?vtI18n.text('Set by the tool')
-        :!until?vtI18n.text('Permanent')
-        :fmtDT(until)+' · '+vtI18n.text(b.lift==='tool'?'lifted by the tool':'lifted by Stingy Scanner');
-      const geo=b.cc?'<span class="vt-geoip" title="'+vtEsc(b.country||b.cc)+'">'+vtGeoFlag(b.cc)+' '+vtEsc(b.country||b.cc)+'</span>'
-        :(geoLookup?vtGeoSpan(ip):'');
-      return '<tr><td><code>'+vtEsc(ip)+'</code><div class="vt-ban-sub">'+geo+'</div></td><td>'+vtBanSites(b)+'</td><td>'+vtEsc(IPBAN_TOOLS[b.tool]||b.tool||'?')+(b.jail?'<div class="vt-ban-sub">'+vtEsc(b.jail)+'</div>':'')+'</td>'
-        +'<td>'+vtEsc(fmtDT(+b.at||0))+(b.by?'<div class="vt-ban-sub">'+vtEsc(b.by)+'</div>':'')+'</td><td>'+vtEsc(ends)
-        +'<div style="margin-top:6px"><button type="button" class="vt-btn ghost" onclick="vtBanListUnban(this,\''+vtEsca(ip)+'\')">'+vtEsc(vtI18n.text('Unban'))+'</button></div></td></tr>';
-    }).join('')+'</tbody></table></div>'
-    +(geoLookup?'':'<div class="hint" style="margin-top:6px">'+vtEsc(vtI18n.text('Switch on «Show country flag for admin IP addresses» under Trusted admin IPs to see the country of each address.'))+'</div>');
+  const query=document.getElementById('vt-ban-search')?.value||'';
+  const rows=vtBanListRows(banInfo.bans,query).sort((a,b)=>banListSort.dir*vtBanCompare(a,b,banListSort.key)||vtBanCompare(a,b,'ip'));
+  const count=document.getElementById('vt-ban-search-count');if(count)count.textContent=vtI18n.format('{count} of {total} addresses',{count:rows.length,total:Object.keys(banInfo.bans).length});
+  if(!rows.length){ box.innerHTML='<span class="hint">'+vtEsc(vtI18n.text(query?'No matching IP addresses.':'No addresses are banned with the Ban button.'))+'</span>'; return; }
+  const th=(key,label)=>'<th aria-sort="'+(banListSort.key===key?(banListSort.dir===1?'ascending':'descending'):'none')+'"><button type="button" class="vt-lsc-sort" onclick="vtBanListSort(\''+key+'\')">'+vtEsc(vtI18n.text(label))+(banListSort.key===key?(banListSort.dir===1?' ▲':' ▼'):'')+'</button></th>';
+  box.innerHTML='<div class="hint" style="margin-bottom:6px">'+vtEsc(vtI18n.format('Showing {shown} of {total} addresses',{shown:Math.min(banListLimit,rows.length),total:rows.length}))+'</div><div class="vt-tbl-wrap vt-ban-tbl-wrap vt-ban-scroll"><table class="vt-ban-tbl"><thead><tr>'+th('ip','IP address')+th('attempts','Attempts')+'<th>'+vtEsc(vtI18n.text('Seen on'))+'</th><th>'+vtEsc(vtI18n.text('Method'))+'</th>'+th('at','Start date')+th('until','End date')+'<th>'+vtEsc(vtI18n.text('Duration'))+'</th></tr></thead><tbody>'
+    +rows.slice(0,banListLimit).map(([ip,b])=>{
+      const until=+b.until||0, known='until' in b, attempts=vtBanAttempts(b);
+      const ends=!known?vtI18n.text('Set by the tool'):!until?vtI18n.text('Permanent'):fmtDT(until)+' · '+vtI18n.text(b.lift==='tool'?'lifted by the tool':'lifted by Stingy Scanner');
+      const geo=b.cc?'<span class="vt-geoip" title="'+vtEsc(b.country||b.cc)+'">'+vtGeoFlag(b.cc)+' '+vtEsc(b.country||b.cc)+'</span>':(geoLookup?vtGeoSpan(ip):'');
+      const options=['day','week',...(b.period==='month'?['month']:[]),'permanent'].map(period=>'<option value="'+period+'"'+(b.period===period?' selected':'')+(period==='permanent'&&b.tool==='fail2ban'&&b.jail!=='plesk-permanent-ban'&&!banInfo.jails.includes('plesk-permanent-ban')&&!banInfo.jails.includes(IPBAN_NATIVE_JAILS.permanent)?' disabled':'')+'>'+vtEsc(vtI18n.text(IPBAN_PERIODS[period]))+'</option>').join('');
+      return '<tr><td><code>'+vtEsc(ip)+'</code><div class="vt-ban-sub">'+geo+'</div></td><td title="'+vtEsc(vtI18n.text('Known failed login attempts across retained logs; preserved after log rotation'))+'">'+(attempts===null?'—':attempts.toLocaleString(vtI18n.language))+'</td><td>'+vtBanSites(b)+'</td><td>'+vtEsc(IPBAN_TOOLS[b.tool]||b.tool||'?')+(b.jail?'<div class="vt-ban-sub">'+vtEsc(b.jail)+'</div>':'')+'</td><td>'+vtEsc(fmtDT(+b.at||0))+(b.by?'<div class="vt-ban-sub">'+vtEsc(b.by)+'</div>':'')+'</td><td>'+vtEsc(ends)+'</td><td><select aria-label="'+vtEsc(vtI18n.text('Ban duration'))+'" data-ip="'+vtEsc(ip)+'" onchange="vtBanListPeriod(this,this.dataset.ip)"><option value="" disabled'+(!b.period?' selected':'')+'>'+vtEsc(vtI18n.text('Change duration'))+'</option>'+options+'</select><div class="vt-ban-sub">'+vtEsc(vtI18n.text('New duration starts now'))+'</div><div style="margin-top:6px"><button type="button" class="vt-btn ghost" onclick="vtBanListUnban(this,\''+vtEsca(ip)+'\')">'+vtEsc(vtI18n.text('Unban'))+'</button></div></td></tr>';
+    }).join('')+'</tbody></table></div>'+(rows.length>banListLimit?'<button type="button" class="vt-btn ghost" style="margin-top:8px" onclick="vtBanListMore()">'+vtEsc(vtI18n.text('Show more'))+'</button>':'')+(geoLookup?'':'<div class="hint" style="margin-top:6px">'+vtEsc(vtI18n.text('Switch on «Show country flag for admin IP addresses» under Trusted admin IPs to see the country of each address.'))+'</div>');
   vtBanGeoFill(box);
 }
+window.vtBanListPeriod=async function(select,ip){
+  const period=select.value;select.disabled=true;
+  try{
+    const r=await vtPostAct('ip-ban',{op:'period',ip,period});
+    if(!r.ok){vtToast(r.error||vtI18n.text('Could not change the ban'),'error');return;}
+    if(r.bans&&typeof r.bans==='object'&&!Array.isArray(r.bans)){banInfo.bans=r.bans;ipBan.bans=r.bans;}
+    vtToast(vtI18n.text('Ban duration updated'),'ok');
+  }finally{vtBanListDraw();}
+};
 // Countries looked up for bans that have none are saved with the ban, so the list does not look them up again
 let banGeoBusy=false;
 async function vtBanGeoFill(box){
@@ -7291,7 +7404,7 @@ window.vtBanListUnban=async function(btn,ip){
   vtBanListDraw();
   vtToast(vtI18n.format('{ip} is no longer banned',{ip}),'ok');
 };
-const IPBAN_JAILS=['plesk-one-week-ban','plesk-permanent-ban']; // the Plesk jails the button bans in, or undoes
+const IPBAN_JAILS=[...Object.values(IPBAN_NATIVE_JAILS),'plesk-one-week-ban','plesk-permanent-ban']; // the Plesk jails the button bans in, or undoes
 const ipBan={loaded:false,loading:false,tool:'',hint:'',bans:{}};
 // Once per page: which firewall tool bans (Imunify360, Plesk fail2ban, CSF, or none); then the open scans are drawn again
 async function vtIpBanStatus(){
@@ -7307,12 +7420,12 @@ function vtIpBanBtn(domain,ip,banned){
   if(!ipBan.loaded){ vtIpBanStatus(); return ''; }
   banned=banned||!!ipBan.bans[ip];
   // Still banning or unbanning (also after the panel was drawn again): a busy button until the firewall answers
-  if(ipBanBusy.has(ip)) return '<button type="button" class="vt-ls-banbtn busy" disabled title="'+vtEsc(vtI18n.text(ipBanBusy.get(ip)==='ban'?'Banning…':'Unbanning…'))+'"><span class="vt-spin"></span> '+vtEsc(vtI18n.text(ipBanBusy.get(ip)==='ban'?'Banning…':'Unbanning…'))+'</button>';
+  if(ipBanBusy.has(ip)) return '<button type="button" class="vt-btn primary vt-ls-banbtn busy" disabled title="'+vtEsc(vtI18n.text(ipBanBusy.get(ip)==='ban'?'Banning…':'Unbanning…'))+'"><span class="vt-spin"></span> '+vtEsc(vtI18n.text(ipBanBusy.get(ip)==='ban'?'Banning…':'Unbanning…'))+'</button>';
   if(!ipBan.tool&&!banned) return ''; // no tool: no Ban button (the note under the list says what to switch on)
   const a='\''+vtEsca(domain)+'\',\''+vtEsca(ip)+'\'';
   return banned
-    ?'<button type="button" class="vt-ls-banbtn off" onclick="vtIpBan(this,'+a+',\'unban\')" title="'+vtEsc(vtI18n.format('Remove the ban ({tool})',{tool:IPBAN_TOOLS[ipBan.bans[ip]?.tool||'fail2ban']}))+'">'+vtEsc(vtI18n.text('Unban'))+'</button>'
-    :'<button type="button" class="vt-ls-banbtn" onclick="vtIpBan(this,'+a+',\'ban\')" title="'+vtEsc(vtI18n.format('Block this address on the whole server: all sites, mail, FTP and SSH ({tool}).',{tool:IPBAN_TOOLS[ipBan.tool]||ipBan.tool}))+'">'+vtEsc(vtI18n.text('Ban'))+'</button>';
+    ?'<button type="button" class="vt-btn ghost vt-ls-banbtn off" onclick="vtIpBan(this,'+a+',\'unban\')" title="'+vtEsc(vtI18n.format('Remove the ban ({tool})',{tool:IPBAN_TOOLS[ipBan.bans[ip]?.tool||'fail2ban']}))+'">'+vtEsc(vtI18n.text('Unban'))+'</button>'
+    :'<button type="button" class="vt-btn primary vt-ls-banbtn" onclick="vtIpBan(this,'+a+',\'ban\')" title="'+vtEsc(vtI18n.format('Block this address on the whole server: all sites, mail, FTP and SSH ({tool}).',{tool:IPBAN_TOOLS[ipBan.tool]||ipBan.tool}))+'">'+vtEsc(vtI18n.text('Ban'))+'</button>';
 }
 const ipBanBusy=new Map(); // ip → 'ban' | 'unban' while the firewall is being changed
 window.vtIpBan=async function(btn,domain,ip,op){
@@ -7358,19 +7471,82 @@ function vtLsPaint(domain,geo=true){
   if(typeof vtLscRowCounts==='function') vtLscRowCounts(domain);
 }
 // ── Tools → Log file scanner ──────────────────────────────────
+let lscPeriod=86400,lscBulkBusy=false,lscBanThreshold=5;
+const lscBulk=new Map();
+function vtLogPeriodLabel(period){return vtI18n.text(({3600:'Last hour',86400:'1 day',172800:'2 days',604800:'1 week'})[period]||'1 day');}
+window.vtLscPeriodChange=function(value){
+  if(lscBusy||lscBulkBusy)return;
+  lscPeriod=Number(value);lsc=null;lscOpen.clear();lscBulk.clear();vtLscLoad(false);
+};
+function vtBulkBanJobHTML(j){
+  const state=j.bulkState,pct=state.total?Math.min(100,100*state.done/state.total):0;
+  return '<div data-queue-id="'+vtEsc(j.id)+'" class="vt-q-item vt-q-fs '+j.state+'"><div class="vt-q-icon">'+(j.endedAt?(j.state==='failed'?'✕':'✓'):'<span class="vt-spin"></span>')+'</div><div class="vt-q-main"><div class="vt-q-dom">'+vtEsc(j.domain)+' <span class="vt-q-kind">'+vtEsc(vtI18n.text('Bulk IP blocking'))+'</span></div><div class="vt-q-msg">'+vtEsc(vtI18n.format('Banning {done}/{total}',{done:state.done,total:state.total}))+' · '+vtEsc(vtI18n.format('Banned {banned}; skipped/failed {failed}',{banned:state.banned,failed:state.failed}))+'</div><div class="vt-dbs-progress-track" role="progressbar" aria-label="'+vtEsc(vtI18n.text('Bulk IP blocking'))+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><div class="vt-dbs-progress-fill" style="width:'+pct+'%"></div></div><div class="hint">'+Math.round(pct)+'%'+(state.currentIp?' · <code>'+vtEsc(state.currentIp)+'</code>':'')+'</div>'+(state.paused?'<div class="hint">'+vtEsc(vtI18n.text('Paused'))+': '+vtEsc(state.lastError)+'</div>':'')+'</div></div>';
+}
+function vtLscBulkPaint(domain,state,force=false){
+  if(!force&&Date.now()-(state.paintedAt||0)<300)return;state.paintedAt=Date.now();
+  if(currentTool==='logscan'&&document.visibilityState!=='hidden')document.querySelectorAll('[data-lsc-bulk-status]').forEach(node=>{if(node.dataset.lscBulkStatus===domain)node.innerHTML=vtLscBanHTML(domain,{});});
+  if(!queueDismissed&&document.visibilityState!=='hidden'){
+    const node=document.querySelector('[data-queue-id="'+state.monitor.id+'"]');if(node)node.outerHTML=vtBulkBanJobHTML(state.monitor);
+  }
+}
+function vtLscBanHTML(domain,site){
+  if(!scIsAdmin)return '';
+  const state=lscBulk.get(domain+'|'+lscPeriod);
+  const n=Object.entries(site.failed_ips||{}).filter(([ip,count])=>Number(count)>lscBanThreshold&&!ipBan.bans?.[ip]).length;
+  const label=(state?.ready?vtI18n.format('Confirm ban ({count})',{count:state.list.length}):'BAN '+(state?.busy?state.total:n))+" IP's";
+  const progress=state?.busy?'<div class="vt-lsc-bulk-progress" role="status" aria-live="polite"><strong>'+vtEsc(vtI18n.format('Banning {done}/{total}',{done:state.done,total:state.total}))+' · '+Math.round(100*state.done/Math.max(1,state.total))+'%</strong><div>'+vtEsc(vtI18n.format('Banned {banned}; skipped/failed {failed}',{banned:state.banned,failed:state.failed}))+'</div></div>':'';
+  const tooltip=vtI18n.format('Only IP addresses with more than {count} failed logins in the selected period.',{count:(state?.busy||state?.ready)?(state.threshold??lscBanThreshold):lscBanThreshold});
+  return '<button type="button" class="vt-btn primary" title="'+vtEsc(tooltip)+'" data-domain="'+vtEsc(domain)+'" onkeydown="event.stopPropagation()" onclick="event.stopPropagation();vtLscBanAll(this.dataset.domain)" '+(state?.busy||lscBusy||lscBulkBusy||(!n&&!state?.ready)?'disabled':'')+'>'+vtEsc(label)+'</button>'+progress+(state?.finished?'<div class="vt-lsc-bulk-progress" role="status">'+vtEsc(vtI18n.format('Banned {banned}; skipped/failed {failed}',{banned:state.banned,failed:state.failed}))+'</div>':'');
+}
+window.vtLscBanAll=async function(domain){
+  if(!scIsAdmin||lscBulkBusy||lscBusy)return;
+  const key=domain+'|'+lscPeriod;let state=lscBulk.get(key);
+  if(!state?.ready){
+    const r=await vtPostAct('log-ban-candidates',{domain,period:String(lscPeriod)});
+    if(r.error){vtToast(r.error,'error');return;}
+    lscBanThreshold=Number(r.threshold??lscBanThreshold);
+    if(!r.candidates?.length){vtLscRender();vtToast(vtI18n.text('No eligible addresses to ban.'),'info');return;}
+    state={ready:true,threshold:lscBanThreshold,list:r.candidates,period:lscPeriod,done:0,banned:0,failed:0,at:r.at};lscBulk.set(key,state);vtLscRender();return;
+  }
+  state.ready=false;state.busy=true;state.total=state.list.length;state.paused=false;state.lastError='';lscBulkBusy=true;
+  const monitor={id:'ban-'+(++jobSeq),logsec:true,bulkban:true,domain,state:'running',startedAt:Date.now(),endedAt:null,bulkState:state};
+  state.monitor=monitor;logSecJobs.push(monitor);startQTicker();renderQueue();vtLscBulkPaint(domain,state,true);
+  const periodInput=document.getElementById('vt-lsc-period');if(periodInput)periodInput.disabled=true;
+  const scan=document.getElementById('vt-lsc-scan');if(scan)scan.disabled=true;
+  try{
+    for(const entry of state.list){
+      state.currentIp=entry.ip;ipBanBusy.set(entry.ip,'ban');vtLscBulkPaint(domain,state);
+      let r;try{r=await vtPostAct('ip-ban',{op:'ban',domain,ip:entry.ip,log_period:String(state.period),bulk:'1'},90000);}catch(e){r={error:e.message};}finally{ipBanBusy.delete(entry.ip);}
+      if(r?.ok&&r.banned){state.banned++;if(r.bans){ipBan.bans=r.bans;banInfo.bans=r.bans;}else if(r.ban){ipBan.bans[entry.ip]=r.ban;banInfo.bans[entry.ip]=r.ban;}}else state.failed++;
+      state.done++;if(r?.network_error){state.paused=true;state.lastError=r.error;vtLscBulkPaint(domain,state,true);break;}vtLscBulkPaint(domain,state);
+    }
+  }finally{
+    state.busy=false;state.finished=true;state.currentIp='';monitor.endedAt=Date.now();monitor.state=state.failed?'failed':'done';lscBulkBusy=false;vtLscBulkPaint(domain,state,true);renderQueue();if(periodInput)periodInput.disabled=false;if(scan)scan.disabled=false;
+    vtLscRender();vtBanListDraw();
+    vtToast(state.paused?state.lastError:vtI18n.format('Banned {banned}; skipped/failed {failed}',{banned:state.banned,failed:state.failed}),state.failed?'warn':'success');
+  }
+};
 let lsc=null, lscBusy=false, lscOpen=new Set(), lscSort={key:'failed',dir:-1};
 window.vtLscLoad=async function(refresh){
-  if(lscBusy) return; lscBusy=true;
+  if(lscBusy||lscBulkBusy) return; lscBusy=true;lscBulk.clear();
+  const periodInput=document.getElementById('vt-lsc-period');if(periodInput)periodInput.disabled=true;
   const btn=document.getElementById('vt-lsc-scan');
   if(refresh&&btn){ btn.disabled=true; btn.innerHTML='<span class="vt-spin"></span> '+vtEsc(vtI18n.text('Reading the access logs…')); }
   if(refresh) document.getElementById('vt-lsc-sub').textContent=vtI18n.text('Reading the access logs of every website; this takes up to a minute…');
+  const overview=vtI18n.text('Access log overview');
+  const monitor={id:'ls-'+(++jobSeq),logsec:true,logsummary:true,period:lscPeriod,domain:overview,state:'running',startedAt:Date.now(),endedAt:null,result:null,job:Date.now().toString(16).padStart(16,'0')+Math.random().toString(16).slice(2).padEnd(16,'0'),progress:{phase:'discover',percent:0}};
+  logSecJobs.push(monitor);logSecProgress[overview]=monitor;startQTicker();renderQueue();monitor.progressTimer=setTimeout(()=>vtPollLogSecProgress(monitor),500);
   try{
-    const r=refresh?await vtPostAct('log-summary',{refresh:'1'}):await vtFetch('?action=log-summary').catch(e=>({error:vtRequestError(e)}));
-    if(r&&r.sites&&typeof r.sites==='object'&&!Array.isArray(r.sites)) lsc=r;
+    const r=refresh?await vtPostAct('log-summary',{refresh:'1',period:String(lscPeriod),progress_id:monitor.job}):await vtFetch('?action=log-summary&period='+lscPeriod+'&progress_id='+monitor.job).catch(e=>({error:vtRequestError(e)}));
+    if(r&&r.sites&&typeof r.sites==='object'&&!Array.isArray(r.sites)){
+      lsc=r;monitor.state='done';monitor.result={failed_logins:Object.values(r.sites).reduce((n,x)=>n+(Number(x.failed)||0),0),unique_ips:Object.values(r.sites).reduce((n,x)=>n+(Number(x.ips)||0),0)};
+      monitor.msg=vtI18n.format('{count} websites · read {time}',{count:Object.keys(r.sites).length,time:fmtDT(r.at)});
+    }
     else if(!lsc) lsc={error:r?.error||vtI18n.literal('The access logs could not be read')};
     else vtToast(r?.error||vtI18n.literal('The access logs could not be read'),'error');
   }finally{
-    lscBusy=false;
+    monitor.endedAt=Date.now();if(monitor.state==='running')monitor.state='failed';if(monitor.progressTimer)clearTimeout(monitor.progressTimer);renderQueue();
+    lscBusy=false;if(periodInput)periodInput.disabled=false;
     if(btn){ btn.disabled=false; btn.textContent=vtI18n.text('Scan now'); }
     vtLscRender();
   }
@@ -7378,6 +7554,7 @@ window.vtLscLoad=async function(refresh){
 // A detailed scan of a site is newer than the overview: show its numbers in the row
 function vtLscRowCounts(domain){
   const d=logSecData[domain]; if(!lsc?.sites?.[domain]||!d||typeof d!=='object'||d.error) return;
+  if((d.period_seconds||86400)!==(lsc.period_seconds||86400))return;
   const s=lsc.sites[domain]; s.failed=+d.failed_logins||0; s.comments=+d.comment_attempts||0; s.ips=+d.unique_ips||0; s.botnet=!!d.botnet_possible;
   const row=document.querySelector('#vt-lsc-list tr[data-lsc="'+CSS.escape(domain)+'"]');
   if(row){ row.querySelector('.vt-lsc-f').innerHTML=vtLscNum(s.failed,s.failed>10?'danger':s.failed>0?'warn':''); row.querySelector('.vt-lsc-c').innerHTML=vtLscNum(s.comments,s.comments>0?'warn':''); row.querySelector('.vt-lsc-i').textContent=Number(s.ips).toLocaleString(vtI18n.language); }
@@ -7397,28 +7574,30 @@ window.vtLscRender=function(){
   const k=lscSort.key, dir=lscSort.dir;
   rows.sort((a,b)=>k==='domain'?dir*a[0].localeCompare(b[0]):(dir*((a[1][k]||0)-(b[1][k]||0))||a[0].localeCompare(b[0])));
   const th=(key,label)=>'<th><button type="button" class="vt-lsc-sort" onclick="vtLscSortBy(\''+key+'\')">'+vtEsc(vtI18n.text(label))+(lscSort.key===key?(lscSort.dir>0?' ▲':' ▼'):'')+'</button></th>';
-  if(!rows.length){ box.innerHTML='<span class="hint">'+vtEsc(vtI18n.text(q?'No website matches the search.':'No failed logins or comment posts in the past 24 hours.'))+'</span>'; return; }
-  box.innerHTML='<div class="vt-tbl-wrap"><table class="vt-lsc-tbl"><thead><tr>'+th('domain','Website')+th('failed','Failed logins (24h)')+th('comments','Comment posts (24h)')+th('ips','Attacking addresses')+'</tr></thead><tbody>'
+  if(!rows.length){ box.innerHTML='<span class="hint">'+vtEsc(vtI18n.text(q?'No website matches the search.':'No failed logins or comment posts in the selected period.'))+'</span>'; return; }
+  box.innerHTML='<div class="vt-tbl-wrap"><table class="vt-lsc-tbl"><thead><tr>'+th('domain','Website')+th('failed',vtI18n.text('Failed logins')+' · '+vtLogPeriodLabel(lscPeriod))+th('comments',vtI18n.text('Comment posts')+' · '+vtLogPeriodLabel(lscPeriod))+th('ips','Attacking addresses')+(scIsAdmin?'<th>'+vtEsc(vtI18n.text('Actions'))+'</th>':'')+'</tr></thead><tbody>'
     +rows.map(([d,s])=>{
       const open=lscOpen.has(d);
       return '<tr class="vt-lsc-row'+(open?' open':'')+'" data-lsc="'+vtEsc(d)+'" tabindex="0" onclick="vtLscToggle(this.dataset.lsc)" onkeydown="if(event.key===\'Enter\')vtLscToggle(this.dataset.lsc)">'
-        +'<td><span class="vt-lsc-caret">'+(open?'▾':'▸')+'</span> <b>'+vtEsc(d)+'</b>'+(s.botnet?' <span class="vt-sh-pill bad" title="'+vtEsc(vtI18n.text('At least 5 addresses and 10 failed logins in 24 hours'))+'">'+vtEsc(vtI18n.text('possible botnet'))+'</span>':'')+'</td>'
+        +'<td><span class="vt-lsc-caret">'+(open?'▾':'▸')+'</span> <b>'+vtEsc(d)+'</b>'+(s.botnet?' <span class="vt-sh-pill bad" title="'+vtEsc(vtI18n.text('At least 5 addresses and 10 failed logins in the selected period'))+'">'+vtEsc(vtI18n.text('possible botnet'))+'</span>':'')+'</td>'
         +'<td class="vt-lsc-f">'+vtLscNum(s.failed,s.failed>10?'danger':s.failed>0?'warn':'')+'</td>'
         +'<td class="vt-lsc-c">'+vtLscNum(s.comments,s.comments>0?'warn':'')+'</td>'
-        +'<td class="vt-lsc-i">'+Number(s.ips||0).toLocaleString(vtI18n.language)+'</td></tr>'
-        +(open?'<tr class="vt-lsc-panel"><td colspan="4"><div class="vt-fs" data-ls-tool="'+vtEsc(d)+'">'+vtLogSecHTML(d)+'</div></td></tr>':'');
+        +'<td class="vt-lsc-i">'+Number(s.ips||0).toLocaleString(vtI18n.language)+'</td>'+(scIsAdmin?'<td><div data-lsc-bulk-status="'+vtEsc(d)+'">'+vtLscBanHTML(d,s)+'</div></td>':'')+'</tr>'
+        +(open?'<tr class="vt-lsc-panel"><td colspan="'+(scIsAdmin?5:4)+'"><div class="vt-fs" data-ls-tool="'+vtEsc(d)+'">'+vtLogSecHTML(d)+'</div></td></tr>':'');
     }).join('')+'</tbody></table></div>';
   vtGeoFill(box);
 };
 window.vtLscToggle=function(domain){
   if(lscOpen.has(domain)){ lscOpen.delete(domain); vtLscRender(); return; }
   lscOpen.add(domain); vtLscRender();
-  if(!logSecData[domain]) vtLogSecToggle({open:true},domain);
+  if(!logSecData[domain]||(logSecData[domain].period_seconds||86400)!==lscPeriod) vtLogSecToggle({open:true,logPeriod:lscPeriod},domain);
   else { logSecOpen[domain]=true; vtLsPaint(domain); }
 };
-window.vtLogSecRetry=function(domain){ delete logSecData[domain]; vtLogSecToggle({open:true},domain); };
+window.vtLogSecRetry=function(domain){ delete logSecData[domain]; vtLogSecToggle({open:true,logPeriod:currentTool==='logscan'?lscPeriod:86400},domain); };
 window.vtLogSecToggle=async function(det,domain){
   if(det.isConnected===false) return;
+  const period=Number(det.logPeriod||(currentTool==='logscan'?lscPeriod:86400));
+  if((logSecPeriods.get(domain)||logSecData[domain]?.period_seconds||86400)!==period)delete logSecData[domain];logSecPeriods.set(domain,period);
   const wasOpen=logSecOpen[domain]===true;logSecOpen[domain]=det.open;
   if(!det.open||logSecData[domain]==='loading') return;
   if(logSecData[domain]){
@@ -7431,21 +7610,21 @@ window.vtLogSecToggle=async function(det,domain){
   const rid2=rid(domain);
   vtLsPaint(domain,false);
   // Create a Scan Monitor job for this log scan
-  const lsj={id:'ls-'+(++jobSeq),logsec:true,domain,state:'running',startedAt:Date.now(),endedAt:null,result:null,msg:'',job:Date.now().toString(16).padStart(16,'0')+Math.random().toString(16).slice(2).padEnd(16,'0'),progress:{phase:'discover',percent:0}};
+  const lsj={id:'ls-'+(++jobSeq),logsec:true,period,domain,state:'running',startedAt:Date.now(),endedAt:null,result:null,msg:'',job:Date.now().toString(16).padStart(16,'0')+Math.random().toString(16).slice(2).padEnd(16,'0'),progress:{phase:'discover',percent:0}};
   logSecProgress[domain]=lsj;
   logSecJobs=logSecJobs.filter(x=>x.domain!==domain||x.endedAt);
   logSecJobs.push(lsj); startQTicker(); renderQueue();
   lsj.progressTimer=setTimeout(()=>vtPollLogSecProgress(lsj),700);
-  const r=await vtFetch('?action=site-log-sec&domain='+encodeURIComponent(domain)+'&progress_id='+lsj.job).catch(e=>({error:vtRequestError(e)}));
+  const r=await vtFetch('?action=site-log-sec&domain='+encodeURIComponent(domain)+'&progress_id='+lsj.job+'&period='+period).catch(e=>({error:vtRequestError(e)}));
   if(r&&!r.error) r._at=Date.now(); // shown next to Rescan logs
-  logSecData[domain]=r;
+  if(logSecPeriods.get(domain)===period)logSecData[domain]=r;
   lsj.state=r&&!r.error?'done':'failed';
   lsj.result=r&&!r.error?r:null;
   lsj.endedAt=Date.now();if(lsj.progressTimer)clearTimeout(lsj.progressTimer);
   renderQueue();
   vtLsPaint(domain);
   const sum=document.getElementById('vtls-sum-'+rid2);
-  if(sum&&r&&!r.error) sum.textContent=r.failed_logins+' failed login'+(r.failed_logins===1?'':'s')+(r.botnet_possible?' · possible botnet activity':'');
+  if(sum&&r&&!r.error&&logSecPeriods.get(domain)===period) sum.textContent=r.failed_logins+' failed login'+(r.failed_logins===1?'':'s')+(r.botnet_possible?' · possible botnet activity':'');
 };
 // ── IP-to-country (ipwho.is, HTTPS, free, no key) ────────────────────────
 let geoLookup=false; // enabled via Settings → Trusted admin IPs
@@ -7539,7 +7718,7 @@ function vtGsbRow(domain){
     const meta='<div class="vt-why-tip">'+(stale?vtI18n.literal('<strong>last known</strong> · '):'')+p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear()+' ('+p(d.getHours())+':'+p(d.getMinutes())+')'
       +' · <a onclick="vtGsbLive(\''+vtEsca(domain)+vtI18n.literal('\',1)">check again</a></div>');
     if(r.state!=='ok') verdict='<span class="vt-sh-pill warn">Check failed</span> '+vtEsc(r.error||'')+meta;
-    else if(!r.threats?.length) verdict='<span class="vt-sh-pill good">'+ICO.thumbup+vtI18n.literal('Not listed</span>')+meta;
+    else if(!r.threats?.length) verdict='<span class="vt-sh-pill good" title="No match for the checked URLs in Google Safe Browsing. This is not a full malware scan or a guarantee that the website is clean.">'+ICO.thumbup+vtI18n.literal('Not listed</span>')+meta;
     else{
       verdict=r.threats.map(t=>'<span class="vt-sh-pill bad">'+ICO.shieldx+vtEsc(t)+'</span>').join(' ')+meta;
       const url=gsb.review||'https://search.google.com/search-console/security-issues';
@@ -7547,7 +7726,7 @@ function vtGsbRow(domain){
         +vtRevDone(domain,name)+'<div class="vt-why-tip">The site owner adds the site to Google Search Console, fixes what is listed under <strong>Security issues</strong>, ticks <em>I have fixed these issues</em> and clicks <strong>Request review</strong>. Phishing reviews usually take a day, malware reviews a few days.</div>';
     }
   }
-  return '<tr class="vt-av-row'+(reviews[domain]?.[name]?' asked':'')+'"><td>'+vtBrandIco('google')+' '+name+' <span class="hint" title="Asked directly from Google\'s official Safe Browsing API, not via VirusTotal.">(direct)</span></td><td>'+verdict+'</td><td>'+action+'</td></tr>';
+  return '<tr class="vt-av-row'+(reviews[domain]?.[name]?' asked':'')+'"><td>'+vtBrandIco('google')+' '+name+' <span class="hint" title="Checks only this domain’s HTTP and HTTPS homepage URLs against Google’s Safe Browsing lists. No full-site crawl. Nightly checks run separately.">(direct)</span></td><td>'+verdict+'</td><td>'+action+'</td></tr>';
 }
 /** Ask Google now (force = also when a result of the last 30 minutes exists) */
 window.vtGsbLive=async function(domain,force){

@@ -15,6 +15,15 @@ When a site is hacked, the damage does not stop when the malware is gone. Browse
 
 Made by **Dirk Zaal** of **[Digizaal](https://www.digizaal.nl)**, a web development and hosting company in Amsterdam. Product and support page: **[digizaal.nl/stingy-scanner](https://www.digizaal.nl/stingy-scanner/)**. *Stingy* because it is sparing with every API call. Stingy Scanner was called **VT Site Scanner** until version 1.35; see [Coming from VT Site Scanner](#coming-from-vt-site-scanner-1x).
 
+## What’s new in 2.25.4
+
+- **IP blocking:** dedicated duration-specific Fail2ban jails with live counts, preserved migration expiry times and searchable managed bans under Tools.
+- **Access-log scans:** selectable periods, configurable bulk-ban thresholds and detailed progress.
+- **Database and framework recognition:** improved search and WordPress detection, including exact installed versions for older nested installations.
+- **Responsiveness:** faster startup, refreshed firewall availability and AVG/Avast queue countdowns. Google lookups release the browser session while waiting.
+
+For all changes, see the [2.25.4 release notes](CHANGELOG.md#2254--2026-12-04).
+
 ## What’s new in 2.25.0
 
 This release publishes the latest corrections tested on Juno.
@@ -654,6 +663,27 @@ Every API call is a domain report lookup (`GET /domains/{domain}`), a re-analysi
 The extension runs on Plesk's own bundled PHP (8.x), so the PHP version of your websites doesn't matter.
 
 ---
+
+## IP blocking and banned addresses
+
+Administrators choose **Settings → IP blocking** for the method, default duration and bulk failed-login threshold. **Recheck blocking methods** refreshes installed/active availability without changing rules or the selected method. Fail2ban options appear only when Fail2ban is the effective method.
+
+**Check and create Fail2ban jails** creates or repairs dedicated jails and verifies their active durations and current blocked-IP counts:
+
+| Jail | Duration | Seconds |
+| --- | --- | --- |
+| `StingyScan-1day` | 1 day | 86400 |
+| `StingyScan-1week` | 1 week | 604800 |
+| `StingyScan-30days` | 30 days | 2592000 |
+| `StingyScan-permanent` | Until manually unblocked | Unlimited |
+
+Existing managed legacy blocks migrate only after their replacements are verified. Their original start/expiry times remain unchanged; unrelated automatic bans are preserved. **Moved** counts migrations, while each jail’s count comes directly from Fail2ban. New native bans expire through Fail2ban; migrated finite bans can still be lifted by Stingy Scanner at their original expiry. The table identifies the release owner. For iptables, the five-minute worker removes expired recorded bans and restores recorded rules after a reboot; expiration is processed on a worker run rather than guaranteed at the exact second.
+
+A block affects the **whole server**, potentially including legitimate web, mail, FTP and SSH traffic. Review the evidence. In **Tools → Log file scanner**, choose the last hour, 1 day, 2 days or 1 week. **BAN [number] IP’s** selects addresses with failures **strictly greater** than the configured threshold: default **5 means at least 6**. Already recorded bans are excluded. Review and confirm the batch; keep its original browser tab open. Progress appears alongside the action and in Scan Monitor. Closing the monitor stops rendering, not the batch. Refresh uncertain results after a timeout before retrying.
+
+**Tools → Banned IP addresses** provides IP search, sorting by IP/attempts/start/end, method/jail, expiry/release owner, duration changes and Unban. It lists Stingy Scanner’s recorded blocks, not all automatic bans across all firewall jails. Attempts reflect retained log evidence, not necessarily lifetime totals. A changed duration starts now; Unban preserves unrelated automatic bans. Available duration changes depend on the adapter.
+
+Detailed IP-blocking instructions: [English](docs/ip-blocking/en.md), [Nederlands](docs/ip-blocking/nl.md), [Deutsch](docs/ip-blocking/de.md), [Español](docs/ip-blocking/es.md), [Français](docs/ip-blocking/fr.md), [Italiano](docs/ip-blocking/it.md), [Türkçe](docs/ip-blocking/tr.md).
 
 ## Installation
 

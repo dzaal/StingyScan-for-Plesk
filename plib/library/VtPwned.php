@@ -303,13 +303,14 @@ class VtPwned
     // ── WordPress administrators ───────────────────────────────
 
     /** Database and table prefix of every WordPress install on disk (root helper, cached for an hour) */
-    public static function wpConfigs(): ?array
+    public static function wpConfigs(bool $cachedOnly = false): ?array
     {
         $cache = VtDataDir::path('vt_wpconfigs.json');
-        if (is_file($cache) && time() - filemtime($cache) < 3600) {
+        if (is_file($cache) && ($cachedOnly || time() - filemtime($cache) < 3600)) {
             $d = json_decode((string)file_get_contents($cache), true);
-            if (is_array($d)) return $d;
+            if(is_array($d)&&($cachedOnly||!array_filter($d,static fn($config)=>!is_array($config)||($config['config_metadata_version']??0)!==1)))return $d;
         }
+        if ($cachedOnly) return null; // interactive log scans never rebuild the server inventory
         try {
             $res  = pm_ApiCli::callSbin('site-scan', ['wpconfigs'], pm_ApiCli::RESULT_FULL);
             $list = json_decode(trim((string)($res['stdout'] ?? '')), true)['configs'] ?? null;
@@ -406,13 +407,14 @@ class VtPwned
     const CMS_UTC = ['craft', 'magento', 'mediawiki'];
 
     /** Joomla, Drupal, Wotan, Nextcloud, WHMCS, Laravel, Craft, Magento, PrestaShop, OpenCart, TYPO3, phpBB and MediaWiki installs on disk (root helper, cached for an hour) */
-    public static function cmsConfigs(): ?array
+    public static function cmsConfigs(bool $cachedOnly = false): ?array
     {
         $cache = VtDataDir::path('vt_cmsconfigs.json');
-        if (is_file($cache) && time() - filemtime($cache) < 3600) {
+        if (is_file($cache) && ($cachedOnly || time() - filemtime($cache) < 3600)) {
             $d = json_decode((string)file_get_contents($cache), true);
             if (is_array($d)) return $d;
         }
+        if ($cachedOnly) return null; // interactive log scans never rebuild the server inventory
         try {
             $res  = pm_ApiCli::callSbin('site-scan', ['cmsconfigs'], pm_ApiCli::RESULT_FULL);
             $list = json_decode(trim((string)($res['stdout'] ?? '')), true)['configs'] ?? null;

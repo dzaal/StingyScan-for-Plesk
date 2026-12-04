@@ -18,3 +18,6 @@ $aliases=[['host'=>'old.example','db'=>'owned_wp','prefix'=>'wp_'],['host'=>'www
 $a=VtDbTargets::disconnected($aliases,[],$scope);targetAssert(count($a)===1&&array_values($a)[0]['origin']==='empty.example','Duplicate aliases not coalesced/preferred subscription address');
 $live=VtDbTargets::connectedHosts($sources,$configs);targetAssert(isset($live['live.example'])&&!isset($live['empty.example']),'Disconnected/live site distinction');
 echo "Subscription-scoped orphan targets, option-host association, stable prefixes, aliases, live exclusion, config failure and transport/ownership guards passed\n";
+
+$m=VtDbTargets::siteMetadata('live.example',[['host'=>'live.example','db'=>'old','prefix'=>'old_','site_name'=>'Old'],['host'=>'live.example','db'=>'active','prefix'=>'wp_','site_name'=>'Current website','home_url'=>'https://live.example']],[['db'=>'active','prefix'=>'wp_','path'=>'/var/www/vhosts/live.example/httpdocs/wp-config.php']]);
+targetAssert($m['db']==='active'&&$m['prefix']==='wp_'&&$m['site_name']==='Current website','Search metadata did not bind the active config');

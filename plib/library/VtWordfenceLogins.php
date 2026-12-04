@@ -2,7 +2,7 @@
 /** Retained Wordfence failed-login records, read only; no WordPress/plugin code is executed. */
 class VtWordfenceLogins
 {
-    public static function inspect(PDO $pdo, string $db, string $prefix, ?int $now=null): array
+    public static function inspect(PDO $pdo, string $db, string $prefix, ?int $now=null,int $period=86400): array
     {
         if(!preg_match('/^[a-zA-Z0-9_.$-]+$/',$db)||!preg_match('/^[a-zA-Z0-9_]+$/',$prefix)) throw new RuntimeException('Invalid database identifier');
         $now=$now??time(); $rows=null;
@@ -10,7 +10,7 @@ class VtWordfenceLogins
         foreach ([$prefix.'wfLogins',$prefix.'wflogins'] as $table) {
             try {
                 $q=$pdo->prepare("SELECT ctime, username, IP FROM `$db`.`$table` WHERE fail>0 AND ctime>=? AND ctime<=? ORDER BY ctime DESC LIMIT 2001");
-                $q->execute([$now-86400,$now]); $rows=$q->fetchAll(PDO::FETCH_ASSOC); break;
+                $q->execute([$now-$period,$now]); $rows=$q->fetchAll(PDO::FETCH_ASSOC); break;
             } catch (PDOException $e) { continue; }
         }
         if($rows===null) return ['available'=>false];
@@ -25,7 +25,7 @@ class VtWordfenceLogins
         arsort($users);$ips=[];
         foreach($pairs as $ip=>$names){arsort($names);$ips[]=['ip'=>$ip,'count'=>array_sum($names),'users'=>self::names($names,5)];}
         usort($ips,fn($a,$b)=>$b['count']<=>$a['count']);
-        return ['available'=>true,'checked'=>count($rows),'limited'=>$limited,'since'=>$now-86400,'top_users'=>self::names($users,20),'top_ips'=>array_slice($ips,0,10)];
+        return ['available'=>true,'checked'=>count($rows),'limited'=>$limited,'since'=>$now-$period,'top_users'=>self::names($users,20),'top_ips'=>array_slice($ips,0,10)];
     }
     private static function names(array $names,int $limit): array
     {

@@ -82,3 +82,7 @@ Local browser checks pass for health legend toggles, real pointer readings, pin/
 ## Website animation work stopped
 
 After further feedback that the showcase interaction still did not match expectations, the owner stopped website-animation work and returned to the Plesk extension. No further gauge-animation work was performed. The legacy missing local hover3d asset was restored separately; this does not establish acceptance of the showcase.
+
+## IP blocking documentation — 4 December 2026
+
+Added the IP blocking chapter and its navigation link to all five existing published manuals (EN/NL/DE/ES/FR), preserving the other page content. Covers methods, availability refresh, server-wide impact, four native jails and live counts, migration versus existing totals, preserved expiry/release owner, iptables worker timing, selected log periods, strict bulk threshold, browser-tab requirement, progress and searchable managed-ban controls. Seven standalone language chapters (including IT/TR) are stored in `docs/ip-blocking/` and linked from the updated README. No full Italian/Turkish website manuals were created. Original post records are backed up in `/root/digizaal-ip-blocking-docs-20261204-012708`. Guarded WordPress updates and exact saved-content checks passed; all five public HTTP200 pages expose the new anchor, menu link and four jail names.

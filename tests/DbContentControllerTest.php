@@ -1,5 +1,6 @@
 <?php
-class VtFrameworkStore {public static function databasesForCurrentUser():array{return [];} }
+class VtFrameworkStore {public static array $apps=[],$used=[];public static function databasesForCurrentUser():array{return self::$apps;}public static function connectedDatabases(...$args):array{return self::$used;}public static function read():array{return ["associations"=>[]];} }
+class VtPwned {public static function cmsConfigs():array{return [];} }
 /** Exercise the real endpoint methods with account-scoped fixtures, without Plesk or site code. */
 require __DIR__.'/../plib/library/VtDbScan.php';
 require __DIR__.'/../plib/library/VtDbTargets.php';
@@ -79,6 +80,12 @@ try{
  PleskDomains::$orphans=['old.test'=>[['db'=>'main','prefix'=>'old_','kind'=>'database','webspace'=>'owned.test'],['db'=>'main','prefix'=>'wp_','kind'=>'inuse','webspace'=>'owned.test']]];$oc=new DbControllerFixture();$target='orphan:'.hash('sha256','main|old_');$oc->dbContentScansAction();$orphanRows=array_values(array_filter($oc->response['sites'],fn($site)=>!empty($site['orphan'])));expect(count($orphanRows)===1&&$orphanRows[0]['domain']===$target,'Orphan list leaked in-use prefix or omitted target');
  $oc->domain=$target;$oc->params=['db'=>'foreign','prefix'=>'foreign_'];$before=count(VtSiteLog::$events);$oc->dbContentScanAction();expect(!empty($oc->response['orphan'])&&$oc->response['db']==='main'&&$oc->response['prefix']==='old_','Orphan target not bound to allowed inventory');expect(!isset($oc->response['public_checked_at'])&&count(VtSiteLog::$events)===$before,'Disconnected scan performed public check/site history');$of=$oc->response['findings'][0];expect(!$of['can_approve']&&$of['public']['state']==='unknown'&&$of['public_pages']===[],'Orphan exposed live actions/pages');
  $oc->dbContentResultAction();expect($oc->response['result']['orphan'],'Orphan result unavailable');$oc->params=['key'=>$of['key'],'fingerprint'=>$of['fingerprint'],'approved'=>'1'];$oc->dbContentApproveAction();expect(isset($oc->response['error']),'Orphan approval allowed');$oc->params=['stage'=>'preview','operation'=>'trash','post_id'=>'1'];$oc->dbContentCleanupAction();expect(isset($oc->response['error']),'Orphan WordPress cleanup allowed');$oc->domain='orphan:'.str_repeat('f',64);$oc->dbContentResultAction();expect(isset($oc->response['error']),'Foreign orphan result leaked');$oc->dbContentScanAction();expect(isset($oc->response['error']),'Foreign orphan scan allowed');PleskDomains::$orphans=[];
+
+ VtFrameworkStore::$apps=[['database'=>'old_joomla','webspace'=>'owned.test','application'=>['framework_id'=>'joomla','prefix'=>'j_'],'plesk_url'=>'/admin/subscription/login/id/1'],['database'=>'used_db','webspace'=>'owned.test','application'=>[]],['database'=>'foreign_db','webspace'=>'foreign.test','application'=>[]]];
+ VtFrameworkStore::$used=['used_db'=>true];PleskDomains::$databases=['old_joomla'=>['type'=>'mysql','local'=>true],'used_db'=>['type'=>'mysql','local'=>true]];
+ $c->dbContentScansAction();$generic=array_values(array_filter($c->response['sites'],fn($s)=>str_starts_with($s['domain'],'orphan-db:')));
+ expect(count($generic)===1&&$generic[0]['db']==='old_joomla'&&$generic[0]['scan_supported']===false,'Generic orphan scope or read-only policy broken');
+ VtFrameworkStore::$apps=[];VtFrameworkStore::$used=[];PleskDomains::$databases=[];
  $p->exec('DROP TABLE wp_options');$c->dbContentScanAction();expect(isset($c->response['error'])&&$c->response['verdict']==='error','Error reported clean');
  echo "POST/owner/external guards, serial lock, bounded persistence, summary isolation, raw excerpts, history and failed scans passed\n";
 }finally{foreach(glob($testDir.'/*') as $f)unlink($f);rmdir($testDir);}

@@ -1,0 +1,16 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const source=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
+const search={value:''},orphans={checked:false};
+const wp={framework_id:'wordpress',framework_name:'WordPress',prefix:'wp_'};
+const matomo={framework_id:'matomo',framework_name:'Matomo',prefix:'wp_matomo_'};
+const ctx={window:null,document:{getElementById:id=>id==='vt-dbs-search'?search:id==='vt-dbs-orphans'?orphans:null},FRAMEWORK_APPS:JSON.parse(fs.readFileSync('plib/resources/frameworks.json')).applications,vtI18n:{text:s=>s},vtEsc:s=>s,databaseApplications:[{database:'my_database',application:{...matomo,installations:[matomo,wp]}}],dbsSites:[{domain:'site.example',db:'my_database',prefix:'wp_',site_name:'A friendly website',application_type:'wordpress'},{domain:'orphan-db:fixture',orphan:true,db:'old_joomla',origin:'old.example',application:{framework_id:'joomla'}}]};ctx.fixtureApps=ctx.databaseApplications;ctx.window=ctx;vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('plib/library/frameworks.js','utf8'),ctx);vm.runInContext('databaseApplications=fixtureApps',ctx);
+vm.runInContext(source.slice(source.indexOf('function dbsMatchingSites(){'),source.indexOf('function dbsFilterCounts(){')),ctx);
+assert.equal(ctx.frameworkDatabaseForSite(ctx.dbsSites[0]).framework_id,'wordpress');
+search.value='MY_DATABASE';assert.equal(ctx.dbsMatchingSites().length,1);
+search.value='friendly WEBSITE';assert.equal(ctx.dbsMatchingSites().length,1);
+search.value='old_joomla';assert.equal(ctx.dbsMatchingSites().length,0);
+orphans.checked=true;assert.equal(ctx.dbsMatchingSites().length,1);
+search.value='old.example';assert.equal(ctx.dbsMatchingSites().length,1);
+search.value='not found';assert.equal(ctx.dbsMatchingSites().length,0);
+console.log('Database/site/title search, optional orphans and WordPress prefix over Matomo secondary passed');

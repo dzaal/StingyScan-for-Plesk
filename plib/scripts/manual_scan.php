@@ -51,6 +51,10 @@ try {
         $res = pm_ApiCli::callSbin('site-scan', ['ipban', 'unban', $ip, $tool], pm_ApiCli::RESULT_FULL);
         $o = json_decode(trim((string)($res['stdout'] ?? '')), true);
         return is_array($o) && !empty($o['ok']) && empty($o['banned']);
+    }, null, function(array $ips): array {
+        $res=pm_ApiCli::callSbin('site-scan',['ipban','expire-batch',implode(',',$ips)],pm_ApiCli::RESULT_FULL);
+        $o=json_decode(trim((string)($res['stdout']??'')),true);
+        return is_array($o)&&!empty($o['ok'])&&is_array($o['unbanned']??null)?$o['unbanned']:[];
     });
     // Settings → Banned addresses: the websites each banned address tried to log in on
     VtIpBans::fillSites(function (array $ips): ?array {

@@ -1588,7 +1588,7 @@
       ],
       "composer": [],
       "packages": [],
-      "priority": 100,
+      "priority": 90,
       "confidence": 95,
       "version": null,
       "schema": [

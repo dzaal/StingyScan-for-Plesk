@@ -324,6 +324,8 @@ class IndexController extends pm_Controller_Action
 
     public function allAction(): void
     {
+        if (session_status()===PHP_SESSION_ACTIVE) session_write_close();
+        $bootstrap=(string)$this->_getParam('bootstrap','')==='1';
         $domains    = PleskDomains::forCurrentUser($this->wpOnly());
         $related    = PleskDomains::relatedForCurrentUser();
         $allResults = $this->cache->all();
@@ -347,7 +349,7 @@ class IndexController extends pm_Controller_Action
             'external' => $this->externalList(),
             'owners'  => $owners,
             'panel'   => PleskDomains::panelUrls($domains, $this->role()),
-            'orphans' => self::orphanInfo($related, $this->role()), // resellers and customers: only databases in their own subscriptions
+            'orphans' => self::orphanInfo($related, $this->role(),$bootstrap), // resellers and customers: only databases in their own subscriptions
             'results' => $results,
             'budget'  => $budgetInfo,
             'scans'    => self::scanResults($domains),
@@ -387,6 +389,7 @@ class IndexController extends pm_Controller_Action
         $domain = $this->sanitize($this->_getParam('domain', ''));
         if (!$domain || !$this->mayCheck($domain)) { $this->respond(['error' => 'forbidden']); return; }
         if (!VtSafeBrowsing::enabled()) { $this->respond(['error' => 'This check is switched off']); return; }
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close(); // Remote Google request must not lock other dashboard actions.
         $this->respond(['result' => VtSafeBrowsing::live($domain, (bool)$this->_getParam('force', false))]);
     }
 
@@ -510,12 +513,12 @@ class IndexController extends pm_Controller_Action
 
     /**
      * What the root helper found: ['scanners' => [{id, name, installed, instant, detail}], 'engines' => [clamav => …, maldet => …]].
-     * Cached for an hour; detected again when the administrator opens Settings or clicks "Re-detect engines".
+     * Cached until the administrator clicks "Re-detect engines".
      */
     private static function detection(bool $fresh = false): array
     {
         $cache = VtDataDir::path('vt_scanners.json');
-        if (!$fresh && is_file($cache) && time() - filemtime($cache) < 3600) {
+        if (!$fresh && is_file($cache)) {
             $d = json_decode((string)file_get_contents($cache), true);
             if (is_array($d) && isset($d['scanners'], $d['engines'])) return $d;
         }
@@ -1171,6 +1174,9 @@ class IndexController extends pm_Controller_Action
 
     public function getSettingsAction(): void
     {
+        if (session_status()===PHP_SESSION_ACTIVE) session_write_close();
+        $bootstrap=(string)$this->_getParam('bootstrap','')==='1';
+        $verifyKey=(string)$this->_getParam('verify_key','')==='1';
         $s   = $this->settings->all();
         $ownKey = $s['api_key'] ?? '';
         $s['api_key_readable'] = $ownKey;
@@ -1181,14 +1187,14 @@ class IndexController extends pm_Controller_Action
         $s['database_scanner_available']=VtHistory::databaseScannerAvailable();
         $s['my_email']         = VtNotifier::emailOfLogin($this->settings->getUserId()) ?? '';
         $s['has_key']          = !empty($ownKey) || $this->usingAdminKey;
-        $s['scanners']         = self::scannerSettings($this->role() === 'admin'); // admin opens Settings: detect again
+        $s['scanners']         = self::scannerSettings(); // explicit Re-detect engines refreshes the cached inventory
         $s['avast_products']   = VtAvastStore::products();
         $s['avast_calls']      = VtAvast::callsToday();
         if ($this->role() === 'admin') $s['log_rotation'] = VtLogRotate::settings() + VtLogRotate::info();
         if ($this->role() === 'admin') $s['panel'] = ['kinds' => VtPanelNotify::kinds(), 'styles' => VtPanelNotify::styles(), 'available' => VtPanelNotify::available()];
         if ($this->role() === 'admin') $s['access'] = ['resellers' => VtSettings::roleAllowed('reseller'), 'clients' => VtSettings::roleAllowed('client'), 'share_key' => VtSettings::sharesApiKey()];
-        if ($this->role() === 'admin') $s['quarantine'] = self::quarantineInfo();
-        if ($this->role() === 'admin') { $s['ipban_period'] = self::ipBanPeriod(); $s['ipban_method'] = self::ipBanMethod(); }
+        if (!$bootstrap && $this->role() === 'admin') $s['quarantine'] = self::quarantineInfo();
+        if ($this->role() === 'admin') { $s['ipban_period'] = self::ipBanPeriod(); $s['ipban_method'] = self::ipBanMethod(); $s['ipban_min_failures']=self::ipBanThreshold(); }
         if ($this->role() === 'admin') $s['pwned'] = $this->pwnedSummary(); // Settings → Breach data
         if ($this->role() === 'admin' && !VtEdition::CATALOG) $s['stats'] = VtStats::localInfo(); // computed here; the collector is never asked
         unset($s['stats_share']);
@@ -1218,7 +1224,7 @@ class IndexController extends pm_Controller_Action
         // A reseller or customer without a key of their own, while the administrator does not share theirs: they must add one
         $s['needs_own_key']    = $this->role() !== 'admin' && empty($ownKey) && !VtSettings::sharesApiKey();
         // Quick auth check using the effective key (own or admin fallback)
-        if ($this->effectiveApiKey) {
+        if ($verifyKey && $this->effectiveApiKey) {
             $testResult = $this->api->getReport('virustotal.com');
             $s['api_key_invalid'] = ($testResult['status'] === 'error' && ($testResult['http_code'] ?? 0) === 401);
         } else {
@@ -1244,6 +1250,11 @@ class IndexController extends pm_Controller_Action
         $raw = $this->getRequest()->getRawBody();
         $input = ($raw && $raw[0] === '{') ? (json_decode($raw, true) ?? []) : $this->getRequest()->getPost();
 
+        $banThreshold=null;
+        if(array_key_exists('ipban_min_failures',$input)){
+            if($this->role()!=='admin'){$this->respond(['error'=>'Only the administrator can change the failed-login threshold']);return;}
+            try{$banThreshold=VtLogSummary::threshold($input['ipban_min_failures']);}catch(InvalidArgumentException $e){$this->respond(['error'=>$e->getMessage()]);return;}
+        }
         $intervalSave=[];
         foreach (['db_scan_interval_minutes','admin_scan_interval_minutes'] as $key) {
             if (!isset($input[$key])) continue;
@@ -1404,6 +1415,7 @@ class IndexController extends pm_Controller_Action
         }
         if ($this->role() === 'admin') {
             $logCfg = [];
+            if($banThreshold!==null)$logCfg['ipban_min_failures']=$banThreshold;
             if (isset($input['quarantine_days'])) $logCfg['quarantine_days'] = max(0, min(3650, (int)$input['quarantine_days']));
             if (isset($input['ipban_period'])) $logCfg['ipban_period'] = VtIpBans::period((string)$input['ipban_period']);
             if (isset($input['ipban_method']) && in_array((string)$input['ipban_method'], self::IPBAN_METHODS, true)) $logCfg['ipban_method'] = (string)$input['ipban_method'];
@@ -1471,6 +1483,8 @@ class IndexController extends pm_Controller_Action
         if (isset($save['api_key'])) {
             $this->cache->clearErrors();
         }
+        // Resolve the newly saved key, not the key captured when this request started.
+        [$this->effectiveApiKey,$this->usingAdminKey]=VtSettings::keyFor($this->settings->getUserId());
         // The same settings object is held by the cache: return the new allowance immediately.
         $budget = $this->cache->budgetInfo();
         $budget['vt_quota_used'] = VtRateLimiter::todayCountForKey($this->effectiveApiKey);
@@ -1630,6 +1644,11 @@ class IndexController extends pm_Controller_Action
     }
 
     /** Settings → IP blocking: how long a ban lasts: 'day', 'week' (default), 'month' (30 days) or 'permanent' */
+    private static function ipBanThreshold(): int
+    {
+        try{return VtLogSummary::threshold((new VtSettings('admin'))->get('ipban_min_failures',5));}catch(InvalidArgumentException $e){return 5;}
+    }
+
     private static function ipBanPeriod(): string
     {
         return VtIpBans::period((string)(new VtSettings('admin'))->get('ipban_period', 'week'));
@@ -1665,7 +1684,28 @@ class IndexController extends pm_Controller_Action
     {
         if (!$this->getRequest()->isPost()) { $this->respond(['error' => 'POST required']); return; }
         if ($this->role() !== 'admin') { $this->respond(['error' => 'Only the administrator can ban IP addresses']); return; }
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
         $op = (string)$this->_getParam('op', '');
+        if($op==='jails-setup'){
+            @set_time_limit(300);
+            try{
+                $res=pm_ApiCli::callSbin('site-scan',['ipban','jails','ensure'],pm_ApiCli::RESULT_FULL);
+                $result=json_decode(trim((string)($res['stdout']??'')),true);
+                if(!is_array($result))$result=['error'=>'Fail2ban jail setup returned no result'];
+                if(!empty($result['ok'])&&!empty($result['ready'])){
+                    $result+=VtIpBans::migrateNative(function(string $period,array $ips):array{
+                        $res=pm_ApiCli::callSbin('site-scan',['ipban','move-batch',$period,implode(',',$ips)],pm_ApiCli::RESULT_FULL);
+                        $data=json_decode(trim((string)($res['stdout']??'')),true);return is_array($data)&&!empty($data['ok'])&&is_array($data['moved']??null)?$data['moved']:[];
+                    });
+                    $fresh=pm_ApiCli::callSbin('site-scan',['ipban','jails','check'],pm_ApiCli::RESULT_FULL);
+                    $counts=json_decode(trim((string)($fresh['stdout']??'')),true);
+                    if(is_array($counts)&&isset($counts['jails']))$result['jails']=$counts['jails'];
+                    $this->appendLog('[ipban] StingyScan native jail durations verified; '.(int)$result['migrated'].' existing bans moved; '.(int)$result['remaining'].' pending');
+                }
+                $this->respond($result);
+            }catch(\Throwable $e){$this->respond(['error'=>$e->getMessage()]);}
+            return;
+        }
         if ($op === 'status') {
             try {
                 $res = pm_ApiCli::callSbin('site-scan', ['ipban', 'status', self::ipBanPeriod(), self::ipBanMethod()], pm_ApiCli::RESULT_FULL);
@@ -1692,6 +1732,25 @@ class IndexController extends pm_Controller_Action
                 return $d;
             });
             $this->respond(['ok' => true, 'bans' => $bans]);
+            return;
+        }
+        if($op==='period'){
+            $ip=(string)$this->_getParam('ip','');$period=(string)$this->_getParam('period','');
+            if(!filter_var($ip,FILTER_VALIDATE_IP)||!in_array($period,['day','week','month','permanent'],true)){$this->respond(['error'=>'Invalid ban period or IP']);return;}
+            $ban=self::ipBans()[$ip]??null;
+            if(!is_array($ban)){$this->respond(['error'=>'This address is no longer banned']);return;}
+            try{
+                if(($ban['tool']??'')==='fail2ban'){
+                    $res=pm_ApiCli::callSbin('site-scan',['ipban','ban',$ip,$period,'fail2ban'],pm_ApiCli::RESULT_FULL);
+                    $res=json_decode(trim((string)($res['stdout']??'')),true);
+                    if(empty($res['ok'])||empty($res['banned']))throw new RuntimeException('Fail2ban could not update this ban');
+                    $ban['jail']=(string)($res['jail']??$ban['jail']??'');
+                }
+                $updated=VtIpBans::withPeriod($ban,$period,time());
+                $bans=self::ipBans(function($all)use($ip,$updated){if(isset($all[$ip]))$all[$ip]=array_replace($all[$ip],array_intersect_key($updated,array_flip(['jail','period','until','lift','period_changed_at'])));return $all;});
+                $this->appendLog('[ipban] '.$ip.' ban duration changed to '.$period.' by '.$this->resolveUserId());
+                $this->respond(['ok'=>true,'bans'=>$bans]);
+            }catch(\Throwable $e){$this->respond(['error'=>$e->getMessage()]);}
             return;
         }
         $op = $op === 'unban' ? 'unban' : 'ban';
@@ -1727,17 +1786,27 @@ class IndexController extends pm_Controller_Action
         $tool = (string)($o['tool'] ?? '');
         $by   = $this->resolveUserId();
         $period = self::ipBanPeriod(); $now = time();
+        $attempts=null;
+        if($op==='ban'){
+            $window=(string)$this->_getParam('log_period','86400');
+            try{$window=VtLogSummary::period($window);$snapshot=VtLogSummary::cached($window);if($snapshot&&$now-(int)$snapshot['at']<VtLogSummary::MAX_AGE){$attempts=0;foreach($snapshot['sites'] as $entry)$attempts+=(int)($entry['failed_ips'][$ip]??0);}}catch(\Throwable $e){}
+        }
         $life = VtIpBans::lifetime($period, $tool, (string)($o['jail'] ?? ''), $now);
-        $bans = self::ipBans(function ($d) use ($ip, $o, $tool, $by, $op, $period, $life, $now, $site, $cc, $country) {
+        $bans = self::ipBans(function ($d) use ($ip, $o, $tool, $by, $op, $period, $life, $now, $site, $cc, $country, $attempts) {
             if (!empty($o['banned'])) {
                 // An Unban that did not work keeps the ban as it was
-                if ($op === 'ban') $d[$ip] = ['tool' => $tool, 'at' => $now, 'by' => $by, 'period' => $period] + $life + (!empty($o['jail']) ? ['jail' => (string)$o['jail']] : [])
+                if ($op === 'ban') { $previous=$d[$ip]??[]; $d[$ip] = ['tool' => $tool, 'at' => $now, 'by' => $by, 'period' => $period] + $life + (!empty($o['jail']) ? ['jail' => (string)$o['jail']] : [])
                     + ($site !== '' ? ['site' => $site] : []) + ($cc !== '' ? ['cc' => $cc, 'country' => $country] : []);
+                    $count=max((int)($attempts??0),(int)(VtIpBans::attempts($previous)??0));if($attempts!==null||VtIpBans::attempts($previous)!==null)$d[$ip]['attempts']=$count;
+                }
             } else unset($d[$ip]);
             return $d;
         });
         $this->appendLog('[ipban] ' . $ip . ($op === 'ban' ? ' banned (' . $period . ($life['until'] ? ', until ' . date('Y-m-d H:i', $life['until']) : '') . ')' : ' unbanned') . ' (' . $tool . ') by ' . $by . ($op === 'ban' && $site !== '' ? ', seen on ' . $site : ''));
-        $this->respond(['ok' => true, 'ip' => $ip, 'banned' => (bool)$o['banned'], 'tool' => $tool, 'bans' => $bans]);
+        $response=['ok'=>true,'ip'=>$ip,'banned'=>(bool)$o['banned'],'tool'=>$tool];
+        if($op==='ban'&&(string)$this->_getParam('bulk','')==='1')$response['ban']=$bans[$ip]??null;
+        else $response['bans']=$bans;
+        $this->respond($response);
     }
 
     /** Resolve trusted hosts on demand (used by the "Resolve now" button in Settings). */
@@ -1759,10 +1828,11 @@ class IndexController extends pm_Controller_Action
     public function logSummaryAction(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
-        $d = VtLogSummary::cached();
+        try{$period=VtLogSummary::period($this->_getParam('period','86400'));}catch(InvalidArgumentException $e){$this->respond(['error'=>'Invalid log period']);return;}
+        $d = VtLogSummary::cached($period);
         $refresh = (string)$this->_getParam('refresh', '') === '1' && $this->getRequest()->isPost();
         if ($refresh ? !$d || time() - (int)($d['at'] ?? 0) >= VtLogSummary::MIN_GAP : !$d) {
-            $new = VtLogSummary::refresh();
+            $new = VtLogSummary::refresh($period,(string)$this->_getParam('progress_id',''));
             if ($new) $this->appendLog(VtLogSummary::logLine($new, $refresh ? 'Scan now' : 'first read'));
             $d = $new ?? $d;
         }
@@ -1771,7 +1841,37 @@ class IndexController extends pm_Controller_Action
             $own = array_flip(PleskDomains::hostedForCurrentUser());
             $d['sites'] = array_intersect_key($d['sites'], $own);
         }
-        $this->respond(['at' => (int)$d['at'], 'since' => (int)$d['since'], 'sites' => $d['sites'], 'max_age' => VtLogSummary::MAX_AGE]);
+        $this->respond(['at' => (int)$d['at'], 'since' => (int)$d['since'], 'sites' => $d['sites'],'period_seconds'=>$period,'retained_only'=>true, 'max_age' => VtLogSummary::MAX_AGE]);
+    }
+
+    /** Job-scoped summary progress; never expose another customer's current website. */
+    public function logSummaryProgressAction(): void
+    {
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+        $job=(string)$this->_getParam('progress_id','');
+        if(!preg_match('/^[a-f0-9]{24,64}$/D',$job)){$this->respond(['progress'=>null]);return;}
+        $state=json_decode((string)@file_get_contents(VtDataDir::path('vt_logsummary_progress.json')),true);
+        if(!is_array($state)||($state['job']??'')!==$job||time()-(int)($state['updated']??0)>600){$this->respond(['progress'=>null]);return;}
+        $domain=(string)($state['domain']??'');
+        if($this->role()!=='admin'&&!in_array($domain,PleskDomains::hostedForCurrentUser(),true)){
+            $state=array_intersect_key($state,array_flip(['job','updated','phase','percent','period_seconds']));
+        }elseif($domain!==''){
+            $app=VtFrameworkStore::read()['websites'][$domain]??[];
+            $state['framework']=$app['framework_name']??'Unknown';
+        }
+        $this->respond(['progress'=>$state]);
+    }
+
+    public function logBanCandidatesAction(): void
+    {
+        if($this->role()!=='admin'){$this->respond(['error'=>'Administrator only']);return;}
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        $domain=strtolower(trim((string)$this->_getParam('domain','')));
+        try{$period=VtLogSummary::period($this->_getParam('period','86400'));}catch(InvalidArgumentException $e){$this->respond(['error'=>'Invalid log period']);return;}
+        $report=VtLogSummary::cached($period);
+        if(!$report||time()-(int)($report['at']??0)>VtLogSummary::MAX_AGE||!isset($report['sites'][$domain])){$this->respond(['error'=>'Scan this period again before bulk banning.']);return;}
+        $threshold=self::ipBanThreshold();$bans=self::ipBans();$candidates=array_values(array_filter(VtLogSummary::candidates($report,$domain,$threshold),static fn($r)=>!isset($bans[$r['ip']])));
+        $this->respond(['domain'=>$domain,'period_seconds'=>$period,'at'=>(int)$report['at'],'threshold'=>$threshold,'candidates'=>$candidates]);
     }
 
     public function siteLogSecProgressAction(): void
@@ -1781,7 +1881,9 @@ class IndexController extends pm_Controller_Action
         if($this->role()!=='admin'&&!in_array($domain,PleskDomains::hostedForCurrentUser(),true)){$this->respond(['error'=>'Not your domain']);return;}
         if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
         $state=json_decode((string)@file_get_contents(VtDataDir::path('vt_logprogress_'.md5($domain).'.json')),true);
-        $this->respond(['progress'=>is_array($state)&&($state['job']??'')===$job&&time()-(int)($state['updated']??0)<600?$state:null]);
+        if(!is_array($state)||($state['job']??'')!==$job||time()-(int)($state['updated']??0)>=600)$state=null;
+        if($state){$app=VtFrameworkStore::read()['websites'][$domain]??[];$state['domain']=$domain;$state['framework']=$app['framework_name']??'Unknown';}
+        $this->respond(['progress'=>$state]);
     }
 
     public function siteLogSecAction(): void
@@ -1799,20 +1901,25 @@ class IndexController extends pm_Controller_Action
             $file=VtDataDir::path('vt_logprogress_'.md5($domain).'.json');$old=json_decode((string)@file_get_contents($file),true);if(!is_array($old)||($old['job']??'')!==$job)$old=[];
             $tmp=@tempnam(dirname($file),'.logprogress-');if(!$tmp)return;try{@chmod($tmp,0600);if(file_put_contents($tmp,json_encode(array_replace($old,['job'=>$job,'updated'=>time(),'phase'=>$phase,'percent'=>$percent])))!==false)@rename($tmp,$file);}finally{if(is_file($tmp))@unlink($tmp);}
         };
+        try{$period=VtLogSummary::period($this->_getParam('period','86400'));}catch(InvalidArgumentException $e){$this->respond(['error'=>'Invalid log period']);return;}
         $report('discover',0);
         try {
-            $res = pm_ApiCli::callSbin('site-scan', ['logsec', $domain,preg_match('/^[a-f0-9]{24,64}$/D',$job)?$job:''], pm_ApiCli::RESULT_FULL);
+            $res = pm_ApiCli::callSbin('site-scan', ['logsec', $domain,preg_match('/^[a-f0-9]{24,64}$/D',$job)?$job:'',(string)$period], pm_ApiCli::RESULT_FULL);
             $j   = json_decode(trim((string)($res['stdout'] ?? '')), true) ?: [];
             if(!empty($j['error'])){$report('error',100);$this->respond($j);return;}
-            $report('wordfence',84);
+            $report('records',84);
             // Actual stored WordPress comments are separate from attempted HTTP submissions.
+            $hasWpInstall=false;
             $j['comments_total'] = null;
             $j['comments_added_24h'] = null;
             $j['comments_by_status'] = null;
             $j['wordfence_logins'] = ['available'=>false];
             try {
-                ['pdo' => $pdo, 'db' => $db, 'prefix' => $prefix] = self::getWpInstall($domain);
-                try { $j['wordfence_logins'] = VtWordfenceLogins::inspect($pdo, $db, $prefix); }
+                $wp=self::getWpInstall($domain,true);
+                ['pdo' => $pdo, 'db' => $db, 'prefix' => $prefix] = $wp;
+                $hasWpInstall=!empty($wp['wp_path']);
+                $report('wordfence',86);
+                try { $j['wordfence_logins'] = VtWordfenceLogins::inspect($pdo, $db, $prefix,null,$period); }
                 catch (\Throwable $e) { $j['wordfence_logins'] = ['available'=>false]; }
                 $report('comments',90);
                 $stmt = $pdo->prepare("SELECT COUNT(*) AS total,
@@ -1821,32 +1928,37 @@ class IndexController extends pm_Controller_Action
                     COALESCE(SUM(comment_approved='0'),0) AS pending,
                     COALESCE(SUM(comment_approved='spam'),0) AS spam
                     FROM `$db`.`{$prefix}comments` WHERE comment_type IN ('', 'comment')");
-                $stmt->execute([gmdate('Y-m-d H:i:s', time() - 86400), gmdate('Y-m-d H:i:s')]);
+                $stmt->execute([gmdate('Y-m-d H:i:s', time() - $period), gmdate('Y-m-d H:i:s')]);
                 $counts = $stmt->fetch(\PDO::FETCH_ASSOC);
                 $j['comments_total'] = (int)$counts['total'];
                 $j['comments_added_24h'] = (int)$counts['added'];
                 $j['comments_by_status'] = ['approved'=>(int)$counts['approved'], 'pending'=>(int)$counts['pending'], 'spam'=>(int)$counts['spam']];
-                try { $j['comment_spam'] = VtCommentSpam::inspect($pdo, $db, $prefix); }
+                try { $j['comment_spam'] = VtCommentSpam::inspect($pdo, $db, $prefix,$period); }
                 catch (\Throwable $e) { $j['comment_spam'] = ['error' => 'Stored comment spam check unavailable']; }
                 try{$j['database_content']=self::dbContentSummary(self::loadDbContent()[$domain]??null);}catch(\Throwable $e){$j['database_content']=null;}
             } catch (\Throwable $e) {
                 $j['comments_note'] = 'Stored WordPress comment counts unavailable';
             }
-            $report('whmcs',96);
-            // WHMCS: its own record of failed logins (a failed WHMCS login redirects, so the access log cannot tell)
-            try {
-                $pdo = PleskDomains::pdo();
-                $whmcsDb = $pdo ? VtWhmcsLogins::dbFor($domain, VtPwned::cmsConfigs(), $pdo) : '';
-                if ($whmcsDb !== '') $j['whmcs_logins'] = VtWhmcsLogins::inspect($pdo, $whmcsDb);
-            } catch (\Throwable $e) {}
-            // Stored CMS failures identify attempted usernames; HTTP redirects alone do not.
-            try {
-                $pdo=PleskDomains::pdo();$config=$pdo?VtCmsAudit::configFor($domain,VtPwned::cmsConfigs()??[],$pdo):null;
-                if($config&&in_array($config['type'],['wotan','joomla'],true)){
-                    $audit=VtCmsAudit::read($pdo,$config);$j['cms_logins']=VtCmsAudit::failures($audit,ucfirst($config['type']));
-                    $j['cms_logins']['retained']=VtCmsAudit::failures($audit,ucfirst($config['type']),null,null);
+            // WordPress has already supplied its own records. Do not discover/query unrelated CMSs.
+            if (!$hasWpInstall) {
+                $report('records',94);
+                $cmsConfigs=VtPwned::cmsConfigs(true)??[];
+                if ($cmsConfigs) {
+                    try {
+                        $pdo=PleskDomains::pdo();
+                        $whmcsDb=$pdo?VtWhmcsLogins::dbFor($domain,$cmsConfigs,$pdo):'';
+                        if ($whmcsDb!=='') { $report('whmcs',96); $j['whmcs_logins']=VtWhmcsLogins::inspect($pdo,$whmcsDb); }
+                    } catch (\Throwable $e) {}
+                    // Stored CMS failures identify attempted usernames; HTTP redirects alone do not.
+                    try {
+                        $pdo=PleskDomains::pdo();$config=$pdo?VtCmsAudit::configFor($domain,$cmsConfigs,$pdo):null;
+                        if($config&&in_array($config['type'],['wotan','joomla'],true)){
+                            $audit=VtCmsAudit::read($pdo,$config);$j['cms_logins']=VtCmsAudit::failures($audit,ucfirst($config['type']));
+                            $j['cms_logins']['retained']=VtCmsAudit::failures($audit,ucfirst($config['type']),null,null);
+                        }
+                    }catch(\Throwable $e){}
                 }
-            }catch(\Throwable $e){}
+            }
             $report('complete',100);
             // Stingy Activity log
             $this->appendLog('[logsec] ' . $domain . ': access log scanned, ' . (int)($j['failed_logins'] ?? 0) . ' failed logins from '
@@ -2142,18 +2254,18 @@ class IndexController extends pm_Controller_Action
      * a live site still uses them. kind: 'database' = no install uses this database,
      * 'tables' = old tables inside a database a live site uses, 'inuse' = an install uses exactly these.
      */
-    private static function orphanInfo(array $related, string $role = 'admin'): array
+    private static function orphanInfo(array $related, string $role = 'admin',bool $cachedOnly=false): array
     {
         if (!$related) return [];
         $want    = array_flip($related);
         // A reseller or customer sees a database only when it is in one of their own subscriptions (never another customer's)
         $mine    = $role === 'admin' ? null : PleskDomains::databasesForCurrentUser();
-        $configs = self::wpConfigs();
+        $configs = $cachedOnly?VtPwned::wpConfigs(true):self::wpConfigs();
         $dbs     = PleskDomains::pleskDatabases();
         $scans   = self::loadDbScans();
         // Subscription website names are search aliases, not claims that an orphan DB is connected.
         $subscriptionHosts=[];$associations=class_exists('VtFrameworkStore')?(VtFrameworkStore::read()['associations']??[]):[];
-        $connected=VtFrameworkStore::connectedDatabases($configs,VtPwned::cmsConfigs(),$associations);
+        $connected=VtFrameworkStore::connectedDatabases($configs,VtPwned::cmsConfigs($cachedOnly),$associations);
         foreach($dbs as $database=>$meta){
             if($mine!==null&&!isset($mine[$database]))continue;
             $subscription=(string)($meta['webspace_name']??'');
@@ -2462,13 +2574,24 @@ class IndexController extends pm_Controller_Action
         if(session_status()===PHP_SESSION_ACTIVE)session_write_close(); // Read-only inventory must not freeze navigation while discovery runs.
         $domains = PleskDomains::hostedForCurrentUser(true); $owners = PleskDomains::owners($domains); $saved = self::loadDbContent(); $sites = [];
         $orphanTargets=$this->dbContentOrphanTargets();$orphanHosts=array_flip(array_column($orphanTargets,'origin'));
-        $connected=VtDbTargets::connectedHosts(PleskDomains::wordPressSources()??[],self::wpConfigs());
+        $sources=PleskDomains::wordPressSources()??[];$configs=self::wpConfigs()??[];
+        $connected=VtDbTargets::connectedHosts($sources,$configs);
+        $applications=VtFrameworkStore::databasesForCurrentUser();
         foreach ($domains as $d){
             if(isset($orphanHosts[$d])&&!isset($connected[$d]))continue;
-            $sites[] = ['domain'=>$d,'owner'=>(string)($owners[$d]['c']??''),'owner_info'=>$owners[$d]??[],'result'=>self::dbContentSummary($saved[$d]??null)];
+            $sites[] = VtDbTargets::siteMetadata($d,$sources,$configs)+['application_type'=>'wordpress','domain'=>$d,'owner'=>(string)($owners[$d]['c']??''),'owner_info'=>$owners[$d]??[],'result'=>self::dbContentSummary($saved[$d]??null)];
         }
         foreach($orphanTargets as $id=>$target)$sites[]=$target+['result'=>self::dbContentSummary($saved[$id]??null)];
-        $this->respond(['sites'=>$sites,'database_applications'=>VtFrameworkStore::databasesForCurrentUser(),'can_scan'=>true,'threathosts'=>VtThreatHosts::status()]);
+        // Other unused application databases remain visible as metadata-only rows, never WP cleanup targets.
+        $used=VtFrameworkStore::connectedDatabases($configs,VtPwned::cmsConfigs(),VtFrameworkStore::read()['associations']??[]);
+        $seen=array_fill_keys(array_column($sites,'db'),true);$allowed=PleskDomains::databasesForCurrentUser();
+        if($used!==null)foreach($applications as $row){
+            $db=$row['database'];$meta=$allowed[$db]??null;
+            if(!$meta||isset($seen[$db])||isset($used[$db])||($meta['type']??'mysql')!=='mysql'||($meta['local']??true)!==true)continue;
+            $sites[]=['domain'=>'orphan-db:'.hash('sha256',$db),'orphan'=>true,'scan_supported'=>false,'db'=>$db,'prefix'=>$row['application']['prefix']??'',
+                'origin'=>$row['webspace']??'','owner'=>$row['webspace']??'','owner_info'=>['c'=>$row['webspace']??''],'application'=>$row['application'],'plesk_url'=>$row['plesk_url']??''];
+        }
+        $this->respond(['sites'=>$sites,'database_applications'=>$applications,'can_scan'=>true,'threathosts'=>VtThreatHosts::status()]);
     }
 
     public function dbContentResultAction(): void
@@ -2828,15 +2951,15 @@ class IndexController extends pm_Controller_Action
         return mb_check_encoding($raw, 'UTF-8') && preg_match('/[\x80-\xFF]/', $raw) ? $raw : $s;
     }
 
-    private static function getWpInstall(string $domain): array
+    private static function getWpInstall(string $domain,bool $cachedOnly=false): array
     {
-        $sources = PleskDomains::wordPressSources();
-        if ($sources === null) throw new \RuntimeException('Could not query WordPress databases');
+        $sources = $cachedOnly ? json_decode((string)@file_get_contents(VtDataDir::path('vt_wp_sources.json')),true) : PleskDomains::wordPressSources();
+        if (!is_array($sources)) throw new \RuntimeException('Could not query WordPress databases');
 
         // Old copies of a site (a backup or clean-up database with the same site URL) are found too: take the
         // database a wp-config.php really uses, preferably one in this site's own folder; else the first one found.
         $install = null; $wpPath = ''; $rank = -1;
-        $configs = self::wpConfigs() ?? [];
+        $configs = ($cachedOnly?VtPwned::wpConfigs(true):self::wpConfigs()) ?? [];
         foreach ($sources as $s) {
             if ($s['host'] !== $domain && $s['host'] !== 'www.' . $domain) continue;
             $path = ''; $r = 0;

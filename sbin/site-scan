@@ -621,16 +621,17 @@ const PLESKFW_LIST = ROOTDIR . '/pleskfw-bans.txt';
 function ipban_run(string $cmd, int $timeout = 60): array
 {
     exec('timeout ' . $timeout . ' ' . $cmd . ' 2>&1', $lines, $code);
-    return [$code, trim(implode(' ', $lines))];
+    return [$code, trim(implode("\n", $lines))];
 }
 /**
  * The tools this server can ban with. $why gets, per tool that is missing, a short reason (shown in Settings).
  * fail2ban: a ban of a week or a day uses jail plesk-one-week-ban, 30 days or permanent plesk-permanent-ban
  * (each falls back to the other jail when it is switched off); "jails" lists the active ones.
  */
-function ipban_tools(string $period, ?array &$why = null): array
+function ipban_tools(string $period, ?array &$why = null, string $only = ""): array
 {
     $tools = []; $why = [];
+    if($only===''||$only==='imunify'){
     $imu = bin_path('imunify360-agent');
     if ($imu !== '') {
         // Imunify360 without its firewall (or ImunifyAV) has no IP lists: then it is not used
@@ -638,6 +639,8 @@ function ipban_tools(string $period, ?array &$why = null): array
         elseif (ipban_run(escapeshellarg($imu) . ' blacklist --help')[0] === 0) $tools['imunify'] = ['bin' => $imu, 'style' => 'blacklist'];
         else $why['imunify'] = 'no_firewall';
     } else $why['imunify'] = 'not_installed';
+    }
+    if($only===''||$only==='fail2ban'){
     $plesk = bin_path('plesk');
     if ($plesk !== '') {
         [$code, $jails] = ipban_run(escapeshellarg($plesk) . ' bin ip_ban --jails');
@@ -646,25 +649,85 @@ function ipban_tools(string $period, ?array &$why = null): array
         $long = in_array($period, ['permanent', 'month'], true);
         $jail = $long ? ($perm ? 'plesk-permanent-ban' : ($week ? 'plesk-one-week-ban' : ''))
                       : ($week ? 'plesk-one-week-ban' : ($perm ? 'plesk-permanent-ban' : ''));
+        $active=array_values(array_filter([$week?'plesk-one-week-ban':'',$perm?'plesk-permanent-ban':'']));
+        if(class_exists('VtBanJails')){
+            foreach(VtBanJails::DEFINITIONS as $d)if(preg_match('/'.preg_quote($d['name'],'/').'\s+active/',$jails))$active[]=$d['name'];
+            $native=VtBanJails::DEFINITIONS[$period]??null;$client=bin_path('fail2ban-client');
+            if($native&&$client!==''&&in_array($native['name'],$active,true)){
+                [$nativeCode,$nativeTime]=ipban_run(escapeshellarg($client).' get '.escapeshellarg($native['name']).' bantime',15);
+                if($nativeCode===0&&trim($nativeTime)===(string)$native['seconds'])$jail=$native['name'];
+            }
+        }
         if ($code === 0 && $jail !== '') {
-            $tools['fail2ban'] = ['bin' => $plesk, 'jail' => $jail,
-                                  'jails' => array_values(array_filter([$week ? 'plesk-one-week-ban' : '', $perm ? 'plesk-permanent-ban' : '']))];
+            $tools['fail2ban'] = ['bin' => $plesk, 'jail' => $jail,'jails'=>$active];
         } else $why['fail2ban'] = $code === 0 ? 'jails_off' : 'off';
     } else $why['fail2ban'] = 'not_installed';
+    }
+    if($only===''||$only==='csf'){
     $csf = bin_path('csf');
     if ($csf !== '' && is_file('/etc/csf/csf.conf')) $tools['csf'] = ['bin' => $csf];
     else $why['csf'] = 'not_installed';
+    }
+    if($only===''||$only==='firewalld'){
     $fwd = bin_path('firewall-cmd');
     if ($fwd !== '' && trim(ipban_run(escapeshellarg($fwd) . ' --state', 15)[1]) === 'running') $tools['firewalld'] = ['bin' => $fwd];
     else $why['firewalld'] = $fwd !== '' ? 'not_running' : 'not_installed';
+    }
+    if($only===''||$only==='pleskfw'){
     // The Plesk Firewall only when its rule management is switched on (Tools & Settings → Firewall)
     if (is_file(PLESKFW) && is_executable(PLESKFW)) {
         if (trim(ipban_run(escapeshellarg(PLESKFW) . ' --is-enabled', 30)[1]) === 'enabled') $tools['pleskfw'] = ['bin' => PLESKFW];
         else $why['pleskfw'] = 'off';
     } else $why['pleskfw'] = 'not_installed';
+    }
+    if($only===''||$only==='iptables'){
     if (bin_path('iptables') !== '') $tools['iptables'] = ['bin' => bin_path('iptables')];
     else $why['iptables'] = 'not_installed';
+    }
     return $tools;
+}
+/** Remove only our two manual Plesk jails, preserving automatic SSH/mail/WAF bans. */
+function ipban_expire_batch(array $ips,string $plesk,callable $run): array
+{
+    if(!$ips||count($ips)>200)return ['error'=>'Invalid expiry batch'];
+    $want=[];foreach($ips as $ip){if(!is_string($ip)||!filter_var($ip,FILTER_VALIDATE_IP))return ['error'=>'Invalid expiry batch'];$want[$ip]=true;}
+    $base=escapeshellarg($plesk).' bin ip_ban ';
+    $parse=static function(string $text)use($want):array{
+        $found=[];foreach(preg_split('/\r?\n/',$text) as $line)if(preg_match('/^\s*(\S+)\s+(\S+)/',$line,$m)&&isset($want[$m[1]])&&in_array($m[2],class_exists('VtBanJails')?VtBanJails::names():['plesk-one-week-ban','plesk-permanent-ban'],true))$found[$m[1]][$m[2]]=true;
+        return $found;
+    };
+    [$code,$text]=$run($base.'--banned');if($code!==0)return ['error'=>'Fail2ban bans could not be read'];
+    $found=$parse($text);$pairs=[];foreach($found as $ip=>$jails)foreach($jails as $jail=>$_)$pairs[]=$ip.','.$jail;
+    if($pairs){
+        $run($base.'--unban '.escapeshellarg(implode(';',$pairs)));
+        [$code,$text]=$run($base.'--banned');if($code!==0)return ['error'=>'Fail2ban expiry could not be verified'];
+        $found=$parse($text);
+    }
+    return ['ok'=>true,'unbanned'=>array_values(array_diff(array_keys($want),array_keys($found))),'failed'=>array_keys($found)];
+}
+/** Move existing manual bans only; create the replacement before removing the old jail. */
+function ipban_move_batch(string $period,array $ips,string $plesk,string $client,callable $run): array
+{
+    $definition=VtBanJails::DEFINITIONS[$period]??null;
+    if(!$definition||!$ips||count($ips)>200)return ['error'=>'Invalid migration batch'];
+    $want=[];foreach($ips as $ip){if(!is_string($ip)||!filter_var($ip,FILTER_VALIDATE_IP,FILTER_FLAG_NO_PRIV_RANGE|FILTER_FLAG_NO_RES_RANGE))return ['error'=>'Invalid migration IP'];$want[$ip]=true;}
+    $target=$definition['name'];$base=escapeshellarg($plesk).' bin ip_ban ';
+    [$code,$time]=$run(escapeshellarg($client).' get '.escapeshellarg($target).' bantime',15);
+    if($code!==0||trim($time)!==(string)$definition['seconds'])return ['error'=>'The target jail duration is not verified'];
+    $parse=static function(string $text)use($want):array{
+        $found=[];foreach(preg_split('/\r?\n/',$text) as $line)if(preg_match('/^\s*(\S+)\s+(\S+)/',$line,$m)&&isset($want[$m[1]])&&in_array($m[2],VtBanJails::names(),true))$found[$m[1]][$m[2]]=true;
+        return $found;
+    };
+    [$code,$text]=$run($base.'--banned');if($code!==0)return ['error'=>'Current manual bans could not be read'];$found=$parse($text);
+    // Never resurrect a ban someone already removed outside StingyScan.
+    $pairs=[];foreach($found as $ip=>$jails)if(!isset($jails[$target]))$pairs[]=$ip.','.$target;
+    if($pairs)$run($base.'--ban '.escapeshellarg(implode(';',$pairs)));
+    [$code,$text]=$run($base.'--banned');if($code!==0)return ['error'=>'Replacement bans could not be verified'];$found=$parse($text);
+    $old=[];foreach($found as $ip=>$jails)if(isset($jails[$target]))foreach($jails as $jail=>$_)if($jail!==$target)$old[]=$ip.','.$jail;
+    if($old)$run($base.'--unban '.escapeshellarg(implode(';',$old)));
+    [$code,$text]=$run($base.'--banned');if($code!==0)return ['error'=>'Migration could not be verified'];$found=$parse($text);
+    $moved=[];foreach($found as $ip=>$jails)if(isset($jails[$target])&&count($jails)===1)$moved[]=$ip;
+    return ['ok'=>true,'moved'=>$moved];
 }
 /** iptables for IPv4, ip6tables for IPv6 */
 function ipt_bin(string $ip): string
@@ -736,6 +799,34 @@ function pleskfw_list(): array
     return array_values(array_filter(array_map('trim', is_file(PLESKFW_LIST) ? file(PLESKFW_LIST) : []),
         fn($l) => filter_var($l, FILTER_VALIDATE_IP)));
 }
+if($mode==='ipban'){
+    $jailLibrary='/usr/local/psa/admin/plib/modules/stingyscan/library/VtBanJails.php';
+    if(!is_file($jailLibrary))$jailLibrary=dirname(__DIR__).'/plib/library/VtBanJails.php';
+    if(is_file($jailLibrary))require_once $jailLibrary;
+}
+if($mode==='ipban'&&($argv[2]??'')==='jails'){
+    $op=$argv[3]??'check';$client=bin_path('fail2ban-client');
+    if(!in_array($op,['check','ensure'],true)||$client===''||!class_exists('VtBanJails'))out(['error'=>'Fail2ban jail management is unavailable']);
+    try{
+        if($op==='check')out(VtBanJails::inspect($client,'ipban_run'));
+        $lock=fopen(root_dir().'/jails-setup.lock','c');if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))out(['error'=>'Jail setup is already running']);
+        try{
+            $plesk=bin_path('plesk');if($plesk==='')throw new RuntimeException('Plesk jail management is unavailable');
+            $result=VtBanJails::ensure('/etc/fail2ban',root_dir(),$client,'ipban_run');
+            // Plesk keeps its own jail inventory: register/enable our sections through its supported CLI.
+            [$code]=ipban_run(escapeshellarg($plesk).' bin ip_ban --enable-jails '.escapeshellarg(implode(';',array_column(VtBanJails::DEFINITIONS,'name'))));
+            if($code!==0)throw new RuntimeException('The StingyScan jails could not be enabled in Plesk');
+            $result=array_replace($result,VtBanJails::inspect($client,'ipban_run'));
+            if(!$result['ready'])throw new RuntimeException('Plesk jail durations could not be verified');
+        }finally{flock($lock,LOCK_UN);fclose($lock);}
+        out($result);
+    }catch(Throwable $e){out(['error'=>$e->getMessage()]);}
+}
+if($mode==='ipban'&&($argv[2]??'')==='move-batch'){
+    $plesk=bin_path('plesk');$client=bin_path('fail2ban-client');
+    if($plesk===''||$client===''||!class_exists('VtBanJails'))out(['error'=>'Fail2ban migration is unavailable']);
+    out(ipban_move_batch((string)($argv[3]??''),explode(',',(string)($argv[4]??'')),$plesk,$client,'ipban_run'));
+}
 if ($mode === 'ipban' && ($argv[2] ?? '') === 'restore') {
     // iptables keeps no rules after a reboot, and a Plesk Firewall rebuild removes them: put them back
     $n = 0;
@@ -748,26 +839,28 @@ if ($mode === 'ipban' && ($argv[2] ?? '') === 'sites') {
     $want = [];
     foreach (array_slice(explode(',', (string)($argv[3] ?? '')), 0, 100) as $ip) if (filter_var($ip, FILTER_VALIDATE_IP)) $want[$ip] = [];
     if (!$want) out(['error' => 'Invalid arguments']);
-    $login = '#"POST [^"]*(?:wp-login\.php|xmlrpc\.php|wp-json/wp/v2/users|user/login|admin/login|/login|dologin\.php|clientarea\.php|com_users|com_login)[^"]*"|" 401 #i';
     foreach (glob(VHOSTS . 'system/*/logs', GLOB_ONLYDIR) ?: [] as $dir) {
         $dom = strtolower(basename(dirname($dir)));
         if (!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z][a-z0-9\-]+$/', $dom)) continue;
-        $files = [];
-        foreach (['access_ssl_log', 'access_log'] as $f) foreach (['', '.processed'] as $x) if (is_file("$dir/$f$x")) $files[] = "$dir/$f$x";
-        if (!$files) foreach (['proxy_access_ssl_log', 'proxy_access_log'] as $f) if (is_file("$dir/$f")) $files[] = "$dir/$f";
-        foreach ($files as $file) {
-            $fh = @fopen($file, 'r'); if (!$fh) continue;
-            while (($line = fgets($fh)) !== false) {
-                $sp = strpos($line, ' ');
-                if ($sp === false || !isset($want[$ip = substr($line, 0, $sp)]) || !preg_match($login, $line)) continue;
-                $want[$ip][$dom] = ($want[$ip][$dom] ?? 0) + 1;
+        foreach (logscan_files($dir,0) as $file) {
+            $gzip=str_ends_with($file,'.gz');$fh=$gzip?@gzopen($file,'rb'):@fopen($file,'r');if(!$fh)continue;
+            while (($line=($gzip?gzgets($fh):fgets($fh)))!==false) {
+                $sp=strpos($line,' ');
+                if($sp===false||!isset($want[$ip=substr($line,0,$sp)])||!preg_match('/"([^"\r\n]+)" (\d{3}) /',$line,$m))continue;
+                $status=(int)$m[2];
+                if($status!==401&&(!logsec_is_login($m[1])||in_array($status,[301,302,303,307,308],true)))continue;
+                $want[$ip][$dom]=($want[$ip][$dom]??0)+1;
             }
-            fclose($fh);
+            $gzip?gzclose($fh):fclose($fh);
         }
     }
     foreach ($want as &$s) arsort($s);
     unset($s);
     out(['ok' => true, 'sites' => $want]);
+}
+if ($mode === 'ipban' && ($argv[2]??'') === 'expire-batch') {
+    $plesk=bin_path('plesk');if($plesk==='')out(['error'=>'Plesk is unavailable']);
+    out(ipban_expire_batch(explode(',',(string)($argv[3]??'')),$plesk,'ipban_run'));
 }
 if ($mode === 'ipban') {
     $op = $argv[2] ?? '';
@@ -775,7 +868,7 @@ if ($mode === 'ipban') {
     [$period, $method] = $op === 'status' ? [$argv[3] ?? '', $argv[4] ?? ''] : ($op === 'ban' ? [$argv[4] ?? '', $argv[5] ?? ''] : ['', $argv[4] ?? '']);
     if ($period !== '' && !in_array($period, ['day', 'week', 'month', 'permanent'], true)) out(['error' => 'Invalid arguments']);
     if ($method !== '' && $method !== 'auto' && !in_array($method, IPBAN_METHODS, true)) out(['error' => 'Invalid arguments']);
-    $tools = ipban_tools($period !== '' ? $period : 'week', $why);
+    $tools = ipban_tools($period !== '' ? $period : 'week', $why, $op==='status'||$method==='auto'?'':$method);
     $chosen = $method === '' || $method === 'auto' ? (array_key_first($tools) ?? '') : $method;
     if ($op === 'status') {
         $hint = '';
@@ -838,7 +931,7 @@ if ($mode === 'ipban') {
         else { // unban: out of every Plesk jail that has it (also an older permanent ban)
             exec('timeout 30 ' . $b . ' bin ip_ban --banned 2>/dev/null', $cur);
             $in = [];
-            foreach ($cur as $l) if (preg_match('/^\s*(\S+)\s+(\S+)/', $l, $m) && $m[1] === $ip) $in[] = $ip . ',' . $m[2];
+            foreach ($cur as $l) if (preg_match('/^\s*(\S+)\s+(\S+)/', $l, $m) && $m[1] === $ip && in_array($m[2],class_exists('VtBanJails')?VtBanJails::names():['plesk-one-week-ban','plesk-permanent-ban'],true)) $in[] = $ip . ',' . $m[2];
             if (!$in) out(['ok' => true, 'banned' => false, 'tool' => $tool, 'jail' => '']);
             $cmd = $b . ' bin ip_ban --unban ' . escapeshellarg(implode(';', $in));
         }
@@ -850,7 +943,17 @@ if ($mode === 'ipban') {
     if ($tool === 'fail2ban') { // fail2ban: read it back from Plesk's list
         exec('timeout 30 ' . $b . ' bin ip_ban --banned 2>/dev/null', $list);
         $banned = false;
-        foreach ($list as $l) if (preg_match('/^\s*(\S+)\s+(\S+)/', $l, $m) && $m[1] === $ip && str_starts_with($m[2], 'plesk-')) $banned = true;
+        foreach ($list as $l) if (preg_match('/^\s*(\S+)\s+(\S+)/', $l, $m) && $m[1] === $ip && ($op === 'ban' ? $m[2] === $t['jail'] : in_array($m[2],class_exists('VtBanJails')?VtBanJails::names():['plesk-one-week-ban','plesk-permanent-ban'],true))) $banned = true;
+    }
+    if($tool==='fail2ban'&&$op==='ban'&&$banned&&class_exists('VtBanJails')){
+        $old=[];foreach($list as $line)if(preg_match('/^\s*(\S+)\s+(\S+)/',$line,$m)&&$m[1]===$ip&&$m[2]!==$t['jail']&&in_array($m[2],VtBanJails::names(),true))$old[]=$ip.','.$m[2];
+        if($old){
+            ipban_run($b.' bin ip_ban --unban '.escapeshellarg(implode(';',$old)));
+            [$verifyCode,$verifyText]=ipban_run($b.' bin ip_ban --banned');$target=false;$remaining=false;
+            if($verifyCode!==0)out(['error'=>'The replacement jail could not be verified']);
+            foreach(preg_split('/\r?\n/',$verifyText) as $line)if(preg_match('/^\s*(\S+)\s+(\S+)/',$line,$m)&&$m[1]===$ip){if($m[2]===$t['jail'])$target=true;elseif(in_array($m[2],VtBanJails::names(),true))$remaining=true;}
+            if(!$target||$remaining)out(['error'=>'The old manual jail could not be replaced safely']);
+        }
     }
     out(['ok' => true, 'banned' => $banned, 'tool' => $tool, 'jail' => $tool === 'fail2ban' && $op === 'ban' ? $t['jail'] : '']);
 }
@@ -935,44 +1038,73 @@ function logsec_is_login(string $request): bool
     }
     return false;
 }
+// Only retained access logs in this site's log directory; prefer Apache logs over duplicate proxy logs.
+function logscan_period($value): int
+{
+    if(!in_array((string)$value,['3600','86400','172800','604800'],true))out(['error'=>'Invalid log period']);
+    return (int)$value;
+}
+function logscan_files(string $dir,int $since): array
+{
+    $collect=static function(array $bases)use($dir,$since):array{
+        $files=[];$seen=[];
+        foreach($bases as $base)foreach(glob(rtrim($dir,'/').'/'.$base.'*')?:[] as $file){
+            $name=basename($file);
+            if(!preg_match('/^'.preg_quote($base,'/').'(?:\.processed)?(?:\.[0-9][0-9._-]*)?(?:\.gz)?$/D',$name)||!is_file($file)||@filemtime($file)<$since)continue;
+            if(str_ends_with($file,'.gz')&&is_file(substr($file,0,-3)))continue;
+            $real=realpath($file);if($real===false||isset($seen[$real]))continue;$seen[$real]=true;$files[]=$file;
+        }
+        sort($files);return $files;
+    };
+    return $collect(['access_ssl_log','access_log'])?:$collect(['proxy_access_ssl_log','proxy_access_log']);
+}
 if ($mode === 'logsummary') {
     // Tools → Log file scanner: per website, the failed logins, comment posts and attacking addresses of the past 24 hours,
     // from every site's access logs in one pass (read-only; the same rules as logsec)
-    $since = time() - 86400;
+    $period=logscan_period($argv[2]??'86400');$until=time();$since=$until-$period;
+    $progressJob=(string)($argv[3]??'');$progressAt=0.;
+    $report=static function(array $state,bool $force=false)use($progressJob,$period,&$progressAt):void{
+        if(!preg_match('/^[a-f0-9]{24,64}$/D',$progressJob)||(!$force&&microtime(true)-$progressAt<0.8))return;
+        $progressAt=microtime(true);save(DATA.'/vt_logsummary_progress.json',['job'=>$progressJob,'updated'=>time(),'period_seconds'=>$period]+$state);
+    };
+    $report(['phase'=>'discover','percent'=>1],true);
     $mon   = ['Jan'=>1,'Feb'=>2,'Mar'=>3,'Apr'=>4,'May'=>5,'Jun'=>6,'Jul'=>7,'Aug'=>8,'Sep'=>9,'Oct'=>10,'Nov'=>11,'Dec'=>12];
     $commentRe = '#^POST (?:/wp-comments-post\.php|/wp-json/wp/v2/comments)(?:[?/ "]|$)#i';
     $sites = [];
-    foreach (glob(VHOSTS . 'system/*/logs', GLOB_ONLYDIR) ?: [] as $dir) {
+    $dirs=glob(VHOSTS . 'system/*/logs', GLOB_ONLYDIR)?:[];$siteIndex=0;
+    foreach ($dirs as $dir) {
         $dom = strtolower(basename(dirname($dir)));
         if (!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z][a-z0-9\-]+$/', $dom)) continue;
-        $files = [];
-        foreach (['access_ssl_log', 'access_log'] as $f) foreach (['', '.processed'] as $x) if (is_file("$dir/$f$x")) $files[] = "$dir/$f$x";
-        if (!$files) foreach (['proxy_access_ssl_log', 'proxy_access_log'] as $f) if (is_file("$dir/$f")) $files[] = "$dir/$f";
-        $failed = 0; $comments = 0; $ips = []; $requests = 0;
+        $files=logscan_files($dir,$since);
+        $failed = 0; $comments = 0; $ips = []; $requests = 0;$fileIndex=0;$readBytes=0;
+        $state=static function(string $file)use($dom,&$siteIndex,$dirs,&$fileIndex,$files,&$readBytes,&$requests,&$failed):array{
+            return ['phase'=>'logs','percent'=>min(99,2+97*($siteIndex+(count($files)?$fileIndex/count($files):0))/max(1,count($dirs))),'domain'=>$dom,'file'=>basename($file),'sites_done'=>$siteIndex,'sites_total'=>count($dirs),'files_done'=>$fileIndex,'files_total'=>count($files),'bytes'=>$readBytes,'lines'=>$requests,'failed'=>$failed,'measurement'=>'files'];
+        };
         foreach ($files as $file) {
+            $report($state($file),true);
             if (@filemtime($file) < $since) continue; // nothing of the past 24 hours in it
-            $fh = @fopen($file, 'r'); if (!$fh) continue;
-            while (($line = fgets($fh)) !== false) {
-                $requests++;
+            $gzip=str_ends_with($file,'.gz');$fh=$gzip?@gzopen($file,'rb'):@fopen($file,'r');if(!$fh)continue;
+            while (($line = ($gzip?gzgets($fh):fgets($fh))) !== false) {
+                $requests++;$readBytes+=strlen($line);if($requests%2048===0)$report($state($file));
                 // Only POST requests and 401 answers can count: skip the rest without parsing
                 if (strpos($line, '"POST ') === false && strpos($line, '" 401 ') === false) continue;
                 if (!preg_match('#^(\S+) \S+ \S+ \[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})\] "([^"]+)" (\d{3}) #', $line, $m)) continue;
                 $ts  = gmmktime((int)$m[5],(int)$m[6],(int)$m[7],$mon[$m[3]]??1,(int)$m[2],(int)$m[4]);
                 $off = (int)substr($m[8],1,2)*3600+(int)substr($m[8],3,2)*60; $ts -= $m[8][0]==='-'?-$off:$off;
-                if ($ts < $since) continue;
+                if ($ts < $since || $ts>$until) continue;
                 $req = $m[9]; $status = (int)$m[10];
                 if (preg_match($commentRe, $req) || (strpos($req, 'rest_route=') !== false && (strpos($req, '/wp/v2/comments') !== false || strpos($req, '%2Fwp%2Fv2%2Fcomments') !== false))) $comments++;
-                if ($status === 401) { $failed++; $ips[$m[1]] = true; continue; }
+                if ($status === 401) { $failed++; $ips[$m[1]]=($ips[$m[1]]??0)+1; continue; }
                 if (!logsec_is_login($req) || in_array($status, [301, 302, 303, 307, 308], true)) continue;
-                $failed++; $ips[$m[1]] = true;
+                $failed++; $ips[$m[1]]=($ips[$m[1]]??0)+1;
             }
-            fclose($fh);
+            $gzip?gzclose($fh):fclose($fh);$fileIndex++;$report($state($file),true);
         }
-        if (!$files) continue;
-        $sites[$dom] = ['failed' => $failed, 'comments' => $comments, 'ips' => count($ips), 'botnet' => count($ips) >= 5 && $failed >= 10];
+        $siteIndex++;if (!$files) continue;
+        $sites[$dom] = ['failed' => $failed, 'comments' => $comments, 'ips' => count($ips), 'failed_ips'=>$ips,'botnet' => count($ips) >= 5 && $failed >= 10];
     }
-    ksort($sites);
-    out(['ok' => true, 'since' => $since, 'at' => time(), 'sites' => $sites]);
+    ksort($sites);$report(['phase'=>'complete','percent'=>100,'sites_done'=>$siteIndex,'sites_total'=>count($dirs)],true);
+    out(['ok' => true, 'since' => $since, 'at' => $until,'period_seconds'=>$period,'retained_only'=>true, 'sites' => $sites]);
 }
 if ($mode === 'logsec') {
     // Security stats from the site's access logs for the past 24 hours: failed logins and possible botnet activity.
@@ -990,12 +1122,11 @@ if ($mode === 'logsec') {
     $reportProgress(['phase'=>'discover','percent'=>2]);
     $dir = VHOSTS . 'system/' . $host . '/logs/';
     if (!is_dir($dir)) out(['error' => 'No logs for ' . $host]);
-    $files = [];
-    foreach (['access_ssl_log', 'access_log'] as $f) foreach (['', '.processed'] as $x) if (is_file($dir . $f . $x)) $files[] = $dir . $f . $x;
-    if (!$files) foreach (['proxy_access_ssl_log', 'proxy_access_log'] as $f) if (is_file($dir . $f)) $files[] = $dir . $f;
+    $period=logscan_period($argv[4]??'86400');$until=time();$since=$until-$period;
+    $files=logscan_files($dir,$since);
     if (!$files) out(['error' => 'No access log files found for ' . $host]);
-    $totalBytes=array_sum(array_map(static fn($f)=>(int)@filesize($f),$files));$readBytes=0;$lines=0;$fileIndex=0;
-    $since = time() - 86400;
+    $totalBytes=array_sum(array_map(static fn($f)=>(int)@filesize($f),$files));$readBytes=0;$lines=0;$fileIndex=0;$hasGzip=(bool)array_filter($files,static fn($f)=>str_ends_with($f,'.gz'));if($hasGzip)$totalBytes=0;
+
     $mon   = ['Jan'=>1,'Feb'=>2,'Mar'=>3,'Apr'=>4,'May'=>5,'Jun'=>6,'Jul'=>7,'Aug'=>8,'Sep'=>9,'Oct'=>10,'Nov'=>11,'Dec'=>12];
     $isLoginRequest = 'logsec_is_login';
     // Username query-param pattern — catches scripts that PUT the username in the URL
@@ -1015,11 +1146,11 @@ if ($mode === 'logsec') {
     // Comment attempt pattern — POST to WP comment form or REST comment-creation route
     $commentRe = '#^POST (?:/wp-comments-post\.php|/wp-json/wp/v2/comments)(?:[?/ "]|$)#i';
     $comment24h = 0; $commentAll = 0;
-    $readingState=static function(string $file)use(&$readBytes,$totalBytes,&$lines,&$fileIndex,$files,&$totalRequests,&$failed401,&$loginAttempts):array{return ['phase'=>'logs','percent'=>$totalBytes?min(75,5+70*$readBytes/$totalBytes):5,'file'=>basename($file),'files_done'=>$fileIndex,'files_total'=>count($files),'bytes'=>$readBytes,'bytes_total'=>$totalBytes,'lines'=>$lines,'requests'=>$totalRequests,'failed'=>$failed401+$loginAttempts];};
+    $readingState=static function(string $file)use($host,&$readBytes,$totalBytes,&$lines,&$fileIndex,$files,&$totalRequests,&$failed401,&$loginAttempts):array{return ['phase'=>'logs','percent'=>$totalBytes?min(75,5+70*$readBytes/$totalBytes):min(75,5+70*$fileIndex/max(1,count($files))),'measurement'=>$totalBytes?'bytes':'files','file'=>basename($file),'domain'=>$host,'files_done'=>$fileIndex,'files_total'=>count($files),'bytes'=>$readBytes,'bytes_total'=>$totalBytes,'lines'=>$lines,'requests'=>$totalRequests,'failed'=>$failed401+$loginAttempts];};
     foreach ($files as $file) {
         $reportProgress($readingState($file),true);
-        $fh = @fopen($file, 'r'); if (!$fh) continue;
-        while (($line = fgets($fh)) !== false) {
+        $gzip=str_ends_with($file,'.gz');$fh=$gzip?@gzopen($file,'rb'):@fopen($file,'r');if(!$fh)continue;
+        while (($line = ($gzip?gzgets($fh):fgets($fh))) !== false) {
             $lines++;$readBytes+=strlen($line);if($lines%2048===0)$reportProgress($readingState($file));
             // Capture auth-user field (3rd field): non-empty when HTTP Basic Auth was attempted
             if (!preg_match('#^(\S+) \S+ (\S+) \[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})\] "([^"]+)" (\d{3}) #', $line, $m)) continue;
@@ -1031,7 +1162,7 @@ if ($mode === 'logsec') {
                 (strpos($req, 'rest_route=') !== false &&
                  (strpos($req, '/wp/v2/comments') !== false || strpos($req, '%2Fwp%2Fv2%2Fcomments') !== false));
             if ($isComment) $commentAll++;
-            if ($ts < $since) continue;
+            if ($ts < $since || $ts>$until) continue;
             $totalRequests++;
             if ($status >= 200 && $status < 400 && preg_match('/^GET /i', $req)) $visitorIps[$ip] = true;
             if ($isComment) $comment24h++;
@@ -1051,12 +1182,12 @@ if ($mode === 'logsec') {
             // Extract username from URL query string (some brute-force scripts use GET params)
             if (preg_match($userRe, $req, $um)) $addUser($um[1], $ip);
         }
-        fclose($fh);$fileIndex++;$reportProgress($readingState($file),true);
+        $gzip?gzclose($fh):fclose($fh);$fileIndex++;$reportProgress($readingState($file),true);
     }
     $uniqueIps   = count($ipCounts);
     $totalFailed = $failed401 + $loginAttempts;
     $botnet      = $uniqueIps >= 5 && $totalFailed >= 10;
-    $trigger     = $botnet ? $uniqueIps . ' unique IP' . ($uniqueIps === 1 ? '' : 's') . ' made ' . $totalFailed . ' failed login attempt' . ($totalFailed === 1 ? '' : 's') . ' in the past 24 hours' : '';
+    $trigger     = $botnet ? $uniqueIps . ' unique IP' . ($uniqueIps === 1 ? '' : 's') . ' made ' . $totalFailed . ' failed login attempt' . ($totalFailed === 1 ? '' : 's') . ' in the selected log period' : '';
     // Top IPs by attempt count
     arsort($ipCounts);
     $topIps = array_map(function($ip) use ($ipCounts, $ipUsers) {
@@ -1084,7 +1215,7 @@ if ($mode === 'logsec') {
          'visitors_24h' => count($visitorIps), 'login_redirects' => $successLogins, 'login_ips' => count($loginIps),
          'success_logins' => $successLogins, // Legacy field name: redirects are NOT verified logins.
          'unique_ips' => $uniqueIps, 'total_requests' => $totalRequests,
-         'botnet_possible' => $botnet, 'botnet_trigger' => $trigger, 'since' => $since,
+         'period_seconds'=>$period,'retained_only'=>true,'botnet_possible' => $botnet, 'botnet_trigger' => $trigger, 'since' => $since,
          'comment_attempts' => $comment24h, 'comment_total' => $commentAll,
          'top_ips' => $topIps, 'top_users' => $topUsers, 'ban_status' => $banStatus, 'mail_activity'=>$mailActivity]);
 }
@@ -1389,17 +1520,13 @@ if ($mode === 'wpuser') {
     out(['ok' => true, 'reassigned_to' => $to === '' ? null : (int)$to]);
 }
 if ($mode === 'wpconfigs') {
-    // Which database and table prefix every WordPress install on the server uses (read-only)
-    $list = [];
-    $paths = explode("\n", trim((string)shell_exec('find ' . VHOSTS . ' -maxdepth 5 -name wp-config.php -type f -not -path "' . VHOSTS . 'system/*" 2>/dev/null')));
-    foreach ($paths as $p) {
-        if ($p === '' || is_link($p)) continue;
-        $c = (string)@file_get_contents($p, false, null, 0, 65536);
-        if (!preg_match("/define\\(\\s*['\"]DB_NAME['\"]\\s*,\\s*['\"]([^'\"]+)['\"]/", $c, $db)) continue;
-        $prefix = preg_match("/\\\$table_prefix\\s*=\\s*['\"]([^'\"]*)['\"]/", $c, $m) ? $m[1] : 'wp_';
-        $list[] = ['path' => substr($p, strlen(VHOSTS)), 'db' => $db[1], 'prefix' => $prefix];
-    }
-    out(['configs' => $list]);
+    // Static, credential-free metadata; PHP tokenization excludes obsolete commented-out settings.
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpInstallation.php';
+    if(!is_file($library))$library=dirname(__DIR__).'/plib/library/VtWpInstallation.php';
+    if(!is_file($library))out(['error'=>'WordPress metadata parser is unavailable']);require_once $library;
+    $list=[];$paths=explode("\n",trim((string)shell_exec('find '.VHOSTS.' -maxdepth 5 -name wp-config.php -type f -not -path "'.VHOSTS.'system/*" 2>/dev/null')));
+    foreach($paths as $path){if($path==='')continue;$metadata=VtWpInstallation::inspect($path,VHOSTS);if($metadata)$list[]=$metadata;}
+    out(['configs'=>$list]);
 }
 if ($mode === 'dbscan') {
     // Scan a database (or only the tables with one prefix) with ClamAV: a temporary plain SQL dump in the

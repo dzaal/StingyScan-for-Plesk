@@ -346,6 +346,6 @@ class VtFramework
 
     public static function publicResult(array $r): array
     {
-        return array_intersect_key($r,array_flip(['framework_id','framework_name','framework_version','framework_category','framework_confidence','framework_evidence','secondary_frameworks','framework_detected_at','prefix','installations','inspection_limited','associated_sites','entry_language']));
+        return array_intersect_key($r,array_flip(['framework_id','framework_name','framework_version','framework_version_source','wordpress_schema_expected','wordpress_schema_version','version_conflict','framework_category','framework_confidence','framework_evidence','secondary_frameworks','framework_detected_at','prefix','installations','inspection_limited','associated_sites','entry_language']));
     }
 }

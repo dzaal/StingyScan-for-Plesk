@@ -1,6 +1,7 @@
 <?php
 /** Additive v1 JSON sidecar migration: existing reputation/content caches are untouched. */
 require_once __DIR__.'/VtFramework.php';
+require_once __DIR__.'/VtWpInstallation.php';
 require_once __DIR__.'/VtDataDir.php';
 class VtFrameworkStore
 {
@@ -42,13 +43,15 @@ class VtFrameworkStore
         if(!isset(VtFramework::registry()[$id]))throw new InvalidArgumentException('Unknown application');
         self::update(static function($a)use($domain,$id){$a['public_applications'][$domain]=VtFramework::result($id,['Public application confirmed by account owner; local copy identified separately'],null,100);return $a;});
     }
-    /** All schema columns in one bounded metadata query per database, never SELECT tenant rows. */
+    /** All schema columns in one bounded metadata query per database, plus one indexed WordPress schema-version lookup per recognized prefix. */
     public static function inspectDatabase(PDO $pdo,string $database): array
     {
         $q=$pdo->prepare('SELECT TABLE_NAME,COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME,ORDINAL_POSITION LIMIT 30001');
         $q->execute([$database]);$tables=[];$n=0;
         while($row=$q->fetch(PDO::FETCH_NUM)) { if(++$n>30000)return VtFramework::result('unavailable',['Schema metadata limit reached']);$tables[$row[0]][]=$row[1]; }
-        return VtFramework::schema($tables);
+        $result=VtFramework::schema($tables);
+        $configs=class_exists('VtPwned')?(VtPwned::wpConfigs(true)??[]):[];
+        return VtWpInstallation::enrich($result,$pdo,$database,$configs);
     }
     public static function refreshWebsite(string $domain): array
     {
@@ -81,7 +84,7 @@ class VtFrameworkStore
             foreach($dbs as $db=>$meta) {
                 if(microtime(true)-$start>$budget)break;
                 if(($meta['type']??'mysql')!=='mysql'||($meta['local']??true)!==true)continue;
-                if(time()-($databaseCache[$db]['checked_at']??0)<86400&&($databaseCache[$db]['signature_hash']??'')===VtFramework::signatureHash())continue;
+                if(time()-($databaseCache[$db]['checked_at']??0)<86400&&($databaseCache[$db]['signature_hash']??'')===VtFramework::signatureHash()&&($databaseCache[$db]['version_metadata_version']??0)===VtWpInstallation::MODEL)continue;
                 self::refreshDatabase($db,$pdo);
             }
             return $processed;

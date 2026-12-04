@@ -61,7 +61,8 @@ class VtWhmcsLogins
             if (($c['type'] ?? '') !== 'whmcs' || !isset($c['root'], $c['db'])) continue;
             if (!in_array(strtolower((string)($c['host'] ?? 'localhost')), ['', 'localhost', '127.0.0.1', '::1'], true)) continue; // another database server
             $r = rtrim((string)$c['root'], '/');
-            if ($r === $rel || str_starts_with($r, $rel . '/')) return (string)$c['db'];
+            if ($r==='' || preg_match('~(?:^|/)\.\.(?:/|$)~',$r)) continue;
+            if ($r === $rel || str_starts_with($rel, $r . '/')) return (string)$c['db'];
         }
         return '';
     }

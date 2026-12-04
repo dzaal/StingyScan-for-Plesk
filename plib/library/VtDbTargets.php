@@ -2,6 +2,20 @@
 /** Pure, credential-free association of discovered WordPress prefixes with authorized subscriptions. */
 class VtDbTargets
 {
+    public static function siteMetadata(string $domain,array $sources,array $configs): array
+    {
+        $best=[];$rank=-1;
+        foreach($sources as $source){
+            if(!in_array($source['host']??'',['www.'.$domain,$domain],true))continue;
+            foreach($configs as $config){
+                if(($source['db']??'')!==($config['db']??'')||($source['prefix']??'')!==($config['prefix']??''))continue;
+                $score=str_contains('/'.($config['path']??''),'/'.$domain.'/')?2:1;
+                if($score>$rank){$rank=$score;$best=array_intersect_key($source,array_flip(['db','prefix','site_name','home_url']));}
+            }
+        }
+        return $best;
+    }
+
     public static function connectedHosts(array $sources,?array $configs): array
     {
         $live=[];foreach($configs??[] as $config)$live[(string)($config['db']??'').'|'.(string)($config['prefix']??'')]=true;

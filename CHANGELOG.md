@@ -1,6 +1,16 @@
 # Changes
 
-## Unreleased — 2026-12-03
+## 2.25.4 — 2026-12-04
+
+- Document IP blocking, native jail counts/durations, bulk workflows and managed-ban controls in the README and all seven language chapters; update the five published website manuals.
+
+- Add duration-specific StingyScan Fail2ban jails, verified active durations and live blocked-IP counts. Preserve original expiry times when migrating existing managed blocks; improve bulk expiry handling.
+- Move managed bans into Tools → Banned IP addresses with search, sortable attempts/dates and duration controls. Add configurable failed-login thresholds, selectable log periods and clearer bulk-ban progress.
+- Refresh available blocking methods in Settings; hide Fail2ban controls when another method is selected and use consistent ban-button styling.
+- Improve access-log scan progress and framework routing, startup responsiveness, database-name/domain search and optional orphan-database inclusion. Prefer WordPress schema signatures over generic analytics matches.
+- Recognize active WordPress database configuration literals and show installed versions per database/prefix, including older nested installations, without executing website code.
+- Add estimated start countdowns for queued AVG/Avast checks. Clarify Google Safe Browsing lookup scope and release the browser session while waiting for Google.
+- Preserve shared API usage accounting when changing the VirusTotal key.
 
 - Add regression coverage for configurable CRON schedules and intervals, logarithmic cache durations, next-cron forecasts, shared budgets and minute/status queue display.
 - Complete the reviewed Italian/Turkish translation registry and manual language selection; recognize raw database error prefixes before formatting translated messages.

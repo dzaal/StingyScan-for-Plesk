@@ -32,8 +32,11 @@ function frameworkFilterOptions(id,records){
 }
 function frameworkDatabase(db){return databaseApplications.find(x=>x.database===db)?.application;}
 function frameworkDatabaseForSite(s){
-  if(s.db)return frameworkDatabase(s.db);
-  return databaseApplications.find(x=>(x.application.associated_sites||[]).includes(s.domain))?.application;
+  const app=s.application||(s.db?frameworkDatabase(s.db):databaseApplications.find(x=>(x.application.associated_sites||[]).includes(s.domain))?.application);
+  if(!app)return app;
+  const installs=app.installations||[app,...(app.secondary_frameworks||[])];
+  const exact=installs.find(x=>x.prefix===s.prefix&&(s.application_type!=='wordpress'||x.framework_id==='wordpress'));
+  return exact?{...exact,secondary_frameworks:installs.filter(x=>x!==exact)}:app;
 }
 function frameworkRenderDatabases(){
   if(typeof currentTool!=='undefined'&&currentTool!=='orphan')return;

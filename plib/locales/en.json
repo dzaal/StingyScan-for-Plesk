@@ -1595,5 +1595,9 @@
   "Contact form metadata (Flamingo)": "Contact form metadata (Flamingo)",
   "Trash form submission": "Trash form submission",
   "Trash selected records": "Trash selected records",
-  "Resize Scan Monitor: drag or use arrow keys": "Resize Scan Monitor: drag or use arrow keys"
+  "Resize Scan Monitor: drag or use arrow keys": "Resize Scan Monitor: drag or use arrow keys",
+  "Clean form spam ({count})": "Clean form spam ({count})",
+  "Clean form spam": "Clean form spam",
+  "Moves the detected Flamingo spam submissions to Trash. These are form messages, not WordPress comments.": "Moves the detected Flamingo spam submissions to Trash. These are form messages, not WordPress comments.",
+  "Form submissions: {done} / {total}; trashed: {count}": "Form submissions: {done} / {total}; trashed: {count}"
 }

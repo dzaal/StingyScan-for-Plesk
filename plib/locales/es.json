@@ -1595,5 +1595,9 @@
   "Contact form metadata (Flamingo)": "Metadatos del formulario (Flamingo)",
   "Trash form submission": "Enviar formulario a la papelera",
   "Trash selected records": "Enviar registros seleccionados a la papelera",
-  "Resize Scan Monitor: drag or use arrow keys": "Cambiar tamaño del monitor: arrastre o use las flechas"
+  "Resize Scan Monitor: drag or use arrow keys": "Cambiar tamaño del monitor: arrastre o use las flechas",
+  "Clean form spam ({count})": "Limpiar spam de formularios ({count})",
+  "Clean form spam": "Limpiar spam de formularios",
+  "Moves the detected Flamingo spam submissions to Trash. These are form messages, not WordPress comments.": "Envía a la papelera los mensajes de spam Flamingo detectados. Son mensajes de formulario, no comentarios de WordPress.",
+  "Form submissions: {done} / {total}; trashed: {count}": "Envíos: {done} / {total}; en papelera: {count}"
 }

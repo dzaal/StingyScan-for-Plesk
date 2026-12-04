@@ -1595,5 +1595,9 @@
   "Contact form metadata (Flamingo)": "Metadati del modulo (Flamingo)",
   "Trash form submission": "Cestina l’invio del modulo",
   "Trash selected records": "Sposta i record selezionati nel cestino",
-  "Resize Scan Monitor: drag or use arrow keys": "Ridimensiona il monitor: trascina o usa i tasti freccia"
+  "Resize Scan Monitor: drag or use arrow keys": "Ridimensiona il monitor: trascina o usa i tasti freccia",
+  "Clean form spam ({count})": "Pulisci spam dei moduli ({count})",
+  "Clean form spam": "Pulisci spam dei moduli",
+  "Moves the detected Flamingo spam submissions to Trash. These are form messages, not WordPress comments.": "Sposta nel cestino gli invii spam Flamingo rilevati. Sono messaggi dei moduli, non commenti WordPress.",
+  "Form submissions: {done} / {total}; trashed: {count}": "Invii: {done} / {total}; cestinati: {count}"
 }

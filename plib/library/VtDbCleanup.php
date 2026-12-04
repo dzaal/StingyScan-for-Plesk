@@ -58,6 +58,18 @@ class VtDbCleanup
         return ['items'=>$items,'limited'=>false]+['cursor'=>$after,'ceiling'=>$ceiling,'checked'=>count($rows),'skipped'=>$skipped,'done'=>count($rows)<100||$after>=$ceiling];
     }
 
+    /** Automatic form cleanup must preserve any scanner-approved finding on the parent record. */
+    public static function withoutApprovedForms(array $items,array $scan,array $approvals): array
+    {
+        $blocked=[];$prefix=(string)($scan['prefix']??'');
+        foreach($scan['findings']??[] as $finding){
+            if(empty($finding['approved'])&&!isset($approvals[$finding['key']??'']))continue;
+            $id=($finding['table']??'')===$prefix.'posts'?(int)($finding['id']??0):(($finding['table']??'')===$prefix.'postmeta'?(int)($finding['source']['post_id']??0):0);
+            if($id>0)$blocked[$id]=true;
+        }
+        return array_values(array_filter($items,static fn($item)=>($item['type']??'')==='flamingo_inbound'&&!isset($blocked[(int)($item['id']??0)])));
+    }
+
     /** A post action always targets one saved primary-install post/page, never a setting or metadata row. */
     public static function postPlan(PDO $pdo,array $scan,int $id): array
     {

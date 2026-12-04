@@ -1595,5 +1595,9 @@
   "Contact form metadata (Flamingo)": "Métadonnées de formulaire (Flamingo)",
   "Trash form submission": "Mettre le message à la corbeille",
   "Trash selected records": "Mettre les enregistrements sélectionnés à la corbeille",
-  "Resize Scan Monitor: drag or use arrow keys": "Redimensionner le moniteur : glissez ou utilisez les flèches"
+  "Resize Scan Monitor: drag or use arrow keys": "Redimensionner le moniteur : glissez ou utilisez les flèches",
+  "Clean form spam ({count})": "Nettoyer les messages indésirables ({count})",
+  "Clean form spam": "Nettoyer les messages indésirables",
+  "Moves the detected Flamingo spam submissions to Trash. These are form messages, not WordPress comments.": "Met à la corbeille les messages indésirables Flamingo détectés. Ce sont des messages de formulaire, pas des commentaires WordPress.",
+  "Form submissions: {done} / {total}; trashed: {count}": "Messages : {done} / {total} ; à la corbeille : {count}"
 }

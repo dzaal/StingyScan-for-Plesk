@@ -1595,5 +1595,9 @@
   "Contact form metadata (Flamingo)": "Metadata van contactformulier (Flamingo)",
   "Trash form submission": "Formulierinzending naar prullenbak",
   "Trash selected records": "Geselecteerde records naar prullenbak",
-  "Resize Scan Monitor: drag or use arrow keys": "Scan-monitor vergroten of verkleinen: sleep of gebruik de pijltjestoetsen"
+  "Resize Scan Monitor: drag or use arrow keys": "Scan-monitor vergroten of verkleinen: sleep of gebruik de pijltjestoetsen",
+  "Clean form spam ({count})": "Formulierspam opschonen ({count})",
+  "Clean form spam": "Formulierspam opschonen",
+  "Moves the detected Flamingo spam submissions to Trash. These are form messages, not WordPress comments.": "Verplaatst de gevonden Flamingo-spaminzendingen naar de prullenbak. Dit zijn formulierberichten, geen WordPress-reacties.",
+  "Form submissions: {done} / {total}; trashed: {count}": "Formulierinzendingen: {done} / {total}; in prullenbak: {count}"
 }

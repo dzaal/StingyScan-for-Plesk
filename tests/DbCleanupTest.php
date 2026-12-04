@@ -33,3 +33,4 @@ check(!in_array(2,$all)&&!in_array(101,$all)&&!in_array(207,$all)&&!in_array(208
 check(in_array(205,$all)&&in_array(206,$all),'Beyond capped list and moderator spam supported');
 check(count($all)===204,'Unexpected automatic selection');
 echo "Automatic comment keyset cleanup beyond finding cap, approvals and false-positive prevention passed\n";
+$q->execute([209,$spam,'','spam','']);$urlApproved=[hash('sha256','wp_comments|209|comment_author_url')=>['fingerprint'=>'approved']];$page=VtDbCleanup::commentBatch($p,['db'=>'main','prefix'=>'wp_'],'owned.test',208,209,$urlApproved);check($page['items']===[]&&$page['skipped']===1,'Automatic comments preserve author URL approval even when WordPress marked spam');

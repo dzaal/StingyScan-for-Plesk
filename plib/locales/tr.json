@@ -1595,5 +1595,9 @@
   "Contact form metadata (Flamingo)": "İletişim formu meta verileri (Flamingo)",
   "Trash form submission": "Form iletisini çöpe taşı",
   "Trash selected records": "Seçilen kayıtları çöpe taşı",
-  "Resize Scan Monitor: drag or use arrow keys": "Tarama monitörünü boyutlandır: sürükleyin veya ok tuşlarını kullanın"
+  "Resize Scan Monitor: drag or use arrow keys": "Tarama monitörünü boyutlandır: sürükleyin veya ok tuşlarını kullanın",
+  "Clean form spam ({count})": "Form spamini temizle ({count})",
+  "Clean form spam": "Form spamini temizle",
+  "Moves the detected Flamingo spam submissions to Trash. These are form messages, not WordPress comments.": "Bulunan Flamingo spam iletilerini çöpe taşır. Bunlar form mesajlarıdır, WordPress yorumları değildir.",
+  "Form submissions: {done} / {total}; trashed: {count}": "Form iletileri: {done} / {total}; çöpe taşınan: {count}"
 }

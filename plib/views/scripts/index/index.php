@@ -1029,7 +1029,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-dbs-findings>thead>tr>th:nth-child(3),.vt-dbs-findings>tbody>tr>td:nth-child(3){min-width:230px;width:18%}.vt-dbs-source>strong{white-space:nowrap}.vt-dbs-source code{display:inline-block;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.vt-dbs-source>div:not(.hint){white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis}.vt-dbs-findings>thead>tr>th:nth-child(6),.vt-dbs-findings>tbody>tr>td:nth-child(6){min-width:342px;width:38%}.vt-dbs-hit{background:#a71925;color:#fff;padding:1px 3px;border-radius:2px;font-weight:700}
 .vt-dbs-cleanup{margin:12px 0;padding:12px;border:1px solid var(--border);border-radius:6px;background:#fff}.vt-dbs-cleanup-list{max-height:300px;overflow:auto;margin:10px 0;border:1px solid var(--border)}.vt-dbs-cleanup-list label{display:block;padding:8px;border-bottom:1px solid var(--border);overflow-wrap:anywhere}
 .vt-dbs-table{min-width:620px;width:100%}.vt-dbs-actions,.vt-dbs-filters{display:flex;flex-wrap:wrap;gap:6px}.vt-dbs-filters .active{background:var(--blue-bg);color:var(--blue);border-color:var(--blue)}.vt-dbs-detail{padding:12px;background:var(--gray-bg)}.vt-dbs-excerpt{white-space:pre-wrap;overflow-wrap:anywhere;display:block;min-width:342px;max-width:836px}.vt-dbs-hosts{display:flex;flex-wrap:wrap;gap:8px 16px}.vt-dbs-result-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-.vt-dbs-result-overview{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:start}.vt-dbs-database-info{padding:10px 12px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;color:#334155;font-size:12px}.vt-dbs-database-info dl{display:grid;grid-template-columns:1fr minmax(0,1fr);gap:5px 10px;margin:9px 0}.vt-dbs-database-info dt{margin:0}.vt-dbs-database-info dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}.vt-dbs-database-info .vt-row-btn{margin:10px 0 0}.vt-dbs-database-info small{font-size:10px;color:#64748b}@media(max-width:760px){.vt-dbs-result-overview{grid-template-columns:minmax(0,1fr)}.vt-dbs-database-info{max-width:360px}}
+.vt-dbs-result-overview{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,34vw,420px);gap:20px;align-items:start}.vt-dbs-database-info{padding:10px 12px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;color:#334155;font-size:12px}.vt-dbs-database-info dl{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.3fr);gap:5px 10px;margin:9px 0}.vt-dbs-database-info dt{margin:0}.vt-dbs-database-info dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}.vt-dbs-database-info .vt-row-btn{margin:10px 0 0}.vt-dbs-database-info small{display:block;margin-top:12px;font-size:10px;color:#64748b}.vt-dbs-database-action{display:block;margin-top:12px}.vt-dbs-database-action .vt-row-btn{margin:0}@media(max-width:900px){.vt-dbs-result-overview{grid-template-columns:minmax(0,1fr)}.vt-dbs-database-info{max-width:none}}
 .vt-dbs-limited{color:#92400e;background:#fffbeb;padding:8px;border:1px solid #fde68a;border-radius:4px}.vt-dbs-coll{margin-top:12px}.vt-dbs-coll .vt-sc-widget{margin:10px}.vt-dbs-detail code,.vt-dbs-coll code{overflow-wrap:anywhere}
 
 .vt-dbs-filters [data-dbs-filter="infected"]{--filter-color:#d03b3b}.vt-dbs-filters [data-dbs-filter="suspicious"]{--filter-color:#d08a00}.vt-dbs-filters [data-dbs-filter="clean"],.vt-dbs-filters [data-dbs-filter="approved"]{--filter-color:#2f8f5b}
@@ -6361,9 +6361,9 @@ function dbsDatabaseInfoHTML(r){
   const info=r.database_info||{},number=v=>Number.isFinite(Number(v))&&v!==null&&v!==undefined?Number(v).toLocaleString(vtI18n.language):'—';
   const checked=Object.values(r.checked||{}).reduce((sum,n)=>sum+Number(n||0),0);
   const url=databaseApplications.find(item=>item.database===r.db)?.plesk_url||'',manage=/^\/(?:admin\/subscription\/login\/id\/|smb\/database\/list\/domainId\/)[1-9]\d*(?:\?|$)/.test(url)?'<a class="vt-row-btn vt-dbs-plesk" href="'+vtEsc(url)+'" target="_top">'+vtEsc(vtI18n.text('Open in Plesk'))+' ↗</a>':'';
-  return '<aside class="vt-dbs-database-info"><strong>'+vtEsc(vtI18n.text('Database information'))+'</strong><dl><dt>'+vtEsc(vtI18n.text('Database'))+'</dt><dd><code>'+vtEsc(r.db||'—')+'</code></dd><dt>'+vtEsc(vtI18n.text('Table prefix'))+'</dt><dd><code>'+vtEsc(r.prefix||'—')+'</code></dd>'+versionInfo+'<dt>'+vtEsc(vtI18n.text('Tables'))+'</dt><dd>'+number(info.tables)+'</dd><dt>'+vtEsc(vtI18n.text('Rows (estimated)'))+'</dt><dd>'+number(info.rows_estimate)+'</dd><dt>'+vtEsc(vtI18n.text('Database size'))+'</dt><dd>'+(info.size_bytes===undefined?'—':vtEsc(vtBytes(info.size_bytes)))+'</dd><dt>'+vtEsc(vtI18n.text('Rows scanned'))+'</dt><dd>'+number(checked)+'</dd></dl><small>'+vtEsc(vtI18n.text('Whole database; row totals are metadata estimates.'))+'</small>'+manage+'</aside>';
+  return '<aside class="vt-dbs-database-info"><strong>'+vtEsc(vtI18n.text('Database information'))+'</strong><dl><dt>'+vtEsc(vtI18n.text('Database'))+'</dt><dd><code>'+vtEsc(r.db||'—')+'</code></dd><dt>'+vtEsc(vtI18n.text('Table prefix'))+'</dt><dd><code>'+vtEsc(r.prefix||'—')+'</code></dd>'+versionInfo+'<dt>'+vtEsc(vtI18n.text('Tables'))+'</dt><dd>'+number(info.tables)+'</dd><dt>'+vtEsc(vtI18n.text('Rows (estimated)'))+'</dt><dd>'+number(info.rows_estimate)+'</dd><dt>'+vtEsc(vtI18n.text('Database size'))+'</dt><dd>'+(info.size_bytes===undefined?'—':vtEsc(vtBytes(info.size_bytes)))+'</dd><dt>'+vtEsc(vtI18n.text('Rows scanned'))+'</dt><dd>'+number(checked)+'</dd></dl><small>'+vtEsc(vtI18n.text('Whole database; row totals are metadata estimates.'))+'</small>'+(manage?'<div class="vt-dbs-database-action">'+manage+'</div>':'')+'</aside>';
 }
-const dbsCommentCleanJobs=new Map();
+const dbsCommentCleanJobs=new Map(),dbsFormCleanBusy=new Set();
 function dbsCommentCleanHTML(r,domain){
   if(r.orphan||!r.ok)return '';
   const active=dbsCommentCleanJobs.get(domain);
@@ -6407,6 +6407,34 @@ window.vtDbsCleanComments=async function(button){
     vtToast(error||job.msg,error?'error':undefined);if(state.trashed)vtDbsScan(domain);
   }
 };
+function dbsFormSpamIds(r,domain){
+  if(!r?.ok||r.orphan)return [];
+  const allowed=dbsBulkSelectableKeys(r,domain),ids=new Set();
+  for(const f of dbsVisibleFindings(r,domain))if(f.source?.post_type==='flamingo_inbound'&&((f.sigs||[]).includes('spam-words')||f.source?.post_status==='flamingo-spam')){const key=dbsSelectableKey(r,f);if(typeof key==='string'&&key.startsWith('post:')&&allowed.has(key))ids.add(Number(key.slice(5)));}
+  return [...ids];
+}
+function dbsFormSpamCleanHTML(r,domain){
+  const ids=dbsFormSpamIds(r,domain),busy=dbsFormCleanBusy.has(domain);if(!ids.length&&!busy)return '';
+  return '<div class="vt-dbs-clean-forms"><button type="button" class="vt-btn primary vt-scan-action" data-domain="'+vtEsc(domain)+'" onclick="vtDbsCleanForms(this)" '+(busy?'disabled aria-busy="true"':'')+'>'+(busy?'<span class="vt-spin"></span> ':'')+vtEsc(vtI18n.format('Clean form spam ({count})',{count:ids.length}))+'</button><p class="hint">'+vtEsc(vtI18n.text('Moves the detected Flamingo spam submissions to Trash. These are form messages, not WordPress comments.'))+'</p></div>';
+}
+window.vtDbsCleanForms=async function(button){
+  const domain=button.dataset.domain,ids=dbsFormSpamIds(dbsResults[domain],domain);if(!ids.length||button.disabled||dbsTrashChains.has(domain)||dbsFormCleanBusy.has(domain))return;
+  dbsFormCleanBusy.add(domain);button.disabled=true;button.dataset.dbsQuiet='1';button.dataset.dbsAutomatic='1';const job=addFsJob(domain,'form-spam-clean');job.label=vtI18n.text('Clean form spam');job.pct=0;
+  let done=0,trashed=0,error='';
+  try{
+    for(const id of ids){
+      if(!dbsFormSpamIds(dbsResults[domain],domain).includes(id)){done++;continue;}
+      job.msg=(dbsResults[domain]?.db||'')+' · '+vtI18n.format('Form submissions: {done} / {total}; trashed: {count}',{done,total:ids.length,count:trashed})+' · #'+id;renderQueue();
+      const outcome=await dbsTrashNow(button,domain,[id],'post');trashed+=Number(outcome?.changed||0);done++;job.pct=Math.round(100*done/ids.length);
+      if(outcome?.error)throw new Error(outcome.error);
+    }
+  }catch(e){error=e.message;}
+  finally{
+    const text=vtI18n.format('Form submissions: {done} / {total}; trashed: {count}',{done,total:ids.length,count:trashed});
+    updateFsJob(domain,'form-spam-clean',error?'failed':'done',null,text+(error?' · '+error:''));button.disabled=false;delete button.dataset.dbsQuiet;delete button.dataset.dbsAutomatic;dbsFormCleanBusy.delete(domain);dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);vtToast(error||text,error?'error':undefined);
+    if(trashed)vtDbsScan(domain);
+  }
+};
 function dbsFindingsHTML(r,domain){
   if(!r)return '<p class="hint">'+vtEsc(vtI18n.text('Not scanned. Click Scan to read the database.'))+'</p>';
   if(!r.ok)return '<p class="bad">'+vtEsc(dbsText(r.error||'Request failed'))+'</p>';
@@ -6415,8 +6443,8 @@ function dbsFindingsHTML(r,domain){
   let h='<div class="vt-dbs-result-overview"><div>'+ (r.orphan?'<p class="vt-dbs-disconnected">'+vtEsc(vtI18n.text('Not connected to a website'))+' · '+vtEsc(vtI18n.text('Database content only; online exposure is not checked.'))+'</p>':'')+dbsCriticalBanner(r)+'<div class="vt-dbs-result-head">'+dbsVerdict(r)+' <strong>'+vtEsc(vtI18n.text('High / Medium / Low'))+': '+[c.high||0,c.medium||0,c.low||0].join(' / ')+'</strong></div>'
     +dbsCategoryHTML(r)+'<p class="hint">'+vtEsc(vtI18n.text('Signals for review, not proof of infection. Scanning does not change content. Trash runs only when selected.'))+'</p>'
     +'<div><strong>siteurl:</strong> <code>'+vtEsc(r.siteurl||'')+'</code> · <strong>home:</strong> <code>'+vtEsc(r.home||'')+'</code></div>'
-    +'<p class="hint">'+vtEsc(vtI18n.text('Database rows checked'))+': '+Object.entries(checked).map(([k,v])=>vtEsc(k)+': '+Number(v||0)).join(' · ')+' · '+Number(r.secs||0)+'s</p></div>'+dbsDatabaseInfoHTML(r)+'</div>';
-  h+=dbsCommentCleanHTML(r,domain);
+    +'<p class="hint">'+vtEsc(vtI18n.text('Database rows checked'))+': '+Object.entries(checked).map(([k,v])=>vtEsc(k)+': '+Number(v||0)).join(' · ')+' · '+Number(r.secs||0)+'s</p>';
+  h+=dbsCommentCleanHTML(r,domain)+dbsFormSpamCleanHTML(r,domain);
   h+='<div class="vt-dbs-finding-search"><input type="search" class="vt-search" data-dbs-finding-search data-domain="'+vtEsc(domain)+'" placeholder="'+vtEsc(vtI18n.text('Search findings'))+'" aria-label="'+vtEsc(vtI18n.text('Search findings'))+'" value="'+vtEsc(dbsFindingQueries.get(domain)||'')+'" oninput="vtDbsFindingSearch(this)"><span role="status">'+vtEsc(vtI18n.format('Matching records: {matched} / {total}',{matched:visibleFindings.length,total:(r.findings||[]).length}))+'</span></div>';
   const cleanupCandidates=visibleFindings.some(f=>dbsSelectableKey(r,f)!==null),bulkKeys=dbsBulkSelectableKeys(r,domain),allSelected=bulkKeys.size>0&&[...bulkKeys].every(k=>selected.has(k));
   const bulkHTML=cleanupCandidates?'<div class="vt-dbs-comment-bulk"><label><input type="checkbox" data-dbs-select-all data-domain="'+vtEsc(domain)+'" onchange="vtDbsSelectAllComments(this)" '+(allSelected?'checked':'')+'> '+vtEsc(vtI18n.text('Select all findings'))+'</label> <button type="button" class="vt-btn danger vt-dbs-trash" title="'+vtEsc(vtI18n.text('Trash selected records'))+'" data-dbs-trash-selected data-domain="'+vtEsc(domain)+'" onclick="vtDbsTrashSelected(this)" '+(dbsSelectedTrashCount(domain)?'':'disabled')+'>'+vtEsc(vtI18n.text('TRASH'))+' ('+dbsSelectedTrashCount(domain)+')</button> <button type="button" class="vt-btn primary vt-dbs-action" data-dbs-approve-selected data-domain="'+vtEsc(domain)+'" title="'+vtEsc(vtI18n.text('Approve selected findings'))+'" onclick="vtDbsApproveSelected(this)" '+(dbsSelectedApprovable(domain).length?'':'disabled')+'>'+vtEsc(vtI18n.text('Approve'))+'</button></div>':'';h+=bulkHTML;
@@ -6425,6 +6453,7 @@ function dbsFindingsHTML(r,domain){
   if(r.public_checked_at)h+='<p class="hint">'+vtEsc(vtI18n.text('Public HTML last checked'))+': '+vtEsc(new Date(r.public_checked_at*1000).toLocaleString(vtI18n.language))+' · '+Number(r.public_pages_checked||0)+' '+vtEsc(vtI18n.text('pages checked'))+'</p>';
   if(r.limited)h+='<p class="vt-dbs-limited">'+vtEsc(vtI18n.text('Limited scan: review the notes; this is not a full clean bill of health.'))+'</p>';
   if(r.notes?.length)h+='<ul>'+r.notes.map(n=>'<li>'+vtEsc(dbsText(n))+'</li>').join('')+'</ul>';
+  h+='</div>'+dbsDatabaseInfoHTML(r)+'</div>';
   if(visibleFindings.length){
     h+='<div class="vt-tbl-wrap"><table class="vt-fs-tbl vt-dbs-findings"><thead><tr><th class="vt-dbs-checkcell">'+(cleanupCandidates?'<input type="checkbox" data-dbs-select-all data-domain="'+vtEsc(domain)+'" aria-label="'+vtEsc(vtI18n.text('Select all findings'))+'" title="'+vtEsc(vtI18n.text('Select all findings'))+'" onchange="vtDbsSelectAllComments(this)" '+(allSelected?'checked':'')+'>':'')+'</th>'+['Severity','Where','Signatures','Hosts','Excerpt','Public / approval'].map(t=>'<th>'+vtEsc(vtI18n.text(t))+'</th>').join('')+'</tr></thead><tbody>';
     for(const f of visibleFindings){
@@ -6566,10 +6595,11 @@ function dbsTrashNow(button,domain,ids,kind){
   button.disabled=true;const before=dbsTrashChains.get(domain)||Promise.resolve(),task=before.catch(()=>{}).then(()=>dbsTrashRun(button,domain,ids,kind));dbsTrashChains.set(domain,task);task.finally(()=>{if(dbsTrashChains.get(domain)===task)dbsTrashChains.delete(domain);});return task;
 }
 async function dbsTrashRun(button,domain,ids,kind){
-  if(!ids.length)return;button.disabled=true;let changed=0,error='';
+  if(!ids.length)return {changed:0,error:''};button.disabled=true;let changed=0,error='';
   try{
     for(let i=0,chunk=kind==='post'?1:100;i<ids.length;i+=chunk){
       const part=ids.slice(i,i+chunk),params={domain,stage:'preview',operation:kind==='option'?'delete-option':'trash',direct:'1',expected:JSON.stringify(dbsTrashExpected(domain,part,kind))};
+      if(button.dataset?.dbsAutomatic==='1')params.automatic='1';
       if(kind==='option')params.option_id=part[0];else if(kind==='post')params.post_id=part[0];else params.comment_ids=part.join(',');
       const prepared=await vtPostAct('db-content-cleanup',params);
       if(!prepared.preview)throw new Error(prepared.error||vtI18n.text('Request failed'));
@@ -6581,7 +6611,8 @@ async function dbsTrashRun(button,domain,ids,kind){
     }
   }catch(e){error=e.message;}
   finally{dbsUpdateBadges();dbsRender();if(fsOpen[domain]==='vt')vtFsRefresh(domain);button.disabled=false;dbsSyncCommentSelection(domain);}
-  if(error)vtToast(error,'error');else vtToast(vtI18n.format(kind==='option'?'Settings deleted: {count}':'Moved to Trash: {count}',{count:changed}));
+  if(!button.dataset?.dbsQuiet){if(error)vtToast(error,'error');else vtToast(vtI18n.format(kind==='option'?'Settings deleted: {count}':'Moved to Trash: {count}',{count:changed}));}
+  return {changed,error};
 }
 
 window.vtDbsPublic=window.vtDbsScan;

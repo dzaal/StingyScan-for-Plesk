@@ -353,6 +353,7 @@ class IndexController extends pm_Controller_Action
             'results' => $results,
             'budget'  => $budgetInfo,
             'scans'    => self::scanResults($domains),
+            'wordpress_review' => self::wordpressReviewSummaries($domains),
             'dbcontent_available' => class_exists('VtDbBackground')&&VtDbBackground::available(),
             'dbcontent' => array_map([self::class,'dbContentSummary'],array_intersect_key(self::loadDbContent(),array_flip($domains))),
             'wordpress_sites' => PleskDomains::hostedForCurrentUser(true),
@@ -687,10 +688,30 @@ class IndexController extends pm_Controller_Action
         if(!$domain||!in_array($domain,PleskDomains::hostedForCurrentUser(false),true)){$this->respond(['error'=>'forbidden']);return;}
         if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
         try{
-            $res=pm_ApiCli::callSbin('site-scan',['wp-review',$domain],pm_ApiCli::RESULT_FULL);
+            $op=(string)$this->_getParam('op','scan');
+            $args=[$op==='status'?'wp-review-status':($op==='preview'?'wp-review-preview':'wp-review'),$domain];
+            if($op==='preview')$args[]=(string)$this->_getParam('file','');
+            $res=pm_ApiCli::callSbin('site-scan',$args,pm_ApiCli::RESULT_FULL);
             $data=json_decode(trim((string)($res['stdout']??'')),true);
+            $review=$op==='status'?($data['result']??null):($op==='scan'?$data:null);
+            if(is_array($review)&&!empty($review['ok'])){
+                $summary=['count'=>count($review['audit']['findings']??[])+(int)($review['core']['counts']['changed']??0)+(int)($review['core']['counts']['missing']??0),'checked_at'=>(int)($review['checked_at']??0)];
+                $file=VtDataDir::path('vt_wordpress_review_'.hash('sha256',$domain).'.json');
+                $tmp=$file.'.'.bin2hex(random_bytes(6));
+                if(@file_put_contents($tmp,json_encode($summary),LOCK_EX)!==false)@rename($tmp,$file);
+            }
             $this->respond(is_array($data)?$data:['error'=>'WordPress review unavailable']);
         }catch(Throwable $e){$this->respond(['error'=>'WordPress review unavailable']);}
+    }
+
+    private static function wordpressReviewSummaries(array $domains): array
+    {
+        $out=[];
+        foreach($domains as $domain){
+            $r=json_decode((string)@file_get_contents(VtDataDir::path('vt_wordpress_review_'.hash('sha256',$domain).'.json')),true);
+            if(is_array($r))$out[$domain]=['count'=>max(0,min(100000,(int)($r['count']??0))),'checked_at'=>(int)($r['checked_at']??0)];
+        }
+        return $out;
     }
 
     public function fileScanAction(): void

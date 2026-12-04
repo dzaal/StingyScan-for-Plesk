@@ -1533,5 +1533,9 @@
   "WordPress file review": "WordPress-bestanden beoordelen",
   "Checking WordPress files…": "WordPress-bestanden controleren…",
   "WordPress file review complete": "Beoordeling WordPress-bestanden voltooid",
-  "No conventional WordPress installation was found at this document root.": "Geen standaard WordPress-installatie gevonden in deze websiteroot."
+  "No conventional WordPress installation was found at this document root.": "Geen standaard WordPress-installatie gevonden in deze websiteroot.",
+  "Preview": "Voorbeeld",
+  "Preview unavailable": "Voorbeeld niet beschikbaar",
+  "File changed or preview unavailable; scan again": "Bestand gewijzigd of voorbeeld niet beschikbaar; scan opnieuw",
+  "Safe preview: website code is never executed.": "Veilig voorbeeld: websitecode wordt nooit uitgevoerd."
 }

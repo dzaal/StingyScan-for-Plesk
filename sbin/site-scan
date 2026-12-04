@@ -430,7 +430,7 @@ function docroot(string $host): ?string
 }
 
 /** Static review runs only after an explicit local scan; never during Imunify result refresh. */
-function wp_persistence_audit(string $root): array
+function wp_persistence_audit(string $root,?callable $progress=null): array
 {
     $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpPersistence.php';
     if(!class_exists('VtWpPersistence',false)){
@@ -438,12 +438,12 @@ function wp_persistence_audit(string $root): array
             return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];
         require_once $library;
     }
-    try{return VtWpPersistence::scan($root);}
+    try{return VtWpPersistence::scan($root,[],$progress);}
     catch(Throwable $e){return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];}
 }
 
 /** Official reference comparison is read-only and uses a root-private release/locale cache. */
-function wp_core_integrity(string $root): array
+function wp_core_integrity(string $root,?callable $progress=null): array
 {
     $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpCoreIntegrity.php';
     if(!class_exists('VtWpCoreIntegrity',false)){
@@ -451,7 +451,7 @@ function wp_core_integrity(string $root): array
             return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];
         require_once $library;
     }
-    try{return VtWpCoreIntegrity::scan($root,root_dir().'/wordpress-checksums');}
+    try{return VtWpCoreIntegrity::scan($root,root_dir().'/wordpress-checksums',null,[],$progress);}
     catch(Throwable $e){return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];}
 }
 
@@ -469,11 +469,15 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
     $audit=[];$core=[];
     if($status==='done'&&$id!=='imunify'){
         if(isset($GLOBALS['on_progress']))($GLOBALS['on_progress'])(0,0,'WordPress startup and uploads check');
-        $audit=wp_persistence_audit($root);
+        $audit=wp_persistence_audit($root, function($d,$t,$b){if(isset($GLOBALS['on_progress']))($GLOBALS['on_progress'])($d,$t,'WordPress startup and uploads check');});
         if(($audit['state']??'')!=='not_applicable'){
             if(isset($GLOBALS['on_progress']))($GLOBALS['on_progress'])(0,0,'Checking official WordPress core checksums');
-            $core=wp_core_integrity($root);
+            $core=wp_core_integrity($root,function($d,$t,$b){if(isset($GLOBALS['on_progress']))($GLOBALS['on_progress'])($d,$t,'Checking official WordPress core checksums');});
         }
+    }
+    if($audit&&isset($base['domain'])&&preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$base['domain'])){
+        $cache=root_dir().'/wp-review-'.hash('sha256',$base['domain']).'.json';
+        if(!is_link($cache)){save($cache,['ok'=>true,'read_policy'=>3,'domain'=>$base['domain'],'checked_at'=>time(),'audit'=>$audit,'core'=>$core]);chmod($cache,0600);}
     }
     return $base + [
         'wordpress_audit' => $audit,
@@ -495,21 +499,44 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
 // ── Main ───────────────────────────────────────────────────────
 
 $mode = $argv[1] ?? '';
-if($mode==='wp-review'){
+if(in_array($mode,['wp-review','wp-review-status','wp-review-preview'],true)){
     $host=strtolower((string)($argv[2]??''));
     if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host))out(['error'=>'Invalid site name']);
     $root=docroot($host);if(!$root)out(['error'=>'Website folder not found']);
     $private=root_dir();$file=$private.'/wp-review-'.hash('sha256',$host).'.json';
+    if($mode==='wp-review-status'){
+        $snapshot=!is_link($file.'.progress')?json_decode((string)@file_get_contents($file.'.progress'),true):null;
+        $saved=!is_link($file)?json_decode((string)@file_get_contents($file),true):null;
+        out(['ok'=>true,'progress'=>is_array($snapshot)?$snapshot:null,'result'=>is_array($saved)?$saved:null]);
+    }
+    if($mode==='wp-review-preview'){
+        $saved=!is_link($file)?json_decode((string)@file_get_contents($file),true):null;
+        $wanted=(string)($argv[3]??'');$evidence=null;
+        foreach(array_merge($saved['audit']['findings']??[],$saved['core']['findings']??[]) as $item)if(($item['file']??'')===$wanted&&!empty($item['sha256'])){$evidence=$item;break;}
+        if(!$evidence)out(['error'=>'Preview unavailable']);
+        $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpPersistence.php';
+        if(is_link($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))out(['error'=>'Preview unavailable']);
+        require_once $library;
+        out(VtWpPersistence::preview($root,$wanted,$evidence['sha256']));
+    }
     $lock=fopen($private.'/wp-review.lock','c');
     if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))out(['error'=>'Another WordPress review is running']);
     try{
         $cached=!is_link($file)?json_decode((string)@file_get_contents($file),true):null;
         if(is_array($cached)&&($cached['read_policy']??0)===3&&time()-(int)($cached['checked_at']??0)>=0&&time()-(int)($cached['checked_at']??0)<60)out($cached+['reused'=>true]);
-        $audit=wp_persistence_audit($root);$core=($audit['state']??'')==='not_applicable'?[]:wp_core_integrity($root);
+        $last=0;
+        $report=function($phase,$done,$total,$bytes)use($file,&$last){
+            if(microtime(true)-$last<0.5&&$done!==$total)return;$last=microtime(true);
+            save($file.'.progress',['state'=>'running','phase'=>$phase,'done'=>$done,'total'=>$total,'bytes'=>$bytes,'updated_at'=>time()]);chmod($file.'.progress',0600);
+        };
+        $report('WordPress startup and uploads check',0,0,0);
+        $audit=wp_persistence_audit($root,fn($d,$t,$b)=>$report('WordPress startup and uploads check',$d,$t,$b));
+        $report('Checking official WordPress core checksums',0,0,0);
+        $core=($audit['state']??'')==='not_applicable'?[]:wp_core_integrity($root,fn($d,$t,$b)=>$report('Checking official WordPress core checksums',$d,$t,$b));
         $result=['ok'=>true,'read_policy'=>3,'domain'=>$host,'checked_at'=>time(),'audit'=>$audit,'core'=>$core];
         // Root-private result cache. Never write into a website or a panel-controlled path.
         if(is_link($file))out(['error'=>'WordPress review cache unavailable']);
-        save($file,$result);chmod($file,0600);out($result);
+        save($file,$result);chmod($file,0600);save($file.'.progress',['state'=>'done','updated_at'=>time()]);chmod($file.'.progress',0600);out($result);
     }finally{flock($lock,LOCK_UN);fclose($lock);}
 }
 

@@ -1533,5 +1533,9 @@
   "WordPress file review": "WordPress file review",
   "Checking WordPress files…": "Checking WordPress files…",
   "WordPress file review complete": "WordPress file review complete",
-  "No conventional WordPress installation was found at this document root.": "No conventional WordPress installation was found at this document root."
+  "No conventional WordPress installation was found at this document root.": "No conventional WordPress installation was found at this document root.",
+  "Preview": "Preview",
+  "Preview unavailable": "Preview unavailable",
+  "File changed or preview unavailable; scan again": "File changed or preview unavailable; scan again",
+  "Safe preview: website code is never executed.": "Safe preview: website code is never executed."
 }

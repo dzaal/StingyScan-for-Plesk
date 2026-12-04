@@ -1533,5 +1533,9 @@
   "WordPress file review": "WordPress dosyalarını incele",
   "Checking WordPress files…": "WordPress dosyaları denetleniyor…",
   "WordPress file review complete": "WordPress dosya incelemesi tamamlandı",
-  "No conventional WordPress installation was found at this document root.": "Bu site kökünde standart bir WordPress kurulumu bulunamadı."
+  "No conventional WordPress installation was found at this document root.": "Bu site kökünde standart bir WordPress kurulumu bulunamadı.",
+  "Preview": "Önizleme",
+  "Preview unavailable": "Önizleme kullanılamıyor",
+  "File changed or preview unavailable; scan again": "Dosya değişti veya önizleme kullanılamıyor; yeniden tarayın",
+  "Safe preview: website code is never executed.": "Güvenli önizleme: web sitesi kodu asla çalıştırılmaz."
 }

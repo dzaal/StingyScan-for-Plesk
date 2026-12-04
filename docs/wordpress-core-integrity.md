@@ -22,3 +22,11 @@ The manifest is strictly validated against traversal and secret configuration pa
 Hashing is bounded by 10,000 entries, 1 GiB total, 64 MiB per file and 60 seconds. Hashing reads 1 MiB chunks rather than loading complete files into memory. The path and opened inode are checked before/after reading; symlinks are not followed. Unavailable references, unknown releases, unreadable/changed files, result truncation or reached limits produce **Partial coverage**, never a clean verdict. At most 300 nonmatching observations are displayed. No observations, or matching reference files, does not prove that the entire site is clean.
 
 References: [official WP-CLI checksum verification documentation](https://developer.wordpress.org/cli/commands/core/verify-checksums/) and the [official checksum endpoint](https://api.wordpress.org/core/checksums/1.0/). StingyScan implements its own bounded static comparison rather than running WP-CLI or tenant configuration.
+
+## Review panel and previews
+
+The white WordPress panel separates integrity observations from antivirus verdicts. Changed and missing core files appear with red count pills and open their details automatically. Startup observations have their own count. These observations do not change the VirusTotal verdict. Saved counts survive a Dashboard reload.
+
+Core progress uses the actual number of manifest files checked, with a separate Scan Monitor task. The complete official core manifest is checked within the documented resource limits; a partial check is explicitly reported, never called clean. Full local antivirus scans retain their own verdict and include the WordPress checks.
+
+**Preview** opens an administrator-only modal using a saved finding and its SHA-256. Paths are confined to the site, symlinks are refused and changed files require a new scan. The server reads at most 8 MiB; text shows at most 64 KiB. Configuration/secret files are excluded. Raster images are limited to 2 MiB and 16 megapixels and returned as local data, never fetched through the public website. HTML, SVG and PHP are shown as escaped text, never executed or embedded as a document. Missing, changed, unreadable or oversized files cannot be previewed. No website files are modified.

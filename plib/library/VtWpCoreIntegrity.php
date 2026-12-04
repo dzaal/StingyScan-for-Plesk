@@ -7,13 +7,13 @@ class VtWpCoreIntegrity
     private const TTL=86400;
     private const ERROR_TTL=900;
 
-    public static function scan(string $root,string $cacheDir,?callable $transport=null,array $limits=[]): array
+    public static function scan(string $root,string $cacheDir,?callable $transport=null,array $limits=[],?callable $progress=null): array
     {
         $identity=VtWpPersistence::identity($root);
         if(!$identity)return self::unavailable('release_unknown');
         $reference=self::reference($identity,$cacheDir,$transport??[self::class,'fetch']);
         if(!$reference['ok'])return $identity+self::unavailable('reference_unavailable');
-        $files=$reference['checksums'];$read=VtWpPersistence::fingerprints($root,array_keys($files),$limits);
+        $files=$reference['checksums'];$read=VtWpPersistence::fingerprints($root,array_keys($files),$limits,$progress);
         $counts=['matched'=>0,'changed'=>0,'missing'=>0,'unavailable'=>0];$findings=[];$coverage=$read['coverage'];
         foreach($read['files'] as $name=>$r){
             $state=$r['state']==='checked'?(hash_equals($files[$name],$r['md5'])?'matched':'changed'):$r['state'];

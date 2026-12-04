@@ -75,7 +75,7 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 .vt-alert.warn{background:var(--yellow-bg);border:1px solid var(--yellow-border);color:#92400e}
 .vt-alert a{font-weight:600;color:inherit;text-decoration:underline;cursor:pointer}
 
-.vt-wp-audit{margin-top:12px;padding:10px;background:#efefef;color:#20242a;border:1px solid var(--border);border-radius:5px}.vt-wp-audit summary{cursor:pointer;font-weight:600}.vt-wp-audit-table{overflow-x:auto}.vt-wp-audit-table table{table-layout:fixed;width:100%}.vt-wp-audit-table th:first-child{width:36%}.vt-wp-audit-table th:nth-child(2){width:34%}.vt-wp-audit-table th:nth-child(3){width:10%}.vt-wp-audit-table td{overflow-wrap:anywhere}.vt-wp-audit-hash{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-wp-audit{margin-top:12px;padding:10px;background:#fff;color:#20242a;border:1px solid var(--border);border-radius:5px}.vt-wp-panel{background:#fff!important;color:#20242a;padding:14px;margin:12px 0;border:1px solid var(--border);border-radius:6px}.vt-wp-panel>header{display:flex;align-items:center;gap:8px}.vt-wp-panel>header>button{margin-left:auto}.vt-wp-audit summary{cursor:pointer;font-weight:600}.vt-wp-audit summary .vt-review-circle{margin-right:7px}.vt-wp-preview{max-width:min(900px,90vw);max-height:85vh;border:1px solid #cbd5e1;border-radius:8px;padding:20px;overflow:auto;background:#fff;color:#20242a}.vt-wp-preview::backdrop{background:#0008}.vt-wp-preview img{max-width:100%;height:auto}.vt-wp-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;background:#efefef;padding:12px}.vt-wp-preview h3{overflow-wrap:anywhere}.vt-wp-audit-table{overflow-x:auto}.vt-wp-audit-table table{table-layout:fixed;width:100%}.vt-wp-audit-table th:first-child{width:36%}.vt-wp-audit-table th:nth-child(2){width:34%}.vt-wp-audit-table th:nth-child(3){width:10%}.vt-wp-audit-table td{overflow-wrap:anywhere}.vt-wp-audit-hash{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Budget strip */
 .vt-budget{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:16px;min-width:0;width:100%;height:auto}
@@ -2234,7 +2234,7 @@ async function init(){
   external=data.external||[]; extSet=new Set(external.map(x=>x.domain)); vtRenderExternal();
   websiteRouting=data.routing||websiteRouting;websiteHosting=data.hosting||websiteHosting;websiteFrameworks=data.frameworks||websiteFrameworks;databaseApplications=data.database_applications||databaseApplications;
   panelUrl=data.panel||{}; domains=data.domains||domains; related=data.related||[]; relSet=dashboardOrphanSet(related,domains); orphans=data.orphans||{}; owners=data.owners||{}; results=data.results||{};
-  for(const d of related) if(!results[d]) results[d]={status:'unchecked',domain:d}; budget=data.budget||budget; scanners=cfg.scanners?.buttons||data.scanners||[]; dbScanOk=!!data.dbscan; fileact=data.fileact||fileact; scans=data.scans||{}; reviews=data.reviews||{}; if(data.vendors?.vendors){ VENDORS=data.vendors.vendors; vendorSrc=data.vendors.source; } alertIds=data.alert_ids||{}; myEmail=data.my_email||''; reviewFrom=data.review_from||reviewFrom; histSites=new Set(data.history||[]); avast=data.avast||{products:[]}; gsb=data.gsb||{enabled:false}; infectedSince=data.detected_since||{};
+  for(const d of related) if(!results[d]) results[d]={status:'unchecked',domain:d}; budget=data.budget||budget; scanners=cfg.scanners?.buttons||data.scanners||[]; dbScanOk=!!data.dbscan; fileact=data.fileact||fileact; scans=data.scans||{}; Object.assign(wpReviewSummary,data.wordpress_review||{}); reviews=data.reviews||{}; if(data.vendors?.vendors){ VENDORS=data.vendors.vendors; vendorSrc=data.vendors.source; } alertIds=data.alert_ids||{}; myEmail=data.my_email||''; reviewFrom=data.review_from||reviewFrom; histSites=new Set(data.history||[]); avast=data.avast||{products:[]}; gsb=data.gsb||{enabled:false}; infectedSince=data.detected_since||{};
   for(const d in scans) for(const id in scans[d]) if(fsBusy(d,id)) vtFsPoll(d,id);
   vtSet('vt-cnt-all',domains.length);
   vtSyncViewSeg();
@@ -3131,7 +3131,7 @@ function groupedRowsHTML(){
       const b=bad(all);
       h+='<tr class="vt-grp-r" data-res="'+vtEsc(rk)+'"><td colspan="5">'
         +(rk==='-'?'Customers of the administrator':'<strong>'+vtEsc(R.name||rk)+'</strong><span class="vt-grp-badge">reseller</span> <span class="vt-grp-login">'+vtEsc(rk)+'</span>')
-        +' <span class="vt-grp-n">'+all.length+' site'+(all.length===1?'':'s')+(b?' · <span class="bad">'+b+' flagged</span>':'')+'</span></td></tr>';
+        +' <span class="vt-grp-n">'+all.length+' site'+(all.length===1?'':'s')+(b?' · <span class="bad">'+b+' flagged</span>':'')+' '+wpReviewPill(all.reduce((n,d)=>n+(wpReviewSummary[d]?.count||0),0))+'</span></td></tr>';
     }
     const custKeys=Object.keys(R.cust).sort((a,b)=>{const A=R.cust[a].o,B=R.cust[b].o;
       const w=o=>o.ct==='admin'||o.ct==='reseller'?0:o.ct==='external'?2:1; return w(A)-w(B)||cmp(A.c,B.c);});
@@ -3142,7 +3142,7 @@ function groupedRowsHTML(){
       const label=C.o.ct==='reseller'?'Own sites of the reseller':C.o.ct==='admin'?'Administrator':C.o.ct==='external'?vtI18n.literal('External sites <span class="hint">(not hosted on this server)</span>'):vtEsc(C.o.c);
       h+='<tr class="vt-grp-c'+(closed?' closed':'')+'" data-res="'+vtEsc(rk)+'" data-gk="'+vtEsc(ck)+'" onclick="vtGrpToggle(this)"><td colspan="5">'
         +'<span class="vt-grp-caret">▾</span> '+label+(C.o.ct==='client'?' <span class="vt-grp-login">'+vtEsc(C.o.cl)+'</span>':'')
-        +' <span class="vt-grp-n">'+C.list.length+' site'+(C.list.length===1?'':'s')+(b?' · <span class="bad">'+b+' flagged</span>':'')+'</span></td></tr>';
+        +' <span class="vt-grp-n">'+C.list.length+' site'+(C.list.length===1?'':'s')+(b?' · <span class="bad">'+b+' flagged</span>':'')+' '+wpReviewPill(C.list.reduce((n,d)=>n+(wpReviewSummary[d]?.count||0),0))+'</span></td></tr>';
       h+=sortedDomains(C.list).map(d=>rowHTML(d,results[d]||null)).join('');
     }
   }
@@ -3258,7 +3258,7 @@ function rowHTML(domain,data){
   const gr=gsb.enabled?gsb.results?.[domain]:null, gStale=gr&&Date.now()/1000-gr.checked_at>(gsb.fresh||1800);
   const gsbHtml=gr&&gr.state==='ok'&&gr.threats?.length
     ?'<div><button type="button" class="vt-av-badge'+(gStale?' stale':'')+'" onclick="vtWhyClick(\''+vtEsca(domain)+'\')" title="Google Safe Browsing'+(gStale?' (last known, checked again when you open the details)':'')+'"><span class="vt-dot dot-r"></span>Google: '+vtEsc(gr.threats.join(', '))+'</button></div>':'';
-  const statusCell=badge+tagHtml+fsBadgeHtml+avHtml+gsbHtml;
+  const statusCell=badge+tagHtml+fsBadgeHtml+avHtml+gsbHtml+wpReviewRowBadge(domain);
 
   // Domain age badge
   let ageHtml='';
@@ -4820,7 +4820,7 @@ function updateFsJob(domain,id,state,result,msg,progress){
 }
 function fsJobHTML(j){
   let icon;
-  if(j.state==='done')   icon='<div class="vt-q-icon ok">✓</div>';
+  if(j.state==='done')   icon=j.reviewCount?'<div class="vt-q-icon bad">!</div>':'<div class="vt-q-icon ok">✓</div>';
   else if(j.state==='failed') icon='<div class="vt-q-icon bad">✕</div>';
   else if(j.state==='queued') icon='<div class="vt-q-icon">…</div>';
   else icon='<div class="vt-q-icon"><span class="vt-spin"></span></div>';
@@ -4855,7 +4855,7 @@ function fsJobHTML(j){
     pbar='<div class="vt-q-pbar"><div style="width:100%"></div></div>';
   }
 
-  let right='';
+  let right=j.reviewCount?wpReviewPill(j.reviewCount):'';
   if(j.state==='done'&&j.result){
     const dur=(j.endedAt&&j.startedAt)?'<div>'+fmtSecs(j.endedAt-j.startedAt)+'</div>':'';
     right=dur+(j.result.infected
@@ -6815,26 +6815,67 @@ function vtFpLink(vendor,domain,showTip=true){
   return '<a onclick="'+mark('form',v.form)+copyText+'" href="'+vtEsc(vtVendorUrl(v,domain,vendor))+'" target="_blank" rel="noopener" title="'+vtEsc(title)+vtI18n.literal('">request a review ↗</a>')
     +done+vtTextBtn(domain,vendor)+(v.alert_id?' '+vtAlertIdHTML(domain):'')+tip;
 }
-const wpReviewResults={},wpReviewBusy=new Set();
+const wpReviewResults={},wpReviewBusy=new Set(),wpReviewProgress={},wpReviewSummary={};
+function wpReviewCount(r){return (r?.audit?.findings?.length||0)+(Number(r?.core?.counts?.changed)||0)+(Number(r?.core?.counts?.missing)||0);}
+function wpReviewPill(n){return n?'<span class="vt-review-circle" title="'+vtEsc(vtI18n.text('Review'))+'">'+Number(n)+'</span>':'';}
+function wpReviewRowBadge(domain){const n=wpReviewSummary[domain]?.count||wpReviewCount(wpReviewResults[domain]);return n?'<button class="vt-dbs-dashboard" type="button" onclick="event.stopPropagation();vtWhyClick(\''+vtEsca(domain)+'\')"><b>WordPress</b>'+wpReviewPill(n)+'</button>':'';}
+function wpReviewProgressHTML(domain){
+  const p=wpReviewProgress[domain]||{},pct=p.total?Math.min(100,Math.round(p.done/p.total*100)):null;
+  return '<p>'+vtEsc(vtI18n.text(p.phase||'Checking WordPress files…'))+(p.total?' · '+Number(p.done)+' / '+Number(p.total):'')+'</p>'+(pct===null?'<div class="vt-fs-bar"></div>':'<div class="vt-fs-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><div style="width:'+pct+'%"></div></div>');
+}
 function wpReviewHTML(domain){
   if(!scIsAdmin)return '';
-  const busy=wpReviewBusy.has(domain),r=wpReviewResults[domain];
-  let h='<div class="vt-wp-audit"><button type="button" class="vt-btn ghost" onclick="vtWpReview(\''+vtEsca(domain)+'\')"'+(busy?' disabled':'')+'>'+vtEsc(vtI18n.text(busy?'Checking WordPress files…':'WordPress file review'))+'</button>';
+  const busy=wpReviewBusy.has(domain),r=wpReviewResults[domain],n=wpReviewCount(r)||wpReviewSummary[domain]?.count||0;
+  let h='<section class="vt-wp-panel"><header><img src="'+vtEsc(FRAMEWORK_ASSET_BASE)+'/images/wordpress-shield.svg" width="32" height="36" alt=""><strong>'+vtEsc(vtI18n.text('WordPress file review'))+'</strong>'+wpReviewPill(n)+'<button type="button" class="vt-btn ghost" onclick="vtWpReview(\''+vtEsca(domain)+'\')"'+(busy?' disabled':'')+'>'+vtEsc(vtI18n.text(busy?'Checking WordPress files…':'Scan'))+'</button></header><div data-wp-progress="'+vtEsc(domain)+'">'+(busy?wpReviewProgressHTML(domain):'')+'</div>';
   if(r?.audit?.state==='not_applicable')h+='<p>'+vtEsc(vtI18n.text('No conventional WordPress installation was found at this document root.'))+'</p>';
-  return h+(r?wpPersistenceHTML(r.audit)+wpCoreIntegrityHTML(r.core):'')+'</div>';
+  return h+(r?wpPersistenceHTML(r.audit,domain)+wpCoreIntegrityHTML(r.core,domain):'')+'</section>';
+}
+async function wpReviewLoad(domain){
+  if(!scIsAdmin||wpReviewBusy.has(domain)||wpReviewResults[domain])return;
+  const r=await vtPostAct('wordpress-review',{domain,op:'status'}).catch(()=>null);
+  if(r?.result){wpReviewResults[domain]=r.result;wpReviewSummary[domain]={count:wpReviewCount(r.result)};vtFsRefresh(domain);}
 }
 window.vtWpReview=async function(domain){
   if(!scIsAdmin||wpReviewBusy.has(domain))return;
-  wpReviewBusy.add(domain);
-  const job=addFsJob(domain,'wordpress-review');job.label=vtI18n.text('WordPress file review');
+  wpReviewBusy.add(domain);delete wpReviewProgress[domain];
+  const job=addFsJob(domain,'wordpress-review');job.label=vtI18n.text('WordPress core integrity');job.indet=true;
   job.msg=vtI18n.text('Checking WordPress files…');renderQueue();vtFsRefresh(domain);
+  let polling=false;
+  const timer=setInterval(async()=>{
+    if(polling||!wpReviewBusy.has(domain))return;polling=true;
+    try{const r=await vtPostAct('wordpress-review',{domain,op:'status'});const p=r?.progress;
+      if(p?.state==='running'){
+        wpReviewProgress[domain]=p;job.progress=p;job.indet=!p.total;job.pct=p.total?Math.round(p.done/p.total*100):null;
+        job.msg=vtI18n.text(p.phase)+(p.total?' · '+p.done+' / '+p.total:'');renderQueue();
+        if(!document.hidden)document.querySelectorAll('[data-wp-progress]').forEach(el=>{if(el.dataset.wpProgress===domain)el.innerHTML=wpReviewProgressHTML(domain);});
+      }
+    }catch{}finally{polling=false;}
+  },1000);
   try{
     const r=await vtPostAct('wordpress-review',{domain},180000);
     if(!r?.ok)throw new Error(r?.error||vtI18n.text('Request failed'));
-    wpReviewResults[domain]=r;
-    updateFsJob(domain,'wordpress-review','done',null,vtI18n.text('WordPress file review complete'));
+    wpReviewResults[domain]=r;const n=wpReviewCount(r);wpReviewSummary[domain]={count:n};job.reviewCount=n;
+    updateFsJob(domain,'wordpress-review','done',null,vtI18n.text('WordPress file review complete')+(n?' · '+vtI18n.text('Review')+': '+n:''));
   }catch(e){updateFsJob(domain,'wordpress-review','failed',null,e.message);vtToast(e.message,'error');}
-  finally{wpReviewBusy.delete(domain);vtFsRefresh(domain);}
+  finally{clearInterval(timer);wpReviewBusy.delete(domain);vtFsRefresh(domain);}
+};
+function wpPreviewButton(domain,f){
+  if(!domain||!f.sha256)return '';
+  return '<button type="button" class="vt-btn ghost" data-domain="'+vtEsc(domain)+'" data-file="'+vtEsc(f.file||'')+'" onclick="vtWpPreview(this)">'+vtEsc(vtI18n.text('Preview'))+'</button>';
+}
+window.vtWpPreview=async function(button){
+  button.disabled=true;
+  try{
+    const r=await vtPostAct('wordpress-review',{domain:button.dataset.domain,op:'preview',file:button.dataset.file});
+    if(!r?.ok)throw new Error(vtI18n.text(r?.error||'Preview unavailable'));
+    const modal=document.createElement('dialog');modal.className='vt-wp-preview';
+    const head=document.createElement('h3');head.textContent=r.file;modal.append(head);
+    const note=document.createElement('p');note.textContent=vtI18n.text('Safe preview: website code is never executed.');modal.append(note);
+    if(r.image&&/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(r.image)){const img=document.createElement('img');img.src=r.image;img.alt=r.file;modal.append(img);}
+    else{const pre=document.createElement('pre');pre.textContent=r.text||'';modal.append(pre);}
+    const close=document.createElement('button');close.type='button';close.className='vt-btn';close.textContent=vtI18n.text('Close');close.onclick=()=>modal.close();modal.append(close);
+    modal.addEventListener('close',()=>modal.remove(),{once:true});document.body.append(modal);modal.showModal();
+  }catch(e){vtToast(e.message,'error');}finally{button.disabled=false;}
 };
 function vtWhyRowHTML(domain,st){
   const d=results[domain]||{}, e=vtEsca(domain);
@@ -6927,6 +6968,7 @@ document.addEventListener('click',ev=>{
   if(!relSet.has(tr.dataset.domain)) vtWhyClick(tr.dataset.domain);
 });
 window.vtWhyClick=function(domain){
+  wpReviewLoad(domain);
   if(fsOpen[domain]==='vt'){vtFsClose(domain);return;}
   logSecOpen[domain]=false;
   fsOpen[domain]='vt';vtRouteSite=domain;vtRouteSync(); fsSlidePending.add(domain); vtFsRefresh(domain); vtLoadSiteHist(domain); vtAvastLive(domain); vtGsbLive(domain); vtFaLoad(domain);
@@ -8038,30 +8080,30 @@ function fsRowHTML(domain,st){
   if(id==='vt') return vtWhyRowHTML(domain,st);
   return '<tr class="vt-fs-row" id="vtfs-'+rid(domain)+'" data-domain="'+vtEsc(domain)+'" data-status="'+st+'"><td colspan="5"><div class="vt-fs">'+fsToolsHTML(domain)+fsResultHTML(domain,id,false)+'</div></td></tr>';
 }
-function wpPersistenceHTML(report){
+function wpPersistenceHTML(report,domain=''){
   if(!report||report.state==='not_applicable'||!['complete','partial'].includes(report.state))return '';
   const rules={executable_upload:'PHP-like filename in uploads',php_in_media:'PHP marker in a media file',mu_plugin:'Automatically loaded must-use plugin',dropin:'WordPress drop-in file',startup_setting:'Active PHP startup setting',php_handler:'PHP handler in .htaccess'};
   const gaps={root_unavailable:'Website root could not be checked',symlink_skipped:'Symbolic links were skipped',outside_root:'Paths outside the website were skipped',unreadable:'Some files or folders were unreadable',unsupported_file:'Unsupported file type was skipped',file_too_large:'Some files exceed the read limit',file_changed:'A file changed while being checked',limit_reached:'The scan budget was reached',findings_limited:'The observation list was limited',depth_limited:'Some folders exceed the depth limit',custom_paths_not_checked:'Custom WordPress content paths were not checked',checker_unavailable:'The startup checker was unavailable'};
   const findings=Array.isArray(report.findings)?report.findings:[],coverage=Array.isArray(report.coverage)?report.coverage:[];
-  let h='<details class="vt-wp-audit"><summary>'+vtEsc(vtI18n.text('WordPress startup and uploads check'))+' · '+vtEsc(vtI18n.format('Review observations: {count}',{count:findings.length}))+(report.state==='partial'?' · '+vtEsc(vtI18n.text('Partial coverage')):'')+'</summary>';
+  let h='<details class="vt-wp-audit"><summary>'+wpReviewPill(findings.length)+vtEsc(vtI18n.text('WordPress startup and uploads check'))+' · '+vtEsc(vtI18n.format('Review observations: {count}',{count:findings.length}))+(report.state==='partial'?' · '+vtEsc(vtI18n.text('Partial coverage')):'')+'</summary>';
   h+='<p class="hint">'+vtEsc(vtI18n.text('Read-only observations, not confirmed malware. Startup plugins and PHP settings can be legitimate. No files were changed.'))+'</p>';
   if(report.checked_at)h+='<p class="hint">'+vtEsc(fmtDT(Number(report.checked_at)))+'</p>';
   if(coverage.length)h+='<ul>'+coverage.map(code=>'<li>'+vtEsc(vtI18n.text(gaps[code]||'Partial coverage'))+'</li>').join('')+'</ul>';
   if(!findings.length)h+='<p>'+vtEsc(vtI18n.text(report.state==='partial'?'Incomplete checks must not be interpreted as clean.':'No observations in the checked locations. This is not a guarantee that the site is clean.'))+'</p>';
-  else h+='<div class="vt-wp-audit-table"><table class="vt-fs-tbl"><thead><tr><th>'+vtEsc(vtI18n.text('File'))+'</th><th>'+vtEsc(vtI18n.text('Review'))+'</th><th>'+vtEsc(vtI18n.text('Line number'))+'</th><th>SHA-256</th></tr></thead><tbody>'+findings.map(f=>'<tr><td><code>'+vtEsc(f.file||'')+'</code></td><td>'+vtEsc(vtI18n.text(rules[f.rule]||'Review'))+'</td><td>'+(Number.isInteger(f.line)&&f.line>0?f.line:'—')+'</td><td><code class="vt-wp-audit-hash" title="'+vtEsc(f.sha256||'')+'">'+vtEsc(f.sha256||'—')+'</code></td></tr>').join('')+'</tbody></table></div>';
+  else h+='<div class="vt-wp-audit-table"><table class="vt-fs-tbl"><thead><tr><th>'+vtEsc(vtI18n.text('File'))+'</th><th>'+vtEsc(vtI18n.text('Review'))+'</th><th>'+vtEsc(vtI18n.text('Line number'))+'</th><th>SHA-256</th></tr></thead><tbody>'+findings.map(f=>'<tr><td><code>'+vtEsc(f.file||'')+'</code></td><td>'+vtEsc(vtI18n.text(rules[f.rule]||'Review'))+'</td><td>'+(Number.isInteger(f.line)&&f.line>0?f.line:'—')+'</td><td><code class="vt-wp-audit-hash" title="'+vtEsc(f.sha256||'')+'">'+vtEsc(f.sha256||'—')+'</code>'+wpPreviewButton(domain,f)+'</td></tr>').join('')+'</tbody></table></div>';
   return h+'</details>';
 }
-function wpCoreIntegrityHTML(report){
+function wpCoreIntegrityHTML(report,domain=''){
   if(!report||!['complete','partial'].includes(report.state))return '';
   const t=k=>vtEsc(vtI18n.text(k)),counts=report.counts||{},findings=Array.isArray(report.findings)?report.findings:[];
   const gaps={release_unknown:'The WordPress release could not be identified.',reference_unavailable:'Official WordPress checksums were unavailable.',checker_unavailable:'The startup checker was unavailable',root_unavailable:'Website root could not be checked',symlink_skipped:'Symbolic links were skipped',unreadable:'Some files or folders were unreadable',file_changed:'A file changed while being checked',file_too_large:'Some files exceed the read limit',limit_reached:'The scan budget was reached',findings_limited:'The observation list was limited'};
   const labels={changed:'Core file differs from the official checksum',missing:'Core file is missing',unavailable:'Core file could not be checked'};
-  let h='<details class="vt-wp-audit"><summary>'+t('WordPress core integrity')+(report.state==='partial'?' · '+t('Partial coverage'):'')+'</summary><p class="hint">'+t('Only files listed in the official core manifest are compared. Differences require review; they are not proof of malware.')+'</p>';
+  let h='<details class="vt-wp-audit"'+((Number(counts.changed)||0)+(Number(counts.missing)||0)?' open':'')+'><summary>'+wpReviewPill((Number(counts.changed)||0)+(Number(counts.missing)||0))+t('WordPress core integrity')+(report.state==='partial'?' · '+t('Partial coverage'):'')+'</summary><p class="hint">'+t('Only files listed in the official core manifest are compared. Differences require review; they are not proof of malware.')+'</p>';
   if(report.version)h+='<p>'+vtEsc(vtI18n.format('Compared with WordPress {version} ({locale})',{version:report.version,locale:report.locale||'—'}))+'</p>';
   if(report.reference_at)h+='<p class="hint">'+vtEsc(vtI18n.format('Reference fetched: {date}',{date:fmtDT(Number(report.reference_at))}))+'</p>';
   h+='<p>'+['matched','changed','missing','unavailable'].map((key,i)=>vtEsc(vtI18n.format(['Files matching official checksums: {count}','Changed core files: {count}','Missing core files: {count}','Core files not checked: {count}'][i],{count:Number(counts[key])||0}))).join(' · ')+'</p>';
   if(report.coverage?.length)h+='<ul>'+report.coverage.map(code=>'<li>'+t(gaps[code]||'Partial coverage')+'</li>').join('')+'</ul>';
-  if(findings.length)h+='<div class="vt-wp-audit-table"><table class="vt-fs-tbl"><thead><tr><th>'+t('File')+'</th><th>'+t('Review')+'</th><th>SHA-256</th></tr></thead><tbody>'+findings.map(f=>'<tr><td><code>'+vtEsc(f.file||'')+'</code></td><td>'+t(labels[f.state]||'Review')+'</td><td><code class="vt-wp-audit-hash" title="'+vtEsc(f.sha256||'')+'">'+vtEsc(f.sha256||'—')+'</code></td></tr>').join('')+'</tbody></table></div>';
+  if(findings.length)h+='<div class="vt-wp-audit-table"><table class="vt-fs-tbl"><thead><tr><th>'+t('File')+'</th><th>'+t('Review')+'</th><th>SHA-256</th></tr></thead><tbody>'+findings.map(f=>'<tr><td><code>'+vtEsc(f.file||'')+'</code></td><td>'+t(labels[f.state]||'Review')+'</td><td><code class="vt-wp-audit-hash" title="'+vtEsc(f.sha256||'')+'">'+vtEsc(f.sha256||'—')+'</code>'+wpPreviewButton(domain,f)+'</td></tr>').join('')+'</tbody></table></div>';
   return h+'</details>';
 }
 function fsResultHTML(domain,id,inline=false){
@@ -8104,8 +8146,8 @@ function fsResultHTML(domain,id,inline=false){
           :(inst?'':'Nothing was changed or removed. ')+'Check each file, clean or delete it (or restore a backup), then scan again. ')
         +'Signatures starting with <code>PUA.</code> or <code>Heuristics.</code> are often false alarms.</div>';
     }
-    h+=wpPersistenceHTML((full||r).wordpress_audit);
-    h+=wpCoreIntegrityHTML((full||r).wordpress_core);
+    h+=wpPersistenceHTML((full||r).wordpress_audit,domain);
+    h+=wpCoreIntegrityHTML((full||r).wordpress_core,domain);
     h+=faHandledHTML(domain);
   }else{
     h='<div class="vt-fs-head"><strong>'+name+'</strong><span class="bad">'+vtEsc(r.message||r.status)+'</span><span class="sp"></span>'
@@ -8197,6 +8239,19 @@ async function vtFsPoll(domain,id){
       const r=await vtFetch('?action=file-result&scanner='+id+'&domain='+encodeURIComponent(domain)).catch(()=>null);
       if(!r?.result) continue;
       const prev=scans[domain]?.[id]?.status, prevDone=scans[domain]?.[id]?.done;
+      if(scIsAdmin&&!wpReviewBusy.has(domain)){
+        const p=r.result;
+        if(p.status==='running'&&['WordPress startup and uploads check','Checking official WordPress core checksums'].includes(p.phase)){
+          let review=getFsJob(domain,'wordpress-review');if(!review){review=addFsJob(domain,'wordpress-review');review.label=vtI18n.text('WordPress core integrity');}
+          review.progress=p;review.indet=!p.total;review.pct=p.total?Math.round(p.done/p.total*100):null;review.msg=vtI18n.text(p.phase)+(p.total?' · '+p.done+' / '+p.total:'');renderQueue();
+        }
+        if(p.status==='done'&&p.wordpress_core){
+          const review={audit:p.wordpress_audit,core:p.wordpress_core};wpReviewResults[domain]=review;wpReviewSummary[domain]={count:wpReviewCount(review)};
+          let task=getFsJob(domain,'wordpress-review');if(!task){task=addFsJob(domain,'wordpress-review');task.label=vtI18n.text('WordPress core integrity');}if(task){task.reviewCount=wpReviewCount(review);updateFsJob(domain,'wordpress-review','done',null,vtI18n.text('WordPress file review complete'));}
+        }
+        if(['error','timeout','failed'].includes(p.status)&&getFsJob(domain,'wordpress-review'))updateFsJob(domain,'wordpress-review','failed',null,p.message||vtI18n.text('Request failed'));
+      }
+
       (scans[domain]=scans[domain]||{})[id]=r.result;
       if(r.result.status==='running') updateFsJob(domain,id,'running',null,'',r.result);
       else if(r.result.status==='queued') updateFsJob(domain,id,'queued',null,'',null);
@@ -8265,6 +8320,7 @@ async function vtFsLoadWidgets(domain){
 }
 window.vtEnableSiteScanner=async function(domain,id){await vtToggleScanner(id,true);vtFsRefresh(domain);};
 window.vtFsScanAll=async function(domain){
+  if(scIsAdmin)vtWpReview(domain);
   for(const sc of scanners.filter(sc=>sc.id&&!sc.disabled)){
     if(!fsBusy(domain,sc.id)) await vtFsScan(domain,sc.id);
   }

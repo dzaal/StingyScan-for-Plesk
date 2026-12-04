@@ -14,13 +14,15 @@ class VtWpPersistence
     private array $gaps=[];
     private bool $stopped=false;
     private bool $pathBlocked=false;
+    private $progress=null;
+    private float $lastProgress=0;
     private const DROPINS=['advanced-cache.php','db.php','db-error.php','install.php','maintenance.php','object-cache.php','php-error.php','sunrise.php','fatal-error-handler.php'];
 
-    public static function scan(string $root,array $limits=[]): array
+    public static function scan(string $root,array $limits=[],?callable $progress=null): array
     {
         $real=realpath($root);
         if($real===false||!is_dir($real)||is_link(rtrim($root,'/')))return ['state'=>'partial','findings'=>[],'coverage'=>['root_unavailable'],'files'=>0,'bytes'=>0,'entries'=>0];
-        $scan=new self();$scan->root=rtrim($real,'/');$scan->started=microtime(true);
+        $scan=new self();$scan->progress=$progress;$scan->root=rtrim($real,'/');$scan->started=microtime(true);
         $defaults=['entries'=>120000,'bytes'=>536870912,'file_bytes'=>8388608,'findings'=>300,'depth'=>16,'seconds'=>60];
         foreach($defaults as $key=>$max)$scan->limits[$key]=max(1,min($max,(int)($limits[$key]??$max)));
         // Two independent conventional installation markers; never load wp-config.php.
@@ -70,13 +72,14 @@ class VtWpPersistence
         $reader=new self();$reader->root=rtrim($real,'/');$reader->started=microtime(true);$reader->limits=$limits;return $reader;
     }
     /** Hash only named regular files; never follow links or return their contents. */
-    public static function fingerprints(string $root,array $files,array $limits=[]): array
+    public static function fingerprints(string $root,array $files,array $limits=[],?callable $progress=null): array
     {
         $max=['entries'=>10000,'bytes'=>1073741824,'file_bytes'=>67108864,'findings'=>300,'depth'=>16,'seconds'=>60];
         foreach($max as $key=>$n)$max[$key]=max(1,min($n,(int)($limits[$key]??$n)));
         $reader=self::reader($root,$max);if(!$reader)return ['files'=>[],'coverage'=>['root_unavailable'],'bytes'=>0];
         $out=[];
         foreach($files as $file){
+            if($progress)$progress(count($out),count($files),$reader->bytes);
             if(!$reader->budget())break;$reader->entries++;
             if(!is_string($file)||!preg_match('~^[A-Za-z0-9_.\-/]+$~D',$file)||$file[0]==='/'||preg_match('~(?:^|/)\.{1,2}(?:/|$)~',$file)){$reader->gap('unsupported_file');continue;}
             $path=$reader->path($file);
@@ -84,12 +87,30 @@ class VtWpPersistence
             $read=$reader->read($file,true);
             $out[$file]=$read===null?['state'=>'unavailable']:['state'=>'checked','md5'=>$read['md5'],'sha256'=>$read['sha256']];
         }
+        if($progress)$progress(count($out),count($files),$reader->bytes);
         return ['files'=>$out,'coverage'=>array_keys($reader->gaps),'bytes'=>$reader->bytes];
+    }
+
+    /** Evidence-bound sample only: no execution, no HTML/SVG rendering, no secret configuration. */
+    public static function preview(string $root,string $file,string $expected): array
+    {
+        if(!preg_match('/^[a-f0-9]{64}$/D',$expected)||preg_match('~(?:^|/)(?:wp-config[^/]*|\.env[^/]*|php\.ini|\.user\.ini|\.htaccess|[^/]*config[^/]*\.php)$~i',$file))return ['error'=>'Preview unavailable'];
+        if(!preg_match('~^[A-Za-z0-9_. /@+(),-]+$~D',$file))return ['error'=>'Preview unavailable'];
+        $reader=self::reader($root,['entries'=>10,'bytes'=>8388608,'file_bytes'=>8388608,'findings'=>1,'depth'=>16,'seconds'=>5]);
+        $r=$reader?$reader->read($file):null;
+        if(!$r||!hash_equals($expected,$r['sha256']))return ['error'=>'File changed or preview unavailable; scan again'];
+        $data=$r['text'];$image=@getimagesizefromstring($data);
+        $mime=$image['mime']??'';
+        if(strlen($data)<=2097152&&$image&&$image[0]*$image[1]<=16777216&&in_array($mime,['image/png','image/jpeg','image/gif','image/webp'],true))return ['ok'=>true,'file'=>$file,'image'=>'data:'.$mime.';base64,'.base64_encode($data)];
+        $sample=substr($data,0,65536);
+        if(strpos($sample,"\0")!==false)return ['error'=>'Preview unavailable'];
+        return ['ok'=>true,'file'=>$file,'text'=>mb_convert_encoding($sample,'UTF-8','UTF-8'),'truncated'=>strlen($data)>65536];
     }
 
     private function gap(string $reason): void {$this->gaps[$reason]=true;}
     private function budget(): bool
     {
+        if($this->progress&&microtime(true)-$this->lastProgress>=0.5){$this->lastProgress=microtime(true);($this->progress)($this->files,0,$this->bytes);}
         if($this->stopped)return false;
         if($this->entries >= $this->limits['entries']||$this->bytes >= $this->limits['bytes']||microtime(true)-$this->started >= $this->limits['seconds']){
             $this->gap('limit_reached');$this->stopped=true;return false;

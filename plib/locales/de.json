@@ -1533,5 +1533,9 @@
   "WordPress file review": "WordPress-Dateien prüfen",
   "Checking WordPress files…": "WordPress-Dateien werden geprüft…",
   "WordPress file review complete": "WordPress-Dateiprüfung abgeschlossen",
-  "No conventional WordPress installation was found at this document root.": "In diesem Website-Stammverzeichnis wurde keine herkömmliche WordPress-Installation gefunden."
+  "No conventional WordPress installation was found at this document root.": "In diesem Website-Stammverzeichnis wurde keine herkömmliche WordPress-Installation gefunden.",
+  "Preview": "Vorschau",
+  "Preview unavailable": "Vorschau nicht verfügbar",
+  "File changed or preview unavailable; scan again": "Datei geändert oder Vorschau nicht verfügbar; erneut scannen",
+  "Safe preview: website code is never executed.": "Sichere Vorschau: Websitecode wird niemals ausgeführt."
 }

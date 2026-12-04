@@ -9,5 +9,5 @@ for(const lang of ['en','nl','de','fr','es','it','tr']){
  assert(ctx.wpPersistenceHTML({state:'partial',findings:[]}).includes(catalog['Incomplete checks must not be interpreted as clean.']));
  assert(ctx.wpPersistenceHTML({state:'complete',findings:[]}).includes(catalog['No observations in the checked locations. This is not a guarantee that the site is clean.']));
 }
-assert(source.includes('h+=wpPersistenceHTML((full||r).wordpress_audit,domain)'));
+assert(!source.includes('h+=wpPersistenceHTML((full||r).wordpress_audit,domain)'));
 assert(source.includes('.vt-wp-audit-table{overflow-x:auto}'));assert(source.includes('table-layout:fixed'));console.log('Seven-language audit UI, explicit partial coverage, escaped evidence, no cleanup actions and bounded responsive table passed');

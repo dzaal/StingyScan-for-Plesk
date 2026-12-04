@@ -113,3 +113,8 @@ Completed: review panel moved inside Check the files on the server, with combine
 Plan: place How asking for a review works inside the existing How to clean up details, closed by default, preserving all translated copy and vendor controls. Validate existing tests/builds and Juno preview.
 
 Completed: review-request explanation is inside How to clean up and remove VT Flag, following the cleanup steps; default remains collapsed, manual expansion survives row refresh. Existing translated copy retained; help also available for flagged extra services.127/127 tests and3builds passed. Guarded single-view Juno deployment completed. No version bump or push.
+
+## Single WordPress report and half-width layout
+Plan: remove audit/core presentation from antivirus output, keep WordPress results in their own panel; share a two-column file-check grid on desktop and one column on narrow screens. Preserve scan execution and stored evidence.
+
+Completed: removed WordPress startup/core HTML from all antivirus result cards, preserving stored reports/scanning. Standalone WordPress panel is the first cell of the two-column desktop file-check grid, beside the other scanners; narrow screens <=900px use one column. Existing renderer checks updated to reject duplicate insertion.127/127 tests and3builds passed; guarded single-view Juno preview deployed. No version change/push.

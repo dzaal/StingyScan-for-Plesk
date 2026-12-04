@@ -483,7 +483,7 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-n-email:focus{border-color:var(--blue)}
 .vt-n-group.hint{color:var(--muted)}
 /* File scanners (ClamAV, maldet, …) */
-.vt-sc-widgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin-top:10px}.vt-sc-widget{background:#fff;border:1px solid var(--border);border-radius:7px;padding:13px;min-width:0;overflow:auto}.vt-sc-result.busy{height:160px;overflow:auto;overflow-wrap:anywhere}.vt-sc-widget h4{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:15px}.vt-sc-widget .vt-fs-head{font-size:12px}.vt-sc-widget .vt-fs-head>strong{display:none}.vt-sc-widget .vt-fs-tbl td:last-child{white-space:normal}.vt-sc-widget-controls{margin-bottom:10px}
+.vt-sc-widgets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}.vt-sc-widgets>.vt-wp-panel{margin:0;min-width:0;overflow:auto}@media(max-width:900px){.vt-sc-widgets{grid-template-columns:1fr}}.vt-sc-widget{background:#fff;border:1px solid var(--border);border-radius:7px;padding:13px;min-width:0;overflow:auto}.vt-sc-result.busy{height:160px;overflow:auto;overflow-wrap:anywhere}.vt-sc-widget h4{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:15px}.vt-sc-widget .vt-fs-head{font-size:12px}.vt-sc-widget .vt-fs-head>strong{display:none}.vt-sc-widget .vt-fs-tbl td:last-child{white-space:normal}.vt-sc-widget-controls{margin-bottom:10px}
 
 .vt-fs-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:12px;font-weight:600}
 .vt-fs-tools .hint{font-weight:400}
@@ -6494,7 +6494,7 @@ function fsScanCollHTML(domain){
   const e=vtEsca(domain), isOpen=!!fsScanCollOpen[domain];
   return '<details class="vt-collapsible"'+(isOpen?' open':'')+' ontoggle="vtFsScanCollToggle(this,\''+e+'\')">'
     +'<summary>'+vtEsc(vtI18n.text('Check the files on the server'))+vtReviewCount(scanners.reduce((n,sc)=>n+Number(fsGet(domain,sc.id)?.infected||0),0)+(wpReviewSummary[domain]?.count||wpReviewCount(wpReviewResults[domain])))+'</summary>'
-    +wpReviewHTML(domain)+'<div class="vt-sc-widgets">'+scanners.map(sc=>{
+    +'<div class="vt-sc-widgets">'+wpReviewHTML(domain)+scanners.map(sc=>{
       const id=sc.id, r=fsGet(domain,id);
       const control=sc.disabled?'<span class="hint">'+vtEsc(vtI18n.text(sc.message||'Unavailable'))+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+vtI18n.literal('\')">Enable scanner</button>'):''):'<button type="button" class="vt-btn sm" '+(fsBusy(domain,id)?'disabled ':'')+'onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(sc.instant?vtI18n.literal('Refresh findings'):r?vtI18n.literal('Scan again'):vtI18n.literal('Start scan'))+'</button>';
       return '<section class="vt-sc-widget" data-scanner="'+vtEsc(id)+'"><h4>'+vtBrandIco(id)+vtEsc(sc.label||sc.name||vtI18n.literal('File scanner'))+'</h4><div class="vt-sc-widget-controls">'+control+'</div>'
@@ -8183,8 +8183,6 @@ function fsResultHTML(domain,id,inline=false){
           :(inst?'':'Nothing was changed or removed. ')+'Check each file, clean or delete it (or restore a backup), then scan again. ')
         +'Signatures starting with <code>PUA.</code> or <code>Heuristics.</code> are often false alarms.</div>';
     }
-    h+=wpPersistenceHTML((full||r).wordpress_audit,domain);
-    h+=wpCoreIntegrityHTML((full||r).wordpress_core,domain);
     h+=faHandledHTML(domain);
   }else{
     h='<div class="vt-fs-head"><strong>'+name+'</strong><span class="bad">'+vtEsc(r.message||r.status)+'</span><span class="sp"></span>'

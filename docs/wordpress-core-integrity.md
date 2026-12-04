@@ -42,3 +42,5 @@ A truncated PNG can have readable dimensions while its pixel decoder fails. The 
 The Dashboard WordPress row uses the same status pills as Database: yellow Suspicious for review findings, green Clean only after both checks complete without observations, and a neutral Partial coverage status for incomplete checks without findings. Old count-only summaries cannot imply Clean. Red Infected requires a recent completed antivirus result with a non-heuristic/non-PUA signature matching a file in the WordPress review and not already handled; a core checksum difference alone remains Suspicious.
 
 Administrator-requested WordPress heuristic exclusions: every `.user.ini` and the exact `wp-content/maintenance.php` path are always ignored regardless of contents. This exception removes their review notifications; it does not whitelist other maintenance.php files or change antivirus scanning. Re-scan to refresh historical findings.
+
+The exact WP Toolkit integration file `wp-content/mu-plugins/wp-toolkit.php` is also excluded from the heuristic review/count at the administrator’s request. Other MU-plugins are still checked, and antivirus scanning is unchanged.

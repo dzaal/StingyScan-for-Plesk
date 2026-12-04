@@ -144,3 +144,8 @@ Completed: WordPress dashboard row now has standard Suspicious/Clean/Infected pi
 User explicitly requests always ignoring .user.ini and wp-content/maintenance.php. Plan: skip these paths before inspection in the WordPress heuristic review; keep other filenames and antivirus/core scanning unchanged. Bump private review-cache policy, test and deploy preview.
 
 Completed explicit exclusions before reading/heuristic classification, irrespective of contents: basename .user.ini and exact wp-content/maintenance.php. Other Apache startup settings, drop-ins and antivirus/core paths remain unchanged. Review cache policy6 forces fresh manual review.128/128 tests and3builds pass. Juno2-file guarded preview backup:/root/stingyscan-sentinel-preview-20261204-143800. Historical reports refresh on rescan. No site-file changes/version bump/push.
+
+## WP Toolkit MU-plugin alert exclusion
+Plan: exclude exact wp-content/mu-plugins/wp-toolkit.php from the heuristic review/count as requested, preserving other MU-plugin checks and antivirus scanning. Validate and update Juno preview.
+
+Completed exact WP Toolkit MU-plugin heuristic exclusion; other MU-plugin test fixture remains detected. Cache policy7 ensures fresh manual reviews.128/128 tests and3builds pass. Juno2-file guarded preview backup:/root/stingyscan-sentinel-preview-20261204-144533. Antivirus unchanged; historical finding disappears on rescan. No site mutation,version bump or push.

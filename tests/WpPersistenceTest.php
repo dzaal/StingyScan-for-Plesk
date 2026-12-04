@@ -8,9 +8,11 @@ try{
  put('wp-content/uploads/payload.php.jpg','<?php echo "not executed";');put('wp-content/uploads/photo.jpg','harmless image');put('wp-content/uploads/embedded.png','PNG <?php echo 1;');
  put('.user.ini',"; auto_prepend_file=ignored.php\nauto_prepend_file=\"SECRET_PATH\"\nauto_append_file=none\nextension=off\n");
  put('.htaccess',"# AddHandler php .jpg\nAddHandler application/x-httpd-php .jpg\nphp_value auto_append_file append.php\n");
+ put('wp-content/mu-plugins/wp-toolkit.php','<?php // WP Toolkit');
  put('wp-content/mu-plugins/ordinary.php','<?php // legitimate startup plugin');put('wp-content/object-cache.php','<?php // legitimate cache');
  $r=VtWpPersistence::scan($root);$rules=array_column($r['findings'],'rule');check($r['state']==='complete','Complete conventional scan');foreach(['executable_upload','php_in_media','startup_setting','php_handler','mu_plugin','dropin'] as $rule)check(in_array($rule,$rules,true),'Rule '.$rule);
  check(count(array_filter($r['findings'],fn($f)=>$f['rule']==='startup_setting'))===1,'User ini excluded; Apache startup setting remains checked');
+ check(!array_filter($r['findings'],fn($f)=>$f['file']==='wp-content/mu-plugins/wp-toolkit.php'),'Exact WP Toolkit MU-plugin excluded from review count');
  check(!file_exists($dir.'/EXECUTED'),'No tenant PHP executed');$json=json_encode($r);check(strpos($json,'SUPER_SECRET')===false&&strpos($json,'SECRET_PATH')===false&&strpos($json,$root)===false,'No contents, credentials, values or absolute paths');
  foreach($r['findings'] as $f)check(strlen($f['sha256'])===64,'Complete evidence hash');
  put('wp-content/maintenance.php','<?php suspicious_code();');put('wp-content/uploads/.user.ini','auto_prepend_file=payload.php');$r=VtWpPersistence::scan($root);check(!array_filter($r['findings'],fn($f)=>basename($f['file'])==='.user.ini'||$f['file']==='wp-content/maintenance.php'),'Explicit exclusions always omitted regardless of contents');

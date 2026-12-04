@@ -1538,5 +1538,11 @@
   "Preview unavailable": "Aperçu indisponible",
   "File changed or preview unavailable; scan again": "Fichier modifié ou aperçu indisponible ; relancez l’analyse",
   "Safe preview: website code is never executed.": "Aperçu sécurisé : le code du site n’est jamais exécuté.",
-  "Image exceeds safe preview limits.": "L’image dépasse les limites de prévisualisation sécurisée."
+  "Image exceeds safe preview limits.": "L’image dépasse les limites de prévisualisation sécurisée.",
+  "Image": "Image",
+  "Text / markers": "Texte / marqueurs",
+  "Hidden": "Masqué",
+  "Configuration preview: only startup directives and script filenames are shown. Other values and directories are hidden.": "Aperçu de configuration : seules les directives de démarrage et les noms de scripts sont affichés. Les autres valeurs et dossiers sont masqués.",
+  "A PHP marker alone is not proof of executable code. Random compressed image bytes can contain the same sequence.": "Un marqueur PHP seul ne prouve pas la présence de code exécutable. Des octets aléatoires d’image compressée peuvent contenir la même séquence.",
+  "Marker at byte {offset} (counting from zero)": "Marqueur à l’octet {offset} (à partir de zéro)"
 }

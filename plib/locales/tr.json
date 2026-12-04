@@ -1538,5 +1538,11 @@
   "Preview unavailable": "Önizleme kullanılamıyor",
   "File changed or preview unavailable; scan again": "Dosya değişti veya önizleme kullanılamıyor; yeniden tarayın",
   "Safe preview: website code is never executed.": "Güvenli önizleme: web sitesi kodu asla çalıştırılmaz.",
-  "Image exceeds safe preview limits.": "Görüntü güvenli önizleme sınırlarını aşıyor."
+  "Image exceeds safe preview limits.": "Görüntü güvenli önizleme sınırlarını aşıyor.",
+  "Image": "Görüntü",
+  "Text / markers": "Metin / işaretler",
+  "Hidden": "Gizli",
+  "Configuration preview: only startup directives and script filenames are shown. Other values and directories are hidden.": "Yapılandırma önizlemesi: yalnızca başlangıç yönergeleri ve betik dosya adları gösterilir. Diğer değerler ve dizinler gizlenir.",
+  "A PHP marker alone is not proof of executable code. Random compressed image bytes can contain the same sequence.": "Tek başına PHP işareti çalıştırılabilir kod kanıtı değildir. Sıkıştırılmış görüntüdeki rastgele baytlar aynı diziyi içerebilir.",
+  "Marker at byte {offset} (counting from zero)": "{offset}. baytta işaret (sıfırdan sayılır)"
 }

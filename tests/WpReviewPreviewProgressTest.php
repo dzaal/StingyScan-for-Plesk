@@ -19,11 +19,18 @@ try{
  if(function_exists('imagecreatetruecolor')){
   ini_set('memory_limit','256M');
   $photo=imagecreatetruecolor(4284,5712);ob_start();imagejpeg($photo,null,80);$jpg=ob_get_clean();imagedestroy($photo);unset($photo);
-  file_put_contents($dir.'/camera.jpg',$jpg);$before=hash_file('sha256',$dir.'/camera.jpg');ini_set('memory_limit','128M');check(isset(VtWpPersistence::preview($dir,'camera.jpg',$before)['error']),'Low memory refuses decoding safely');ini_set('memory_limit','256M');$r=VtWpPersistence::preview($dir,'camera.jpg',$before);
+  file_put_contents($dir.'/camera.jpg',$jpg);$before=hash_file('sha256',$dir.'/camera.jpg');ini_set('memory_limit','128M');check(isset(VtWpPersistence::preview($dir,'camera.jpg',$before)['image_error']),'Low memory refuses decoding safely');ini_set('memory_limit','256M');$r=VtWpPersistence::preview($dir,'camera.jpg',$before);
   check(!empty($r['ok'])&&!empty($r['thumbnail']),'24.5 megapixel camera photo gets a bounded thumbnail');
   $size=getimagesizefromstring(base64_decode(explode(',',$r['image'],2)[1]));check(max($size[0],$size[1])===1280,'Thumbnail dimension bounded');
   check(hash_file('sha256',$dir.'/camera.jpg')===$before,'Original image unchanged');
  }
+ $ini="; private note SECRET\nauto_prepend_file = '/private/path/wordfence-waf.php'\npassword = SECRET\n";
+ file_put_contents($dir.'/.user.ini',$ini);$r=VtWpPersistence::preview($dir,'.user.ini',hash('sha256',$ini));
+ check($r['ok']&&$r['configuration_preview']&&str_contains($r['text'],'2: auto_prepend_file = …/wordfence-waf.php'),'INI preview preserves line number and relevant script');
+ check(!str_contains(json_encode($r),'SECRET')&&!str_contains(json_encode($r),'private/path'),'INI secrets, comments and directories hidden');
+ $raw="prefix\x00\xFF<?=not-code\\suffix";file_put_contents($dir.'/sample.jpg',$raw);$r=VtWpPersistence::preview($dir,'sample.jpg',hash('sha256',$raw));
+ check($r['ok']&&$r['markers'][0]['offset']===8&&$r['markers'][0]['marker']==='<?=', 'Binary marker offset and exact opening sequence');
+ check(str_contains($r['markers'][0]['before'],'\\x00')&&str_contains($r['markers'][0]['after'],'\\\\suffix'),'Binary controls and literal backslashes distinguishable');
  $events=[];VtWpPersistence::scan($dir,[],function($d,$t,$b)use(&$events){$events[]=[$d,$t,$b];});check(count($events)>0,'Uploads emit progress');
  echo "Evidence-bound safe previews, no execution, secrets, traversal, links, raster/SVG handling and real progress passed\n";
 }finally{

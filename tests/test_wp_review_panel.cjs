@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const src=fs.readFileSync('plib/views/scripts/index/index.php','utf8'),start=src.indexOf('const wpReviewResults='),end=src.indexOf('function vtWhyRowHTML(',start);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nodes=[],ticks=[],jobs=[];let mode='scan',progressRenders=0;
-const ctx={window:{},FRAMEWORK_ASSET_BASE:'/module',scIsAdmin:true,vtEsc:esc,vtEsca:esc,vtI18n:{text:x=>x},setTimeout:()=>1,clearTimeout(){},setInterval:fn=>{ticks.push(fn);return 1},clearInterval(){},renderQueue(){},vtFsRefresh(){},vtToast(){},addFsJob:()=>{const j={};jobs.push(j);return j},updateFsJob(){},wpPersistenceHTML:()=>'',wpCoreIntegrityHTML:()=>'',document:{addEventListener(){},removeEventListener(){},hidden:false,querySelectorAll:()=>[{dataset:{wpProgress:'owned.example'},set innerHTML(x){progressRenders++;assert(x.includes('2 / 3'));}}],createElement:tag=>{const el={tag,append(...x){(this.children??=[]).push(...x)},addEventListener(){},show(){this.open=true},close(){},remove(){}};nodes.push(el);return el},body:{append(){}}}};
+const ctx={window:{},FRAMEWORK_ASSET_BASE:'/module',scIsAdmin:true,vtEsc:esc,vtEsca:esc,vtI18n:{text:x=>x,format:(x,a)=>x.replace('{offset}',a.offset)},setTimeout:()=>1,clearTimeout(){},setInterval:fn=>{ticks.push(fn);return 1},clearInterval(){},renderQueue(){},vtFsRefresh(){},vtToast(){},addFsJob:()=>{const j={};jobs.push(j);return j},updateFsJob(){},wpPersistenceHTML:()=>'',wpCoreIntegrityHTML:()=>'',document:{createTextNode:text=>({textContent:text}),addEventListener(){},removeEventListener(){},hidden:false,querySelectorAll:()=>[{dataset:{wpProgress:'owned.example'},set innerHTML(x){progressRenders++;assert(x.includes('2 / 3'));}}],createElement:tag=>{const el={tag,setAttribute(k,v){(this.attrs??={})[k]=v},append(...x){(this.children??=[]).push(...x)},addEventListener(){},show(){this.open=true},close(){},remove(){}};nodes.push(el);return el},body:{append(){}}}};
 vm.createContext(ctx);vm.runInContext(src.slice(start,end),ctx);
 (async()=>{
  let resolve;ctx.vtPostAct=async(action,args)=>{
@@ -17,7 +17,11 @@ vm.createContext(ctx);vm.runInContext(src.slice(start,end),ctx);
  assert(ctx.wpPreviewButton('owned.example',{file:'"><img src=x>',sha256:'a'.repeat(64)}).includes('&lt;img'));
  const button={dataset:{domain:'owned.example',file:'index.php'}};await ctx.window.vtWpPreview(button);
  const pre=nodes.find(x=>x.tag==='pre');assert(pre.textContent.startsWith('<script>'));assert.equal(pre.innerHTML,undefined);assert(ctx.wpPreviewButton('owned.example',{file:'index.php',sha256:'a'.repeat(64)}).includes('onmouseenter="vtWpPreviewHover(this)"'));assert(!ctx.wpPreviewButton('owned.example',{file:'index.php',sha256:'a'.repeat(64)}).includes('<button'));ctx.wpPreviewDismiss();
+ ctx.vtPostAct=async()=>({ok:true,file:'photo.jpg',image:'data:image/jpeg;base64,YQ==',markers:[{offset:123,before:'binary',marker:'<?=',after:'<script>evil</script>'}]});
+ await ctx.window.vtWpPreview(button);
+ const tabs=nodes.filter(n=>n.attrs?.role==='tab');assert.equal(tabs.length,2);assert.equal(tabs[0].attrs['aria-selected'],'true');tabs[1].onclick();assert.equal(tabs[1].attrs['aria-selected'],'true');assert(nodes.find(n=>n.tag==='mark').textContent==='<?=');ctx.wpPreviewDismiss();
  const svg=fs.readFileSync('htdocs/images/wordpress-shield.svg','utf8');assert(svg.includes('viewBox="0 0 40 46"'));assert(!/<script|<image|href=/.test(svg));
+ const section=src.slice(src.indexOf('function fsScanCollHTML('),src.indexOf('function fsBarHTML('));assert(section.includes('wpReviewHTML(domain)'));assert(section.includes('wpReviewCount(wpReviewResults[domain])'));assert(!src.includes('faHandledHTML(domain)+wpReviewHTML(domain)'));
  assert(src.includes('if(scIsAdmin)vtWpReview(domain);'),'Full file scan starts its independent WordPress task');
  console.log('White shield panel, nested counts, real monitor progress, hidden rendering guard, full scan and safe modal text passed');
 })().catch(e=>{console.error(e);process.exit(1)});

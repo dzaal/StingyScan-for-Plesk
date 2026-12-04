@@ -75,7 +75,7 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 .vt-alert.warn{background:var(--yellow-bg);border:1px solid var(--yellow-border);color:#92400e}
 .vt-alert a{font-weight:600;color:inherit;text-decoration:underline;cursor:pointer}
 
-.vt-wp-audit{margin-top:12px;padding:10px;background:#fff;color:#20242a;border:1px solid var(--border);border-radius:5px}.vt-wp-panel{background:#fff!important;color:#20242a;padding:14px;margin:12px 0;border:1px solid var(--border);border-radius:6px}.vt-wp-panel>header{display:flex;align-items:center;gap:8px}.vt-wp-panel>header>button{margin-left:auto}.vt-wp-audit summary{cursor:pointer;font-weight:600}.vt-wp-audit summary .vt-review-circle{margin-right:7px}.vt-wp-audit-hash[data-file]{cursor:zoom-in;text-decoration:underline dotted;text-underline-offset:3px}.vt-wp-audit-hash:focus{outline:2px solid #2563eb}.vt-wp-preview{position:fixed;inset:12vh auto auto 50%;transform:translateX(-50%);margin:0;width:min(700px,90vw);z-index:10000;box-shadow:0 12px 40px #0004;max-width:min(900px,90vw);max-height:85vh;border:1px solid #cbd5e1;border-radius:8px;padding:20px;overflow:auto;background:#fff;color:#20242a}.vt-wp-preview::backdrop{background:#0008}.vt-wp-preview img{max-width:100%;height:auto}.vt-wp-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;background:#efefef;padding:12px}.vt-wp-preview h3{overflow-wrap:anywhere}.vt-wp-audit-table{overflow-x:auto}.vt-wp-audit-table table{table-layout:fixed;width:100%}.vt-wp-audit-table th:first-child{width:36%}.vt-wp-audit-table th:nth-child(2){width:34%}.vt-wp-audit-table th:nth-child(3){width:10%}.vt-wp-audit-table td{overflow-wrap:anywhere}.vt-wp-audit-hash{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-wp-audit{margin-top:12px;padding:10px;background:#fff;color:#20242a;border:1px solid var(--border);border-radius:5px}.vt-wp-panel{background:#fff!important;color:#20242a;padding:14px;margin:12px 0;border:1px solid var(--border);border-radius:6px}.vt-wp-panel>header{display:flex;align-items:center;gap:8px}.vt-wp-panel>header>button{margin-left:auto}.vt-wp-audit summary{cursor:pointer;font-weight:600}.vt-wp-audit summary .vt-review-circle{margin-right:7px}.vt-wp-audit-hash[data-file]{cursor:zoom-in;text-decoration:underline dotted;text-underline-offset:3px}.vt-wp-audit-hash:focus{outline:2px solid #2563eb}.vt-wp-preview{position:fixed;inset:12vh auto auto 50%;transform:translateX(-50%);margin:0;width:min(700px,90vw);z-index:10000;box-shadow:0 12px 40px #0004;max-width:min(900px,90vw);max-height:85vh;border:1px solid #cbd5e1;border-radius:8px;padding:20px;overflow:auto;background:#fff;color:#20242a}.vt-wp-preview::backdrop{background:#0008}.vt-wp-preview img{max-width:100%;height:auto}.vt-wp-preview-tabs{display:flex;gap:6px;margin-bottom:10px}.vt-wp-preview-tabs [aria-selected="true"]{background:#dbeafe;border-color:#2563eb}.vt-wp-preview mark{background:#fbbf24;color:#111;padding:1px 3px}.vt-wp-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto;background:#efefef;padding:12px}.vt-wp-preview h3{overflow-wrap:anywhere}.vt-wp-audit-table{overflow-x:auto}.vt-wp-audit-table table{table-layout:fixed;width:100%}.vt-wp-audit-table th:first-child{width:36%}.vt-wp-audit-table th:nth-child(2){width:34%}.vt-wp-audit-table th:nth-child(3){width:10%}.vt-wp-audit-table td{overflow-wrap:anywhere}.vt-wp-audit-hash{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Budget strip */
 .vt-budget{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:16px;min-width:0;width:100%;height:auto}
@@ -6490,11 +6490,11 @@ function fsToolsHTML(domain){
     +(off?'<span class="hint">'+vtEsc(off.message||'')+'</span>':'')+'</div>';
 }
 function fsScanCollHTML(domain){
-  if(!scanners.length||relSet.has(domain)||extSet.has(domain)) return '';
+  if((!scanners.length&&!scIsAdmin)||relSet.has(domain)||extSet.has(domain)) return '';
   const e=vtEsca(domain), isOpen=!!fsScanCollOpen[domain];
   return '<details class="vt-collapsible"'+(isOpen?' open':'')+' ontoggle="vtFsScanCollToggle(this,\''+e+'\')">'
-    +'<summary>'+vtEsc(vtI18n.text('Check the files on the server'))+vtReviewCount(scanners.reduce((n,sc)=>n+Number(fsGet(domain,sc.id)?.infected||0),0))+'</summary>'
-    +'<div class="vt-sc-widgets">'+scanners.map(sc=>{
+    +'<summary>'+vtEsc(vtI18n.text('Check the files on the server'))+vtReviewCount(scanners.reduce((n,sc)=>n+Number(fsGet(domain,sc.id)?.infected||0),0)+(wpReviewSummary[domain]?.count||wpReviewCount(wpReviewResults[domain])))+'</summary>'
+    +wpReviewHTML(domain)+'<div class="vt-sc-widgets">'+scanners.map(sc=>{
       const id=sc.id, r=fsGet(domain,id);
       const control=sc.disabled?'<span class="hint">'+vtEsc(vtI18n.text(sc.message||'Unavailable'))+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+vtI18n.literal('\')">Enable scanner</button>'):''):'<button type="button" class="vt-btn sm" '+(fsBusy(domain,id)?'disabled ':'')+'onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(sc.instant?vtI18n.literal('Refresh findings'):r?vtI18n.literal('Scan again'):vtI18n.literal('Start scan'))+'</button>';
       return '<section class="vt-sc-widget" data-scanner="'+vtEsc(id)+'"><h4>'+vtBrandIco(id)+vtEsc(sc.label||sc.name||vtI18n.literal('File scanner'))+'</h4><div class="vt-sc-widget-controls">'+control+'</div>'
@@ -6890,8 +6890,29 @@ window.vtWpPreview=async function(code){
     if(generation!==wpPreviewGeneration)return;
     if(!r?.ok)throw new Error(vtI18n.text(r?.error||'Preview unavailable'));
     body.textContent='';
-    if(r.image&&/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(r.image)){const img=document.createElement('img');img.src=r.image;img.alt=r.file;body.append(img);}
-    else{const pre=document.createElement('pre');pre.textContent=r.text||'';body.append(pre);}
+    const markers=Array.isArray(r.markers)?r.markers:[];
+    const picture=r.image&&/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(r.image);
+    const imageView=document.createElement('div'),textView=document.createElement('div');
+    if(picture){const img=document.createElement('img');img.src=r.image;img.alt=r.file;imageView.append(img);}
+    if(r.image_error){const warning=document.createElement('p');warning.textContent=vtI18n.text(r.image_error);imageView.append(warning);}
+    if(r.configuration_preview){const info=document.createElement('p');info.textContent=vtI18n.text('Configuration preview: only startup directives and script filenames are shown. Other values and directories are hidden.');textView.append(info);}
+    if(markers.length){
+      const explain=document.createElement('p');explain.textContent=vtI18n.text('A PHP marker alone is not proof of executable code. Random compressed image bytes can contain the same sequence.');textView.append(explain);
+      for(const m of markers){
+        const label=document.createElement('p');label.textContent=vtI18n.format('Marker at byte {offset} (counting from zero)',{offset:Number(m.offset)});textView.append(label);
+        const pre=document.createElement('pre'),mark=document.createElement('mark');mark.textContent=m.marker||'';
+        pre.append(document.createTextNode(m.before||''),mark,document.createTextNode(m.after||''));textView.append(pre);
+      }
+    }
+    if(typeof r.text==='string'){const pre=document.createElement('pre');pre.textContent=r.configuration_preview?r.text.replaceAll('[hidden]','['+vtI18n.text('Hidden')+']'):r.text;textView.append(pre);}
+    if(picture||r.image_error){
+      const tabs=document.createElement('div');tabs.className='vt-wp-preview-tabs';tabs.setAttribute('role','tablist');
+      const imageTab=document.createElement('button'),textTab=document.createElement('button');
+      const select=showImage=>{imageView.hidden=!showImage;textView.hidden=showImage;imageTab.setAttribute('aria-selected',String(showImage));textTab.setAttribute('aria-selected',String(!showImage));};
+      for(const [button,label,showImage] of [[imageTab,'Image',true],[textTab,'Text / markers',false]]){button.type='button';button.className='vt-btn ghost';button.textContent=vtI18n.text(label);button.setAttribute('role','tab');button.onclick=()=>select(showImage);tabs.append(button);}
+      body.append(tabs,imageView,textView);select(!!picture);
+    }else body.append(textView);
+
   }catch(e){if(generation===wpPreviewGeneration)body.textContent=e.message;}
 };
 function vtWhyRowHTML(domain,st){
@@ -6923,7 +6944,7 @@ function vtWhyRowHTML(domain,st){
     +(d.last_scan_ts?'<span>'+vtEsc(vtI18n.format('last checked {date}',{date:fmtDT(d.last_scan_ts)}))+'</span>':'')
     +(list.length?'<span>'+vtEsc(vtI18n.format('review requested at {requested} of {total}',{requested:list.filter(([v])=>reviews[domain]?.[v]).length,total:list.length}))+'</span>':'')
     +'<span class="sp"></span><a href="https://www.virustotal.com/gui/domain/'+vtEsc(domain)+vtI18n.literal('/detection" target="_blank" rel="noopener">Full report ↗</a> · ')+close+'</div>';
-  h+=extNoteHTML(domain)+faHandledHTML(domain)+wpReviewHTML(domain);
+  h+=extNoteHTML(domain)+faHandledHTML(domain);
   // Only for a red or orange site: for a clean one the explanation is not needed
   if(['infected','suspicious'].includes(st)||list.length) h+='<div class="vt-why-notes-wrap">'
     +'<div class="vt-why-notes-left">'

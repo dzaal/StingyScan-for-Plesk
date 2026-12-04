@@ -383,8 +383,6 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-queue.vt-q-collapsed .vt-q-head{border-bottom:none}
 .vt-q-title{font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.4px}
 .vt-q-sum{font-size:12px;color:var(--muted)}
-.vt-q-toggle{margin-left:2px;background:var(--blue-bg);border:1px solid var(--blue-border);cursor:pointer;padding:3px 10px;font-size:11px;font-weight:600;color:var(--blue);border-radius:4px;line-height:1.5;flex-shrink:0;white-space:nowrap}
-.vt-q-toggle:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
 .vt-q-close{margin-left:2px;background:transparent;border:1px solid transparent;border-radius:4px;padding:2px 7px;font-size:15px;line-height:1.3;color:var(--muted);cursor:pointer;flex-shrink:0}
 .vt-q-close:hover{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
 .vt-qopen-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--blue-border);border-radius:var(--radius);background:var(--blue-bg);color:var(--blue);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;margin:4px 0 6px;align-self:center}
@@ -1139,13 +1137,12 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
 
   <!-- Scan Monitor: fixed right panel, starts below the app header -->
   <div class="vt-queue" id="vt-queue">
-    <div class="vt-q-head" onclick="vtQueueToggle(event)">
+    <div class="vt-q-head">
       <span class="vt-q-title"><?= VtI18n::htmlText('Scan Monitor', $vtLanguage) ?></span>
       <span class="vt-q-sum" id="vt-q-sum"></span>
       <div class="vt-spacer"></div>
       <button class="vt-row-btn" id="vt-q-cancel" onclick="vtCancelWaiting();event.stopPropagation()" style="display:none"><?= VtI18n::htmlText('Cancel waiting', $vtLanguage) ?></button>
       <button class="vt-row-btn" onclick="vtClearFinished();event.stopPropagation()" style="margin-left:4px"><?= VtI18n::htmlText('Clear done', $vtLanguage) ?></button>
-      <button class="vt-q-toggle" id="vt-q-toggle" onclick="event.stopPropagation();vtQueueToggle()"><?= VtI18n::htmlText('▲ Collapse', $vtLanguage) ?></button>
       <button type="button" class="vt-q-resize" data-queue-resize="se" title="<?= VtI18n::htmlText('Resize Scan Monitor: drag or use arrow keys', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Resize Scan Monitor: drag or use arrow keys', $vtLanguage) ?>" onclick="event.stopPropagation()">&#x2198;</button>
       <button class="vt-q-close" title="<?= VtI18n::htmlText('Close Scan Monitor', $vtLanguage) ?>" onclick="vtQueueClose();event.stopPropagation()">&#x2715;</button>
     </div>
@@ -4622,15 +4619,8 @@ function vtQueueResizeRect(rect,edge,dx,dy,vw,vh){
 window.addEventListener('resize',vtPlaceQueue);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopQTicker();else if(!queueDismissed){renderQueue();startQTicker();}});
 
-let queueCollapsed=localStorage.getItem('vt_q_collapsed')==='1';
+let queueCollapsed=false; // the monitor always opens fully; ignore legacy collapsed preference
 let queueDismissed=localStorage.getItem('vt_q_closed')==='1'; // only an explicit close hides the monitor
-window.vtQueueToggle=function(e){
-  if(e&&e.target&&e.target.tagName==='BUTTON') return; // let button handle its own click
-  queueCollapsed=!queueCollapsed;
-  localStorage.setItem('vt_q_collapsed',queueCollapsed?'1':'0');
-  applyQueueCollapse();
-  vtSyncQueueBtn();
-};
 let queueCloseTimer=null;
 window.vtQueueButtonToggle=function(){
   const box=document.getElementById('vt-queue');
@@ -4683,8 +4673,6 @@ function applyQueueCollapse(){
   if(!box) return;
   box.classList.toggle('vt-q-collapsed',queueCollapsed);
   vtPlaceQueue();
-  const t=document.getElementById('vt-q-toggle');
-  if(t){t.textContent=queueCollapsed?'▼ Expand':vtI18n.literal('▲ Collapse');t.title=queueCollapsed?'Show Scan Monitor':vtI18n.literal('Hide Scan Monitor');}
 }
 // ── Server-side manual queue ───────────────────────────────────
 // Domains pushed to the server on Rescan, so the cron can finish them if the

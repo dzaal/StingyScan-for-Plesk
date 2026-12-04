@@ -696,6 +696,7 @@ class IndexController extends pm_Controller_Action
             $review=$op==='status'?($data['result']??null):($op==='scan'?$data:null);
             if(is_array($review)&&!empty($review['ok'])){
                 $summary=['count'=>count($review['audit']['findings']??[])+(int)($review['core']['counts']['changed']??0)+(int)($review['core']['counts']['missing']??0),'checked_at'=>(int)($review['checked_at']??0)];
+                $summary['state']=($review['audit']['state']??'')==='not_applicable'?'not_applicable':($summary['count']?'suspicious':(($review['audit']['state']??'')==='complete'&&($review['core']['state']??'')==='complete'?'clean':'review'));
                 $file=VtDataDir::path('vt_wordpress_review_'.hash('sha256',$domain).'.json');
                 $tmp=$file.'.'.bin2hex(random_bytes(6));
                 if(@file_put_contents($tmp,json_encode($summary),LOCK_EX)!==false)@rename($tmp,$file);
@@ -709,7 +710,7 @@ class IndexController extends pm_Controller_Action
         $out=[];
         foreach($domains as $domain){
             $r=json_decode((string)@file_get_contents(VtDataDir::path('vt_wordpress_review_'.hash('sha256',$domain).'.json')),true);
-            if(is_array($r))$out[$domain]=['count'=>max(0,min(100000,(int)($r['count']??0))),'checked_at'=>(int)($r['checked_at']??0)];
+            if(is_array($r))$out[$domain]=['count'=>max(0,min(100000,(int)($r['count']??0))),'checked_at'=>(int)($r['checked_at']??0),'state'=>in_array($r['state']??'',['not_applicable','suspicious','clean','review'],true)?$r['state']:'review'];
         }
         return $out;
     }

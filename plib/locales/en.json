@@ -1537,5 +1537,6 @@
   "Preview": "Preview",
   "Preview unavailable": "Preview unavailable",
   "File changed or preview unavailable; scan again": "File changed or preview unavailable; scan again",
-  "Safe preview: website code is never executed.": "Safe preview: website code is never executed."
+  "Safe preview: website code is never executed.": "Safe preview: website code is never executed.",
+  "Image exceeds safe preview limits.": "Image exceeds safe preview limits."
 }

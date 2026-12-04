@@ -1537,5 +1537,6 @@
   "Preview": "Aperçu",
   "Preview unavailable": "Aperçu indisponible",
   "File changed or preview unavailable; scan again": "Fichier modifié ou aperçu indisponible ; relancez l’analyse",
-  "Safe preview: website code is never executed.": "Aperçu sécurisé : le code du site n’est jamais exécuté."
+  "Safe preview: website code is never executed.": "Aperçu sécurisé : le code du site n’est jamais exécuté.",
+  "Image exceeds safe preview limits.": "L’image dépasse les limites de prévisualisation sécurisée."
 }

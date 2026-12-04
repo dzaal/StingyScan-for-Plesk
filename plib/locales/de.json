@@ -1537,5 +1537,6 @@
   "Preview": "Vorschau",
   "Preview unavailable": "Vorschau nicht verfügbar",
   "File changed or preview unavailable; scan again": "Datei geändert oder Vorschau nicht verfügbar; erneut scannen",
-  "Safe preview: website code is never executed.": "Sichere Vorschau: Websitecode wird niemals ausgeführt."
+  "Safe preview: website code is never executed.": "Sichere Vorschau: Websitecode wird niemals ausgeführt.",
+  "Image exceeds safe preview limits.": "Bild überschreitet die sicheren Vorschaugrenzen."
 }

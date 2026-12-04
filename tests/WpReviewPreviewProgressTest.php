@@ -16,6 +16,14 @@ try{
  $progress=[];$manifest=['checksums'=>[]];foreach(['index.php','wp-settings.php','wp-includes/version.php'] as $f)$manifest['checksums'][$f]=md5_file($dir.'/'.$f);
  $r=VtWpCoreIntegrity::scan($dir,$dir.'/cache',fn()=>[200,json_encode($manifest)],[],function($d,$t,$b)use(&$progress){$progress[]=[$d,$t,$b];});
  check($r['counts']['matched']===3&&end($progress)[0]===3&&end($progress)[1]===3,'Real progress ends with all manifest files checked');
+ if(function_exists('imagecreatetruecolor')){
+  ini_set('memory_limit','256M');
+  $photo=imagecreatetruecolor(4284,5712);ob_start();imagejpeg($photo,null,80);$jpg=ob_get_clean();imagedestroy($photo);unset($photo);
+  file_put_contents($dir.'/camera.jpg',$jpg);$before=hash_file('sha256',$dir.'/camera.jpg');ini_set('memory_limit','128M');check(isset(VtWpPersistence::preview($dir,'camera.jpg',$before)['error']),'Low memory refuses decoding safely');ini_set('memory_limit','256M');$r=VtWpPersistence::preview($dir,'camera.jpg',$before);
+  check(!empty($r['ok'])&&!empty($r['thumbnail']),'24.5 megapixel camera photo gets a bounded thumbnail');
+  $size=getimagesizefromstring(base64_decode(explode(',',$r['image'],2)[1]));check(max($size[0],$size[1])===1280,'Thumbnail dimension bounded');
+  check(hash_file('sha256',$dir.'/camera.jpg')===$before,'Original image unchanged');
+ }
  $events=[];VtWpPersistence::scan($dir,[],function($d,$t,$b)use(&$events){$events[]=[$d,$t,$b];});check(count($events)>0,'Uploads emit progress');
  echo "Evidence-bound safe previews, no execution, secrets, traversal, links, raster/SVG handling and real progress passed\n";
 }finally{

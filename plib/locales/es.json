@@ -1537,5 +1537,6 @@
   "Preview": "Vista previa",
   "Preview unavailable": "Vista previa no disponible",
   "File changed or preview unavailable; scan again": "Archivo modificado o vista previa no disponible; vuelva a analizar",
-  "Safe preview: website code is never executed.": "Vista previa segura: el código del sitio nunca se ejecuta."
+  "Safe preview: website code is never executed.": "Vista previa segura: el código del sitio nunca se ejecuta.",
+  "Image exceeds safe preview limits.": "La imagen supera los límites seguros de vista previa."
 }

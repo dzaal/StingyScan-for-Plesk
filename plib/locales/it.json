@@ -1537,5 +1537,6 @@
   "Preview": "Anteprima",
   "Preview unavailable": "Anteprima non disponibile",
   "File changed or preview unavailable; scan again": "File modificato o anteprima non disponibile; ripetere la scansione",
-  "Safe preview: website code is never executed.": "Anteprima sicura: il codice del sito non viene mai eseguito."
+  "Safe preview: website code is never executed.": "Anteprima sicura: il codice del sito non viene mai eseguito.",
+  "Image exceeds safe preview limits.": "L’immagine supera i limiti di anteprima sicura."
 }

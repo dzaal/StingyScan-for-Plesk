@@ -1537,5 +1537,6 @@
   "Preview": "Voorbeeld",
   "Preview unavailable": "Voorbeeld niet beschikbaar",
   "File changed or preview unavailable; scan again": "Bestand gewijzigd of voorbeeld niet beschikbaar; scan opnieuw",
-  "Safe preview: website code is never executed.": "Veilig voorbeeld: websitecode wordt nooit uitgevoerd."
+  "Safe preview: website code is never executed.": "Veilig voorbeeld: websitecode wordt nooit uitgevoerd.",
+  "Image exceeds safe preview limits.": "Afbeelding overschrijdt de veilige previewlimieten."
 }

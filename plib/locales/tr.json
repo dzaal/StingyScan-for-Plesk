@@ -1537,5 +1537,6 @@
   "Preview": "Önizleme",
   "Preview unavailable": "Önizleme kullanılamıyor",
   "File changed or preview unavailable; scan again": "Dosya değişti veya önizleme kullanılamıyor; yeniden tarayın",
-  "Safe preview: website code is never executed.": "Güvenli önizleme: web sitesi kodu asla çalıştırılmaz."
+  "Safe preview: website code is never executed.": "Güvenli önizleme: web sitesi kodu asla çalıştırılmaz.",
+  "Image exceeds safe preview limits.": "Görüntü güvenli önizleme sınırlarını aşıyor."
 }

@@ -101,7 +101,27 @@ class VtWpPersistence
         if(!$r||!hash_equals($expected,$r['sha256']))return ['error'=>'File changed or preview unavailable; scan again'];
         $data=$r['text'];$image=@getimagesizefromstring($data);
         $mime=$image['mime']??'';
-        if(strlen($data)<=2097152&&$image&&$image[0]*$image[1]<=16777216&&in_array($mime,['image/png','image/jpeg','image/gif','image/webp'],true))return ['ok'=>true,'file'=>$file,'image'=>'data:'.$mime.';base64,'.base64_encode($data)];
+        if($image&&in_array($mime,['image/png','image/jpeg','image/gif','image/webp'],true)){
+            $pixels=(float)$image[0]*$image[1];
+            if($pixels<=16777216&&strlen($data)<=2097152&&max($image[0],$image[1])<=1600)return ['ok'=>true,'file'=>$file,'image'=>'data:'.$mime.';base64,'.base64_encode($data)];
+            // Bound decoding by dimensions and actual PHP memory headroom. Re-encode only a thumbnail,
+            // discarding metadata and any embedded source bytes; the website file stays unchanged.
+            $memory=ini_get('memory_limit');$unit=strtolower(substr($memory,-1));$budget=(float)$memory;
+            if($unit==='g')$budget*=1073741824;elseif($unit==='m')$budget*=1048576;elseif($unit==='k')$budget*=1024;
+            if($budget<0)$budget=268435456;
+            if($pixels>33554432||$pixels*7+33554432+memory_get_usage(true)>$budget||!function_exists('imagecreatefromstring'))return ['error'=>'Image exceeds safe preview limits.'];
+            $source=@imagecreatefromstring($data);if(!$source)return ['error'=>'Preview unavailable'];
+            $scale=min(1,1280/max($image[0],$image[1]));$w=max(1,(int)round($image[0]*$scale));$h=max(1,(int)round($image[1]*$scale));
+            $thumb=imagecreatetruecolor($w,$h);
+            if(!$thumb){imagedestroy($source);return ['error'=>'Preview unavailable'];}
+            try{
+                $white=imagecolorallocate($thumb,255,255,255);imagefill($thumb,0,0,$white);
+                if(!imagecopyresampled($thumb,$source,0,0,0,0,$w,$h,$image[0],$image[1]))return ['error'=>'Preview unavailable'];
+                ob_start();$encoded=imagejpeg($thumb,null,82);$jpeg=ob_get_clean();
+                if(!$encoded||!is_string($jpeg)||strlen($jpeg)>2097152)return ['error'=>'Image exceeds safe preview limits.'];
+                return ['ok'=>true,'file'=>$file,'image'=>'data:image/jpeg;base64,'.base64_encode($jpeg),'thumbnail'=>true];
+            }finally{imagedestroy($thumb);imagedestroy($source);}
+        }
         $sample=substr($data,0,65536);
         if(strpos($sample,"\0")!==false)return ['error'=>'Preview unavailable'];
         return ['ok'=>true,'file'=>$file,'text'=>mb_convert_encoding($sample,'UTF-8','UTF-8'),'truncated'=>strlen($data)>65536];

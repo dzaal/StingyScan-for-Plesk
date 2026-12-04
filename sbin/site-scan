@@ -554,6 +554,28 @@ if(in_array($mode,['wp-review','wp-review-enqueue','wp-review-status','wp-review
         $queue=wp_review_queue();$job=$queue->job($host);if(($job['state']??'')==='running'&&time()-(int)($job['started']??0)>600)$queue->finish($host,$job['job'],['error'=>'WordPress review unavailable']);
         $snapshot=!is_link($file.'.progress')?json_decode((string)@file_get_contents($file.'.progress'),true):null;
         $saved=!is_link($file)?json_decode((string)@file_get_contents($file),true):null;
+        if(is_array($saved)){
+            $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpPersistence.php';
+            if(!is_link($library)&&is_file($library)&&@fileowner($library)===0&&!((int)@fileperms($library)&0022)){
+                require_once $library;$filtered=VtWpPersistence::applyCurrentExclusions($saved);
+                if($filtered!==$saved){
+                    $saved=$filtered;
+                    $migrationLock=fopen($private.'/wp-review.lock','c');
+                    if($migrationLock&&flock($migrationLock,LOCK_EX|LOCK_NB)){
+                        // Re-read under the worker's lock so an old status response cannot replace a fresh report.
+                        $latest=!is_link($file)?json_decode((string)@file_get_contents($file),true):null;
+                        if(is_array($latest)){
+                            $saved=VtWpPersistence::applyCurrentExclusions($latest);save($file,$saved);chmod($file,0600);
+                            $count=count($saved['audit']['findings']??[])+(int)($saved['core']['counts']['changed']??0)+(int)($saved['core']['counts']['missing']??0);
+                            $state=$count?'suspicious':(($saved['audit']['state']??'')==='complete'&&($saved['core']['state']??'')==='complete'?'clean':'review');
+                            save(DATA.'/vt_wordpress_review_'.hash('sha256',$host).'.json',['count'=>$count,'state'=>$state,'checked_at'=>(int)($saved['checked_at']??0)]);
+                        }
+                        flock($migrationLock,LOCK_UN);
+                    }
+                    if($migrationLock)fclose($migrationLock);
+                }
+            }
+        }
         out(['ok'=>true,'job'=>wp_review_queue()->job($host),'progress'=>is_array($snapshot)?$snapshot:null,'result'=>is_array($saved)?$saved:null]);
     }
     if($mode==='wp-review-preview'){

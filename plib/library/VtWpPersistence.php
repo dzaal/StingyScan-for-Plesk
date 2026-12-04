@@ -20,6 +20,17 @@ class VtWpPersistence
     private float $lastProgress=0;
     private const DROPINS=['advanced-cache.php','db.php','db-error.php','install.php','maintenance.php','object-cache.php','php-error.php','sunrise.php','fatal-error-handler.php'];
 
+    /** Apply explicit exclusions to historical reports as well as fresh observations. Core/AV evidence is unchanged. */
+    public static function excludedFromReview(string $file): bool
+    {
+        return basename($file)==='.user.ini'||in_array($file,['wp-content/maintenance.php','wp-content/mu-plugins/wp-toolkit.php'],true);
+    }
+    public static function applyCurrentExclusions(array $review): array
+    {
+        if(isset($review['audit']['findings'])&&is_array($review['audit']['findings']))$review['audit']['findings']=array_values(array_filter($review['audit']['findings'],static fn($f)=>!self::excludedFromReview((string)($f['file']??''))));
+        return $review;
+    }
+
     public static function scan(string $root,array $limits=[],?callable $progress=null): array
     {
         $real=realpath($root);
@@ -256,7 +267,7 @@ class VtWpPersistence
     }
     private function inspect(string $relative,string $kind): void
     {
-        if(basename($relative)==='.user.ini'||in_array($relative,['wp-content/maintenance.php','wp-content/mu-plugins/wp-toolkit.php'],true))return;
+        if(self::excludedFromReview($relative))return;
         if(!$this->plain($relative))return;
         $read=$this->read($relative);if($read===null)return;
         if(($kind==='mu'||$kind==='dropin')&&trim($read['text'])!=='')$this->add($relative,$kind==='mu'?'mu_plugin':'dropin',$read);

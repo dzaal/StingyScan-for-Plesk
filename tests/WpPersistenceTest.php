@@ -30,3 +30,5 @@ try{
 }finally{
  $remove=function($path)use(&$remove){if(is_link($path)||!is_dir($path)){unlink($path);return;}foreach(scandir($path) as $n)if($n!=='.'&&$n!=='..')$remove($path.'/'.$n);rmdir($path);};$remove($dir);
 }
+$old=['audit'=>['checked_at'=>123,'findings'=>[['file'=>'.user.ini'],['file'=>'wp-content/maintenance.php'],['file'=>'wp-content/mu-plugins/wp-toolkit.php'],['file'=>'wp-content/uploads/evil.php']]],'core'=>['findings'=>[['file'=>'wp-includes/version.php']],'counts'=>['changed'=>1]]];
+$filtered=VtWpPersistence::applyCurrentExclusions($old);check(array_column($filtered['audit']['findings'],'file')===['wp-content/uploads/evil.php'],'Old cached exclusions');check($filtered['core']===$old['core']&&$filtered['audit']['checked_at']===123,'Keep core evidence and original check timestamp');check(VtWpPersistence::applyCurrentExclusions($filtered)===$filtered,'Exclusion migration idempotent');

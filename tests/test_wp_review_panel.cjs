@@ -3,7 +3,7 @@ const src=fs.readFileSync('plib/views/scripts/index/index.php','utf8'),start=src
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nodes=[],ticks=[],jobs=[];let mode='scan',progressRenders=0;
 const ctx={window:{},FRAMEWORK_ASSET_BASE:'/module',scIsAdmin:true,vtReviewCount:n=>'<span class="vt-review-count"><span>'+n+'</span></span>',vtEsc:esc,vtEsca:esc,vtI18n:{text:x=>x,format:(x,a)=>x.replace('{offset}',a.offset)},setTimeout:()=>1,clearTimeout(){},setInterval:fn=>{ticks.push(fn);return 1},clearInterval(){},renderQueue(){},vtFsRefresh(){},vtToast(){},addFsJob:()=>{const j={};jobs.push(j);return j},updateFsJob(){},wpPersistenceHTML:()=>'',wpCoreIntegrityHTML:()=>'',document:{createTextNode:text=>({textContent:text}),addEventListener(){},removeEventListener(){},hidden:false,querySelectorAll:()=>[{dataset:{wpProgress:'owned.example'},set innerHTML(x){progressRenders++;assert(x.includes('2 / 3'));}}],createElement:tag=>{const el={tag,setAttribute(k,v){(this.attrs??={})[k]=v},append(...x){(this.children??=[]).push(...x)},addEventListener(){},show(){this.open=true},close(){},remove(){}};nodes.push(el);return el},body:{append(){}}}};
-vm.createContext(ctx);vm.runInContext(src.slice(start,end),ctx);
+vm.createContext(ctx);vm.runInContext(src.slice(src.indexOf('function scanActionHTML('),src.indexOf('function fsScanCollHTML(')),ctx);vm.runInContext(src.slice(start,end),ctx);
 (async()=>{
  let resolve;ctx.vtPostAct=async(action,args)=>{
   if(args.op==='status')return {progress:{state:'running',phase:'Checking official WordPress core checksums',done:2,total:3}};

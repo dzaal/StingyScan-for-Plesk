@@ -483,7 +483,7 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-n-email:focus{border-color:var(--blue)}
 .vt-n-group.hint{color:var(--muted)}
 /* File scanners (ClamAV, maldet, …) */
-.vt-sc-widgets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}.vt-sc-widgets>.vt-wp-panel{margin:0;min-width:0;overflow:auto}@media(max-width:900px){.vt-sc-widgets{grid-template-columns:1fr}}.vt-sc-widget{background:#fff;border:1px solid var(--border);border-radius:7px;padding:13px;min-width:0;overflow:auto}.vt-sc-result.busy{height:160px;overflow:auto;overflow-wrap:anywhere}.vt-sc-widget h4{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:15px}.vt-sc-widget .vt-fs-head{font-size:12px}.vt-sc-widget .vt-fs-head>strong{display:none}.vt-sc-widget .vt-fs-tbl td:last-child{white-space:normal}.vt-sc-widget-controls{margin-bottom:10px}
+.vt-sc-widgets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}.vt-sc-widgets>.vt-wp-panel{margin:0;min-width:0;overflow:auto}@media(max-width:900px){.vt-sc-widgets{grid-template-columns:1fr}}.vt-sc-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.vt-sc-panel-head h4{margin:0}.vt-scan-action{display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-width:100px;border-radius:4px}.vt-scan-action[aria-busy="true"]{cursor:progress;background:#e8f0ff!important;border-color:#94b7eb!important;color:#2158a8!important;opacity:1}.vt-sc-widget{background:#fff;border:1px solid var(--border);border-radius:7px;padding:13px;min-width:0;overflow:auto}.vt-sc-result.busy{height:160px;overflow:auto;overflow-wrap:anywhere}.vt-sc-widget h4{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:15px}.vt-sc-widget .vt-fs-head{font-size:12px}.vt-sc-widget .vt-fs-head>strong{display:none}.vt-sc-widget .vt-fs-tbl td:last-child{white-space:normal}.vt-sc-widget-controls{margin-bottom:10px}
 
 .vt-fs-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:12px;font-weight:600}
 .vt-fs-tools .hint{font-weight:400}
@@ -4645,6 +4645,8 @@ async function vtPollServerQueue(){
     }
     const queueRevision=vtQueueRevision;
     const data=await vtFetch('?action=queue-status');
+    if(data.wordpress_review)wpReviewSyncSummaries(data.wordpress_review);
+    if(scIsAdmin&&data.wordpress_jobs)wpReviewSyncJobs(data.wordpress_jobs);
     if(data.detection_revision)frameworkSyncRevision(data.detection_revision);
     if(data.dbcontent||data.dbcontent_jobs)dbsSyncServerStatus(data.dbcontent,data.dbcontent_jobs);
     const inBrowser=new Set(jobs.filter(j=>ACTIVE.has(j.state)).map(j=>j.domain));
@@ -6337,7 +6339,7 @@ function dbsFindingsHTML(r,domain){
 function dbScanCollHTML(domain){
   if(relSet.has(domain)||extSet.has(domain)||!dbsWpSites.has(domain))return '';
   const busy=dbsPending.get(domain),r=dbsSummary[domain],counts=r?.pending_counts||r?.counts||{},n=(counts.high||0)+(counts.medium||0);
-  return '<details class="vt-collapsible vt-dbs-coll" data-domain="'+vtEsc(domain)+'" '+(dbsCollOpen[domain]?'open':'')+' ontoggle="vtDbsCollToggle(this.dataset.domain,this.open)"><summary>'+vtEsc(vtI18n.text('Check the database'))+vtReviewCount(n)+'</summary><section class="vt-sc-widget"><h4>'+vtEsc(vtI18n.text('Database scan'))+'</h4><button type="button" class="vt-btn" data-domain="'+vtEsc(domain)+'" onclick="vtDbsScan(this.dataset.domain)" '+(busy?'disabled':'')+'>'+(busy?'<span class="vt-spin"></span> '+vtEsc(vtI18n.text(busy==='public'?'Checking public pages…':busy==='running'?'Scanning…':'Queued')):vtEsc(vtI18n.text(r?'Scan again':'Scan')))+'</button><div class="vt-sc-result">'+dbsResultBody(domain)+'</div></section></details>';
+  return '<details class="vt-collapsible vt-dbs-coll" data-domain="'+vtEsc(domain)+'" '+(dbsCollOpen[domain]?'open':'')+' ontoggle="vtDbsCollToggle(this.dataset.domain,this.open)"><summary>'+vtEsc(vtI18n.text('Check the database'))+vtReviewCount(n)+'</summary><section class="vt-sc-widget"><header class="vt-sc-panel-head"><h4>'+vtEsc(vtI18n.text('Database scan'))+'</h4><button type="button" class="vt-btn primary vt-scan-action" aria-busy="'+!!busy+'" data-domain="'+vtEsc(domain)+'" onclick="vtDbsScan(this.dataset.domain)" '+(busy?'disabled':'')+'>'+(busy?'<span class="vt-spin"></span> '+vtEsc(vtI18n.text(busy==='public'?'Checking public pages…':busy==='running'?'Scanning…':'Queued')):vtEsc(vtI18n.text(r?'Scan again':'Scan')))+'</button></header><div class="vt-sc-result">'+dbsResultBody(domain)+'</div></section></details>';
 }
 window.vtDbsCollToggle=function(domain,open){dbsCollOpen[domain]=open;if(open)dbsFetchResult(domain);};
 
@@ -6489,6 +6491,9 @@ function fsToolsHTML(domain){
   return vtI18n.literal('<div class="vt-fs-tools"><span>Check the files on the server <span class="hint">(for further investigation; starts only when you click)</span></span>')+fsBarHTML(domain)
     +(off?'<span class="hint">'+vtEsc(off.message||'')+'</span>':'')+'</div>';
 }
+function scanActionHTML(handler,busy,label){
+  return '<button type="button" class="vt-btn primary vt-scan-action" aria-busy="'+!!busy+'" '+(busy?'disabled ':'')+'onclick="'+handler+'">'+(busy?'<span class="vt-spin" aria-hidden="true"></span> ':'')+vtEsc(vtI18n.text(busy?'Scanning…':label))+'</button>';
+}
 function fsScanCollHTML(domain){
   if((!scanners.length&&!scIsAdmin)||relSet.has(domain)||extSet.has(domain)) return '';
   const e=vtEsca(domain), isOpen=!!fsScanCollOpen[domain];
@@ -6496,7 +6501,7 @@ function fsScanCollHTML(domain){
     +'<summary>'+vtEsc(vtI18n.text('Check the files on the server'))+vtReviewCount(scanners.reduce((n,sc)=>n+Number(fsGet(domain,sc.id)?.infected||0),0)+(wpReviewSummary[domain]?.count||wpReviewCount(wpReviewResults[domain])))+'</summary>'
     +'<div class="vt-sc-widgets">'+wpReviewHTML(domain)+scanners.map(sc=>{
       const id=sc.id, r=fsGet(domain,id);
-      const control=sc.disabled?'<span class="hint">'+vtEsc(vtI18n.text(sc.message||'Unavailable'))+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+vtI18n.literal('\')">Enable scanner</button>'):''):'<button type="button" class="vt-btn sm" '+(fsBusy(domain,id)?'disabled ':'')+'onclick="vtFsScan(\''+e+'\',\''+id+'\')">'+(sc.instant?vtI18n.literal('Refresh findings'):r?vtI18n.literal('Scan again'):vtI18n.literal('Start scan'))+'</button>';
+      const control=sc.disabled?'<span class="hint">'+vtEsc(vtI18n.text(sc.message||'Unavailable'))+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+vtI18n.literal('\')">Enable scanner</button>'):''):scanActionHTML('vtFsScan(\''+e+'\',\''+id+'\')',fsBusy(domain,id),sc.instant?'Refresh findings':r?'Scan again':'Start scan');
       return '<section class="vt-sc-widget" data-scanner="'+vtEsc(id)+'"><h4>'+vtBrandIco(id)+vtEsc(sc.label||sc.name||vtI18n.literal('File scanner'))+'</h4><div class="vt-sc-widget-controls">'+control+'</div>'
         +'<div data-scanner-result class="vt-sc-result'+(r&&['running','queued'].includes(r.status)?' busy':'')+'">'+(sc.disabled?'':fsResultHTML(domain,id,true))+'</div></section>';
     }).join('')+'</div></details>';
@@ -6815,7 +6820,7 @@ function vtFpLink(vendor,domain,showTip=true){
   return '<a onclick="'+mark('form',v.form)+copyText+'" href="'+vtEsc(vtVendorUrl(v,domain,vendor))+'" target="_blank" rel="noopener" title="'+vtEsc(title)+vtI18n.literal('">request a review ↗</a>')
     +done+vtTextBtn(domain,vendor)+(v.alert_id?' '+vtAlertIdHTML(domain):'')+tip;
 }
-const wpReviewResults={},wpReviewBusy=new Set(),wpReviewProgress={},wpReviewSummary={};
+const wpReviewResults={},wpReviewBusy=new Set(),wpReviewProgress={},wpReviewSummary={},wpReviewSeenJobs=new Set();
 function wpReviewCount(r){return (r?.audit?.findings?.length||0)+(Number(r?.core?.counts?.changed)||0)+(Number(r?.core?.counts?.missing)||0);}
 function wpReviewPill(n){return n?'<span class="vt-review-circle" title="'+vtEsc(vtI18n.text('Review'))+'">'+Number(n)+'</span>':'';}
 function wpReviewSnapshot(r){return {count:wpReviewCount(r),state:r?.audit?.state==='not_applicable'?'not_applicable':wpReviewCount(r)?'suspicious':r?.audit?.state==='complete'&&r?.core?.state==='complete'?'clean':'review',checked_at:Number(r?.checked_at||r?.core?.checked_at||r?.audit?.checked_at)||0};}
@@ -6839,39 +6844,64 @@ function wpReviewProgressHTML(domain){
 function wpReviewHTML(domain){
   if(!scIsAdmin)return '';
   const busy=wpReviewBusy.has(domain),r=wpReviewResults[domain],n=wpReviewCount(r)||wpReviewSummary[domain]?.count||0;
-  let h='<section class="vt-wp-panel"><header><img src="'+vtEsc(FRAMEWORK_ASSET_BASE)+'/images/wordpress-shield.svg" width="32" height="36" alt=""><strong>'+vtEsc(vtI18n.text('WordPress file review'))+'</strong>'+wpReviewPill(n)+'<button type="button" class="vt-btn ghost" onclick="vtWpReview(\''+vtEsca(domain)+'\')"'+(busy?' disabled':'')+'>'+vtEsc(vtI18n.text(busy?'Checking WordPress files…':'Scan'))+'</button></header><div data-wp-progress="'+vtEsc(domain)+'">'+(busy?wpReviewProgressHTML(domain):'')+'</div>';
+  let h='<section class="vt-wp-panel"><header><img src="'+vtEsc(FRAMEWORK_ASSET_BASE)+'/images/wordpress-shield.svg" width="32" height="36" alt=""><strong>'+vtEsc(vtI18n.text('WordPress file review'))+'</strong>'+wpReviewPill(n)+scanActionHTML('vtWpReview(\''+vtEsca(domain)+'\')',busy,'Scan')+'</header><div data-wp-progress="'+vtEsc(domain)+'">'+(busy?wpReviewProgressHTML(domain):'')+'</div>';
   if(r?.audit?.state==='not_applicable')h+='<p>'+vtEsc(vtI18n.text('No conventional WordPress installation was found at this document root.'))+'</p>';
   return h+(r?wpPersistenceHTML(r.audit,domain)+wpCoreIntegrityHTML(r.core,domain):'')+'</section>';
 }
 async function wpReviewLoad(domain){
   if(!scIsAdmin||wpReviewBusy.has(domain)||wpReviewResults[domain])return;
   const r=await vtPostAct('wordpress-review',{domain,op:'status'}).catch(()=>null);
+  if(r?.job&&['running','queued'].includes(r.job.state))vtWpReview(domain,r.job);
   if(r?.result){wpReviewResults[domain]=r.result;wpReviewSummary[domain]=wpReviewSnapshot(r.result);vtFsRefresh(domain);}
 }
-window.vtWpReview=async function(domain){
+window.vtWpReview=async function(domain,existing=null){
   if(!scIsAdmin||wpReviewBusy.has(domain))return;
   wpReviewBusy.add(domain);delete wpReviewProgress[domain];
-  const job=addFsJob(domain,'wordpress-review');job.label=vtI18n.text('WordPress core integrity');job.indet=true;
+  const job=addFsJob(domain,'wordpress-review');job.label=vtI18n.text('WordPress files and integrity scan');job.indet=true;
+  if(existing?.source==='cron')job.label+=' · CRON';
   job.msg=vtI18n.text('Checking WordPress files…');renderQueue();vtFsRefresh(domain);
-  let polling=false;
+  let polling=false,expectedJob=null,expectedCreated=0,resolveJob,rejectJob;
+  const completion=new Promise((resolve,reject)=>{resolveJob=resolve;rejectJob=reject;});
   const timer=setInterval(async()=>{
     if(polling||!wpReviewBusy.has(domain))return;polling=true;
     try{const r=await vtPostAct('wordpress-review',{domain,op:'status'});const p=r?.progress;
-      if(p?.state==='running'){
-        wpReviewProgress[domain]=p;job.progress=p;job.indet=!p.total;job.pct=p.total?Math.round(p.done/p.total*100):null;
+      if(expectedJob&&r?.error)rejectJob(new Error(vtI18n.text(r.error)));
+      if(expectedJob&&r?.job&&r.job.job!==expectedJob){expectedJob=r.job.job;expectedCreated=Number(r.job.created)||expectedCreated;wpReviewSeenJobs.add(expectedJob);}
+      if(expectedJob&&!r?.job){if(r?.result?.ok&&Number(r.result.checked_at)>=expectedCreated)resolveJob(r.result);else if(Date.now()/1000-expectedCreated>600)rejectJob(new Error(vtI18n.text('WordPress review unavailable')));}
+      if(expectedJob&&r?.job?.job===expectedJob){
+        if(r.job.state==='done'&&r.result?.ok)resolveJob(r.result);
+        else if(r.job.state==='failed')rejectJob(new Error(vtI18n.text('WordPress review unavailable')));
+        if(r.job.state==='queued'){job.state='queued';job.msg=vtI18n.text('Queued');renderQueue();}
+      }
+      if(p?.state==='running'&&r?.job?.state!=='queued'){
+        wpReviewProgress[domain]=p;job.state='running';job.progress=p;job.indet=!p.total;job.pct=p.total?Math.round(p.done/p.total*100):null;
         job.msg=vtI18n.text(p.phase)+(p.total?' · '+p.done+' / '+p.total:'');renderQueue();
         if(!document.hidden)document.querySelectorAll('[data-wp-progress]').forEach(el=>{if(el.dataset.wpProgress===domain)el.innerHTML=wpReviewProgressHTML(domain);});
       }
     }catch{}finally{polling=false;}
   },1000);
   try{
-    const r=await vtPostAct('wordpress-review',{domain},180000);
+    let r=existing?{ok:true,job:existing}:await vtPostAct('wordpress-review',{domain},30000);
+    if(r?.job){expectedJob=r.job.job;expectedCreated=Number(r.job.created)||Math.floor(Date.now()/1000);wpReviewSeenJobs.add(expectedJob);r=await completion;}
     if(!r?.ok)throw new Error(r?.error||vtI18n.text('Request failed'));
-    wpReviewResults[domain]=r;const n=wpReviewCount(r);wpReviewSummary[domain]=wpReviewSnapshot(r);job.reviewCount=n;
+    wpReviewResults[domain]=r;const n=wpReviewCount(r);wpReviewSummary[domain]=wpReviewSnapshot(r);job.reviewCount=n;job.stats=vtI18n.format('{files} files checked · {core} core files compared',{files:Number(r.audit?.files)||0,core:(Number(r.core?.counts?.matched)||0)+(Number(r.core?.counts?.changed)||0)});
     updateFsJob(domain,'wordpress-review','done',null,vtI18n.text('WordPress file review complete')+(n?' · '+vtI18n.text('Review')+': '+n:''));
   }catch(e){updateFsJob(domain,'wordpress-review','failed',null,e.message);vtToast(e.message,'error');}
   finally{clearInterval(timer);wpReviewBusy.delete(domain);vtFsRefresh(domain);}
 };
+function wpReviewSyncSummaries(list){
+  for(const [domain,s] of Object.entries(list||{})){
+    if(wpReviewBusy.has(domain)||Number(s.checked_at)<=Number(wpReviewSummary[domain]?.checked_at||0))continue;
+    wpReviewSummary[domain]=s;delete wpReviewResults[domain];vtFsRefresh(domain);
+    if(typeof fsOpen!=='undefined'&&fsOpen[domain]==='vt')wpReviewLoad(domain);
+  }
+}
+function wpReviewSyncJobs(list){
+  for(const j of list||[]){
+    if(!['running','done','failed'].includes(j.state)||wpReviewSeenJobs.has(j.job)||wpReviewBusy.has(j.domain))continue;
+    wpReviewSeenJobs.add(j.job);vtWpReview(j.domain,j);
+  }
+}
 function wpPreviewButton(domain,f,label=null){
   const code='<code class="vt-wp-audit-hash'+(label===null?'':' vt-wp-preview-file')+'"'+(domain&&f.sha256?' tabindex="0" aria-haspopup="dialog" data-domain="'+vtEsc(domain)+'" data-file="'+vtEsc(f.file||'')+'" onmouseenter="vtWpPreviewHover(this)" onmouseleave="vtWpPreviewLeave()" onfocus="vtWpPreviewHover(this,true)" onblur="vtWpPreviewLeave()" onclick="vtWpPreview(this)"':'')+'>'+vtEsc(label===null?(f.sha256||'—'):label)+'</code>';
   return code;
@@ -8299,12 +8329,12 @@ async function vtFsPoll(domain,id){
       if(scIsAdmin&&!wpReviewBusy.has(domain)){
         const p=r.result;
         if(p.status==='running'&&['WordPress startup and uploads check','Checking official WordPress core checksums'].includes(p.phase)){
-          let review=getFsJob(domain,'wordpress-review');if(!review){review=addFsJob(domain,'wordpress-review');review.label=vtI18n.text('WordPress core integrity');}
+          let review=getFsJob(domain,'wordpress-review');if(!review){review=addFsJob(domain,'wordpress-review');review.label=vtI18n.text('WordPress files and integrity scan');}
           review.progress=p;review.indet=!p.total;review.pct=p.total?Math.round(p.done/p.total*100):null;review.msg=vtI18n.text(p.phase)+(p.total?' · '+p.done+' / '+p.total:'');renderQueue();
         }
         if(p.status==='done'&&p.wordpress_core){
           const review={audit:p.wordpress_audit,core:p.wordpress_core};wpReviewResults[domain]=review;wpReviewSummary[domain]=wpReviewSnapshot(review);
-          let task=getFsJob(domain,'wordpress-review');if(!task){task=addFsJob(domain,'wordpress-review');task.label=vtI18n.text('WordPress core integrity');}if(task){task.reviewCount=wpReviewCount(review);updateFsJob(domain,'wordpress-review','done',null,vtI18n.text('WordPress file review complete'));}
+          let task=getFsJob(domain,'wordpress-review');if(!task){task=addFsJob(domain,'wordpress-review');task.label=vtI18n.text('WordPress files and integrity scan');}if(task){task.reviewCount=wpReviewCount(review);updateFsJob(domain,'wordpress-review','done',null,vtI18n.text('WordPress file review complete'));}
         }
         if(['error','timeout','failed'].includes(p.status)&&getFsJob(domain,'wordpress-review'))updateFsJob(domain,'wordpress-review','failed',null,p.message||vtI18n.text('Request failed'));
       }

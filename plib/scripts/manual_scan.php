@@ -14,6 +14,7 @@
 define('VT_CRON', true);
 
 $plibDir = dirname(__DIR__) . '/library';
+require_once $plibDir.'/VtWpReviewJobs.php';
 require_once $plibDir . '/VtDataDir.php';
 require_once $plibDir . '/VtSettings.php';
 require_once $plibDir . '/VtCache.php';
@@ -191,6 +192,7 @@ for ($i = 0; $i < $maxDomains; $i++) {
         continue;
     }
 
+    VtWpReviewJobs::enqueue($domain,'manual');
     $cache->charge(true); // counts as a manual call
     $ctx[$owner]['left'] -= 2;
 

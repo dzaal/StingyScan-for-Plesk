@@ -1546,5 +1546,8 @@
   "A PHP marker alone is not proof of executable code. Random compressed image bytes can contain the same sequence.": "A PHP marker alone is not proof of executable code. Random compressed image bytes can contain the same sequence.",
   "Marker at byte {offset} (counting from zero)": "Marker at byte {offset} (counting from zero)",
   "Recognised plugin data (excluded from review count)": "Recognised plugin data (excluded from review count)",
-  "Image data is damaged or incomplete. Marker evidence is still available.": "Image data is damaged or incomplete. Marker evidence is still available."
+  "Image data is damaged or incomplete. Marker evidence is still available.": "Image data is damaged or incomplete. Marker evidence is still available.",
+  "WordPress files and integrity scan": "WordPress files and integrity scan",
+  "{files} files checked · {core} core files compared": "{files} files checked · {core} core files compared",
+  "WordPress review unavailable": "WordPress review unavailable"
 }

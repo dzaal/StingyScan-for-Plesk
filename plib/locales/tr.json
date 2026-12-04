@@ -1546,5 +1546,8 @@
   "A PHP marker alone is not proof of executable code. Random compressed image bytes can contain the same sequence.": "Tek başına PHP işareti çalıştırılabilir kod kanıtı değildir. Sıkıştırılmış görüntüdeki rastgele baytlar aynı diziyi içerebilir.",
   "Marker at byte {offset} (counting from zero)": "{offset}. baytta işaret (sıfırdan sayılır)",
   "Recognised plugin data (excluded from review count)": "Tanınan eklenti verileri (inceleme sayısına dahil değil)",
-  "Image data is damaged or incomplete. Marker evidence is still available.": "Görüntü verileri bozuk veya eksik. İşaret bilgileri hâlâ kullanılabilir."
+  "Image data is damaged or incomplete. Marker evidence is still available.": "Görüntü verileri bozuk veya eksik. İşaret bilgileri hâlâ kullanılabilir.",
+  "WordPress files and integrity scan": "WordPress dosya ve bütünlük taraması",
+  "{files} files checked · {core} core files compared": "{files} dosya kontrol edildi · {core} çekirdek dosyası karşılaştırıldı",
+  "WordPress review unavailable": "WordPress incelemesi kullanılamıyor"
 }

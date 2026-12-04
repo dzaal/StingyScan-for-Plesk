@@ -496,18 +496,50 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
     ];
 }
 
+/** Start one trusted root worker; a root-private lock serialises the whole queue. */
+function wp_review_queue(): VtWpReviewQueue
+{
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpReviewQueue.php';
+    if(is_link($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))throw new RuntimeException('Review queue unavailable');
+    require_once $library;return new VtWpReviewQueue(root_dir());
+}
+function wp_review_kick(): void
+{
+    exec('nohup '.escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' wp-review-worker >/dev/null 2>&1 &');
+}
+
 // ── Main ───────────────────────────────────────────────────────
 
 $mode = $argv[1] ?? '';
-if(in_array($mode,['wp-review','wp-review-status','wp-review-preview'],true)){
+if($mode==='wp-review-list')out(['ok'=>true,'jobs'=>array_values(wp_review_queue()->jobs())]);
+if($mode==='wp-review-worker'){
+    $lock=fopen(root_dir().'/wp-review-worker.lock','c');if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))exit(0);
+    $queue=wp_review_queue();
+    try{while($job=$queue->take()){
+        $command='/usr/bin/timeout 180 '.escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' wp-review '.escapeshellarg($job['domain']).' fresh 2>/dev/null';
+        $attempt=0;do{$r=json_decode((string)shell_exec($command),true);if(($r['error']??'')!=='Another WordPress review is running')break;sleep(2);}while(++$attempt<90);$queue->finish($job['domain'],$job['job'],is_array($r)?$r:['error'=>'WordPress review unavailable']);
+        if(!empty($r['ok'])&&isset($r['audit'])){
+            $count=count($r['audit']['findings']??[])+(int)($r['core']['counts']['changed']??0)+(int)($r['core']['counts']['missing']??0);
+            $state=($r['audit']['state']??'')==='not_applicable'?'not_applicable':($count?'suspicious':(($r['audit']['state']??'')==='complete'&&($r['core']['state']??'')==='complete'?'clean':'review'));
+            save(DATA.'/vt_wordpress_review_'.hash('sha256',$job['domain']).'.json',['count'=>$count,'state'=>$state,'checked_at'=>(int)($r['checked_at']??time())]);
+        }
+
+    }}finally{flock($lock,LOCK_UN);fclose($lock);}
+    // Close the empty-queue race: enqueue either saw the old worker or can now obtain its lock.
+    foreach($queue->jobs() as $j)if($j['state']==='queued'){wp_review_kick();break;}exit(0);
+}
+
+if(in_array($mode,['wp-review','wp-review-enqueue','wp-review-status','wp-review-preview'],true)){
     $host=strtolower((string)($argv[2]??''));
     if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host))out(['error'=>'Invalid site name']);
     $root=docroot($host);if(!$root)out(['error'=>'Website folder not found']);
     $private=root_dir();$file=$private.'/wp-review-'.hash('sha256',$host).'.json';
+    if($mode==='wp-review-enqueue'){if(!is_file($root.'/wp-settings.php')||!is_dir($root.'/wp-includes'))out(['ok'=>true,'audit'=>['state'=>'not_applicable'],'core'=>[]]);$job=wp_review_queue()->enqueue($host,(string)($argv[3]??'manual'));wp_review_kick();out(['ok'=>true,'job'=>$job]);}
     if($mode==='wp-review-status'){
+        $queue=wp_review_queue();$job=$queue->job($host);if(($job['state']??'')==='running'&&time()-(int)($job['started']??0)>600)$queue->finish($host,$job['job'],['error'=>'WordPress review unavailable']);
         $snapshot=!is_link($file.'.progress')?json_decode((string)@file_get_contents($file.'.progress'),true):null;
         $saved=!is_link($file)?json_decode((string)@file_get_contents($file),true):null;
-        out(['ok'=>true,'progress'=>is_array($snapshot)?$snapshot:null,'result'=>is_array($saved)?$saved:null]);
+        out(['ok'=>true,'job'=>wp_review_queue()->job($host),'progress'=>is_array($snapshot)?$snapshot:null,'result'=>is_array($saved)?$saved:null]);
     }
     if($mode==='wp-review-preview'){
         $saved=!is_link($file)?json_decode((string)@file_get_contents($file),true):null;
@@ -523,7 +555,7 @@ if(in_array($mode,['wp-review','wp-review-status','wp-review-preview'],true)){
     if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))out(['error'=>'Another WordPress review is running']);
     try{
         $cached=!is_link($file)?json_decode((string)@file_get_contents($file),true):null;
-        if(is_array($cached)&&($cached['read_policy']??0)===8&&time()-(int)($cached['checked_at']??0)>=0&&time()-(int)($cached['checked_at']??0)<60)out($cached+['reused'=>true]);
+        if(($argv[3]??'')!=='fresh'&&is_array($cached)&&($cached['read_policy']??0)===8&&time()-(int)($cached['checked_at']??0)>=0&&time()-(int)($cached['checked_at']??0)<60)out($cached+['reused'=>true]);
         $last=0;
         $report=function($phase,$done,$total,$bytes)use($file,&$last){
             if(microtime(true)-$last<0.5&&$done!==$total)return;$last=microtime(true);

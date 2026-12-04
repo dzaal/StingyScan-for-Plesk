@@ -15,6 +15,7 @@
 define('VT_CRON', true);
 
 $plibDir = dirname(__DIR__) . '/library';
+require_once $plibDir.'/VtWpReviewJobs.php';
 require_once $plibDir . '/VtDataDir.php';
 require_once $plibDir . '/VtSettings.php';
 require_once $plibDir . '/VtCache.php';
@@ -112,6 +113,7 @@ $counts = ['infected' => 0, 'suspicious' => 0, 'clean' => 0, 'error' => 0, 'othe
 foreach ($toScan as $i => $domain) {
     if ($i > 0) sleep($delay);
 
+    VtWpReviewJobs::enqueue($domain,'cron');
     $result = $api->getReport($domain);
 
     if ($result['status'] === 'quota_exceeded') {

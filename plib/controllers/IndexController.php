@@ -219,6 +219,7 @@ class IndexController extends pm_Controller_Action
             // fetches the fresh report with scan&force=1 once VT has finished.
             $this->cache->charge(true);
             $this->appendLog("[manual] Rescan started: $domain");
+            require_once __DIR__.'/../library/VtWpReviewJobs.php';VtWpReviewJobs::enqueue($domain,'manual');
         } elseif ($result['status'] === 'ratelimit') {
             $this->appendLog("[manual] Rate-limit (per-minute) on rescan: $domain");
         } elseif ($result['status'] === 'quota_exceeded') {
@@ -689,12 +690,12 @@ class IndexController extends pm_Controller_Action
         if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
         try{
             $op=(string)$this->_getParam('op','scan');
-            $args=[$op==='status'?'wp-review-status':($op==='preview'?'wp-review-preview':'wp-review'),$domain];
+            $args=[$op==='status'?'wp-review-status':($op==='preview'?'wp-review-preview':'wp-review-enqueue'),$domain];
             if($op==='preview')$args[]=(string)$this->_getParam('file','');
             $res=pm_ApiCli::callSbin('site-scan',$args,pm_ApiCli::RESULT_FULL);
             $data=json_decode(trim((string)($res['stdout']??'')),true);
             $review=$op==='status'?($data['result']??null):($op==='scan'?$data:null);
-            if(is_array($review)&&!empty($review['ok'])){
+            if(is_array($review)&&!empty($review['ok'])&&isset($review['audit'])){
                 $summary=['count'=>count($review['audit']['findings']??[])+(int)($review['core']['counts']['changed']??0)+(int)($review['core']['counts']['missing']??0),'checked_at'=>(int)($review['checked_at']??0)];
                 $summary['state']=($review['audit']['state']??'')==='not_applicable'?'not_applicable':($summary['count']?'suspicious':(($review['audit']['state']??'')==='complete'&&($review['core']['state']??'')==='complete'?'clean':'review'));
                 $file=VtDataDir::path('vt_wordpress_review_'.hash('sha256',$domain).'.json');
@@ -1015,6 +1016,7 @@ class IndexController extends pm_Controller_Action
     /** Current state of the server-side manual queue (filtered to this user's domains). */
     public function queueStatusAction(): void
     {
+        require_once __DIR__.'/../library/VtWpReviewJobs.php';
         $q    = VtManualQueue::all();
         $mine = array_flip(PleskDomains::forCurrentUser($this->wpOnly()));
         $pend = array_values(array_filter($q['pending']   ?? [], fn($d) => isset($mine[$d])));
@@ -1038,6 +1040,8 @@ class IndexController extends pm_Controller_Action
             'completed_at' => array_intersect_key($q['completed_at'] ?? [], array_flip($done)),
             'dbcontent' => $database,
             'dbcontent_jobs' => $databaseJobs,
+            'wordpress_jobs' => $this->role()==='admin'?VtWpReviewJobs::jobs(array_keys($mine)):[],
+            'wordpress_review' => self::wordpressReviewSummaries(array_keys($mine)),
             'detection_revision' => (string)@filemtime(VtDataDir::path('vt_frameworks.json')).':'.(string)@filesize(VtDataDir::path('vt_frameworks.json')).':'.(string)@filemtime(VtDataDir::path('vt_hosting.json')),
         ]);
     }

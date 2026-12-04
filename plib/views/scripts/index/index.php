@@ -3028,11 +3028,26 @@ window.vtDumpDb=async function(domain,db,btn){
   if(res.ok) vtToast(vtI18n.literal('Backup saved: ')+res.file+' ('+vtBytes(res.size)+')','ok');
   else vtToast(res.error||'The backup failed','err');
 };
+const wpReviewDisclosureState=new Map();
+function wpReviewRemember(root){
+  for(const node of root?.querySelectorAll?.('details[data-wp-review-kind]')||[]){
+    const table=node.querySelector('.vt-wp-audit-table');
+    wpReviewDisclosureState.set(JSON.stringify([node.dataset.domain,node.dataset.wpReviewKind]),{open:node.open,top:table?.scrollTop||0,left:table?.scrollLeft||0});
+  }
+}
+function wpReviewRestore(root){
+  for(const node of root?.querySelectorAll?.('details[data-wp-review-kind]')||[]){
+    const saved=wpReviewDisclosureState.get(JSON.stringify([node.dataset.domain,node.dataset.wpReviewKind]));if(!saved)continue;
+    node.open=saved.open;const table=node.querySelector('.vt-wp-audit-table');if(table){table.scrollTop=saved.top;table.scrollLeft=saved.left;}
+  }
+}
 function renderTable(){
   const tbody=document.getElementById('vt-tbody');
+  wpReviewRemember(tbody);
   if(!domains.length){tbody.innerHTML='<tr class="vt-empty"><td colspan="5">No sites found. Click Refresh.</td></tr>';return;}
   updateSortHeaders();
   tbody.innerHTML=viewMode==='sort'?sortedDomains().map(d=>rowHTML(d,results[d]||null)).join(''):groupedRowsHTML();
+  wpReviewRestore(tbody);
   const orphanCount=new Set(orphEntries().map(e=>e.o.db)).size;
   vtSet('vt-rel-cnt',orphanCount); vtSet('vt-cnt-orphan',orphanCount);
   const ocard=document.getElementById('vtcard-orphan'), obadge=document.getElementById('vttb-orphan');
@@ -3161,8 +3176,10 @@ function updateRow(domain,data,applyFilter=true){
   if(relSet.has(domain)){vtRenderOrphans();return;}
   const row=document.getElementById('vtr-'+rid(domain));
   if(!row){renderTable();vtSlideSitePanel(domain);return;}
+  wpReviewRemember(document.getElementById('vtfs-'+rid(domain)));
   document.getElementById('vtfs-'+rid(domain))?.remove();
   row.outerHTML=rowHTML(domain,data);
+  wpReviewRestore(document.getElementById('vtfs-'+rid(domain)));
   vtSlideSitePanel(domain);
   vtGeoFill(document.getElementById('vtfs-'+rid(domain)));
   if(applyFilter)vtApplyFilter();
@@ -8269,7 +8286,7 @@ function wpPersistenceHTML(report,domain=''){
   const rules={executable_upload:'PHP-like filename in uploads',php_in_media:'PHP marker in a media file',mu_plugin:'Automatically loaded must-use plugin',dropin:'WordPress drop-in file',startup_setting:'Active PHP startup setting',php_handler:'PHP handler in .htaccess'};
   const gaps={root_unavailable:'Website root could not be checked',symlink_skipped:'Symbolic links were skipped',outside_root:'Paths outside the website were skipped',unreadable:'Some files or folders were unreadable',unsupported_file:'Unsupported file type was skipped',file_too_large:'Some files exceed the read limit',file_changed:'A file changed while being checked',limit_reached:'The scan budget was reached',findings_limited:'The observation list was limited',depth_limited:'Some folders exceed the depth limit',custom_paths_not_checked:'Custom WordPress content paths were not checked',checker_unavailable:'The startup checker was unavailable'};
   const findings=Array.isArray(report.findings)?report.findings:[],coverage=Array.isArray(report.coverage)?report.coverage:[];
-  let h='<details class="vt-wp-audit"><summary>'+wpReviewPill(findings.length)+vtEsc(vtI18n.text('WordPress startup and uploads check'))+' · '+vtEsc(vtI18n.format('Review observations: {count}',{count:findings.length}))+(report.state==='partial'?' · '+vtEsc(vtI18n.text('Partial coverage')):'')+'</summary>';
+  let h='<details class="vt-wp-audit" data-wp-review-kind="startup" data-domain="'+vtEsc(domain)+'"><summary>'+wpReviewPill(findings.length)+vtEsc(vtI18n.text('WordPress startup and uploads check'))+' · '+vtEsc(vtI18n.format('Review observations: {count}',{count:findings.length}))+(report.state==='partial'?' · '+vtEsc(vtI18n.text('Partial coverage')):'')+'</summary>';
   h+='<p class="hint">'+vtEsc(vtI18n.text('Read-only observations, not confirmed malware. Startup plugins and PHP settings can be legitimate. No files were changed.'))+'</p>';
   if(report.recognised)h+='<p class="hint">'+vtEsc(vtI18n.text('Recognised plugin data (excluded from review count)'))+': '+Object.entries(report.recognised).map(([name,n])=>vtEsc(name)+' ('+Number(n)+')').join(' · ')+'</p>';
   if(report.checked_at)h+='<p class="hint">'+vtEsc(fmtDT(Number(report.checked_at)))+'</p>';
@@ -8283,7 +8300,7 @@ function wpCoreIntegrityHTML(report,domain=''){
   const t=k=>vtEsc(vtI18n.text(k)),counts=report.counts||{},findings=Array.isArray(report.findings)?report.findings:[];
   const gaps={release_unknown:'The WordPress release could not be identified.',reference_unavailable:'Official WordPress checksums were unavailable.',checker_unavailable:'The startup checker was unavailable',root_unavailable:'Website root could not be checked',symlink_skipped:'Symbolic links were skipped',unreadable:'Some files or folders were unreadable',file_changed:'A file changed while being checked',file_too_large:'Some files exceed the read limit',limit_reached:'The scan budget was reached',findings_limited:'The observation list was limited'};
   const labels={changed:'Core file differs from the official checksum',missing:'Core file is missing',unavailable:'Core file could not be checked'};
-  let h='<details class="vt-wp-audit"'+((Number(counts.changed)||0)+(Number(counts.missing)||0)?' open':'')+'><summary>'+wpReviewPill((Number(counts.changed)||0)+(Number(counts.missing)||0))+t('WordPress core integrity')+(report.state==='partial'?' · '+t('Partial coverage'):'')+'</summary><p class="hint">'+t('Only files listed in the official core manifest are compared. Differences require review; they are not proof of malware.')+'</p>';
+  let h='<details class="vt-wp-audit" data-wp-review-kind="core" data-domain="'+vtEsc(domain)+'"'+((Number(counts.changed)||0)+(Number(counts.missing)||0)?' open':'')+'><summary>'+wpReviewPill((Number(counts.changed)||0)+(Number(counts.missing)||0))+t('WordPress core integrity')+(report.state==='partial'?' · '+t('Partial coverage'):'')+'</summary><p class="hint">'+t('Only files listed in the official core manifest are compared. Differences require review; they are not proof of malware.')+'</p>';
   if(domain&&typeof scIsAdmin!=='undefined'&&scIsAdmin&&findings.some(f=>['changed','missing'].includes(f.state)))h+='<div class="vt-core-repair-control">'+scanActionHTML('vtWpCoreRepair(\''+vtEsca(domain)+'\')',wpCoreRepairBusy.has(domain),'Restore official core files')+'</div>';
   if(report.version)h+='<p>'+vtEsc(vtI18n.format('Compared with WordPress {version} ({locale})',{version:report.version,locale:report.locale||'—'}))+'</p>';
   if(report.reference_at)h+='<p class="hint">'+vtEsc(vtI18n.format('Reference fetched: {date}',{date:fmtDT(Number(report.reference_at))}))+'</p>';

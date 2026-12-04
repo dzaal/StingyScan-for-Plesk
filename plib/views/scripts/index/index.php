@@ -3258,7 +3258,7 @@ function rowHTML(domain,data){
   const gr=gsb.enabled?gsb.results?.[domain]:null, gStale=gr&&Date.now()/1000-gr.checked_at>(gsb.fresh||1800);
   const gsbHtml=gr&&gr.state==='ok'&&gr.threats?.length
     ?'<div><button type="button" class="vt-av-badge'+(gStale?' stale':'')+'" onclick="vtWhyClick(\''+vtEsca(domain)+'\')" title="Google Safe Browsing'+(gStale?' (last known, checked again when you open the details)':'')+'"><span class="vt-dot dot-r"></span>Google: '+vtEsc(gr.threats.join(', '))+'</button></div>':'';
-  const statusCell=badge+tagHtml+fsBadgeHtml+avHtml+gsbHtml+wpReviewRowBadge(domain);
+  const statusCell=badge+tagHtml+fsBadgeHtml+avHtml+gsbHtml;
 
   // Domain age badge
   let ageHtml='';
@@ -3283,7 +3283,7 @@ function rowHTML(domain,data){
   if(relSet.has(domain)) domainCell+=orphanInfoHTML(domain);
 
   let score=relSet.has(domain)?'<span style="color:var(--muted)">—</span>':vtScoreBadge(domain,data);
-  score='<div class="vt-framework-domain vt-framework-score">'+(extSet.has(domain)||relSet.has(domain)?'':frameworkIndicator(websiteFrameworks[domain],false))+'<div>'+score+dbsDashboardBadge(domain)+'</div></div>';
+  score='<div class="vt-framework-domain vt-framework-score">'+(extSet.has(domain)||relSet.has(domain)?'':frameworkIndicator(websiteFrameworks[domain],false))+'<div>'+score+dbsDashboardBadge(domain)+wpReviewRowBadge(domain)+'</div></div>';
   let scanDate='—';
   if(data?.cached_at){
     const _ago=vtAgo(data.cached_at);
@@ -6818,7 +6818,7 @@ function vtFpLink(vendor,domain,showTip=true){
 const wpReviewResults={},wpReviewBusy=new Set(),wpReviewProgress={},wpReviewSummary={};
 function wpReviewCount(r){return (r?.audit?.findings?.length||0)+(Number(r?.core?.counts?.changed)||0)+(Number(r?.core?.counts?.missing)||0);}
 function wpReviewPill(n){return n?'<span class="vt-review-circle" title="'+vtEsc(vtI18n.text('Review'))+'">'+Number(n)+'</span>':'';}
-function wpReviewRowBadge(domain){const n=wpReviewSummary[domain]?.count||wpReviewCount(wpReviewResults[domain]);return n?'<button class="vt-dbs-dashboard" type="button" onclick="event.stopPropagation();vtWhyClick(\''+vtEsca(domain)+'\')"><b>WordPress</b>'+wpReviewPill(n)+'</button>':'';}
+function wpReviewRowBadge(domain){const n=wpReviewSummary[domain]?.count||wpReviewCount(wpReviewResults[domain]);return n?'<button class="vt-dbs-dashboard" type="button" onclick="event.stopPropagation();vtWhyClick(\''+vtEsca(domain)+'\')"><b>WordPress</b>'+vtReviewCount(n)+'</button>':'';}
 function wpReviewProgressHTML(domain){
   const p=wpReviewProgress[domain]||{},pct=p.total?Math.min(100,Math.round(p.done/p.total*100)):null;
   return '<p>'+vtEsc(vtI18n.text(p.phase||'Checking WordPress files…'))+(p.total?' · '+Number(p.done)+' / '+Number(p.total):'')+'</p>'+(pct===null?'<div class="vt-fs-bar"></div>':'<div class="vt-fs-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><div style="width:'+pct+'%"></div></div>');

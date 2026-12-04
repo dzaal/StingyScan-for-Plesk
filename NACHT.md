@@ -118,3 +118,8 @@ Completed: review-request explanation is inside How to clean up and remove VT Fl
 Plan: remove audit/core presentation from antivirus output, keep WordPress results in their own panel; share a two-column file-check grid on desktop and one column on narrow screens. Preserve scan execution and stored evidence.
 
 Completed: removed WordPress startup/core HTML from all antivirus result cards, preserving stored reports/scanning. Standalone WordPress panel is the first cell of the two-column desktop file-check grid, beside the other scanners; narrow screens <=900px use one column. Existing renderer checks updated to reject duplicate insertion.127/127 tests and3builds passed; guarded single-view Juno preview deployed. No version change/push.
+
+## WordPress badge in score column
+Plan: move existing WordPress notification from reputation/status column to directly below Database in score stack, using the existing review-count wrapper for right alignment.
+
+Completed: WordPress notification now follows Database in the score-column stack; removed from left status column. Uses the same fixed-width button and vt-review-count wrapper for right-aligned red circle.127/127 tests and3builds pass. Juno preview backup:/root/stingyscan-sentinel-preview-20261204-134314. No version change/push.

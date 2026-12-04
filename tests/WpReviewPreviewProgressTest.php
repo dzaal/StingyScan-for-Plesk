@@ -18,6 +18,7 @@ try{
  check($r['counts']['matched']===3&&end($progress)[0]===3&&end($progress)[1]===3,'Real progress ends with all manifest files checked');
  if(function_exists('imagecreatetruecolor')){
   ini_set('memory_limit','256M');
+  $broken=imagecreatetruecolor(1,2000);ob_start();imagepng($broken);$bad=substr(ob_get_clean(),0,-60).'<?=invalid';imagedestroy($broken);unset($broken);file_put_contents($dir.'/broken.png',$bad);$badPreview=VtWpPersistence::preview($dir,'broken.png',hash('sha256',$bad));check(!empty($badPreview['ok'])&&!empty($badPreview['image_error'])&&!empty($badPreview['markers']),'Damaged PNG retains marker text and explicit image warning');
   $photo=imagecreatetruecolor(4284,5712);ob_start();imagejpeg($photo,null,80);$jpg=ob_get_clean();imagedestroy($photo);unset($photo);
   file_put_contents($dir.'/camera.jpg',$jpg);$before=hash_file('sha256',$dir.'/camera.jpg');ini_set('memory_limit','128M');check(isset(VtWpPersistence::preview($dir,'camera.jpg',$before)['image_error']),'Low memory refuses decoding safely');ini_set('memory_limit','256M');$r=VtWpPersistence::preview($dir,'camera.jpg',$before);
   check(!empty($r['ok'])&&!empty($r['thumbnail']),'24.5 megapixel camera photo gets a bounded thumbnail');

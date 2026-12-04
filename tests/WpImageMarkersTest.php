@@ -37,3 +37,4 @@ check(VtWpImageMarkers::shouldReview(str_replace("\xFF\xC4\x00\x14\x00\x01","\xF
 check(!VtWpImageMarkers::shouldReview(jpeg("bytes\xFF\x00<?=\x80\xFF\xD0rest")),'Stuffed bytes and restart markers preserve entropy ranges');
 echo "JPEG baseline/progressive entropy, segment bounds, metadata/trailers, malformed tables and executable PHP safeguards passed\n";
 check(VtWpImageMarkers::shouldReview(jpeg('<?='.str_repeat(' ',700).'system("id"); ?>')),'Whitespace-padded PHP payload remains reviewable');
+check(!VtWpImageMarkers::shouldReview(png('pixels<?=1'.str_repeat("\xDD",20))),'Random digit immediately followed by binary data is not executable PHP');

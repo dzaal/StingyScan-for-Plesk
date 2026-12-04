@@ -12,6 +12,8 @@ class VtWpPersistence
     private array $seen=[];
     private array $findings=[];
     private array $gaps=[];
+    private array $recognised=[];
+    private ?array $knownLibraries=null;
     private bool $stopped=false;
     private bool $pathBlocked=false;
     private $progress=null;
@@ -43,7 +45,7 @@ class VtWpPersistence
             if(preg_match('/\bdefine\s*\(\s*[\'"](?:WP_CONTENT_DIR|WPMU_PLUGIN_DIR|UPLOADS)[\'"]/i',$active))$scan->gap('custom_paths_not_checked');
         }
         return ['state'=>$scan->gaps?'partial':'complete','checked_at'=>time(),'files'=>$scan->files,'bytes'=>$scan->bytes,'entries'=>$scan->entries,
-            'findings'=>$scan->findings,'coverage'=>array_keys($scan->gaps)];
+            'findings'=>$scan->findings,'recognised'=>$scan->recognised,'coverage'=>array_keys($scan->gaps)];
     }
 
     /** Only literal release metadata from the conventional version file, never tenant execution. */
@@ -127,7 +129,8 @@ class VtWpPersistence
             if($unit==='g')$budget*=1073741824;elseif($unit==='m')$budget*=1048576;elseif($unit==='k')$budget*=1024;
             if($budget<0)$budget=268435456;
             if($pixels>33554432||$pixels*7+33554432+memory_get_usage(true)>$budget||!function_exists('imagecreatefromstring'))return ['ok'=>true,'file'=>$file,'image_error'=>'Image exceeds safe preview limits.','markers'=>$evidence];
-            $source=@imagecreatefromstring($data);if(!$source)return ['error'=>'Preview unavailable'];
+            $source=@imagecreatefromstring($data);
+            if(!$source)return ['ok'=>true,'file'=>$file,'markers'=>$evidence,'image_error'=>'Image data is damaged or incomplete. Marker evidence is still available.']+(strlen($data)<=4194304?['image'=>'data:'.$mime.';base64,'.base64_encode($data)]:[]);
             $scale=min(1,1280/max($image[0],$image[1]));$w=max(1,(int)round($image[0]*$scale));$h=max(1,(int)round($image[1]*$scale));
             $thumb=imagecreatetruecolor($w,$h);
             if(!$thumb){imagedestroy($source);return ['error'=>'Preview unavailable'];}
@@ -221,6 +224,32 @@ class VtWpPersistence
         // No contents, snippets, setting values, credentials or absolute server paths in reports.
         $this->findings[]=['file'=>$file,'rule'=>$rule,'line'=>$line,'sha256'=>$read['sha256']];
     }
+    /** Exact upstream hashes or inert data-only PHP structure; never a folder-wide exception. */
+    private function knownPluginData(string $file,array $read): ?string
+    {
+        $prefix='wp-content/uploads/wp-slimstat/browscap-db-master/';
+        if(str_starts_with($file,$prefix)&&$this->plain('wp-content/plugins/wp-slimstat/wp-slimstat.php')){
+            if($this->knownLibraries===null){$r=json_decode((string)@file_get_contents(__DIR__.'/../resources/wp-known-libraries.json'),true);$this->knownLibraries=is_array($r)?$r:[];}
+            $hash=$this->knownLibraries['slimstat_browscap']['files'][substr($file,strlen($prefix))]??null;
+            if(is_string($hash)&&hash_equals($hash,$read['sha256']))return 'SlimStat / Browscap';
+        }
+        if(preg_match('~^wp-content/uploads/sucuri/sucuri-(?:auditqueue|lastlogins|sitecheck|failedlogins|vulnerabilities|trustip|oldfailedlogins|hookdata|settings|integrity|ignorescanning)\.php$~D',$file)&&$this->plain('wp-content/plugins/sucuri-scanner/sucuri.php')){
+            // Exactly exit(0) before the data, with no second PHP block, inline expression or other code.
+            $tokens=token_get_all($read['text']);$program=[];$closed=false;
+            foreach($tokens as $token){
+                if(is_array($token)){
+                    if(in_array($token[0],[T_WHITESPACE,T_COMMENT,T_DOC_COMMENT],true))continue;
+                    if($token[0]===T_INLINE_HTML){if(!$closed)return null;continue;}
+                    if($token[0]===T_CLOSE_TAG){$closed=true;continue;}
+                    if($closed)return null;
+                    $program[]=[$token[0],trim($token[1])];
+                }else{if($closed)return null;$program[]=$token;}
+            }
+            if($closed&&$program===[[T_OPEN_TAG,'<?php'],[T_EXIT,'exit'],'(',[T_LNUMBER,'0'],')',';'])return 'Sucuri data';
+        }
+        return null;
+    }
+
     private function configFiles(string $dir): void
     {
         foreach(['.user.ini','php.ini','.htaccess'] as $name)$this->inspect(($dir!==''?$dir.'/':'').$name,'config');
@@ -229,9 +258,12 @@ class VtWpPersistence
     {
         if(!$this->plain($relative))return;
         $read=$this->read($relative);if($read===null)return;
-        if($kind==='mu'||$kind==='dropin')$this->add($relative,$kind==='mu'?'mu_plugin':'dropin',$read);
+        if(($kind==='mu'||$kind==='dropin')&&trim($read['text'])!=='')$this->add($relative,$kind==='mu'?'mu_plugin':'dropin',$read);
         if($kind==='uploads'){
-            if(preg_match('/\.(?:php[0-9]?|phtml|phar)(?:\.|$)/i',basename($relative)))$this->add($relative,'executable_upload',$read);
+            if(preg_match('/\.(?:php[0-9]?|phtml|phar)(?:\.|$)/i',basename($relative))){
+                $known=$this->knownPluginData($relative,$read);
+                if($known)$this->recognised[$known]=($this->recognised[$known]??0)+1;else $this->add($relative,'executable_upload',$read);
+            }
             elseif(VtWpImageMarkers::shouldReview($read['text']))$this->add($relative,'php_in_media',$read);
         }
         if($kind==='config'){

@@ -1544,5 +1544,7 @@
   "Hidden": "Nascosto",
   "Configuration preview: only startup directives and script filenames are shown. Other values and directories are hidden.": "Anteprima configurazione: vengono mostrate solo le direttive di avvio e i nomi degli script. Altri valori e cartelle sono nascosti.",
   "A PHP marker alone is not proof of executable code. Random compressed image bytes can contain the same sequence.": "Un marcatore PHP da solo non prova la presenza di codice eseguibile. I byte casuali di immagini compresse possono contenere la stessa sequenza.",
-  "Marker at byte {offset} (counting from zero)": "Marcatore al byte {offset} (contando da zero)"
+  "Marker at byte {offset} (counting from zero)": "Marcatore al byte {offset} (contando da zero)",
+  "Recognised plugin data (excluded from review count)": "Dati plugin riconosciuti (esclusi dal conteggio)",
+  "Image data is damaged or incomplete. Marker evidence is still available.": "I dati dell’immagine sono danneggiati o incompleti. I marcatori restano disponibili."
 }

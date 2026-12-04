@@ -1544,5 +1544,7 @@
   "Hidden": "Gizli",
   "Configuration preview: only startup directives and script filenames are shown. Other values and directories are hidden.": "Yapılandırma önizlemesi: yalnızca başlangıç yönergeleri ve betik dosya adları gösterilir. Diğer değerler ve dizinler gizlenir.",
   "A PHP marker alone is not proof of executable code. Random compressed image bytes can contain the same sequence.": "Tek başına PHP işareti çalıştırılabilir kod kanıtı değildir. Sıkıştırılmış görüntüdeki rastgele baytlar aynı diziyi içerebilir.",
-  "Marker at byte {offset} (counting from zero)": "{offset}. baytta işaret (sıfırdan sayılır)"
+  "Marker at byte {offset} (counting from zero)": "{offset}. baytta işaret (sıfırdan sayılır)",
+  "Recognised plugin data (excluded from review count)": "Tanınan eklenti verileri (inceleme sayısına dahil değil)",
+  "Image data is damaged or incomplete. Marker evidence is still available.": "Görüntü verileri bozuk veya eksik. İşaret bilgileri hâlâ kullanılabilir."
 }

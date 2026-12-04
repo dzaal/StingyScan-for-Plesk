@@ -61,3 +61,19 @@ Officiële referentie: https://developer.wordpress.org/cli/commands/core/verify-
 
 ### Stap 4 — officiële corevergelijking
 Statische release/locale-extractie en generieke begrensde fingerprintreader toegevoegd. Officiële MD5-manifests worden alleen via vaste HTTPS-origin opgehaald, zonder redirects en met TLS-validatie, maximaal 2 MiB/6 seconden. Privé-cache: 24 uur; fout/backoff: 15 minuten; gelijktijdige refresh blokkeert niet. Roothelper roept de vergelijking alleen na een succesvolle expliciete niet-Imunify-scan aan. Vergelijking beperkt tot core; bundled wp-content wordt bewust uitgesloten. Tests coveren 2.9.2/nl_NL, wijzigingen, ontbrekende/onleesbare files, symlinks, cache, time/size-coverage en ongeldige manifestpaden. Een echte 6.7.1/en_US API-referentie lokaal gevalideerd: 2793 corebestanden; toegestane komma/@ in uitgesloten bundled-contentnamen verwerkt. Geen Juno-contact. Alle 120 testbestanden slagen.
+
+### Stap 5 — directe review en gevraagde Juno-preview
+De gebruiker vroeg expliciet “kan ik een preview zien werken hiervan op juno?”. Die nieuwe instructie geeft toestemming voor deze preview en vervangt hiervoor de eerdere nachtgrens tegen deployment/SSH. Geen toestemming afgeleid voor versie wijzigen of GitHub pushen.
+- Core-rapportweergave en 18 aanvullende labels in zeven talen toegevoegd; totaal 1535 catalogusteksten.
+- Administrator-only POST wordpress-review: strikt geselecteerde hosted domeinnaam, sessie vrij vóór roothelper; neutrale monitorjob, rootprivate resultaatcache 60 seconden en nonblocking reviewlock. Geen automatische antivirusopruiming, geen extra VT-request.
+- Alle 123 testbestanden slagen, inclusief POST/rol/site-autorisatie, enkel-site-dispatch, UI-escaping, zeven talen, geen verzonnen malwareoordeel en private foutmeldingen.
+- Preview geplaatst met vooraf gecontroleerde hashes en root-only rollbackback-ups. Eerste poging stopte vóór wijzigingen op een afwijkende niet-runtime messages.tsv; die live bron is ongemoeid gelaten. De 12 runtimebestanden en JSON-catalogi zijn gecontroleerd geplaatst. Back-ups: /root/stingyscan-sentinel-preview-20261204-101437 en /root/stingyscan-sentinel-preview-20261204-101809.
+- Tijdelijke onschuldige fixtures onder private /var/lib/stingyscan bewezen uploaddetectie, 2793 officiële 6.7.1-corepaden en cachegebruik; fixtures na test verwijderd. Geen malware geplaatst.
+- Echte directe review van bestaatnietland.nl: startup complete, 0 observaties; core release 7.1.5: 3337 overeenkomsten, 0 wijzigingen, 0 ontbrekend, 1 bestand boven leeslimiet; expliciet gedeeltelijke dekking. Ruwe sitespecifieke rapportage blijft buiten Git, in genegeerde testmap/serverprivate cache.
+- Een detectie-only ClamAV-previewscan op bestaatnietland.nl is gestart en liep tijdens de controle nog; deze verandert geen sitebestanden. Die eerste worker startte vóór de geslaagde previewdeployment; directe review werkt daarvan onafhankelijk.
+- Native Chrome geopend op Juno, maar bestaande browsersessie is verlopen. Geen credentials geraden of veiligheidswaarschuwingen omzeild. De visuele paneelcontrole vereist opnieuw inloggen. Knop: Dashboard → bestaatnietland.nl → sitepaneel → WordPress file review / WordPress-bestanden beoordelen.
+- META_INF/meta.xml is niet gewijzigd. Geen push, tag of release.
+
+### Vervolgstatus
+Officiële corechecksums zijn nu wél geïmplementeerd; eerdere vermelding als vervolgwerk hierboven beschrijft de eerdere oplevering. Plugin/theme-checksums, kwetsbaarheidsfeeds, historische hashvergelijkingen en accountcron blijven buiten deze preview.
+Laatste verificatie na directe-reviewtoevoeging: 123/123 tests geslaagd; drie builds en ZIP-integriteit/moduleaanwezigheid/ongewijzigde 2.25.4-versie geslaagd; controller/helper/view-lint en diffcheck schoon.

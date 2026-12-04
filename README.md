@@ -164,9 +164,17 @@ A click opens the result under the site: the scan while it runs (with a progress
 
 ### WordPress startup and uploads check
 
+Administrators can use **WordPress file review** in a Dashboard site panel to run the startup/upload and core checks directly, with a Scan Monitor task and a 60-second private per-site result cache. No antivirus engine is required for this direct review. Non-WordPress roots are explicitly identified; nested installations are not automatically searched.
+
 After a successful explicit local file scan, an additional bounded, read-only check reviews PHP-like upload filenames, PHP markers in media, top-level must-use plugins/drop-ins and active PHP startup/handler settings. Its expandable report contains paths, hashes and line numbers, without file contents or secret setting values. These are **review observations, not confirmed malware**: legitimate plugins and hosting settings can appear. They do not change the antivirus infected count or VirusTotal verdict, and have no automatic cleanup actions.
 
-Symlinks are skipped; size, traversal, time and result limits apply. Unreadable files, custom content paths and other coverage gaps are explicit. This runs on the selected conventional WordPress root; it does not inspect account cron, server PHP configuration or official core checksums. Refreshing existing Imunify findings starts no extra audit. See [coverage and limitations](docs/wordpress-startup-audit.md).
+Symlinks are skipped; size, traversal, time and result limits apply. Unreadable files, custom content paths and other coverage gaps are explicit. This runs on the selected conventional WordPress root; it does not inspect account cron or server PHP configuration. Refreshing existing Imunify findings starts no extra audit. See [coverage and limitations](docs/wordpress-startup-audit.md).
+
+### Official WordPress core checksums
+
+The same explicit local scans also compare WordPress core files with the official WordPress.org MD5 manifest for the statically identified release and locale. A separate **WordPress core integrity** report distinguishes matching, changed, missing and uncheckable files. Differences are not automatically malware, and no files are replaced. Plugins, themes, uploads and extra files outside the manifest are excluded.
+
+Only version and locale are sent to the fixed WordPress.org HTTPS endpoint. A private 24-hour cache is shared per release/locale; failed lookups back off for 15 minutes. Unavailable references, unknown releases, symlinks, unreadable files and reached hashing limits are explicit. This does not consume VirusTotal or other provider credits. See [core comparison scope](docs/wordpress-core-integrity.md).
 
 ### Cleaning and quarantine (administrator)
 

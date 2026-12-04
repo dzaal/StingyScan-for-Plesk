@@ -1,0 +1,24 @@
+# Official WordPress core integrity
+
+Administrators can also run both checks immediately with **WordPress file review** in a Dashboard site panel. This POST action accepts only an authorized hosted domain and uses the existing privileged helper with a strict host lookup. It registers a neutral Scan Monitor task and caches its read-only result privately for 60 seconds. It never invents an antivirus clean/infected verdict. No automatic broad site scan is started by this button.
+
+
+After a successful explicit local file scan (ClamAV/Maldet, Dr.Web or Sophos), StingyScan can compare the selected WordPress root with official WordPress.org core checksums. Reading existing Imunify findings does not run it. The comparison never loads WordPress or executes its PHP, and never cleans, replaces or deletes files.
+
+## Identity and reference
+
+`wp-includes/version.php` is read as bounded text. Only literal assignments to `$wp_version` and `$wp_local_package` are accepted; comments are ignored and dynamic or conflicting assignments fail closed. No locale assignment means the standard `en_US` package. Only stable numeric releases and syntactically valid locales are requested. These declarations select a reference; they do not prove which release a compromised installation originally had.
+
+The request uses the fixed endpoint `https://api.wordpress.org/core/checksums/1.0/`, with only `version` and `locale`. HTTPS certificate checks remain on, redirects are off, connect/total timeouts are 3/6 seconds, and responses are capped at 2 MiB. No domain name, file contents, credentials or API keys are sent. The endpoint receives the server's IP and generic client user agent.
+
+A root-private, release/locale-keyed cache under `/var/lib/stingyscan/wordpress-checksums` keeps successful references for 24 hours. Failures are cached for 15 minutes. A nonblocking per-reference lock avoids concurrent duplicate fetches. Invalid/symlinked/untrusted caches and malformed manifests are not accepted. The API's MD5 values are used to compare against the official baseline; SHA-256 is recorded for local evidence. This is not a digital signature or a replacement for antivirus scanning.
+
+## Result
+
+The expandable **WordPress core integrity** section distinguishes matching, changed, missing and uncheckable files, shows the declared release/locale and reference date, and lists nonmatching/uncheckable paths. It does not alter antivirus infection counts or VirusTotal verdicts. A missing `readme.html`, legitimate modification or outdated official baseline is a review observation, not proof of malware.
+
+The manifest is strictly validated against traversal and secret configuration paths. Bundled `wp-content` entries are excluded because plugins/themes have independent lifecycles. Only listed core paths are compared. Additional unexpected files, plugins, themes, uploads, nested installations, custom content locations and filesystem history are not covered by this comparison. The companion [startup/upload check](wordpress-startup-audit.md) supplies separate observations for some of these locations.
+
+Hashing is bounded by 10,000 entries, 128 MiB total, 8 MiB per file and 12 seconds. The path and opened inode are checked before/after reading; symlinks are not followed. Unavailable references, unknown releases, unreadable/changed files, result truncation or reached limits produce **Partial coverage**, never a clean verdict. At most 300 nonmatching observations are displayed. No observations, or matching reference files, does not prove that the entire site is clean.
+
+References: [official WP-CLI checksum verification documentation](https://developer.wordpress.org/cli/commands/core/verify-checksums/) and the [official checksum endpoint](https://api.wordpress.org/core/checksums/1.0/). StingyScan implements its own bounded static comparison rather than running WP-CLI or tenant configuration.

@@ -677,6 +677,21 @@ class IndexController extends pm_Controller_Action
     }
 
     /** Start a file scan of one site (runs in the background as root) */
+    /** Explicit administrator-only static review, independent of antivirus availability. */
+    public function wordpressReviewAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if($this->role()!=='admin'){$this->respond(['error'=>'forbidden']);return;}
+        $domain=$this->sanitize($this->_getParam('domain',''));
+        if(!$domain||!in_array($domain,PleskDomains::hostedForCurrentUser(false),true)){$this->respond(['error'=>'forbidden']);return;}
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+        try{
+            $res=pm_ApiCli::callSbin('site-scan',['wp-review',$domain],pm_ApiCli::RESULT_FULL);
+            $data=json_decode(trim((string)($res['stdout']??'')),true);
+            $this->respond(is_array($data)?$data:['error'=>'WordPress review unavailable']);
+        }catch(Throwable $e){$this->respond(['error'=>'WordPress review unavailable']);}
+    }
+
     public function fileScanAction(): void
     {
         if (!$this->getRequest()->isPost()) { $this->respond(['error' => 'POST required']); return; }

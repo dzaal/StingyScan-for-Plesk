@@ -1,5 +1,8 @@
 # WordPress startup and uploads observations
 
+Administrators can also run both checks immediately with **WordPress file review** in a Dashboard site panel. This POST action accepts only an authorized hosted domain and uses the existing privileged helper with a strict host lookup. It registers a neutral Scan Monitor task and caches its read-only result privately for 60 seconds. It never invents an antivirus clean/infected verdict. No automatic broad site scan is started by this button.
+
+
 This supplementary check runs automatically after a successful **explicit local file scan** (ClamAV/Maldet, Dr.Web or Sophos). Refreshing Imunify's existing results does not start it. It makes no HTTP requests and uses no provider/API credits. The site’s existing file-scan job and result are reused; the Scan Monitor can display its startup-check phase. Results are loaded only with the site’s detailed scanner result, not in every dashboard row at startup.
 
 The file-scan result includes a separate expandable **WordPress startup and uploads check**. These are review observations and are never added to the antivirus engine’s infected-file count or VirusTotal verdict. There are deliberately no quarantine/delete buttons in this section.
@@ -20,7 +23,7 @@ Each observation contains only its relative path, reason, line number when relev
 
 Each audit has maximum limits: 12,000 directory entries, 16 MiB of file contents, 1 MiB per file, 300 observations, upload recursion depth eight, and eight seconds. Large files are reported as unchecked, not scanned via truncated evidence. Symlinks are skipped, including loops and links within the site. File paths and opened file identity are checked before/after reading. Restricted files, changed files, unreadable directories and exceeded limits give **Partial coverage**. An incomplete result is never a clean verdict.
 
-This targets the selected document root and default WordPress content paths. Static detection of active custom `WP_CONTENT_DIR`, `WPMU_PLUGIN_DIR` or `UPLOADS` definitions records a coverage gap; it does not follow them. Nested WordPress roots, includes loaded from MU subdirectories, plugins/themes, parent directories, server PHP settings, account/system/Plesk jobs, running processes, database cron hooks and official checksum verification are not covered by this supplementary check. Existing scanners retain their normal independent scope.
+This targets the selected document root and default WordPress content paths. Static detection of active custom `WP_CONTENT_DIR`, `WPMU_PLUGIN_DIR` or `UPLOADS` definitions records a coverage gap; it does not follow them. Nested WordPress roots, includes loaded from MU subdirectories, plugins/themes, parent directories, server PHP settings, account/system/Plesk jobs, running processes, database cron hooks are not covered by this supplementary check. Official core checksum verification is a separate companion check described in [WordPress core integrity](wordpress-core-integrity.md). Existing scanners retain their normal independent scope.
 
 Review before acting. A top-level MU plugin, legitimate PHP handler or extension is not proof of compromise. Preserve independent backups and use existing explicit file actions only after confirming a suspicious file. Rescan after remediation. No observations means only that this bounded check made none.
 
@@ -28,4 +31,4 @@ Review before acting. A top-level MU plugin, legitimate PHP handler or extension
 
 The feature selection was informed by [WP-Sentinel’s feature list](https://github.com/HarbourBob/WP-Sentinel/blob/main/FEATURES.md) and [persistence guide](https://github.com/HarbourBob/WP-Sentinel/blob/main/documentation/PERSISTENCE.txt). StingyScan’s implementation is independently written in PHP/JavaScript and reuses its own workers, results and UI; no Sentinel source code was copied. This is not a WP-Sentinel integration or endorsement.
 
-Potential subsequent work: trusted official WordPress checksum comparisons, hash-based change inventories, vulnerability-feed integration and a site-specific post-incident checklist. These are not claimed as implemented here.
+The companion official core-checksum comparison is now implemented separately. Plugin/theme reference checks, hash-based historical change inventories, vulnerability-feed integration and a site-specific post-incident checklist remain subsequent work.

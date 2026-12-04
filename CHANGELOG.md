@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add an administrator-only, single-site WordPress file review action with neutral Scan Monitor feedback and a private short-lived cache, usable independently of antivirus.
+
+- Compare statically identified WordPress core releases with cached official WordPress.org checksums; show changed, missing, matching and uncheckable files separately without changing malware verdicts or executing site PHP.
+
 - Add bounded, read-only WordPress startup/upload observations after explicit local file scans, with separate review evidence and explicit coverage gaps. Preserve antivirus verdicts and avoid extra work during Imunify result refreshes.
 - Add seven-language observation details and privacy/coverage documentation; repair compilation of existing mixed-delimiter translation entries.
 

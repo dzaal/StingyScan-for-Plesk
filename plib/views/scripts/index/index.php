@@ -4835,7 +4835,7 @@ function fsJobHTML(j){
         msg=imu?(j.progress.phase+(prog.pct?' · '+prog.pct+'%':''))
                :(prog.files+(prog.left?' · '+prog.left:''));
       } else {
-        msg=j.progress?.phase==='WordPress startup and uploads check'?vtI18n.text(j.progress.phase):'Scanning files…';
+        msg=['WordPress startup and uploads check','Checking official WordPress core checksums'].includes(j.progress?.phase)?vtI18n.text(j.progress.phase):'Scanning files…';
       }
     }
     else if(j.state==='queued')  msg=vtI18n.literal('Waiting — another scan is running on the server');
@@ -6815,6 +6815,27 @@ function vtFpLink(vendor,domain,showTip=true){
   return '<a onclick="'+mark('form',v.form)+copyText+'" href="'+vtEsc(vtVendorUrl(v,domain,vendor))+'" target="_blank" rel="noopener" title="'+vtEsc(title)+vtI18n.literal('">request a review ↗</a>')
     +done+vtTextBtn(domain,vendor)+(v.alert_id?' '+vtAlertIdHTML(domain):'')+tip;
 }
+const wpReviewResults={},wpReviewBusy=new Set();
+function wpReviewHTML(domain){
+  if(!scIsAdmin)return '';
+  const busy=wpReviewBusy.has(domain),r=wpReviewResults[domain];
+  let h='<div class="vt-wp-audit"><button type="button" class="vt-btn ghost" onclick="vtWpReview(\''+vtEsca(domain)+'\')"'+(busy?' disabled':'')+'>'+vtEsc(vtI18n.text(busy?'Checking WordPress files…':'WordPress file review'))+'</button>';
+  if(r?.audit?.state==='not_applicable')h+='<p>'+vtEsc(vtI18n.text('No conventional WordPress installation was found at this document root.'))+'</p>';
+  return h+(r?wpPersistenceHTML(r.audit)+wpCoreIntegrityHTML(r.core):'')+'</div>';
+}
+window.vtWpReview=async function(domain){
+  if(!scIsAdmin||wpReviewBusy.has(domain))return;
+  wpReviewBusy.add(domain);
+  const job=addFsJob(domain,'wordpress-review');job.label=vtI18n.text('WordPress file review');
+  job.msg=vtI18n.text('Checking WordPress files…');renderQueue();vtFsRefresh(domain);
+  try{
+    const r=await vtPostAct('wordpress-review',{domain},90000);
+    if(!r?.ok)throw new Error(r?.error||vtI18n.text('Request failed'));
+    wpReviewResults[domain]=r;
+    updateFsJob(domain,'wordpress-review','done',null,vtI18n.text('WordPress file review complete'));
+  }catch(e){updateFsJob(domain,'wordpress-review','failed',null,e.message);vtToast(e.message,'error');}
+  finally{wpReviewBusy.delete(domain);vtFsRefresh(domain);}
+};
 function vtWhyRowHTML(domain,st){
   const d=results[domain]||{}, e=vtEsca(domain);
   const list=(d.flagged_by||[]).map(s=>{const i=String(s).indexOf(': ');return i>0?[s.slice(0,i),s.slice(i+2)]:[s,''];});
@@ -6844,7 +6865,7 @@ function vtWhyRowHTML(domain,st){
     +(d.last_scan_ts?'<span>'+vtEsc(vtI18n.format('last checked {date}',{date:fmtDT(d.last_scan_ts)}))+'</span>':'')
     +(list.length?'<span>'+vtEsc(vtI18n.format('review requested at {requested} of {total}',{requested:list.filter(([v])=>reviews[domain]?.[v]).length,total:list.length}))+'</span>':'')
     +'<span class="sp"></span><a href="https://www.virustotal.com/gui/domain/'+vtEsc(domain)+vtI18n.literal('/detection" target="_blank" rel="noopener">Full report ↗</a> · ')+close+'</div>';
-  h+=extNoteHTML(domain)+faHandledHTML(domain);
+  h+=extNoteHTML(domain)+faHandledHTML(domain)+wpReviewHTML(domain);
   // Only for a red or orange site: for a clean one the explanation is not needed
   if(['infected','suspicious'].includes(st)||list.length) h+='<div class="vt-why-notes-wrap">'
     +'<div class="vt-why-notes-left">'
@@ -8030,6 +8051,19 @@ function wpPersistenceHTML(report){
   else h+='<div class="vt-wp-audit-table"><table class="vt-fs-tbl"><thead><tr><th>'+vtEsc(vtI18n.text('File'))+'</th><th>'+vtEsc(vtI18n.text('Review'))+'</th><th>'+vtEsc(vtI18n.text('Line number'))+'</th><th>SHA-256</th></tr></thead><tbody>'+findings.map(f=>'<tr><td><code>'+vtEsc(f.file||'')+'</code></td><td>'+vtEsc(vtI18n.text(rules[f.rule]||'Review'))+'</td><td>'+(Number.isInteger(f.line)&&f.line>0?f.line:'—')+'</td><td><code class="vt-wp-audit-hash" title="'+vtEsc(f.sha256||'')+'">'+vtEsc(f.sha256||'—')+'</code></td></tr>').join('')+'</tbody></table></div>';
   return h+'</details>';
 }
+function wpCoreIntegrityHTML(report){
+  if(!report||!['complete','partial'].includes(report.state))return '';
+  const t=k=>vtEsc(vtI18n.text(k)),counts=report.counts||{},findings=Array.isArray(report.findings)?report.findings:[];
+  const gaps={release_unknown:'The WordPress release could not be identified.',reference_unavailable:'Official WordPress checksums were unavailable.',checker_unavailable:'The startup checker was unavailable',root_unavailable:'Website root could not be checked',symlink_skipped:'Symbolic links were skipped',unreadable:'Some files or folders were unreadable',file_changed:'A file changed while being checked',file_too_large:'Some files exceed the read limit',limit_reached:'The scan budget was reached',findings_limited:'The observation list was limited'};
+  const labels={changed:'Core file differs from the official checksum',missing:'Core file is missing',unavailable:'Core file could not be checked'};
+  let h='<details class="vt-wp-audit"><summary>'+t('WordPress core integrity')+(report.state==='partial'?' · '+t('Partial coverage'):'')+'</summary><p class="hint">'+t('Only files listed in the official core manifest are compared. Differences require review; they are not proof of malware.')+'</p>';
+  if(report.version)h+='<p>'+vtEsc(vtI18n.format('Compared with WordPress {version} ({locale})',{version:report.version,locale:report.locale||'—'}))+'</p>';
+  if(report.reference_at)h+='<p class="hint">'+vtEsc(vtI18n.format('Reference fetched: {date}',{date:fmtDT(Number(report.reference_at))}))+'</p>';
+  h+='<p>'+['matched','changed','missing','unavailable'].map((key,i)=>vtEsc(vtI18n.format(['Files matching official checksums: {count}','Changed core files: {count}','Missing core files: {count}','Core files not checked: {count}'][i],{count:Number(counts[key])||0}))).join(' · ')+'</p>';
+  if(report.coverage?.length)h+='<ul>'+report.coverage.map(code=>'<li>'+t(gaps[code]||'Partial coverage')+'</li>').join('')+'</ul>';
+  if(findings.length)h+='<div class="vt-wp-audit-table"><table class="vt-fs-tbl"><thead><tr><th>'+t('File')+'</th><th>'+t('Review')+'</th><th>SHA-256</th></tr></thead><tbody>'+findings.map(f=>'<tr><td><code>'+vtEsc(f.file||'')+'</code></td><td>'+t(labels[f.state]||'Review')+'</td><td><code class="vt-wp-audit-hash" title="'+vtEsc(f.sha256||'')+'">'+vtEsc(f.sha256||'—')+'</code></td></tr>').join('')+'</tbody></table></div>';
+  return h+'</details>';
+}
 function fsResultHTML(domain,id,inline=false){
   const r=fsGet(domain,id), full=fsFull[domain+'|'+id], name=vtEsc(fsGet(domain,id)?.name||fsName(id)), e=vtEsca(domain);
   const close=inline?'':'<a onclick="vtWhyClick(\''+e+'\')">&larr; Details</a> · <a onclick="vtFsClose(\''+e+vtI18n.literal('\')">Close</a>');
@@ -8071,6 +8105,7 @@ function fsResultHTML(domain,id,inline=false){
         +'Signatures starting with <code>PUA.</code> or <code>Heuristics.</code> are often false alarms.</div>';
     }
     h+=wpPersistenceHTML((full||r).wordpress_audit);
+    h+=wpCoreIntegrityHTML((full||r).wordpress_core);
     h+=faHandledHTML(domain);
   }else{
     h='<div class="vt-fs-head"><strong>'+name+'</strong><span class="bad">'+vtEsc(r.message||r.status)+'</span><span class="sp"></span>'

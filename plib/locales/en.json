@@ -1579,5 +1579,11 @@
   "Database Scanner": "Database Scanner",
   "Loading history…": "Loading history…",
   "Nothing recorded yet for this site.": "Nothing recorded yet for this site.",
-  "History could not be loaded. Close and reopen this section to retry.": "History could not be loaded. Close and reopen this section to retry."
+  "History could not be loaded. Close and reopen this section to retry.": "History could not be loaded. Close and reopen this section to retry.",
+  "Login activity needs a look": "Login activity needs a look",
+  "Check the failed requests and source IPs below. Busy bots do not always mean someone got in.": "Check the failed requests and source IPs below. Busy bots do not always mean someone got in.",
+  "Comment spam needs a look": "Comment spam needs a look",
+  "Review the comments below. Trash obvious spam and keep the replies you recognise.": "Review the comments below. Trash obvious spam and keep the replies you recognise.",
+  "More comments than usual": "More comments than usual",
+  "Take a quick look at the new replies below. A busy conversation is not automatically spam.": "Take a quick look at the new replies below. A busy conversation is not automatically spam."
 }

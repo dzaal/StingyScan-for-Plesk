@@ -1579,5 +1579,11 @@
   "Database Scanner": "Veritabanı tarayıcısı",
   "Loading history…": "Geçmiş yükleniyor…",
   "Nothing recorded yet for this site.": "Bu site için henüz kayıt yok.",
-  "History could not be loaded. Close and reopen this section to retry.": "Geçmiş yüklenemedi. Yeniden denemek için bu bölümü kapatıp açın."
+  "History could not be loaded. Close and reopen this section to retry.": "Geçmiş yüklenemedi. Yeniden denemek için bu bölümü kapatıp açın.",
+  "Login activity needs a look": "Giriş etkinliğine göz atın",
+  "Check the failed requests and source IPs below. Busy bots do not always mean someone got in.": "Aşağıdaki başarısız istekleri ve IP adreslerini inceleyin. Yoğun bot trafiği birinin içeri girdiği anlamına gelmez.",
+  "Comment spam needs a look": "Yorum spamini inceleyin",
+  "Review the comments below. Trash obvious spam and keep the replies you recognise.": "Aşağıdaki yorumları inceleyin. Belirgin spamleri çöpe taşıyın, tanıdığınız yanıtları saklayın.",
+  "More comments than usual": "Normalden daha fazla yorum",
+  "Take a quick look at the new replies below. A busy conversation is not automatically spam.": "Aşağıdaki yeni yanıtlara göz atın. Hareketli bir sohbet her zaman spam değildir."
 }

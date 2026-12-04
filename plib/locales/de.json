@@ -1579,5 +1579,11 @@
   "Database Scanner": "Datenbankscanner",
   "Loading history…": "Verlauf wird geladen…",
   "Nothing recorded yet for this site.": "Für diese Website wurde noch nichts aufgezeichnet.",
-  "History could not be loaded. Close and reopen this section to retry.": "Der Verlauf konnte nicht geladen werden. Schließen und öffnen Sie diesen Abschnitt erneut."
+  "History could not be loaded. Close and reopen this section to retry.": "Der Verlauf konnte nicht geladen werden. Schließen und öffnen Sie diesen Abschnitt erneut.",
+  "Login activity needs a look": "Anmeldeaktivität prüfen",
+  "Check the failed requests and source IPs below. Busy bots do not always mean someone got in.": "Prüfen Sie unten die fehlgeschlagenen Anfragen und IP-Adressen. Viele Bots bedeuten nicht automatisch einen erfolgreichen Zugriff.",
+  "Comment spam needs a look": "Kommentar-Spam prüfen",
+  "Review the comments below. Trash obvious spam and keep the replies you recognise.": "Prüfen Sie die Kommentare unten. Verschieben Sie eindeutigen Spam in den Papierkorb und behalten Sie bekannte Antworten.",
+  "More comments than usual": "Mehr Kommentare als üblich",
+  "Take a quick look at the new replies below. A busy conversation is not automatically spam.": "Werfen Sie einen Blick auf die neuen Antworten unten. Eine lebhafte Diskussion ist nicht automatisch Spam."
 }

@@ -1579,5 +1579,11 @@
   "Database Scanner": "Databasescanner",
   "Loading history…": "Geschiedenis laden…",
   "Nothing recorded yet for this site.": "Er is nog niets vastgelegd voor deze website.",
-  "History could not be loaded. Close and reopen this section to retry.": "De geschiedenis kon niet worden geladen. Sluit en open deze sectie om opnieuw te proberen."
+  "History could not be loaded. Close and reopen this section to retry.": "De geschiedenis kon niet worden geladen. Sluit en open deze sectie om opnieuw te proberen.",
+  "Login activity needs a look": "Even naar de inlogactiviteit kijken",
+  "Check the failed requests and source IPs below. Busy bots do not always mean someone got in.": "Bekijk hieronder de mislukte verzoeken en IP-adressen. Drukke bots betekenen niet meteen dat iemand binnen is.",
+  "Comment spam needs a look": "Even naar de reactiespam kijken",
+  "Review the comments below. Trash obvious spam and keep the replies you recognise.": "Bekijk de reacties hieronder. Zet duidelijke spam in de prullenbak en bewaar reacties die je herkent.",
+  "More comments than usual": "Meer reacties dan normaal",
+  "Take a quick look at the new replies below. A busy conversation is not automatically spam.": "Kijk even naar de nieuwe reacties hieronder. Een druk gesprek is niet automatisch spam."
 }

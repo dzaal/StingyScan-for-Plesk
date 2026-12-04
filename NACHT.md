@@ -192,3 +192,6 @@ Dashboard periodic replacements reset startup findings to closed and core findin
 
 ## File preview above floating Scan Monitor
 Raised body-mounted non-modal WordPress file preview z-index from10000 to2147483100, above floating monitor2147483000, preserving hover and non-modal behavior. All138test scripts and3builds pass. Single-file guarded Juno deployment/hash verified; backup /root/stingyscan-sentinel-preview-20261204-161324. First install SSH connection closed, retry succeeded. No scans/content changes/version bump/push.
+
+## Separate column warnings and relevant cleanup controls
+Removed shared activity banner above cards. Login warning now lives inside first column; comment spam has its own independent red warning in comment column. Increased padding, line-height and vertical spacing; friendlier specific guidance translated into all7languages. Comment growth without known spam uses separate non-accusatory wording. Clean comments controls hidden when no non-trashed primary-prefix comment findings; active job keeps controls visible. Tests verify warning placement and cleanup visibility, all138test scripts and3builds pass. Guarded8-file Juno deployment/hash verified; backup /root/stingyscan-sentinel-preview-20261204-161714. No scans/content changes/version bump/push.

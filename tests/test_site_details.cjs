@@ -19,7 +19,7 @@ assert.match(h,/WordPress admin accounts/);assert.doesNotMatch(h,/<details[^>]* 
 t.wpUserAct['site.example|1']={stream:[{ts:1,action:'login',summary:'Signed in',ip:'198.51.100.7'}],logins:[{ts:1,ip:'203.0.113.1'}]};
 h=t.vtWpUserActHTML('site.example',1);assert.match(h,/Signed in/);assert.match(h,/203.0.113.1/);assert.match(h,/Saved WordPress sessions/);assert.match(h,/198.51.100.7/);assert.match(h,/vt-act-ip/);
 t.logSecData['site.example']={failed_logins:20,total_requests:1000,visitors_24h:100,comment_attempts:90,comments_total:321,comments_added_24h:12,success_logins:2,unique_ips:5,botnet_possible:true,botnet_trigger:'5 IPs made 20 failed attempts'};
-h=t.vtLogSecHTML('site.example');assert.equal((h.match(/class="vt-ls-meter-wrap"/g)||[]).length,2);assert.match(h,/321/);assert.match(h,/>12<\/div><strong>New comments/);assert.match(h,/High activity · investigate/);assert.match(h,/vt-ls-card danger/);assert.match(h,/different IP addresses/);assert.match(h,/vt-ls-secondary">321<\/div><strong>Total comments<\/strong>/);assert.match(h,/Failed login requests per day: 20/);assert.match(h,/vt-ls-counts/);assert.doesNotMatch(h,/successful login redirects|Gauges: amber/);
+h=t.vtLogSecHTML('site.example');assert.equal((h.match(/class="vt-ls-meter-wrap"/g)||[]).length,2);assert.match(h,/321/);assert.match(h,/>12<\/div><strong>New comments/);assert.match(h,/Login activity needs a look/);assert(h.indexOf('vt-ls-cards')<h.indexOf('Login activity needs a look'));assert.match(h,/vt-ls-card danger/);assert.match(h,/different IP addresses/);assert.match(h,/vt-ls-secondary">321<\/div><strong>Total comments<\/strong>/);assert.match(h,/Failed login requests per day: 20/);assert.match(h,/vt-ls-counts/);assert.doesNotMatch(h,/successful login redirects|Gauges: amber/);
 assert.match(h,/^<div class="vt-ls-rescan">/);assert.match(h,/vt-btn primary vt-scan-action/);assert.equal((h.match(/Rescan logs/g)||[]).length,1);
 t.logSecData['site.example'].top_ips=[{ip:'2001:db8::1234',count:12}];h=t.vtLogSecHTML('site.example');assert.match(h,/Last 24h/);assert.match(h,/vt-ls-ipbox/);assert.match(h,/2001:db8::1234/);assert.match(h,/3.7%/);assert.match(h,/viewBox="0 0 220 220"/);assert.doesNotMatch(h,/NaN|undefined/);
 for(const [value,color,reading,rotation] of [[4,'#16a34a','4.0%',-34.2],[10,'#d97706','10.0%',-18],[25,'#dc2626','25.0%',22.5],[220,'#dc2626','220.0%',225]]){
@@ -33,7 +33,7 @@ for(const [n,color] of [[0,'#16a34a'],[1,'#d97706'],[10,'#d97706'],[11,'#dc2626'
  h=t.vtLsMeter(n,null,'Daily logins',null,true);assert.ok(h.includes('style="color:'+color+'"'));
 }
 t.logSecData['threshold.example']={failed_logins:38,visitors_24h:100000,comments_total:100,comments_added_24h:0};
-h=t.vtLogSecHTML('threshold.example');assert.match(h,/High activity · investigate/);assert.match(h,/Failed login requests per day: 38 — High/);
+h=t.vtLogSecHTML('threshold.example');assert.match(h,/Login activity needs a look/);assert.match(h,/Failed login requests per day: 38 — High/);
 t.logSecData['names.example']={failed_logins:3,top_ips:[{ip:'203.0.113.5',count:3,users:[{user:'admin',count:2},{user:'<img src=x onerror=alert(1)>',count:1}]}],top_users:[{user:'admin',count:2}]};
 h=t.vtLogSecHTML('names.example');assert.match(h,/<b>admin<\/b><small>×2<\/small>/);assert.match(h,/&lt;img/);assert.doesNotMatch(h,/<img src=x/);
 h=t.vtLogSecHTML('threshold.example');assert.doesNotMatch(h,/Attempted usernames/);
@@ -170,3 +170,7 @@ assert.equal(t.vtLogSecReviewCount({failed_logins:11,comment_spam:{marked_spam_2
 assert.equal(t.vtLogSecReviewCount({comment_attempts:500,comment_spam:{marked_spam_total:500,marked_spam_24h:0}}),0,'Historical spam and submission attempts alone are not new spam');
 assert.equal(t.vtLogSecReviewCount({database_content:{online_comment_alerts:1}}),1);
 console.log('Log review pills count failed-login and recent/online spam categories; threshold is strictly over10');
+
+t.logSecData['alerts.example']={failed_logins:11,total_requests:100,comments_total:100,comments_added_24h:1,comment_spam:{marked_spam_24h:1}};
+h=t.vtLogSecHTML('alerts.example');assert(h.indexOf('Login activity needs a look')<h.indexOf('Suspected failed login requests'));assert(h.indexOf('Comment spam needs a look')>h.indexOf('WordPress comments'));assert(h.indexOf('Comment spam needs a look')<h.indexOf('New comments in the last 24 hours'));
+console.log('Separate login and comment warning banners stay inside their corresponding columns');

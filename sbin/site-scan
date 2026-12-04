@@ -429,6 +429,19 @@ function docroot(string $host): ?string
     return null;
 }
 
+/** Static review runs only after an explicit local scan; never during Imunify result refresh. */
+function wp_persistence_audit(string $root): array
+{
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpPersistence.php';
+    if(!class_exists('VtWpPersistence',false)){
+        if(is_link($library)||!is_file($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))
+            return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];
+        require_once $library;
+    }
+    try{return VtWpPersistence::scan($root);}
+    catch(Throwable $e){return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];}
+}
+
 /** Run an adapter and build the common result */
 function finish(array $base, string $id, array $scanner, string $root, int $started): array
 {
@@ -440,7 +453,13 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
         $found[] = ['file' => $file, 'signature' => (string)$f['signature']] + (isset($f['handled']) ? ['handled' => (bool)$f['handled']] : []);
     }
     $status = !empty($r['timeout']) ? 'timeout' : (!empty($r['message']) ? 'error' : 'done');
+    $audit=[];
+    if($status==='done'&&$id!=='imunify'){
+        if(isset($GLOBALS['on_progress']))($GLOBALS['on_progress'])(0,0,'WordPress startup and uploads check');
+        $audit=wp_persistence_audit($root);
+    }
     return $base + [
+        'wordpress_audit' => $audit,
         'status'   => $status,
         'started'  => $started,
         'finished' => $r['scanned_at'] ?? time(),

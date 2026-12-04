@@ -22,3 +22,6 @@ Implementatie en validatie volgen hieronder.
 
 ### Stap 1 — vertaalbouw hersteld
 54 bestaande tabgescheiden regels genormaliseerd; twee dubbele sleutels samengevoegd met behoud van de actieve catalogustekst. Ontbrekende catalogussleutels teruggebracht in de bronregistry. tools/build-locales.py compileert nu 1492 gecontroleerde teksten in zeven talen. Alle 115 bestaande tests slagen vóór en na compilatie. Deze reparatie verandert geen scanfunctionaliteit.
+
+### Stap 2 — begrensde statische controle
+Eigen VtWpPersistence toegevoegd en gekoppeld na succesvolle expliciete bestandsscans. Imunify-resultaten ophalen voert geen extra audit uit. Maximaal 12000 directory-items, 16 MiB gelezen inhoud, 1 MiB per bestand, 300 observaties, diepte 8 en 8 seconden. Geen vendor/node_modules/algemene recursie: alleen conventionele startupbestanden en uploads. Symlinks worden niet gevolgd; geopende inode en pad worden gecontroleerd. Geen snippets, configuratiewaarden of wachtwoorden opgeslagen. Ontbrekende/restricted bestanden, limieten, custompaden en symlinks leveren expliciete gedeeltelijke dekking op. Nieuwe resultaten worden niet in de algemene dashboard-bootstrap geladen. Alle 117 tests slagen. Geen malwareoordeel of bestanden gewijzigd.

@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- Add bounded, read-only WordPress startup/upload observations after explicit local file scans, with separate review evidence and explicit coverage gaps. Preserve antivirus verdicts and avoid extra work during Imunify result refreshes.
+- Add seven-language observation details and privacy/coverage documentation; repair compilation of existing mixed-delimiter translation entries.
+
 ## 2.25.4 — 2026-12-04
 
 - Document IP blocking, native jail counts/durations, bulk workflows and managed-ban controls in the README and all seven language chapters; update the five published website manuals.

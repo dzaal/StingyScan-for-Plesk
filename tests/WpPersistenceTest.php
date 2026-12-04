@@ -21,6 +21,7 @@ try{
  $r=VtWpPersistence::scan($root,['findings'=>1]);check(count($r['findings'])===1&&in_array('findings_limited',$r['coverage'],true),'Finding budget');
  mkdir($root.'/wp-content/uploads/a');mkdir($root.'/wp-content/uploads/a/b');mkdir($root.'/wp-content/uploads/a/b/c');$r=VtWpPersistence::scan($root,['depth'=>1]);check(in_array('depth_limited',$r['coverage'],true),'Depth gap');
  chmod($root.'/.user.ini',0000);$r=VtWpPersistence::scan($root);check(in_array('unreadable',$r['coverage'],true),'Restricted permissions');chmod($root.'/.user.ini',0600);
+ symlink($root,$dir.'/root-link');check(VtWpPersistence::scan($dir.'/root-link/')['state']==='partial','Root symlink with trailing slash rejected');
  check(VtWpPersistence::scan($dir)['state']==='not_applicable','Unknown application');check(VtWpPersistence::scan($dir.'/missing')['state']==='partial','Missing root');
  echo "WordPress static startup/upload rules, privacy, permissions, bounds, symlink safety and no execution passed\n";
 }finally{

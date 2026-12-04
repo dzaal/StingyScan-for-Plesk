@@ -17,13 +17,13 @@ class VtWpPersistence
     public static function scan(string $root,array $limits=[]): array
     {
         $real=realpath($root);
-        if($real===false||!is_dir($real)||is_link($root))return ['state'=>'partial','findings'=>[],'coverage'=>['root_unavailable'],'files'=>0,'bytes'=>0,'entries'=>0];
+        if($real===false||!is_dir($real)||is_link(rtrim($root,'/')))return ['state'=>'partial','findings'=>[],'coverage'=>['root_unavailable'],'files'=>0,'bytes'=>0,'entries'=>0];
         $scan=new self();$scan->root=rtrim($real,'/');$scan->started=microtime(true);
         $defaults=['entries'=>12000,'bytes'=>16777216,'file_bytes'=>1048576,'findings'=>300,'depth'=>8,'seconds'=>8];
         foreach($defaults as $key=>$max)$scan->limits[$key]=max(1,min($max,(int)($limits[$key]??$max)));
         // Two independent conventional installation markers; never load wp-config.php.
         if(!$scan->plain('wp-settings.php')||!$scan->directory('wp-includes')){
-            return ['state'=>'not_applicable','findings'=>[],'coverage'=>[],'files'=>0,'bytes'=>0,'entries'=>0];
+            return ['state'=>$scan->gaps?'partial':'not_applicable','findings'=>[],'coverage'=>array_keys($scan->gaps),'files'=>0,'bytes'=>0,'entries'=>0];
         }
         $scan->configFiles('');$scan->configFiles('wp-content');
         foreach(self::DROPINS as $name)$scan->inspect('wp-content/'.$name,'dropin');
@@ -88,6 +88,7 @@ class VtWpPersistence
     }
     private function add(string $file,string $rule,array $read,int $line=0): void
     {
+        if(preg_match('//u',$file)!==1){$this->gap('unsupported_file');return;}
         $key=$file."\0".$rule."\0".$line;if(isset($this->seen[$key]))return;
         if(count($this->findings)>=$this->limits['findings']){$this->gap('findings_limited');return;}
         $this->seen[$key]=true;

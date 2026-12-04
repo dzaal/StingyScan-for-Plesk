@@ -25,3 +25,32 @@ Implementatie en validatie volgen hieronder.
 
 ### Stap 2 — begrensde statische controle
 Eigen VtWpPersistence toegevoegd en gekoppeld na succesvolle expliciete bestandsscans. Imunify-resultaten ophalen voert geen extra audit uit. Maximaal 12000 directory-items, 16 MiB gelezen inhoud, 1 MiB per bestand, 300 observaties, diepte 8 en 8 seconden. Geen vendor/node_modules/algemene recursie: alleen conventionele startupbestanden en uploads. Symlinks worden niet gevolgd; geopende inode en pad worden gecontroleerd. Geen snippets, configuratiewaarden of wachtwoorden opgeslagen. Ontbrekende/restricted bestanden, limieten, custompaden en symlinks leveren expliciete gedeeltelijke dekking op. Nieuwe resultaten worden niet in de algemene dashboard-bootstrap geladen. Alle 117 tests slagen. Geen malwareoordeel of bestanden gewijzigd.
+
+### Stap 3 — rapportweergave en talen
+Uitklapbaar auditrapport onder bestaande bestandsscan, met aandachtspunten, regels, hashes en expliciete dekkingsgaten; geen opruimknoppen. Alle 25 nieuwe labels in zeven talen via messages.tsv en tools/build-locales.py (1517 teksten). Rapport start gesloten, tabel blijft binnen beschikbare breedte en kan horizontaal scrollen. Nieuwe Node-test controleert alle zeven talen, XSS-escaping, gedeeltelijke dekking en het ontbreken van mutatieknoppen. Alle 118 tests slagen. Aanvullende schaal-/herhaaltest en documentatie volgen in dezelfde afrondingsstap.
+
+## Afsluiting
+
+### Af
+- Nuttigste nog ontbrekende familie van Sentinel-technieken zelfstandig geïmplementeerd: startup/persistentie-observaties en PHP in uploads/media, geïntegreerd met bestaande expliciete bestandsscans en detailresultaten.
+- Nieuwe interface in alle zeven talen; vertaalbron compileert weer.
+- README, WORKFLOW, privacy en begrenzingsdocumentatie bijgewerkt.
+- Auditlijsten blijven buiten de dashboard-bootstrap; antivirusoordeel blijft apart.
+- Tests omvatten herkenningsregels, legitieme/commentaar/uitgeschakelde instellingen, hashes, geen code-uitvoering, geheimhouding, symlinks/lussen, ontoegankelijke bestanden, byte-/diepte-/item-/resultaatlimieten, 200 herhaalde scans, zeven talen en HTML-escaping.
+
+### Niet gedaan / bewuste afbakening
+Geen volledige port van WP-Sentinel. Geen officiële core/plugin/theme-checksums, kwetsbaarheidsfeed, accountcron, automatische vervanging, nieuwe opruimacties of aangepaste WP-inhoudspaden. Een analyse zonder observaties bewijst niet dat de site schoon is. Dit is geen definitieve kwantitatieve malwaredetectietest met echte malware.
+
+### Morgen op Juno testen (nu niet uitgevoerd)
+1. Installeer later pas een beoordeelde testbuild; er is vannacht niets uitgerold.
+2. Start expliciet een lokale bestandsscan op een conventionele WordPress-testsite. Open onder het scannerresultaat “WordPress startup and uploads check”.
+3. Gebruik uitsluitend onschuldige fixtures: leeg test.php in uploads, een MU-testbestand en een legitieme opstartinstelling. Controleer locatie, regel, hash en neutrale reviewtekst. Verwijder eigen fixtures na de test.
+4. Controleer een symlink, ontoegankelijk bestand, grote uploadboom en aangepast inhoudspad: gedeeltelijke dekking zichtbaar, geen vals schoonoordeel.
+5. Refresh alleen Imunify-resultaten: geen extra audit. Test een niet-WordPress-site: geen WP-auditsectie.
+6. Controleer de detailtabel op smalle schermen en in alle zeven talen; wissel/ sluit Scan Monitor en controleer de bestaande rustige achtergrondweergave.
+7. Geen wijziging in VT-status, antivirusinfectieteller, websitebestanden of configuratie.
+
+### Verificatie
+Alle 119 testbestanden slagen na implementatie; bronlint, drie builds en pakketcontrole worden hieronder vastgelegd. META_INF/meta.xml blijft 2.25.4. Geen push, tags, release, deploy of SSH/SCP/rsync.
+
+Eindcontrole: 119/119 testbestanden slagen; PHP-lint van helper, controller, view en auditmodule slaagt; git diff --check schoon. Standaard-, legacy- en catalogbuild succesvol; ZIP-integriteit, ongewijzigde versie 2.25.4, aanwezigheid auditmodule en alle zeven catalogi gecontroleerd. De ZIPs zijn lokale testpakketten, geen gepubliceerde release.

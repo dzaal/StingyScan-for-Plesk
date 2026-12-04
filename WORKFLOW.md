@@ -498,3 +498,7 @@ Database information panels now show application, installed version and WordPres
 Opening Settings refreshes firewall-method availability, and IP blocking includes a Recheck blocking methods action. Concurrent checks share a single request; failures show an explicit status while retaining the previous successful inventory. The read-only status check does not change firewall rules or the selected method. This prevents a long-open page from retaining an obsolete Plesk Firewall availability result.
 
 IP blocking documentation updated for 2.25.4: README plus seven language chapters under docs/ip-blocking; five existing website manuals published with a dedicated chapter/menu anchor and root-only backups. Live verification passed for all five. Publication details are in docs/website-manual-2026-12-02.md.
+
+## WordPress startup/upload observations (night branch)
+
+Explicit successful non-Imunify file scans append VtWpPersistence observations to their existing result. They are separate from scanner infections and have no file action controls. Dashboard bootstrap strips the observation payload; file-result loads it for the scanner detail. Root helper loads only the installed protected checker library, then performs bounded static reads within the selected conventional WP root. No site code, HTTP requests, database actions or auto-cleanup. All public labels go through messages.tsv and build-locales.py. See docs/wordpress-startup-audit.md and NACHT.md for limits and remaining live checks.

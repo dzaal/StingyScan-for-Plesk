@@ -75,6 +75,8 @@ body:has(#vt-wrap) .pul-page-header.page-content-header{display:none}
 .vt-alert.warn{background:var(--yellow-bg);border:1px solid var(--yellow-border);color:#92400e}
 .vt-alert a{font-weight:600;color:inherit;text-decoration:underline;cursor:pointer}
 
+.vt-wp-audit{margin-top:12px;padding:10px;background:#efefef;color:#20242a;border:1px solid var(--border);border-radius:5px}.vt-wp-audit summary{cursor:pointer;font-weight:600}.vt-wp-audit-table{overflow-x:auto}.vt-wp-audit-table table{table-layout:fixed;width:100%}.vt-wp-audit-table th:first-child{width:36%}.vt-wp-audit-table th:nth-child(2){width:34%}.vt-wp-audit-table th:nth-child(3){width:10%}.vt-wp-audit-table td{overflow-wrap:anywhere}.vt-wp-audit-hash{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 /* Budget strip */
 .vt-budget{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:16px;min-width:0;width:100%;height:auto}
 #vt-wrap:not([data-tab="dashboard"]) .vt-budget{display:none}
@@ -4833,7 +4835,7 @@ function fsJobHTML(j){
         msg=imu?(j.progress.phase+(prog.pct?' · '+prog.pct+'%':''))
                :(prog.files+(prog.left?' · '+prog.left:''));
       } else {
-        msg='Scanning files…';
+        msg=j.progress?.phase==='WordPress startup and uploads check'?vtI18n.text(j.progress.phase):'Scanning files…';
       }
     }
     else if(j.state==='queued')  msg=vtI18n.literal('Waiting — another scan is running on the server');
@@ -8015,6 +8017,19 @@ function fsRowHTML(domain,st){
   if(id==='vt') return vtWhyRowHTML(domain,st);
   return '<tr class="vt-fs-row" id="vtfs-'+rid(domain)+'" data-domain="'+vtEsc(domain)+'" data-status="'+st+'"><td colspan="5"><div class="vt-fs">'+fsToolsHTML(domain)+fsResultHTML(domain,id,false)+'</div></td></tr>';
 }
+function wpPersistenceHTML(report){
+  if(!report||report.state==='not_applicable'||!['complete','partial'].includes(report.state))return '';
+  const rules={executable_upload:'PHP-like filename in uploads',php_in_media:'PHP marker in a media file',mu_plugin:'Automatically loaded must-use plugin',dropin:'WordPress drop-in file',startup_setting:'Active PHP startup setting',php_handler:'PHP handler in .htaccess'};
+  const gaps={root_unavailable:'Website root could not be checked',symlink_skipped:'Symbolic links were skipped',outside_root:'Paths outside the website were skipped',unreadable:'Some files or folders were unreadable',unsupported_file:'Unsupported file type was skipped',file_too_large:'Some files exceed the read limit',file_changed:'A file changed while being checked',limit_reached:'The scan budget was reached',findings_limited:'The observation list was limited',depth_limited:'Some folders exceed the depth limit',custom_paths_not_checked:'Custom WordPress content paths were not checked',checker_unavailable:'The startup checker was unavailable'};
+  const findings=Array.isArray(report.findings)?report.findings:[],coverage=Array.isArray(report.coverage)?report.coverage:[];
+  let h='<details class="vt-wp-audit"><summary>'+vtEsc(vtI18n.text('WordPress startup and uploads check'))+' · '+vtEsc(vtI18n.format('Review observations: {count}',{count:findings.length}))+(report.state==='partial'?' · '+vtEsc(vtI18n.text('Partial coverage')):'')+'</summary>';
+  h+='<p class="hint">'+vtEsc(vtI18n.text('Read-only observations, not confirmed malware. Startup plugins and PHP settings can be legitimate. No files were changed.'))+'</p>';
+  if(report.checked_at)h+='<p class="hint">'+vtEsc(fmtDT(Number(report.checked_at)))+'</p>';
+  if(coverage.length)h+='<ul>'+coverage.map(code=>'<li>'+vtEsc(vtI18n.text(gaps[code]||'Partial coverage'))+'</li>').join('')+'</ul>';
+  if(!findings.length)h+='<p>'+vtEsc(vtI18n.text(report.state==='partial'?'Incomplete checks must not be interpreted as clean.':'No observations in the checked locations. This is not a guarantee that the site is clean.'))+'</p>';
+  else h+='<div class="vt-wp-audit-table"><table class="vt-fs-tbl"><thead><tr><th>'+vtEsc(vtI18n.text('File'))+'</th><th>'+vtEsc(vtI18n.text('Review'))+'</th><th>'+vtEsc(vtI18n.text('Line number'))+'</th><th>SHA-256</th></tr></thead><tbody>'+findings.map(f=>'<tr><td><code>'+vtEsc(f.file||'')+'</code></td><td>'+vtEsc(vtI18n.text(rules[f.rule]||'Review'))+'</td><td>'+(Number.isInteger(f.line)&&f.line>0?f.line:'—')+'</td><td><code class="vt-wp-audit-hash" title="'+vtEsc(f.sha256||'')+'">'+vtEsc(f.sha256||'—')+'</code></td></tr>').join('')+'</tbody></table></div>';
+  return h+'</details>';
+}
 function fsResultHTML(domain,id,inline=false){
   const r=fsGet(domain,id), full=fsFull[domain+'|'+id], name=vtEsc(fsGet(domain,id)?.name||fsName(id)), e=vtEsca(domain);
   const close=inline?'':'<a onclick="vtWhyClick(\''+e+'\')">&larr; Details</a> · <a onclick="vtFsClose(\''+e+vtI18n.literal('\')">Close</a>');
@@ -8026,7 +8041,7 @@ function fsResultHTML(domain,id,inline=false){
     h='<div class="vt-fs-head"><strong>'+name+'</strong> waiting: another scan is running on the server; this one starts right after it.<span class="sp"></span>'+close+'</div><div class="vt-fs-bar wait"></div>';
   }else if(r.status==='running'){
     const pr=fsProgress(r);
-    h='<div class="vt-fs-head"><span class="vt-spin"></span> <strong>'+name+'</strong> '+(r.phase?vtEsc(r.phase):'is scanning the files in <code>'+vtEsc(r.root||'')+'</code>')+' · started '+vtAgo(r.started)+'<span class="sp"></span>'+close+'</div>'
+    h='<div class="vt-fs-head"><span class="vt-spin"></span> <strong>'+name+'</strong> '+(r.phase?vtEsc(vtI18n.text(r.phase)):'is scanning the files in <code>'+vtEsc(r.root||'')+'</code>')+' · started '+vtAgo(r.started)+'<span class="sp"></span>'+close+'</div>'
      +(pr?'<div class="vt-fs-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pr.pct+'"><div style="width:'+pr.pct+'%"></div></div>'
           +'<div class="vt-fs-note"><strong>'+pr.pct+'%</strong>'+(pr.files?' · '+pr.files:'')+(pr.left?' · '+pr.left:'')+'</div>'
         :'<div class="vt-fs-bar"></div>')
@@ -8055,6 +8070,7 @@ function fsResultHTML(domain,id,inline=false){
           :(inst?'':'Nothing was changed or removed. ')+'Check each file, clean or delete it (or restore a backup), then scan again. ')
         +'Signatures starting with <code>PUA.</code> or <code>Heuristics.</code> are often false alarms.</div>';
     }
+    h+=wpPersistenceHTML((full||r).wordpress_audit);
     h+=faHandledHTML(domain);
   }else{
     h='<div class="vt-fs-head"><strong>'+name+'</strong><span class="bad">'+vtEsc(r.message||r.status)+'</span><span class="sp"></span>'

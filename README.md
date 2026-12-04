@@ -162,6 +162,12 @@ A click opens the result under the site: the scan while it runs (with a progress
 - maldet's own daily cron scan (`/etc/cron.daily/maldet`, on when `cron_daily_scan="1"` in `conf.maldet`) runs outside the extension. With ClamAV installed you may not need it; that is up to you.
 - Scanners don't always agree, and VirusTotal can flag a site for spam or phishing content in its database while its files are clean. Signatures starting with `PUA.` or `Heuristics.` are often false alarms.
 
+### WordPress startup and uploads check
+
+After a successful explicit local file scan, an additional bounded, read-only check reviews PHP-like upload filenames, PHP markers in media, top-level must-use plugins/drop-ins and active PHP startup/handler settings. Its expandable report contains paths, hashes and line numbers, without file contents or secret setting values. These are **review observations, not confirmed malware**: legitimate plugins and hosting settings can appear. They do not change the antivirus infected count or VirusTotal verdict, and have no automatic cleanup actions.
+
+Symlinks are skipped; size, traversal, time and result limits apply. Unreadable files, custom content paths and other coverage gaps are explicit. This runs on the selected conventional WordPress root; it does not inspect account cron, server PHP configuration or official core checksums. Refreshing existing Imunify findings starts no extra audit. See [coverage and limitations](docs/wordpress-startup-audit.md).
+
 ### Cleaning and quarantine (administrator)
 
 In the list of infected files, the administrator gets an **Action** column. Nothing happens without a click and a confirmation, and every action can be undone:

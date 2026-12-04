@@ -7113,10 +7113,6 @@ function vtWhyRowHTML(domain,st){
       +'</tbody></table>';
   }
   h+='</details>'+fsScanCollHTML(domain)+dbScanCollHTML(domain);
-  h+='<details class="vt-collapsible"'+(histOpen[domain]?' open':'')+' ontoggle="vtHistToggle(this,\''+e+'\')">'
-    +vtI18n.literal('<summary>History of this site <span style="font-weight:400;color:var(--muted)">(newest first)</span></summary>')
-    +'<div id="vtsh-'+rid(domain)+'">'+vtSiteHistHTML(domain)+'</div>'
-    +'</details>';
   const rid2=rid(domain);
   h+='<details class="vt-collapsible"'+(logSecOpen[domain]===true?' open':'')+' ontoggle="vtLogSecToggle(this,\''+e+'\')">'
     +vtI18n.literal('<summary>Access log security scan')
@@ -7125,6 +7121,11 @@ function vtWhyRowHTML(domain,st){
     +'<div id="vtls-'+rid2+'">'+vtLogSecHTML(domain)+'</div>'
     +'</details>';
   h+=vtWpUsersHTML(domain);
+  h+='<details class="vt-collapsible"'+(histOpen[domain]?' open':'')+' ontoggle="vtHistToggle(this,\''+e+'\')">'
+    +vtI18n.literal('<summary>History of this site <span style="font-weight:400;color:var(--muted)">(newest first)</span></summary>')
+    +'<div id="vtsh-'+rid(domain)+'">'+vtSiteHistHTML(domain)+'</div>'
+    +'</details>';
+
   if(!list.length) return '<tr class="vt-fs-row" id="vtfs-'+rid(domain)+'" data-domain="'+vtEsc(domain)+'" data-status="'+st+'"><td colspan="5"><div class="vt-fs">'+h+'</div></td></tr>';
   return '<tr class="vt-fs-row" id="vtfs-'+rid(domain)+'" data-domain="'+vtEsc(domain)+'" data-status="'+st+'"'+(inQueue(domain)?' data-job="1"':'')+'><td colspan="5"><div class="vt-fs">'+h+'</div></td></tr>';
 }
@@ -7143,12 +7144,24 @@ window.vtWhyClick=function(domain){
   fsOpen[domain]='vt';vtRouteSite=domain;vtRouteSync(); fsSlidePending.add(domain); vtFsRefresh(domain); vtLoadSiteHist(domain); vtAvastLive(domain); vtGsbLive(domain); vtFaLoad(domain);
   if(scSeesAccounts) vtWpUsersLoad(domain);
 };
-window.vtLoadSiteHist=async function(domain){
-  const r=await vtFetch('?action=site-history&domain='+encodeURIComponent(domain)).catch(()=>null);
-  if(r&&Array.isArray(r.history)){siteHist[domain]=r.history; if(r.history.length) histSites.add(domain);}
-  const el=document.getElementById('vtsh-'+rid(domain));
-  if(el) { el.innerHTML=vtSiteHistHTML(domain); vtGeoFill(el); }
-  if(fsOpen[domain]==='vt') vtFsRefresh(domain); // re-render head with vendor-since data
+const siteHistPending=new Map(),siteHistErrors=new Map();
+window.vtLoadSiteHist=function(domain){
+  if(siteHistPending.has(domain))return siteHistPending.get(domain);
+  siteHistErrors.delete(domain);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+  const task=Promise.resolve().then(async()=>{
+    try{
+      const r=await vtFetch('?action=site-history&domain='+encodeURIComponent(domain),{signal:controller.signal});
+      if(!r||!Array.isArray(r.history))throw new Error('Invalid history response');
+      siteHist[domain]=r.history;if(r.history.length)histSites.add(domain);
+    }catch(e){siteHistErrors.set(domain,true);}
+    finally{
+      clearTimeout(timer);siteHistPending.delete(domain);
+      const el=document.getElementById('vtsh-'+rid(domain));
+      if(el){el.innerHTML=vtSiteHistHTML(domain);vtGeoFill(el);}
+      if(fsOpen[domain]==='vt')vtFsRefresh(domain);
+    }
+  });siteHistPending.set(domain,task);return task;
 };
 let avChecking={};
 /** Google Safe Browsing as its own vendor row in the details: official API, checked live and every night */
@@ -8041,8 +8054,9 @@ window.vtAvastLive=async function(domain,force){
 };
 function vtSiteHistHTML(domain){
   const list=siteHist[domain];
-  if(!list) return '<span class="hint">Loading history…</span>';
-  if(!list.length) return '<span class="hint">Nothing recorded yet for this site.</span>';
+  if(siteHistErrors.has(domain))return '<span class="bad">'+vtEsc(vtI18n.text('History could not be loaded. Close and reopen this section to retry.'))+'</span>';
+  if(!list) return '<span class="hint">'+vtEsc(vtI18n.text('Loading history…'))+'</span>';
+  if(!list.length) return '<span class="hint">'+vtEsc(vtI18n.text('Nothing recorded yet for this site.'))+'</span>';
   const p=n=>String(n).padStart(2,'0');
   const LBL={infected:vtI18n.literal('Infected'),suspicious:vtI18n.literal('Suspicious'),clean:vtI18n.literal('Clean'),gone:'Left the list'};
   const badge=st=>'<span class="vt-badge '+(LBL[st]?st:'unchecked')+'">'+vtEsc(LBL[st]||st||'unknown')+'</span>';
@@ -8443,8 +8457,8 @@ function vtRequestError(error){
   if(detail==='session') return 'Plesk session expired; reloading…';
   return vtI18n.literal('Request failed')+(detail?' · '+detail:'');
 }
-function vtFetch(url){
-  return fetch(BASE+url).then(r=>{
+function vtFetch(url,options){
+  return fetch(BASE+url,options).then(r=>{
     // Plesk redirects to its login page when the session expires
     if(r.redirected&&!r.url.startsWith(location.origin+BASE)){
       vtToast('Session expired — reloading...','info');
@@ -8477,7 +8491,7 @@ let fsScanCollOpen={};    // {domain: bool} — file scanner collapsible state
 let wpUserAct={};         // {'domain|id': 'loading'|{logins,posts,stream}|{error}} — activity cache
 let wpUserActOpen={};     // {'domain|id': bool} — activity row open state
 
-window.vtHistToggle=function(el,domain){histOpen[domain]=el.open;};
+window.vtHistToggle=function(el,domain){if(el.isConnected===false)return;const wasOpen=histOpen[domain];histOpen[domain]=el.open;if(el.open&&!wasOpen)vtLoadSiteHist(domain);};
 window.vtStepsToggle=function(el,domain){stepsOpen[domain]=el.open;};
 const fsWidgetsLoading=new Set();
 async function vtFsLoadWidgets(domain){

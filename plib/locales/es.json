@@ -1576,5 +1576,8 @@
   "Complete": "Completado",
   "Reputation Sites": "Servicios de reputación",
   "File Scanner": "Escáner de archivos",
-  "Database Scanner": "Escáner de base de datos"
+  "Database Scanner": "Escáner de base de datos",
+  "Loading history…": "Cargando historial…",
+  "Nothing recorded yet for this site.": "Todavía no hay registros para este sitio.",
+  "History could not be loaded. Close and reopen this section to retry.": "No se pudo cargar el historial. Cierre y vuelva a abrir esta sección para reintentar."
 }

@@ -1576,5 +1576,8 @@
   "Complete": "Abgeschlossen",
   "Reputation Sites": "Reputationsdienste",
   "File Scanner": "Dateiscanner",
-  "Database Scanner": "Datenbankscanner"
+  "Database Scanner": "Datenbankscanner",
+  "Loading history…": "Verlauf wird geladen…",
+  "Nothing recorded yet for this site.": "Für diese Website wurde noch nichts aufgezeichnet.",
+  "History could not be loaded. Close and reopen this section to retry.": "Der Verlauf konnte nicht geladen werden. Schließen und öffnen Sie diesen Abschnitt erneut."
 }

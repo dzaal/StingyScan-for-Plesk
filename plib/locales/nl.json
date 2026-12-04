@@ -1576,5 +1576,8 @@
   "Complete": "Voltooid",
   "Reputation Sites": "Reputatiediensten",
   "File Scanner": "Bestandsscanner",
-  "Database Scanner": "Databasescanner"
+  "Database Scanner": "Databasescanner",
+  "Loading history…": "Geschiedenis laden…",
+  "Nothing recorded yet for this site.": "Er is nog niets vastgelegd voor deze website.",
+  "History could not be loaded. Close and reopen this section to retry.": "De geschiedenis kon niet worden geladen. Sluit en open deze sectie om opnieuw te proberen."
 }

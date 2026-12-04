@@ -1576,5 +1576,8 @@
   "Complete": "Completato",
   "Reputation Sites": "Servizi di reputazione",
   "File Scanner": "Scanner dei file",
-  "Database Scanner": "Scanner del database"
+  "Database Scanner": "Scanner del database",
+  "Loading history…": "Caricamento cronologia…",
+  "Nothing recorded yet for this site.": "Nessun evento ancora registrato per questo sito.",
+  "History could not be loaded. Close and reopen this section to retry.": "Impossibile caricare la cronologia. Chiudi e riapri questa sezione per riprovare."
 }

@@ -1576,5 +1576,8 @@
   "Complete": "Complete",
   "Reputation Sites": "Reputation Sites",
   "File Scanner": "File Scanner",
-  "Database Scanner": "Database Scanner"
+  "Database Scanner": "Database Scanner",
+  "Loading history…": "Loading history…",
+  "Nothing recorded yet for this site.": "Nothing recorded yet for this site.",
+  "History could not be loaded. Close and reopen this section to retry.": "History could not be loaded. Close and reopen this section to retry."
 }

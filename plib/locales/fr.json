@@ -1576,5 +1576,8 @@
   "Complete": "Terminé",
   "Reputation Sites": "Services de réputation",
   "File Scanner": "Analyseur de fichiers",
-  "Database Scanner": "Analyseur de base de données"
+  "Database Scanner": "Analyseur de base de données",
+  "Loading history…": "Chargement de l’historique…",
+  "Nothing recorded yet for this site.": "Aucun événement enregistré pour ce site.",
+  "History could not be loaded. Close and reopen this section to retry.": "L’historique n’a pas pu être chargé. Fermez puis rouvrez cette section pour réessayer."
 }

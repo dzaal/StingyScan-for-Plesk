@@ -1576,5 +1576,8 @@
   "Complete": "Tamamlandı",
   "Reputation Sites": "İtibar hizmetleri",
   "File Scanner": "Dosya tarayıcısı",
-  "Database Scanner": "Veritabanı tarayıcısı"
+  "Database Scanner": "Veritabanı tarayıcısı",
+  "Loading history…": "Geçmiş yükleniyor…",
+  "Nothing recorded yet for this site.": "Bu site için henüz kayıt yok.",
+  "History could not be loaded. Close and reopen this section to retry.": "Geçmiş yüklenemedi. Yeniden denemek için bu bölümü kapatıp açın."
 }

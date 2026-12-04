@@ -12,6 +12,7 @@ class VtWpPersistence
     private array $findings=[];
     private array $gaps=[];
     private bool $stopped=false;
+    private bool $pathBlocked=false;
     private const DROPINS=['advanced-cache.php','db.php','db-error.php','install.php','maintenance.php','object-cache.php','php-error.php','sunrise.php','fatal-error-handler.php'];
 
     public static function scan(string $root,array $limits=[]): array
@@ -40,6 +41,49 @@ class VtWpPersistence
             'findings'=>$scan->findings,'coverage'=>array_keys($scan->gaps)];
     }
 
+    /** Only literal release metadata from the conventional version file, never tenant execution. */
+    public static function identity(string $root): ?array
+    {
+        $reader=self::reader($root,['entries'=>1,'bytes'=>131072,'file_bytes'=>131072,'findings'=>1,'depth'=>1,'seconds'=>2]);
+        if(!$reader)return null;
+        $read=$reader->read('wp-includes/version.php');if($read===null)return null;
+        $tokens=array_values(array_filter(token_get_all($read['text']),fn($t)=>!is_array($t)||!in_array($t[0],[T_WHITESPACE,T_COMMENT,T_DOC_COMMENT],true)));
+        $values=[];
+        foreach($tokens as $i=>$t){
+            if(!is_array($t)||$t[0]!==T_VARIABLE||!in_array($t[1],['$wp_version','$wp_local_package'],true)||($tokens[$i+1]??null)!=='=')continue;
+            $value=$tokens[$i+2]??null;
+            if(!is_array($value)||$value[0]!==T_CONSTANT_ENCAPSED_STRING||($tokens[$i+3]??null)!==';')return null;
+            $literal=substr($value[1],1,-1);
+            if(isset($values[$t[1]])&&$values[$t[1]]!==$literal)return null;
+            $values[$t[1]]=$literal;
+        }
+        $version=$values['$wp_version']??'';$locale=$values['$wp_local_package']??'en_US';
+        if(!preg_match('/^[0-9]{1,2}\.[0-9]{1,2}(?:\.[0-9]{1,2})?$/D',$version)||!preg_match('/^[A-Za-z][A-Za-z0-9_-]{1,31}$/D',$locale))return null;
+        return ['version'=>$version,'locale'=>$locale];
+    }
+    private static function reader(string $root,array $limits): ?self
+    {
+        $real=realpath($root);if(!$real||!is_dir($real)||is_link(rtrim($root,'/')))return null;
+        $reader=new self();$reader->root=rtrim($real,'/');$reader->started=microtime(true);$reader->limits=$limits;return $reader;
+    }
+    /** Hash only named regular files; never follow links or return their contents. */
+    public static function fingerprints(string $root,array $files,array $limits=[]): array
+    {
+        $max=['entries'=>10000,'bytes'=>134217728,'file_bytes'=>8388608,'findings'=>300,'depth'=>8,'seconds'=>12];
+        foreach($max as $key=>$n)$max[$key]=max(1,min($n,(int)($limits[$key]??$n)));
+        $reader=self::reader($root,$max);if(!$reader)return ['files'=>[],'coverage'=>['root_unavailable'],'bytes'=>0];
+        $out=[];
+        foreach($files as $file){
+            if(!$reader->budget())break;$reader->entries++;
+            if(!is_string($file)||!preg_match('~^[A-Za-z0-9_.\-/]+$~D',$file)||$file[0]==='/'||preg_match('~(?:^|/)\.{1,2}(?:/|$)~',$file)){$reader->gap('unsupported_file');continue;}
+            $path=$reader->path($file);
+            if($path===null){$out[$file]=['state'=>$reader->pathBlocked||file_exists($reader->root.'/'.$file)||is_link($reader->root.'/'.$file)?'unavailable':'missing'];continue;}
+            $read=$reader->read($file);
+            $out[$file]=$read===null?['state'=>'unavailable']:['state'=>'checked','md5'=>hash('md5',$read['text']),'sha256'=>$read['sha256']];
+        }
+        return ['files'=>$out,'coverage'=>array_keys($reader->gaps),'bytes'=>$reader->bytes];
+    }
+
     private function gap(string $reason): void {$this->gaps[$reason]=true;}
     private function budget(): bool
     {
@@ -51,15 +95,16 @@ class VtWpPersistence
     }
     private function path(string $relative): ?string
     {
+        $this->pathBlocked=false;
         $path=$this->root.'/'.$relative;$cursor=$this->root;
         foreach(explode('/',$relative) as $part){
-            if($part===''||$part==='.'||$part==='..')return null;
+            if($part===''||$part==='.'||$part==='..'){$this->pathBlocked=true;return null;}
             $cursor.='/'.$part;
-            if(is_link($cursor)){$this->gap('symlink_skipped');return null;}
+            if(is_link($cursor)){$this->pathBlocked=true;$this->gap('symlink_skipped');return null;}
         }
         $real=realpath($path);
         if($real===false){if(file_exists($path))$this->gap('unreadable');return null;}
-        if(strpos($real,$this->root.'/')!==0){$this->gap('outside_root');return null;}
+        if(strpos($real,$this->root.'/')!==0){$this->pathBlocked=true;$this->gap('outside_root');return null;}
         return $real;
     }
     private function plain(string $relative): bool {$p=$this->path($relative);return $p!==null&&is_file($p);}

@@ -442,6 +442,19 @@ function wp_persistence_audit(string $root): array
     catch(Throwable $e){return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];}
 }
 
+/** Official reference comparison is read-only and uses a root-private release/locale cache. */
+function wp_core_integrity(string $root): array
+{
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpCoreIntegrity.php';
+    if(!class_exists('VtWpCoreIntegrity',false)){
+        if(is_link($library)||!is_file($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))
+            return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];
+        require_once $library;
+    }
+    try{return VtWpCoreIntegrity::scan($root,root_dir().'/wordpress-checksums');}
+    catch(Throwable $e){return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];}
+}
+
 /** Run an adapter and build the common result */
 function finish(array $base, string $id, array $scanner, string $root, int $started): array
 {
@@ -453,13 +466,18 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
         $found[] = ['file' => $file, 'signature' => (string)$f['signature']] + (isset($f['handled']) ? ['handled' => (bool)$f['handled']] : []);
     }
     $status = !empty($r['timeout']) ? 'timeout' : (!empty($r['message']) ? 'error' : 'done');
-    $audit=[];
+    $audit=[];$core=[];
     if($status==='done'&&$id!=='imunify'){
         if(isset($GLOBALS['on_progress']))($GLOBALS['on_progress'])(0,0,'WordPress startup and uploads check');
         $audit=wp_persistence_audit($root);
+        if(($audit['state']??'')!=='not_applicable'){
+            if(isset($GLOBALS['on_progress']))($GLOBALS['on_progress'])(0,0,'Checking official WordPress core checksums');
+            $core=wp_core_integrity($root);
+        }
     }
     return $base + [
         'wordpress_audit' => $audit,
+        'wordpress_core' => $core,
         'status'   => $status,
         'started'  => $started,
         'finished' => $r['scanned_at'] ?? time(),

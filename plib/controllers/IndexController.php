@@ -922,7 +922,7 @@ class IndexController extends pm_Controller_Action
             $d = json_decode((string)@file_get_contents($f), true);
             if (!is_array($d) || !isset($d['domain'], $d['scanner'], $want[$d['domain']], $on[$d['scanner']])) continue;
             $r = self::scanResult($d['scanner'], $d['domain']);
-            unset($r['found'], $r['wordpress_audit']);
+            unset($r['found'], $r['wordpress_audit'], $r['wordpress_core']);
             $out[$d['domain']][$d['scanner']] = $r;
         }
         return $out;

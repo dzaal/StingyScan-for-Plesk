@@ -440,7 +440,14 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
         $found[] = ['file' => $file, 'signature' => (string)$f['signature']] + (isset($f['handled']) ? ['handled' => (bool)$f['handled']] : []);
     }
     $status = !empty($r['timeout']) ? 'timeout' : (!empty($r['message']) ? 'error' : 'done');
-    return $base + [
+    // Location and integrity checks: only for a real scan of the files (not for Imunify's stored results), and
+    // never at the cost of the scan result itself.
+    $checks = null;
+    if ($status === 'done' && empty($scanner['instant'])) {
+        try { $checks = site_checks($root, $found); }
+        catch (\Throwable $e) { $checks = ['error' => 'Extra checks failed: ' . substr($e->getMessage(), 0, 200)]; }
+    }
+    return $base + ($checks === null ? [] : ['checks' => $checks, 'checks_summary' => isset($checks['error']) ? ['error' => true] : VtSiteChecks::summary($checks)]) + [
         'status'   => $status,
         'started'  => $started,
         'finished' => $r['scanned_at'] ?? time(),
@@ -453,6 +460,99 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
         'note'     => (string)($r['note'] ?? ''),
         'message'  => $status === 'timeout' ? 'Stopped after ' . (TIMEOUT / 60) . ' minutes' : (string)($r['message'] ?? ''),
     ];
+}
+
+/**
+ * Run one WP-CLI command for the WordPress install in $dir, as the site user that owns it (never as root or a
+ * system account), without --quiet so warnings stay readable. Returns [exit code, stdout, stderr].
+ */
+function wp_cli_raw(string $dir, string $args, int $timeout = 900): array
+{
+    $real = realpath($dir);
+    if (!$real || strpos($real, VHOSTS) !== 0 || strpos($real, VHOSTS . 'system/') === 0 || is_link($dir)) return [1, '', 'Error: Install folder not found'];
+    $pw = posix_getpwuid((int)@fileowner($real . '/wp-includes/version.php')) ?: [];
+    $owner = (string)($pw['name'] ?? '');
+    if ($owner === '' || (int)($pw['uid'] ?? 0) < UID_MIN) return [1, '', 'Error: WordPress files are not owned by a site user; WP-CLI not run'];
+    $wp = bin_path('wp') ?: (is_file('/usr/local/bin/wp') ? '/usr/local/bin/wp' : '');
+    if ($wp === '') return [1, '', 'Error: WP-CLI is not installed on this server (https://wp-cli.org)'];
+    $php = '';
+    foreach (glob('/opt/plesk/php/*/bin/php') ?: [] as $p) if (is_executable($p)) $php = $p;
+    if ($php === '') $php = bin_path('php');
+    $timeoutBin = bin_path('timeout');
+    $cmd = ($timeoutBin !== '' ? escapeshellarg($timeoutBin) . ' ' . $timeout . ' ' : '')
+         . 'runuser -u ' . escapeshellarg($owner) . ' -- ' . escapeshellarg($php) . ' -d memory_limit=512M ' . escapeshellarg($wp)
+         . ' --path=' . escapeshellarg($real) . ' --skip-plugins --skip-themes --no-color ' . $args;
+    $p = proc_open($cmd, [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, '/');
+    if (!is_resource($p)) return [1, '', 'Error: Could not start WP-CLI'];
+    // Read both pipes together so neither can fill up and block WP-CLI
+    $out = ''; $err = '';
+    stream_set_blocking($pipes[1], false); stream_set_blocking($pipes[2], false);
+    while (!feof($pipes[1]) || !feof($pipes[2])) {
+        $r = [$pipes[1], $pipes[2]]; $w = null; $e = null;
+        if (@stream_select($r, $w, $e, 5) === false) break;
+        foreach ($r as $s) {
+            $chunk = (string)fread($s, 65536);
+            if ($s === $pipes[1]) { if (strlen($out) < 4194304) $out .= $chunk; } elseif (strlen($err) < 1048576) $err .= $chunk;
+        }
+    }
+    fclose($pipes[1]); fclose($pipes[2]);
+    return [proc_close($p), $out, $err];
+}
+
+/** Load a library of the extension, only when root owns it and nobody else can write it */
+function trusted_library(string $name): void
+{
+    $library = '/usr/local/psa/admin/plib/modules/stingyscan/library/' . $name;
+    if (!class_exists(basename($name, '.php'), false)) {
+        if (is_link($library) || @fileowner($library) !== 0 || ((int)@fileperms($library) & 0022)) throw new RuntimeException($name . ' unavailable');
+        require_once $library;
+    }
+}
+
+/**
+ * Location and integrity checks for the site in $root (see VtSiteChecks). Marks the scanner hits in $found that
+ * match their official WordPress.org copy with 'official'. Reads names and, for PHP files in uploads, the first
+ * 4 KB; WP-CLI runs as the site user. Changes nothing.
+ */
+function site_checks(string $root, array &$found): array
+{
+    trusted_library('VtSiteChecks.php');
+    $progress = $GLOBALS['on_progress'] ?? null;
+    // No file counts in these phases: the page then shows the phase text with a moving bar
+    $phase = function (string $text) use ($progress) { if ($progress) $progress(0, 0, $text); };
+    $phase('Checking where code is stored');
+    $sub = explode('/', substr($root, strlen(VHOSTS)))[0];
+    $boundary = VHOSTS . $sub;
+    $walk = VtSiteChecks::walk($root, $boundary, null, 500000, 600);
+    $read = function (string $rel) use ($root): ?string {
+        $path = $root . '/' . $rel;
+        if (is_link($path) || !is_file($path)) return null;
+        $head = @file_get_contents($path, false, null, 0, 4097);
+        return $head === false ? null : $head;
+    };
+    $location = VtSiteChecks::locationFindings($walk, $read);
+    $checks = ['location' => array_slice($location, 0, VtSiteChecks::MAX_LIST), 'location_total' => count($location),
+               'entries' => $walk['entries'], 'truncated' => $walk['truncated'], 'integrity' => []];
+    $installs = array_slice($walk['installs'], 0, 5);
+    foreach ($installs as $n => $w) {
+        $dir = $w === '' ? $root : $root . '/' . $w;
+        $phase('Comparing WordPress files with WordPress.org' . (count($installs) > 1 ? ' (' . ($n + 1) . '/' . count($installs) . ')' : ''));
+        [$rc, $out, $err] = wp_cli_raw($dir, 'core verify-checksums --include-root');
+        if ($rc !== 0 && VtSiteChecks::unknownIncludeRoot($out . $err)) [$rc, $out, $err] = wp_cli_raw($dir, 'core verify-checksums');
+        $core = VtSiteChecks::parseCore($rc, $out, $err);
+        [, $list, $listErr] = wp_cli_raw($dir, 'plugin list --fields=name,status --format=json', 300);
+        [$rc, $out, $err] = wp_cli_raw($dir, 'plugin verify-checksums --all --format=json');
+        $plugins = VtSiteChecks::parsePlugins($rc, $out, $err, $list);
+        if ($plugins['status'] === 'unavailable' && trim($list) === '' && trim($listErr) !== '') $plugins['note'] = substr(preg_replace('/^Error:\s*/', '', trim($listErr)), 0, 300);
+        $checks['integrity'][] = ['path' => $w, 'core' => $core, 'plugins' => $plugins];
+    }
+    $official = 0;
+    foreach ($found as &$f) {
+        if (VtSiteChecks::isOfficial((string)$f['file'], $checks['integrity'])) { $f['official'] = true; $official++; }
+    }
+    unset($f);
+    $checks['official'] = $official;
+    return $checks;
 }
 
 // ── Main ───────────────────────────────────────────────────────

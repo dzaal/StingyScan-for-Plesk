@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased — 2026-12-04
+
+- File scans: after a ClamAV, Maldet, Dr.Web or Sophos scan, WordPress core and WordPress.org plugins are compared with their official checksums (WP-CLI, as the site user). Changed and added files are listed; themes and premium plugins are named as not compared.
+- File scans: a scanner hit in a file that matches its official WordPress.org copy is labelled **Official WordPress.org copy** (very likely a false alarm).
+- File scans: new check for code in unusual places, independent of signatures: PHP in uploads, unknown PHP in a WordPress folder or directly in wp-content, double extensions, hidden PHP files, stray wp-config.php and links leaving the subscription. Translated into all seven languages.
+
 ## 2.25.4 — 2026-12-04
 
 - Document IP blocking, native jail counts/durations, bulk workflows and managed-ban controls in the README and all seven language chapters; update the five published website manuals.

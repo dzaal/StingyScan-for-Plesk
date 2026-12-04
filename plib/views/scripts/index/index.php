@@ -550,6 +550,10 @@ tr.vt-fs-row>td{background:#f3f4f6;border-top:0;padding:10px 13px 12px 50px;
 .vt-sw input:checked+span:before{transform:translateX(16px)}
 .vt-sw input:disabled+span{opacity:.45;cursor:not-allowed}
 .vt-fs-note{color:var(--muted);font-size:11.5px;margin-top:6px;line-height:1.45}
+.vt-fs-official{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;background:var(--green-bg,#dcfce7);color:var(--green,#15803d);font-size:10.5px;font-weight:600;white-space:nowrap}
+.vt-fs-checks{margin-top:12px;padding-top:8px;border-top:1px dashed var(--border)}.vt-fs-checks h5{margin:10px 0 4px;font-size:12px}.vt-fs-checks h5:first-child{margin-top:0}
+.vt-fs-checks .warn{color:var(--orange,#b45309);font-weight:600}.vt-fs-int{font-size:12px;margin:3px 0;overflow-wrap:anywhere}
+.vt-fs-checks .vt-fs-tbl td:last-child{white-space:normal}.vt-fs-checks .vt-fs-tbl tr.vt-fs-sev-medium td:last-child{color:#b45309}.vt-fs-checks .vt-fs-tbl tr.vt-fs-sev-review td:last-child{color:var(--muted)}
 .vt-rel{margin-top:4px}
 tr.vt-grp-r>td{background:#e8edf5;font-size:13px;font-weight:700;padding:8px 12px!important;border-top:2px solid #cbd5e1;color:#1f2937}
 tr.vt-grp-c>td{background:#f8fafc;font-size:12.5px;padding:6px 12px!important;cursor:pointer;color:#374151;font-weight:600}
@@ -8045,7 +8049,7 @@ function fsResultHTML(domain,id,inline=false){
       const act=fileact.admin;
       h+=faBulkHTML(domain,id,found)
         +'<table class="vt-fs-tbl"><thead><tr><th>File (in <code>'+vtEsc(r.root||'')+vtI18n.literal('</code>)</th><th>Signature</th>')+(act?vtI18n.literal('<th>Action</th>'):'')+'</tr></thead><tbody>'
-        +found.map((f,i)=>'<tr'+(f.handled||f.action||(act&&faHandledOf(domain,f.file))?' class="handled"':'')+'><td>'+vtEsc(f.file)+'</td><td class="vt-fa-sig">'+vtEsc(f.signature)+'</td>'
+        +found.map((f,i)=>'<tr'+(f.handled||f.action||(act&&faHandledOf(domain,f.file))?' class="handled"':'')+'><td>'+vtEsc(f.file)+'</td><td class="vt-fa-sig">'+vtEsc(f.signature)+fsOfficialHTML(f)+'</td>'
           +(act?'<td class="vt-fa-cell">'+(f.handled?'':faCellHTML(domain,id,i,f))+'</td></tr>'+faPanelHTML(domain,id,i,f):'</tr>')).join('')+'</tbody></table>';
       if((r.listed||r.infected)>found.length) h+='<div class="vt-fs-note">Showing the first '+found.length+' of '+(r.listed||r.infected)+'.</div>';
       h+='<div class="vt-fs-note">'+(act
@@ -8055,12 +8059,65 @@ function fsResultHTML(domain,id,inline=false){
           :(inst?'':'Nothing was changed or removed. ')+'Check each file, clean or delete it (or restore a backup), then scan again. ')
         +'Signatures starting with <code>PUA.</code> or <code>Heuristics.</code> are often false alarms.</div>';
     }
+    h+=fsChecksHTML(r,full);
     h+=faHandledHTML(domain);
   }else{
     h='<div class="vt-fs-head"><strong>'+name+'</strong><span class="bad">'+vtEsc(r.message||r.status)+'</span><span class="sp"></span>'
      +'<a onclick="vtFsScan(\''+e+'\',\''+id+vtI18n.literal('\')">Try again</a> · ')+close+'</div>';
   }
   return h;
+}
+/** Badge for a scanner hit in a file that matches its official WordPress.org copy */
+function fsOfficialHTML(f){
+  return f.official?' <span class="vt-fs-official" title="'+vtEsc(vtI18n.text('This file is identical to its official copy on WordPress.org. The hit is very likely a false alarm.'))+'">'+vtEsc(vtI18n.text('Official WordPress.org copy'))+'</span>':'';
+}
+const FS_LOC_RULES={
+  'php-in-uploads':'PHP file in the uploads folder',
+  'unknown-root-php':'Unknown PHP file in the WordPress folder',
+  'unknown-wp-content-php':'Unknown PHP file directly in wp-content',
+  'double-extension':'Double file extension, such as .php.jpg',
+  'hidden-php':'Hidden PHP file',
+  'stray-wp-config':'wp-config.php in an unusual place',
+  'link-leaves-site':'Link to a folder outside this subscription'
+};
+/** Location and integrity checks that ran with the file scan (independent of virus signatures) */
+function fsChecksHTML(r,full){
+  const sum=r.checks_summary; if(!sum) return '';
+  if(sum.error) return '<div class="vt-fs-note">'+vtEsc(vtI18n.text('The extra checks (code locations, WordPress.org comparison) could not run.'))+'</div>';
+  const c=full?.checks, num=n=>Number(n||0).toLocaleString(vtI18n.language);
+  let h='<div class="vt-fs-checks">';
+  // Integrity
+  h+='<h5>'+vtEsc(vtI18n.text('WordPress files compared with WordPress.org'))+'</h5>';
+  if(!sum.installs) h+='<div class="vt-fs-note">'+vtEsc(vtI18n.text('No WordPress installation found in this folder.'))+'</div>';
+  else if(!c) h+='<div class="vt-fs-note"><span class="vt-spin"></span> '+vtEsc(vtI18n.text('Loading…'))+'</div>';
+  else for(const i of c.integrity||[]){
+    const where=i.path?'<code>'+vtEsc(i.path)+'/</code>':'<code>/</code>';
+    const core=i.core||{}, pl=i.plugins||{};
+    const coreTxt=core.status==='verified'?'<span class="good">'+vtEsc(vtI18n.text('WordPress core: unchanged'))+'</span>'
+      :core.status==='modified'?'<span class="bad">'+vtEsc(vtI18n.format('WordPress core: {count} file(s) differ',{count:num(core.count)}))+'</span>'
+      :'<span class="warn">'+vtEsc(vtI18n.text('WordPress core: not compared'))+'</span>'+(core.note?' <span class="hint">('+vtEsc(core.note)+')</span>':'');
+    const plTxt=pl.status==='verified'?'<span class="good">'+vtEsc(vtI18n.format('Plugins: {count} compared, unchanged',{count:num((pl.verified||[]).length)}))+'</span>'
+      :pl.status==='modified'?'<span class="bad">'+vtEsc(vtI18n.format('Plugins: {count} file(s) differ',{count:num(pl.count)}))+'</span>'
+      :'<span class="warn">'+vtEsc(vtI18n.text('Plugins: not compared'))+'</span>'+(pl.note?' <span class="hint">('+vtEsc(pl.note)+')</span>':'');
+    h+='<div class="vt-fs-int">'+where+' '+coreTxt+' · '+plTxt
+      +((pl.skipped||[]).length?' <span class="hint">'+vtEsc(vtI18n.format('{count} plugin(s) not on WordPress.org, not compared: {names}',{count:num(pl.skipped.length),names:pl.skipped.join(', ')}))+'</span>':'')+'</div>';
+    const rows=[...(core.files||[]).map(f=>[(i.path?i.path+'/':'')+f.file,f.message]),...(pl.files||[]).map(f=>[(i.path?i.path+'/':'')+'wp-content/plugins/'+f.plugin+'/'+f.file,f.message])];
+    if(rows.length) h+='<table class="vt-fs-tbl"><thead><tr><th>'+vtEsc(vtI18n.text('File'))+'</th><th>'+vtEsc(vtI18n.text('Difference'))+'</th></tr></thead><tbody>'
+      +rows.map(([file,msg])=>'<tr><td>'+vtEsc(file)+'</td><td class="vt-fa-sig">'+vtEsc(msg)+'</td></tr>').join('')+'</tbody></table>';
+  }
+  if(sum.installs) h+='<div class="vt-fs-note">'+vtEsc(vtI18n.text('A changed or added file in WordPress core or in a WordPress.org plugin is a strong sign of a break-in, even when no scanner recognises it. Replace it with a clean copy (wp core download --force --skip-content, or reinstall the plugin). Themes and premium plugins cannot be compared.'))+'</div>';
+  // Locations
+  h+='<h5>'+vtEsc(vtI18n.text('Code in unusual places'))+'</h5>';
+  if(!sum.location) h+='<div class="vt-fs-note"><span class="good">'+vtEsc(vtI18n.text('Nothing found.'))+'</span></div>';
+  else if(!c) h+='<div class="vt-fs-note"><span class="vt-spin"></span> '+vtEsc(vtI18n.text('Loading…'))+'</div>';
+  else{
+    h+='<table class="vt-fs-tbl"><thead><tr><th>'+vtEsc(vtI18n.text('File'))+'</th><th>'+vtEsc(vtI18n.text('Why'))+'</th></tr></thead><tbody>'
+      +(c.location||[]).map(x=>'<tr class="vt-fs-sev-'+vtEsc(x.severity)+'"><td>'+vtEsc(x.file)+'</td><td>'+(x.rules||[]).map(k=>vtEsc(vtI18n.text(FS_LOC_RULES[k]||k))).join('; ')+'</td></tr>').join('')+'</tbody></table>';
+    if((c.location_total||0)>(c.location||[]).length) h+='<div class="vt-fs-note">'+vtEsc(vtI18n.format('Showing the first {shown} of {total}.',{shown:num(c.location.length),total:num(c.location_total)}))+'</div>';
+    h+='<div class="vt-fs-note">'+vtEsc(vtI18n.text('These files are not necessarily malware, but backdoors are often hidden in exactly these places. Some plugins write PHP files here legitimately; check each file before you act.'))+'</div>';
+  }
+  if(c?.truncated) h+='<div class="vt-fs-note">'+vtEsc(vtI18n.text('The site is very large; not every folder could be checked for code in unusual places.'))+'</div>';
+  return h+'</div>';
 }
 /** Progress of a running file scan: {pct, files, left} or null when the scanner does not report it */
 function fsProgress(r){

@@ -1407,7 +1407,7 @@
   "Banned": "Engellendi",
   "Ends": "Bitiş",
   "Set by the tool": "Araç tarafından belirlenir",
-  "lifted by the tool": "Güvenlik duvarı aracı tarafından otomatik kaldırılır",
+  "Automatically lifted by the firewall tool": "Güvenlik duvarı aracı tarafından otomatik kaldırılır",
   "lifted by Stingy Scanner": "Stingy Scanner tarafından kaldırılır",
   "{count} addresses": "{count} adres",
   "Seen on": "Görüldüğü site",

@@ -1407,7 +1407,7 @@
   "Banned": "Geblokkeerd",
   "Ends": "Eindigt",
   "Set by the tool": "Bepaald door de tool",
-  "lifted by the tool": "Automatisch opgeheven door de firewalltool",
+  "Automatically lifted by the firewall tool": "Automatisch opgeheven door de firewalltool",
   "lifted by Stingy Scanner": "opgeheven door Stingy Scanner",
   "{count} addresses": "{count} adressen",
   "Seen on": "Gezien op",

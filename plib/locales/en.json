@@ -1407,7 +1407,7 @@
   "Banned": "Banned",
   "Ends": "Ends",
   "Set by the tool": "Set by the tool",
-  "lifted by the tool": "Automatically lifted by the firewall tool",
+  "Automatically lifted by the firewall tool": "Automatically lifted by the firewall tool",
   "lifted by Stingy Scanner": "lifted by Stingy Scanner",
   "{count} addresses": "{count} addresses",
   "Seen on": "Seen on",

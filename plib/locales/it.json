@@ -1407,7 +1407,7 @@
   "Banned": "Bloccato",
   "Ends": "Termina",
   "Set by the tool": "Definito dallo strumento",
-  "lifted by the tool": "Rimosso automaticamente dal firewall",
+  "Automatically lifted by the firewall tool": "Rimosso automaticamente dal firewall",
   "lifted by Stingy Scanner": "rimosso da Stingy Scanner",
   "{count} addresses": "{count} indirizzi",
   "Seen on": "Visto su",

@@ -12,7 +12,7 @@ The file-scan result includes a separate expandable **WordPress startup and uplo
 The selected document root must contain conventional `wp-settings.php` and `wp-includes` markers. No WordPress file is included or executed.
 
 - PHP-like filenames in `wp-content/uploads`, including double extensions such as `file.php.jpg`.
-- PHP markers in bounded media files (JPEG, PNG, GIF, WebP and ICO). This is a byte-pattern observation, not an image decoder or proof of an executable payload.
+- PHP markers in bounded media files (JPEG, PNG, GIF, WebP and ICO). Incidental short `<?=` byte sequences entirely inside IDAT chunks of a structurally validated PNG (chunk bounds/order, header and CRCs, no trailing bytes) are suppressed. Full PHP tags, markers outside IDAT, and syntactically valid short-echo snippets remain reviewable. PHP snippets are tokenized for syntax only, never executed. This does not decode pixels or guarantee image safety; malformed structures and uncertain cases retain the observation.
 - Top-level PHP must-use plugins and conventional WordPress drop-ins, such as `object-cache.php`. Ordinary cache/security plugins may use these legitimately.
 - Active `auto_prepend_file`, `auto_append_file`, `extension` and `zend_extension` settings in root/content INI or `.htaccess` files and inspected upload subdirectories. Comment lines and disabled-looking values are ignored.
 - PHP handler declarations in those `.htaccess` files.

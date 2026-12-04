@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/VtWpImageMarkers.php';
 /** Bounded static WordPress startup/upload observations. No tenant code is loaded or executed. */
 class VtWpPersistence
 {
@@ -160,7 +161,7 @@ class VtWpPersistence
         if($kind==='mu'||$kind==='dropin')$this->add($relative,$kind==='mu'?'mu_plugin':'dropin',$read);
         if($kind==='uploads'){
             if(preg_match('/\.(?:php[0-9]?|phtml|phar)(?:\.|$)/i',basename($relative)))$this->add($relative,'executable_upload',$read);
-            elseif(preg_match('/<\?(?:php\s|=)/i',$read['text']))$this->add($relative,'php_in_media',$read);
+            elseif(VtWpImageMarkers::shouldReview($read['text']))$this->add($relative,'php_in_media',$read);
         }
         if($kind==='config'){
             foreach(preg_split('/\r\n|\n|\r/',$read['text']) as $n=>$line){

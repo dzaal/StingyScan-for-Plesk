@@ -256,6 +256,7 @@ class VtWpPersistence
     }
     private function inspect(string $relative,string $kind): void
     {
+        if(basename($relative)==='.user.ini'||$relative==='wp-content/maintenance.php')return;
         if(!$this->plain($relative))return;
         $read=$this->read($relative);if($read===null)return;
         if(($kind==='mu'||$kind==='dropin')&&trim($read['text'])!=='')$this->add($relative,$kind==='mu'?'mu_plugin':'dropin',$read);

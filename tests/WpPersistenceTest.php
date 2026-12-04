@@ -10,9 +10,10 @@ try{
  put('.htaccess',"# AddHandler php .jpg\nAddHandler application/x-httpd-php .jpg\nphp_value auto_append_file append.php\n");
  put('wp-content/mu-plugins/ordinary.php','<?php // legitimate startup plugin');put('wp-content/object-cache.php','<?php // legitimate cache');
  $r=VtWpPersistence::scan($root);$rules=array_column($r['findings'],'rule');check($r['state']==='complete','Complete conventional scan');foreach(['executable_upload','php_in_media','startup_setting','php_handler','mu_plugin','dropin'] as $rule)check(in_array($rule,$rules,true),'Rule '.$rule);
- check(count(array_filter($r['findings'],fn($f)=>$f['rule']==='startup_setting'))===2,'Comments and disabled settings ignored');
+ check(count(array_filter($r['findings'],fn($f)=>$f['rule']==='startup_setting'))===1,'User ini excluded; Apache startup setting remains checked');
  check(!file_exists($dir.'/EXECUTED'),'No tenant PHP executed');$json=json_encode($r);check(strpos($json,'SUPER_SECRET')===false&&strpos($json,'SECRET_PATH')===false&&strpos($json,$root)===false,'No contents, credentials, values or absolute paths');
  foreach($r['findings'] as $f)check(strlen($f['sha256'])===64,'Complete evidence hash');
+ put('wp-content/maintenance.php','<?php suspicious_code();');put('wp-content/uploads/.user.ini','auto_prepend_file=payload.php');$r=VtWpPersistence::scan($root);check(!array_filter($r['findings'],fn($f)=>basename($f['file'])==='.user.ini'||$f['file']==='wp-content/maintenance.php'),'Explicit exclusions always omitted regardless of contents');
  $before=hash_file('sha256',$root.'/.user.ini');VtWpPersistence::scan($root);check(hash_file('sha256',$root.'/.user.ini')===$before,'Read only');
  put('wp-config.php',"<?php define('WP_CONTENT_DIR', '/secret/custom');");$r=VtWpPersistence::scan($root);check(in_array('custom_paths_not_checked',$r['coverage'],true),'Custom path gap explicit');
  file_put_contents($dir.'/outside.php','EXTERNAL_SECRET');symlink($dir.'/outside.php',$root.'/wp-content/uploads/link.php');symlink($root.'/wp-content/uploads',$root.'/wp-content/uploads/loop');$r=VtWpPersistence::scan($root);check(in_array('symlink_skipped',$r['coverage'],true),'Symlinks and loops skipped');check(strpos(json_encode($r),'link.php')===false,'No symlink evidence read');
@@ -20,7 +21,7 @@ try{
  $r=VtWpPersistence::scan($root,['entries'=>1]);check($r['state']==='partial'&&in_array('limit_reached',$r['coverage'],true),'Traversal budget');
  $r=VtWpPersistence::scan($root,['findings'=>1]);check(count($r['findings'])===1&&in_array('findings_limited',$r['coverage'],true),'Finding budget');
  mkdir($root.'/wp-content/uploads/a');mkdir($root.'/wp-content/uploads/a/b');mkdir($root.'/wp-content/uploads/a/b/c');$r=VtWpPersistence::scan($root,['depth'=>1]);check(in_array('depth_limited',$r['coverage'],true),'Depth gap');
- chmod($root.'/.user.ini',0000);$r=VtWpPersistence::scan($root);check(in_array('unreadable',$r['coverage'],true),'Restricted permissions');chmod($root.'/.user.ini',0600);
+ chmod($root.'/.htaccess',0000);$r=VtWpPersistence::scan($root);check(in_array('unreadable',$r['coverage'],true),'Restricted permissions');chmod($root.'/.htaccess',0600);
  symlink($root,$dir.'/root-link');check(VtWpPersistence::scan($dir.'/root-link/')['state']==='partial','Root symlink with trailing slash rejected');
  check(VtWpPersistence::scan($dir)['state']==='not_applicable','Unknown application');check(VtWpPersistence::scan($dir.'/missing')['state']==='partial','Missing root');
  echo "WordPress static startup/upload rules, privacy, permissions, bounds, symlink safety and no execution passed\n";

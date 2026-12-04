@@ -139,3 +139,8 @@ User additionally requested removing Line number/SHA-256 columns: both WordPress
 Plan: standard Suspicious/Clean pills next to the WordPress label; incomplete checks never green. Red only for a recent non-heuristic antivirus finding matching a WordPress-review file, not merely a core mismatch. Persist review completion state for reloads.
 
 Completed: WordPress dashboard row now has standard Suspicious/Clean/Infected pills and neutral Partial coverage/Scanning state. Counts remain right-aligned. Red requires recent completed non-heuristic/non-PUA antivirus evidence matching an unhandled review file; checksum changes alone stay yellow. Completion state persisted in compact per-site summary; old count-only caches cannot imply Clean.128/128 tests and3builds pass. Juno2-file guarded preview backup:/root/stingyscan-sentinel-preview-20261204-142620. No website mutation,version bump or push.
+
+## Explicit WordPress-review exclusions
+User explicitly requests always ignoring .user.ini and wp-content/maintenance.php. Plan: skip these paths before inspection in the WordPress heuristic review; keep other filenames and antivirus/core scanning unchanged. Bump private review-cache policy, test and deploy preview.
+
+Completed explicit exclusions before reading/heuristic classification, irrespective of contents: basename .user.ini and exact wp-content/maintenance.php. Other Apache startup settings, drop-ins and antivirus/core paths remain unchanged. Review cache policy6 forces fresh manual review.128/128 tests and3builds pass. Juno2-file guarded preview backup:/root/stingyscan-sentinel-preview-20261204-143800. Historical reports refresh on rescan. No site-file changes/version bump/push.

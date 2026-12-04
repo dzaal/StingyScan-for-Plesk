@@ -189,3 +189,6 @@ History moved after admin accounts at bottom of Dashboard website panel. Opening
 
 ## Preserve WordPress finding disclosures during background scans
 Dashboard periodic replacements reset startup findings to closed and core findings to their default. Capture live DOM open state and inner table scroll by domain+review kind before both row and whole-table replacements, then restore on the new nodes. Preserves explicit closed state too; unseen sites retain initial defaults. Tests simulate12successive replacements, independent sites/sections and user closing; all138test scripts and3builds pass. Single-file guarded Juno deployment/hash verified; backup /root/stingyscan-sentinel-preview-20261204-160858. No scan/content changes, version bump or push. User should reload once and leave findings open during background scan to visually verify.
+
+## File preview above floating Scan Monitor
+Raised body-mounted non-modal WordPress file preview z-index from10000 to2147483100, above floating monitor2147483000, preserving hover and non-modal behavior. All138test scripts and3builds pass. Single-file guarded Juno deployment/hash verified; backup /root/stingyscan-sentinel-preview-20261204-161324. First install SSH connection closed, retry succeeded. No scans/content changes/version bump/push.

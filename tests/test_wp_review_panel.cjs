@@ -20,6 +20,7 @@ vm.createContext(ctx);vm.runInContext(src.slice(start,end),ctx);
  ctx.vtPostAct=async()=>({ok:true,file:'photo.jpg',image:'data:image/jpeg;base64,YQ==',markers:[{offset:123,before:'binary',marker:'<?=',after:'<script>evil</script>'}]});
  await ctx.window.vtWpPreview(button);
  const tabs=nodes.filter(n=>n.attrs?.role==='tab');assert.equal(tabs.length,2);assert.equal(tabs[0].attrs['aria-selected'],'true');tabs[1].onclick();assert.equal(tabs[1].attrs['aria-selected'],'true');assert(nodes.find(n=>n.tag==='mark').textContent==='<?=');ctx.wpPreviewDismiss();
+ const style={setProperty(k,v){this[k]=v}},balloon={style,getBoundingClientRect:()=>({height:300})};ctx.window.innerWidth=1200;ctx.window.innerHeight=800;ctx.wpPreviewPosition(balloon,{getBoundingClientRect:()=>({right:240,top:200,height:20})});assert.equal(style.left,'258px');assert.equal(style.top,'200px');assert.equal(style['--wp-arrow-y'],'20px');
  const svg=fs.readFileSync('htdocs/images/wordpress-shield.svg','utf8');assert(svg.includes('viewBox="0 0 40 46"'));assert(!/<script|<image|href=/.test(svg));
  const section=src.slice(src.indexOf('function fsScanCollHTML('),src.indexOf('function fsBarHTML('));assert(section.includes('wpReviewHTML(domain)'));assert(section.includes('wpReviewCount(wpReviewResults[domain])'));assert(!src.includes('faHandledHTML(domain)+wpReviewHTML(domain)'));
  assert(src.includes('if(scIsAdmin)vtWpReview(domain);'),'Full file scan starts its independent WordPress task');

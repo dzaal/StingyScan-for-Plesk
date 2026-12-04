@@ -14,3 +14,26 @@ check(VtWpImageMarkers::shouldReview('not a PNG <?=1?>'),'Other media markers re
 $bad="\x89PNG\r\n\x1a\n".pack('N',4294967295).'IDAT<?=1?>';check(VtWpImageMarkers::shouldReview($bad),'Oversized malicious chunk bounds');
 $bad="\x89PNG\r\n\x1a\n".chunk('IHDR',pack('NNCCCCC',1,1,8,0,0,0,0)).chunk('IDAT','<?=').chunk('tEXt','gap').chunk('IDAT','data').chunk('IEND','');check(VtWpImageMarkers::shouldReview($bad),'Noncontiguous IDAT rejected');
 echo "Incidental PNG short markers suppressed; CRC/bounds/trailer/metadata and real PHP payloads preserved without code execution\n";
+
+function segment($marker,$data){return "\xFF".chr($marker).pack('n',strlen($data)+2).$data;}
+function jpeg($bytes,$extra='',$progressive=false){
+ $q=segment(0xDB,"\0".str_repeat("\x01",64));
+ $frame=segment($progressive?0xC2:0xC0,pack('CnnC',8,1,1,1)."\x01\x11\x00");
+ $h=segment(0xC4,"\0\x01".str_repeat("\0",15)."\0");
+ $scan=segment(0xDA,"\x01\x01\x00\x00\x3F\x00");
+ return "\xFF\xD8".$extra.$q.$frame.$h.$scan.$bytes."\xFF\xD9";
+}
+$j=jpeg("random<?=\x80\x90bytes");check(!VtWpImageMarkers::shouldReview($j),'Incidental short marker inside JPEG entropy ignored');
+check(!VtWpImageMarkers::shouldReview(jpeg("random<?=\x80bytes",'',true)),'Progressive JPEG entropy supported');
+check(VtWpImageMarkers::shouldReview(jpeg('pixels',segment(0xFE,'<?=random'))),'Comment metadata marker not suppressed');
+check(VtWpImageMarkers::shouldReview(jpeg('pixels',segment(0xE1,'Exif'."\0".'<?=random'))),'EXIF marker not suppressed');
+check(VtWpImageMarkers::shouldReview($j.'<?=random'),'Appended marker not suppressed');
+check(VtWpImageMarkers::shouldReview(jpeg('<?php echo 1; ?>')),'Full PHP tag retained inside JPEG');
+check(VtWpImageMarkers::shouldReview(jpeg('<?= 1 ?>')),'Valid short-echo PHP retained inside JPEG');
+check(VtWpImageMarkers::shouldReview(jpeg('<?= 1; __halt_compiler();')),'Compiler-halt code retained without closing tag');
+check(VtWpImageMarkers::shouldReview(substr($j,0,-2)),'Truncated JPEG not suppressed');
+check(VtWpImageMarkers::shouldReview(str_replace("\xFF\xDB\x00\x43","\xFF\xDB\xFF\xFF",$j)),'Invalid JPEG segment bounds not suppressed');
+check(VtWpImageMarkers::shouldReview(str_replace("\xFF\xC4\x00\x14\x00\x01","\xFF\xC4\x00\x14\x00\xFF",$j)),'Malformed Huffman table not suppressed');
+check(!VtWpImageMarkers::shouldReview(jpeg("bytes\xFF\x00<?=\x80\xFF\xD0rest")),'Stuffed bytes and restart markers preserve entropy ranges');
+echo "JPEG baseline/progressive entropy, segment bounds, metadata/trailers, malformed tables and executable PHP safeguards passed\n";
+check(VtWpImageMarkers::shouldReview(jpeg('<?='.str_repeat(' ',700).'system("id"); ?>')),'Whitespace-padded PHP payload remains reviewable');

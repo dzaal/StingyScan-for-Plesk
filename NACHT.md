@@ -216,3 +216,6 @@ Both automatic cleanup paths recheck current scanner approvals before invoking c
 
 ## Remove monitor collapse control
 Removed Collapse button and header click-collapse behavior. Old saved collapsed preference is ignored; monitor opens fully while drag/resize/close remain available. Existing monitor test now checks legacy collapsed state cannot hide body and control/header handler absent. All142tests and3builds pass. Single-file guarded Juno deployment/hash verified; backup /root/stingyscan-sentinel-preview-20261204-165246. README updated; no scans/content changes/version bump/push.
+
+## Database grouping controls below categories
+Moved existing view-control row (Grouped/Sort, Collapsed and running Stop) immediately below category/search toolbar, above progress/list. IDs and handlers unchanged. Source ordering check, all142tests and3builds pass. Guarded single-file Juno deployment/hash verified; backup /root/stingyscan-sentinel-preview-20261204-165427. No content/scan/version changes or push.

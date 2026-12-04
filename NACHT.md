@@ -149,3 +149,8 @@ Completed explicit exclusions before reading/heuristic classification, irrespect
 Plan: exclude exact wp-content/mu-plugins/wp-toolkit.php from the heuristic review/count as requested, preserving other MU-plugin checks and antivirus scanning. Validate and update Juno preview.
 
 Completed exact WP Toolkit MU-plugin heuristic exclusion; other MU-plugin test fixture remains detected. Cache policy7 ensures fresh manual reviews.128/128 tests and3builds pass. Juno2-file guarded preview backup:/root/stingyscan-sentinel-preview-20261204-144533. Antivirus unchanged; historical finding disappears on rescan. No site mutation,version bump or push.
+
+## PNG operator-prefix false positives
+Read-only inspection of three francistenhove.nl PNGs: valid CRCs/structure, no trailing bytes, short markers only in IDAT; following bytes are + then0x11 or ~ then0xFD. Plan: require a plausible expression operand after unary operators rather than flagging the operator alone. Preserve executable-looking/valid PHP and malformed-container rules. No domain/path whitelist.
+
+Completed operand-aware unary-prefix heuristic; padded PHP still retained. All128test scripts and3builds pass. Juno2-file guarded preview backup:/root/stingyscan-sentinel-preview-20261204-144943. Direct read-only installed-detector check returnsfalse for all3exact francistenhove.nl PNGs. Cache policy8 bypasses previous short-lived review cache on rescan. No image changes/domain whitelist/version bump/push.

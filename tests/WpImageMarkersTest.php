@@ -38,3 +38,7 @@ check(!VtWpImageMarkers::shouldReview(jpeg("bytes\xFF\x00<?=\x80\xFF\xD0rest")),
 echo "JPEG baseline/progressive entropy, segment bounds, metadata/trailers, malformed tables and executable PHP safeguards passed\n";
 check(VtWpImageMarkers::shouldReview(jpeg('<?='.str_repeat(' ',700).'system("id"); ?>')),'Whitespace-padded PHP payload remains reviewable');
 check(!VtWpImageMarkers::shouldReview(png('pixels<?=1'.str_repeat("\xDD",20))),'Random digit immediately followed by binary data is not executable PHP');
+
+foreach(["+\x11\x53\xAA","~\xFD\xD7\xBF"] as $bytes){check(!VtWpImageMarkers::shouldReview(png('pixels<?='.$bytes)),'Unary operator followed by random binary bytes is not a PHP expression');check(!VtWpImageMarkers::shouldReview(jpeg('pixels<?='.$bytes)),'JPEG uses same operand-aware suppression');}
+check(VtWpImageMarkers::shouldReview(png('<?=+ '.str_repeat(' ',700).'system("id"); ?>')),'Padded unary operator and executable operand retained');
+check(VtWpImageMarkers::shouldReview(png('<?=~ "value" ?>')),'Valid unary expression retained');

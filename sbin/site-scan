@@ -477,7 +477,7 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
     }
     if($audit&&isset($base['domain'])&&preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$base['domain'])){
         $cache=root_dir().'/wp-review-'.hash('sha256',$base['domain']).'.json';
-        if(!is_link($cache)){save($cache,['ok'=>true,'read_policy'=>7,'domain'=>$base['domain'],'checked_at'=>time(),'audit'=>$audit,'core'=>$core]);chmod($cache,0600);}
+        if(!is_link($cache)){save($cache,['ok'=>true,'read_policy'=>8,'domain'=>$base['domain'],'checked_at'=>time(),'audit'=>$audit,'core'=>$core]);chmod($cache,0600);}
     }
     return $base + [
         'wordpress_audit' => $audit,
@@ -523,7 +523,7 @@ if(in_array($mode,['wp-review','wp-review-status','wp-review-preview'],true)){
     if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))out(['error'=>'Another WordPress review is running']);
     try{
         $cached=!is_link($file)?json_decode((string)@file_get_contents($file),true):null;
-        if(is_array($cached)&&($cached['read_policy']??0)===7&&time()-(int)($cached['checked_at']??0)>=0&&time()-(int)($cached['checked_at']??0)<60)out($cached+['reused'=>true]);
+        if(is_array($cached)&&($cached['read_policy']??0)===8&&time()-(int)($cached['checked_at']??0)>=0&&time()-(int)($cached['checked_at']??0)<60)out($cached+['reused'=>true]);
         $last=0;
         $report=function($phase,$done,$total,$bytes)use($file,&$last){
             if(microtime(true)-$last<0.5&&$done!==$total)return;$last=microtime(true);
@@ -533,7 +533,7 @@ if(in_array($mode,['wp-review','wp-review-status','wp-review-preview'],true)){
         $audit=wp_persistence_audit($root,fn($d,$t,$b)=>$report('WordPress startup and uploads check',$d,$t,$b));
         $report('Checking official WordPress core checksums',0,0,0);
         $core=($audit['state']??'')==='not_applicable'?[]:wp_core_integrity($root,fn($d,$t,$b)=>$report('Checking official WordPress core checksums',$d,$t,$b));
-        $result=['ok'=>true,'read_policy'=>7,'domain'=>$host,'checked_at'=>time(),'audit'=>$audit,'core'=>$core];
+        $result=['ok'=>true,'read_policy'=>8,'domain'=>$host,'checked_at'=>time(),'audit'=>$audit,'core'=>$core];
         // Root-private result cache. Never write into a website or a panel-controlled path.
         if(is_link($file))out(['error'=>'WordPress review cache unavailable']);
         save($file,$result);chmod($file,0600);save($file.'.progress',['state'=>'done','updated_at'=>time()]);chmod($file.'.progress',0600);out($result);

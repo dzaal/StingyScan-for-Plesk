@@ -17,7 +17,7 @@ class VtWpImageMarkers
             // Deliberate, syntactically valid short-echo code is still reviewable.
             $tail=substr($data,$at,512);$close=strpos($tail,'?>');
             $expression=substr($tail,3);
-            if(trim($expression)===''||preg_match("~^\\s*(?:[\\$'\"(\\[+!@\~-]|/\\*|//|[A-Za-z_][A-Za-z0-9_]*\\s*\\(|(?:include|require|new|print)\\b)~i",$expression)||preg_match('~^\s*[0-9]+(?=\s|[.;+*/?:<>=,)\-])~',$expression))return true;
+            if(trim($expression)===''||preg_match('~^\s*[+!@\~-]\s*$~',$expression)||preg_match("~^\\s*(?:[\\$'\"(\\[]|[+!@\~-]\\s*(?=[0-9A-Za-z_\\$'\"(\\[+!@\~-])|/\\*|//|[A-Za-z_][A-Za-z0-9_]*\\s*\\(|(?:include|require|new|print)\\b)~i",$expression)||preg_match('~^\s*[0-9]+(?=\s|[.;+*/?:<>=,)\-])~',$expression))return true;
             if(preg_match('/\b__halt_compiler\s*\(/i',$tail))return true;
             if($close!==false){
                 try{token_get_all(substr($tail,0,$close+2),TOKEN_PARSE);return true;}

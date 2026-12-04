@@ -44,3 +44,5 @@ The Dashboard WordPress row uses the same status pills as Database: yellow Suspi
 Administrator-requested WordPress heuristic exclusions: every `.user.ini` and the exact `wp-content/maintenance.php` path are always ignored regardless of contents. This exception removes their review notifications; it does not whitelist other maintenance.php files or change antivirus scanning. Re-scan to refresh historical findings.
 
 The exact WP Toolkit integration file `wp-content/mu-plugins/wp-toolkit.php` is also excluded from the heuristic review/count at the administrator’s request. Other MU-plugins are still checked, and antivirus scanning is unchanged.
+
+A lone unary operator such as `+` or `~` following an incidental `<?=` marker in validated compressed pixels is not sufficient for a PHP warning: it must be followed by a plausible expression operand. Executable-looking operands, padded code and valid short PHP snippets remain reviewable. This rule is content-based and has no site or filename exceptions.

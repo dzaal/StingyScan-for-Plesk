@@ -1574,3 +1574,6 @@ Trashes WordPress spam and clear spam wording with at least three external links
 Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}|Reacties gecontroleerd: {checked}; in prullenbak: {trashed}; overgeslagen: {skipped}|Kommentare geprüft: {checked}; im Papierkorb: {trashed}; übersprungen: {skipped}|Commentaires vérifiés : {checked} ; à la corbeille : {trashed} ; ignorés : {skipped}|Comentarios revisados: {checked}; en papelera: {trashed}; omitidos: {skipped}|Commenti controllati: {checked}; cestinati: {trashed}; ignorati: {skipped}|Kontrol edilen yorumlar: {checked}; çöpe taşınan: {trashed}; atlanan: {skipped}
 Stopped|Gestopt|Gestoppt|Arrêté|Detenido|Interrotto|Durduruldu
 Complete|Voltooid|Abgeschlossen|Terminé|Completado|Completato|Tamamlandı
+Reputation Sites|Reputatiediensten|Reputationsdienste|Services de réputation|Servicios de reputación|Servizi di reputazione|İtibar hizmetleri
+File Scanner|Bestandsscanner|Dateiscanner|Analyseur de fichiers|Escáner de archivos|Scanner dei file|Dosya tarayıcısı
+Database Scanner|Databasescanner|Datenbankscanner|Analyseur de base de données|Escáner de base de datos|Scanner del database|Veritabanı tarayıcısı

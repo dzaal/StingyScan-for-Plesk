@@ -1573,5 +1573,8 @@
   "Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.": "Sposta nel cestino lo spam di WordPress e i testi chiaramente spam con almeno tre link esterni. I commenti approvati nello scanner vengono ignorati.",
   "Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}": "Commenti controllati: {checked}; cestinati: {trashed}; ignorati: {skipped}",
   "Stopped": "Interrotto",
-  "Complete": "Completato"
+  "Complete": "Completato",
+  "Reputation Sites": "Servizi di reputazione",
+  "File Scanner": "Scanner dei file",
+  "Database Scanner": "Scanner del database"
 }

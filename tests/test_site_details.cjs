@@ -15,7 +15,7 @@ const t=ctx.test;
 const admin={id:1,login:'suspect',email:'suspect@example.com',flags:[{code:'new_account',label:'New account',detail:'Recently created'}]};
 t.wpUsersData['site.example']={users:[admin,{...admin,id:2,login:'whitelisted',watch:{trusted:true}}]};
 let h=t.vtWpUsersHTML('site.example');
-assert.match(h,/WordPress admin accounts/);assert.match(h,/ open/);assert.match(h,/suspect/);assert.doesNotMatch(h,/whitelisted/);assert.match(h,/>▶ Log<|>▶ Log | Log<\/button>/);
+assert.match(h,/WordPress admin accounts/);assert.doesNotMatch(h,/<details[^>]* open/);assert.match(h,/suspect/);assert.doesNotMatch(h,/whitelisted/);assert.match(h,/>▶ Log<|>▶ Log | Log<\/button>/);
 t.wpUserAct['site.example|1']={stream:[{ts:1,action:'login',summary:'Signed in',ip:'198.51.100.7'}],logins:[{ts:1,ip:'203.0.113.1'}]};
 h=t.vtWpUserActHTML('site.example',1);assert.match(h,/Signed in/);assert.match(h,/203.0.113.1/);assert.match(h,/Saved WordPress sessions/);assert.match(h,/198.51.100.7/);assert.match(h,/vt-act-ip/);
 t.logSecData['site.example']={failed_logins:20,total_requests:1000,visitors_24h:100,comment_attempts:90,comments_total:321,comments_added_24h:12,success_logins:2,unique_ips:5,botnet_possible:true,botnet_trigger:'5 IPs made 20 failed attempts'};
@@ -46,7 +46,7 @@ h=t.vtWpUserActHTML('history.example',1);assert.match(h,/Recorded login history/
 t.wpUserAct['noip.example|1']={logins:[],stream:[{ts:1,action:'updated',summary:'Edited page'}],posts:[]};
 h=t.vtWpUserActHTML('noip.example',1);assert.match(h,/IP not recorded/);
 t.loadSettingsForm({has_key:true,scanners:{failed:true},role:'admin',trusted_resolved:resolved});t.loadSettingsForm({});assert.equal(nodes['vt-av-card'].style.display,'');assert.equal(nodes['vt-gsb-card'].style.display,'');assert.match(t.vtWpUsersHTML('site.example'),/suspect/);
-h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" ontoggle="vtLogSecToggle/);
+h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible vt-reputation-sites" ontoggle=/);assert.match(h,/<summary>Reputation Sites<\/summary>/);assert(h.indexOf('</details>')<h.indexOf('vtLogSecToggle'));assert.match(h,/<details class="vt-collapsible" ontoggle="vtLogSecToggle/);
 t.logSecOpen['site.example']=true;h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" open ontoggle="vtLogSecToggle/);
 t.logSecOpen['site.example']=false;h=t.vtWhyRowHTML('site.example','clean');assert.match(h,/<details class="vt-collapsible" ontoggle="vtLogSecToggle/);
 const restricted={...ctx,window:null};restricted.window=restricted;vm.createContext(restricted);vm.runInContext(script.replace('const scIsAdmin=true','const scIsAdmin=false').replace(/const scSeesAccounts=[^;]*;/,'const scSeesAccounts=false;'),restricted);
@@ -61,7 +61,7 @@ console.log('Admin visibility, whitelist, activity IPs, external settings, two g
 t.scanners.push({id:'clamav',name:'ClamAV',label:'ClamAV/Maldet scan'},{id:'imunify',name:'Imunify',instant:true});
 t.scans['widgets.example']={clamav:{status:'done',infected:1,files:42,finished:1},imunify:{status:'failed',message:'Provider unavailable'}};
 t.fsFull['widgets.example|clamav']={found:[{file:'bad<script>.php',signature:'Example.Test'}]};
-h=t.fsScanCollHTML('widgets.example');assert.match(h,/data-scanner="clamav"/);assert.match(h,/data-scanner="imunify"/);assert.match(h,/Example.Test/);assert.match(h,/bad&lt;script&gt;.php/);assert.match(h,/Provider unavailable/);assert.doesNotMatch(h,/Run all available scanners/);assert.doesNotMatch(h,/<tr class="vt-fs-row"/);
+h=t.fsScanCollHTML('widgets.example');assert.match(h,/<summary>File Scanner/);assert.match(h,/data-scanner="clamav"/);assert.match(h,/data-scanner="imunify"/);assert.match(h,/Example.Test/);assert.match(h,/bad&lt;script&gt;.php/);assert.match(h,/Provider unavailable/);assert.doesNotMatch(h,/Run all available scanners/);assert.doesNotMatch(h,/<tr class="vt-fs-row"/);
 t.logSecData['spam.example']={failed_logins:0,comment_spam:{marked_spam_24h:3,suspected:1,checked:20,findings:[{id:4,date:'2026-11-29',reasons:['Many links'],excerpt:'<script>bad</script>'}]}};
 h=t.vtLogSecHTML('spam.example');assert.match(h,/Spam overview/);assert.match(h,/Spam in selected period/);assert.match(h,/#\/tools\/dbscan\/spam.example/);assert.doesNotMatch(h,/Stored comment spam check|recent comments.*500/);assert.doesNotMatch(h,/<script>bad/);
 
@@ -160,3 +160,5 @@ const thresholdFixture={failed_ips:{'203.0.113.1':5,'203.0.113.2':6,'203.0.113.3
 t.setBulkState('progress.example',{busy:true,total:7000,done:3500,banned:3490,failed:10});h=t.vtLscBanHTML('progress.example',{});assert.match(h,/class="vt-btn primary"/);assert.match(h,/>BAN 7000 IP&#39;s<\/button>/);assert.match(h,/<\/button><div class="vt-lsc-bulk-progress"/);assert.match(h,/Banning 3500\/7000/);assert.match(h,/50%/);assert.doesNotMatch(h,/<button[^>]*>Banning/);console.log('Action button uses primary styling; readable bulk feedback is outside the disabled button');
 
 t.setDatabaseApps([{database:'legacy',application:{framework_id:'wordpress',framework_name:'WordPress',prefix:'wp_',framework_version:'2.9.2',wordpress_schema_version:12329,installations:[{framework_id:'wordpress',framework_name:'WordPress',prefix:'wp_',framework_version:'2.9.2',wordpress_schema_version:12329}]}}]);h=t.dbsDatabaseInfoHTML({db:'legacy',prefix:'wp_',database_info:{tables:10}});assert.match(h,/Installed version/);assert.match(h,/2.9.2/);assert.match(h,/12329/);nodes['vt-s-ban-method'].value='iptables';nodes['vt-s-ban-period'].value='day';ctx.vtBanSetUi();assert.equal(nodes['vt-ban-fail2ban-options'].hidden,true);nodes['vt-s-ban-method'].value='fail2ban';ctx.vtBanSetUi();assert.equal(nodes['vt-ban-fail2ban-options'].hidden,false);console.log('Database information shows the matched legacy version; Fail2ban options follow selected method');
+
+ctx.vtReputationToggle({open:true},'site.example');assert.match(t.vtWhyRowHTML('site.example','clean'),/vt-reputation-sites\" open/);ctx.vtReputationToggle({open:false},'site.example');assert.doesNotMatch(t.vtWhyRowHTML('site.example','clean'),/vt-reputation-sites\" open/);

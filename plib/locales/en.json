@@ -1573,5 +1573,8 @@
   "Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.": "Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.",
   "Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}": "Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}",
   "Stopped": "Stopped",
-  "Complete": "Complete"
+  "Complete": "Complete",
+  "Reputation Sites": "Reputation Sites",
+  "File Scanner": "File Scanner",
+  "Database Scanner": "Database Scanner"
 }

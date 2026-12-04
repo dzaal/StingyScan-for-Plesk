@@ -1573,5 +1573,8 @@
   "Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.": "Verplaatst WordPress-spam en duidelijke spamtekst met minstens drie externe links naar de prullenbak. In de scanner goedgekeurde reacties worden overgeslagen.",
   "Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}": "Reacties gecontroleerd: {checked}; in prullenbak: {trashed}; overgeslagen: {skipped}",
   "Stopped": "Gestopt",
-  "Complete": "Voltooid"
+  "Complete": "Voltooid",
+  "Reputation Sites": "Reputatiediensten",
+  "File Scanner": "Bestandsscanner",
+  "Database Scanner": "Databasescanner"
 }

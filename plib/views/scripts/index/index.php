@@ -6384,7 +6384,7 @@ function dbsFindingsHTML(r,domain){
 function dbScanCollHTML(domain){
   if(relSet.has(domain)||extSet.has(domain)||!dbsWpSites.has(domain))return '';
   const busy=dbsPending.get(domain),r=dbsSummary[domain],counts=r?.pending_counts||r?.counts||{},n=(counts.high||0)+(counts.medium||0);
-  return '<details class="vt-collapsible vt-dbs-coll" data-domain="'+vtEsc(domain)+'" '+(dbsCollOpen[domain]?'open':'')+' ontoggle="vtDbsCollToggle(this.dataset.domain,this.open)"><summary>'+vtEsc(vtI18n.text('Check the database'))+vtReviewCount(n)+'</summary><section class="vt-sc-widget"><header class="vt-sc-panel-head"><h4>'+vtEsc(vtI18n.text('Database scan'))+'</h4><button type="button" class="vt-btn primary vt-scan-action" aria-busy="'+!!busy+'" data-domain="'+vtEsc(domain)+'" onclick="vtDbsScan(this.dataset.domain)" '+(busy?'disabled':'')+'>'+(busy?'<span class="vt-spin"></span> '+vtEsc(vtI18n.text(busy==='public'?'Checking public pages…':busy==='running'?'Scanning…':'Queued')):vtEsc(vtI18n.text(r?'Scan again':'Scan')))+'</button></header><div class="vt-sc-result">'+dbsResultBody(domain)+'</div></section></details>';
+  return '<details class="vt-collapsible vt-dbs-coll" data-domain="'+vtEsc(domain)+'" '+(dbsCollOpen[domain]?'open':'')+' ontoggle="vtDbsCollToggle(this.dataset.domain,this.open)"><summary>'+vtEsc(vtI18n.text('Database Scanner'))+vtReviewCount(n)+'</summary><section class="vt-sc-widget"><header class="vt-sc-panel-head"><h4>'+vtEsc(vtI18n.text('Database scan'))+'</h4><button type="button" class="vt-btn primary vt-scan-action" aria-busy="'+!!busy+'" data-domain="'+vtEsc(domain)+'" onclick="vtDbsScan(this.dataset.domain)" '+(busy?'disabled':'')+'>'+(busy?'<span class="vt-spin"></span> '+vtEsc(vtI18n.text(busy==='public'?'Checking public pages…':busy==='running'?'Scanning…':'Queued')):vtEsc(vtI18n.text(r?'Scan again':'Scan')))+'</button></header><div class="vt-sc-result">'+dbsResultBody(domain)+'</div></section></details>';
 }
 window.vtDbsCollToggle=function(domain,open){dbsCollOpen[domain]=open;if(open)dbsFetchResult(domain);};
 
@@ -6543,7 +6543,7 @@ function fsScanCollHTML(domain){
   if((!scanners.length&&!scIsAdmin)||relSet.has(domain)||extSet.has(domain)) return '';
   const e=vtEsca(domain), isOpen=!!fsScanCollOpen[domain];
   return '<details class="vt-collapsible"'+(isOpen?' open':'')+' ontoggle="vtFsScanCollToggle(this,\''+e+'\')">'
-    +'<summary>'+vtEsc(vtI18n.text('Check the files on the server'))+vtReviewCount(scanners.reduce((n,sc)=>n+Number(fsGet(domain,sc.id)?.infected||0),0)+(wpReviewSummary[domain]?.count||wpReviewCount(wpReviewResults[domain])))+'</summary>'
+    +'<summary>'+vtEsc(vtI18n.text('File Scanner'))+vtReviewCount(scanners.reduce((n,sc)=>n+Number(fsGet(domain,sc.id)?.infected||0),0)+(wpReviewSummary[domain]?.count||wpReviewCount(wpReviewResults[domain])))+'</summary>'
     +'<div class="vt-sc-widgets">'+wpReviewHTML(domain)+scanners.map(sc=>{
       const id=sc.id, r=fsGet(domain,id);
       const control=sc.disabled?'<span class="hint">'+vtEsc(vtI18n.text(sc.message||'Unavailable'))+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+vtI18n.literal('\')">Enable scanner</button>'):''):scanActionHTML('vtFsScan(\''+e+'\',\''+id+'\')',fsBusy(domain,id),sc.instant?'Refresh findings':r?'Scan again':'Start scan');
@@ -7045,6 +7045,8 @@ window.vtWpPreview=async function(code){
 
   }catch(e){if(generation===wpPreviewGeneration)body.textContent=e.message;}
 };
+const reputationOpen={};
+window.vtReputationToggle=function(el,domain){if(el.isConnected!==false)reputationOpen[domain]=el.open;};
 function vtWhyRowHTML(domain,st){
   const d=results[domain]||{}, e=vtEsca(domain);
   const list=(d.flagged_by||[]).map(s=>{const i=String(s).indexOf(': ');return i>0?[s.slice(0,i),s.slice(i+2)]:[s,''];});
@@ -7069,7 +7071,7 @@ function vtWhyRowHTML(domain,st){
     const blueCal=vtFirstSeen?calWidget(vtFirstSeen,'VirusTotal',vtI18n.text('Known to VT since'),' vt-cal-blue',''):'';
     detCol='<div class="vt-cal-outer">'+redCal+blueCal+'</div>';
   }
-  let h='<div class="vt-fs-head"><strong>VirusTotal</strong>'
+  let h='<details class="vt-collapsible vt-reputation-sites"'+(reputationOpen[domain]?' open':'')+' ontoggle="vtReputationToggle(this,\''+e+'\')"><summary>'+vtEsc(vtI18n.text('Reputation Sites'))+'</summary><div class="vt-fs-head"><strong>VirusTotal</strong>'
     +(list.length?'<span class="bad">'+vtEsc(vtI18n.format(list.length===1?'flagged by {count} vendor':'flagged by {count} vendors',{count:list.length}))+'</span>':'<span>'+vtEsc(LABELS[st]||st)+'</span>')
     +(d.last_scan_ts?'<span>'+vtEsc(vtI18n.format('last checked {date}',{date:fmtDT(d.last_scan_ts)}))+'</span>':'')
     +(list.length?'<span>'+vtEsc(vtI18n.format('review requested at {requested} of {total}',{requested:list.filter(([v])=>reviews[domain]?.[v]).length,total:list.length}))+'</span>':'')
@@ -7110,7 +7112,7 @@ function vtWhyRowHTML(domain,st){
       +(extra?'<tr class="vt-why-grp"><td colspan="3">'+vtI18n.literal('Extra services <span>switched on in Settings</span>')+'</td></tr>'+extra:'')
       +'</tbody></table>';
   }
-  h+=fsScanCollHTML(domain)+dbScanCollHTML(domain);
+  h+='</details>'+fsScanCollHTML(domain)+dbScanCollHTML(domain);
   h+='<details class="vt-collapsible"'+(histOpen[domain]?' open':'')+' ontoggle="vtHistToggle(this,\''+e+'\')">'
     +vtI18n.literal('<summary>History of this site <span style="font-weight:400;color:var(--muted)">(newest first)</span></summary>')
     +'<div id="vtsh-'+rid(domain)+'">'+vtSiteHistHTML(domain)+'</div>'
@@ -8503,12 +8505,6 @@ window.vtWpUsersToggle=function(el,domain){
 };
 
 function vtWpUsersRefresh(domain){
-  // Auto-open the collapsible when suspicious users are found (first time only)
-  const data=wpUsersData[domain];
-  if(data&&data!=='loading'&&!data.error&&wpUsersOpen[domain]===undefined){
-    const nSus=(data.users||[]).filter(u=>!u.watch?.trusted&&wuSuspect(u)).length;
-    if(nSus) wpUsersOpen[domain]=true;
-  }
   if(fsOpen[domain]==='vt'){
     updateRow(domain,results[domain]||null);
     const row=document.getElementById('vtfs-'+rid(domain));
@@ -8706,7 +8702,7 @@ function vtWpUsersHTML(domain){
   if(!scSeesAccounts||extSet.has(domain)) return '';
   const data=wpUsersData[domain];
   const e=vtEsca(domain);
-  const isOpen=wpUsersOpen[domain]!==false;
+  const isOpen=wpUsersOpen[domain]===true;
 
   // Build the summary label
   let tail='';

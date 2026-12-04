@@ -1573,5 +1573,8 @@
   "Trashes WordPress spam and clear spam wording with at least three external links. Scanner-approved comments are skipped.": "Verschiebt WordPress-Spam und eindeutige Spamtexte mit mindestens drei externen Links in den Papierkorb. Im Scanner freigegebene Kommentare werden übersprungen.",
   "Comments checked: {checked}; trashed: {trashed}; skipped: {skipped}": "Kommentare geprüft: {checked}; im Papierkorb: {trashed}; übersprungen: {skipped}",
   "Stopped": "Gestoppt",
-  "Complete": "Abgeschlossen"
+  "Complete": "Abgeschlossen",
+  "Reputation Sites": "Reputationsdienste",
+  "File Scanner": "Dateiscanner",
+  "Database Scanner": "Datenbankscanner"
 }

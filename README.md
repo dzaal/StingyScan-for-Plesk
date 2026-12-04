@@ -15,14 +15,14 @@ When a site is hacked, the damage does not stop when the malware is gone. Browse
 
 Made by **Dirk Zaal** of **[Digizaal](https://www.digizaal.nl)**, a web development and hosting company in Amsterdam. Product and support page: **[digizaal.nl/stingy-scanner](https://www.digizaal.nl/stingy-scanner/)**. *Stingy* because it is sparing with every API call. Stingy Scanner was called **VT Site Scanner** until version 1.35; see [Coming from VT Site Scanner](#coming-from-vt-site-scanner-1x).
 
-## What’s new in 2.25.4
+## What’s new in 2.25.5
 
-- **IP blocking:** dedicated duration-specific Fail2ban jails with live counts, preserved migration expiry times and searchable managed bans under Tools.
-- **Access-log scans:** selectable periods, configurable bulk-ban thresholds and detailed progress.
-- **Database and framework recognition:** improved search and WordPress detection, including exact installed versions for older nested installations.
-- **Responsiveness:** faster startup, refreshed firewall availability and AVG/Avast queue countdowns. Google lookups release the browser session while waiting.
+- **WordPress file review:** startup/upload observations and official core integrity checks, with their own background task, safe file previews and explicit, backed-up core restoration.
+- **Spam cleanup:** batch-based Clean comments, Flamingo form-message Trash/cleanup, private backups and protection for scanner-approved findings.
+- **Clearer panels:** compact database controls, wider database information, grouped reputation services and reliable site-history loading. Open WordPress findings stay open during background refreshes.
+- **Scan Monitor:** resize it like a window, with remembered size/position and keyboard sizing. Scan actions share consistent busy Plesk-style controls.
 
-For all changes, see the [2.25.4 release notes](CHANGELOG.md#2254--2026-12-04).
+For details and protections, see the [2.25.5 release notes](CHANGELOG.md#2255--2026-12-04), [WordPress review guide](docs/wordpress-core-integrity.md) and [database scan guide](docs/database-scan-guide.md).
 
 ## What’s new in 2.25.0
 

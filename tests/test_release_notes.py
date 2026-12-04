@@ -3,6 +3,15 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 class ReleaseNotesTest(unittest.TestCase):
  def notes(self,version):
   return subprocess.run(['bash','.github/release-notes.sh',version],cwd=ROOT,text=True,capture_output=True,check=True).stdout
+ def test_latest_release_matches_metadata(self):
+  import xml.etree.ElementTree as ET
+  version=ET.parse(ROOT/'META_INF/meta.xml').getroot().findtext('version')
+  notes=self.notes(version)
+  self.assertIn("What's new in "+version,notes)
+  self.assertIn('stingyscan-'+version+'.zip',notes)
+  self.assertIn('WordPress',notes)
+  self.assertIn('Flamingo',notes)
+  self.assertLess(len(notes.encode()),125000)
  def test_current_release(self):
   notes=self.notes('2.25.0')
   self.assertLess(len(notes.encode()),125000)

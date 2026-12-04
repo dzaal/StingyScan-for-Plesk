@@ -1,13 +1,18 @@
 # Changes
 
-## Unreleased
+## 2.25.5 — 2026-12-04
 
-- Add an administrator-only, single-site WordPress file review action with neutral Scan Monitor feedback and a private short-lived cache, usable independently of antivirus.
-
-- Compare statically identified WordPress core releases with cached official WordPress.org checksums; show changed, missing, matching and uncheckable files separately without changing malware verdicts or executing site PHP.
-
-- Add bounded, read-only WordPress startup/upload observations after explicit local file scans, with separate review evidence and explicit coverage gaps. Preserve antivirus verdicts and avoid extra work during Imunify result refreshes.
-- Add seven-language observation details and privacy/coverage documentation; repair compilation of existing mixed-delimiter translation entries.
+- Add an independent WordPress file review panel with a WordPress shield, startup/upload observations, official core integrity checks, coverage information and detailed progress. Dashboard rescans and nightly CRON targets queue the read-only review in a serial background worker without VirusTotal calls.
+- Compare the exact detected WordPress version and locale against cached official checksums. Administrators can explicitly preview and restore selected changed or missing core files from the matching official package, with verified checksums, private original backups, atomic replacement and guarded rollback. Scans never restore files automatically.
+- Add safe hover previews for reviewed files, image/text tabs and redacted PHP-startup configuration previews. Group repeated observations for the same file while preserving their rules and line numbers. Preserve open findings and table scroll positions during background refreshes, and keep previews above the floating Scan Monitor.
+- Reduce incidental PHP-marker matches in compressed image data. Recognize verified SlimStat/Browscap libraries and inert Sucuri data; apply the configured startup-file exclusions to historical cached results as well as fresh reviews. Antivirus verdicts remain independent of these observations.
+- Add explicit, evidence-bound removal of reviewed uploads from their preview: a confirmation moves the file into private, restorable quarantine. Changed files and protected core/startup paths are refused.
+- Add Clean comments with bounded full-table batches, current-content checks, private backups, stop controls, activity logging and Scan Monitor totals. Automatic cleanup skips scanner-approved records, including approvals given between preparing and applying a batch.
+- Recognize Flamingo form messages and metadata separately from WordPress comments. Enable guarded individual/bulk Trash and Clean form spam, counting each parent message once and preserving approved findings. Form cleanup covers the displayed detected findings; comment cleanup walks the comments table independently of the 200-row display cap.
+- Improve database layout, identifier wrapping, neutral finding surfaces and compact search/selection controls. Widen database information and place Open in Plesk on its own line. Move Grouped/Sort controls below categories and use consistent Plesk-style busy scan and bulk-action buttons.
+- Group VirusTotal, Google and AVG/Avast results under Reputation Sites. Rename File Scanner and Database Scanner sections, keep admin accounts closed initially, and move site history to the bottom with load-on-open, request deduplication, timeout and retry feedback.
+- Give login activity and comment spam separate, clearly spaced warnings and review pills. Add resizable Scan Monitor edges/corners, a keyboard-accessible sizing handle, remembered browser-local geometry and viewport limits; remove its Collapse control.
+- Update all seven interface languages, README, privacy notes and scanner guides. Add regression tests for previews, image false positives, core restoration, background review, comment/form cleanup, approved selections, history loading and monitor interactions.
 
 ## 2.25.4 — 2026-12-04
 

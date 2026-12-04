@@ -219,3 +219,7 @@ Removed Collapse button and header click-collapse behavior. Old saved collapsed 
 
 ## Database grouping controls below categories
 Moved existing view-control row (Grouped/Sort, Collapsed and running Stop) immediately below category/search toolbar, above progress/list. IDs and handlers unchanged. Source ordering check, all142tests and3builds pass. Guarded single-file Juno deployment/hash verified; backup /root/stingyscan-sentinel-preview-20261204-165427. No content/scan/version changes or push.
+
+## Release2.25.5 requested by user
+Explicit user request to commit/push all Juno changes under a bumped version overrides earlier nightly no-push/no-version instructions. Fetched origin/main: latest2.25.4 at052afbe. Read-only inventory of186installed Juno module files: all tracked runtime code/assets match current branch. Only source messages.tsv on Juno is older (compiled runtime locales match); extra plib/library/i18n.js is build-generated and identical to tracked htdocs/js/i18n.js. No server-only code changes to import.
+Prepared2.25.5 metadata, comprehensive changelog and current README overview; release notes test follows metadata. All142test scripts and standard/legacy/Catalog builds pass. Verified ZIP module IDs/version, no pycache/tmp artifacts, and standard ZIP runtime hashes match Juno (excluding metadata/source translation registry as expected). Push to main will trigger documented Release workflow; no manual tag/release creation or Juno website content changes.

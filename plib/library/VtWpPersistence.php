@@ -20,7 +20,7 @@ class VtWpPersistence
         $real=realpath($root);
         if($real===false||!is_dir($real)||is_link(rtrim($root,'/')))return ['state'=>'partial','findings'=>[],'coverage'=>['root_unavailable'],'files'=>0,'bytes'=>0,'entries'=>0];
         $scan=new self();$scan->root=rtrim($real,'/');$scan->started=microtime(true);
-        $defaults=['entries'=>12000,'bytes'=>16777216,'file_bytes'=>1048576,'findings'=>300,'depth'=>8,'seconds'=>8];
+        $defaults=['entries'=>120000,'bytes'=>536870912,'file_bytes'=>8388608,'findings'=>300,'depth'=>16,'seconds'=>60];
         foreach($defaults as $key=>$max)$scan->limits[$key]=max(1,min($max,(int)($limits[$key]??$max)));
         // Two independent conventional installation markers; never load wp-config.php.
         if(!$scan->plain('wp-settings.php')||!$scan->directory('wp-includes')){
@@ -30,7 +30,9 @@ class VtWpPersistence
         foreach(self::DROPINS as $name)$scan->inspect('wp-content/'.$name,'dropin');
         $scan->walk('wp-content/mu-plugins',0,'mu');
         $scan->walk('wp-content/uploads',0,'uploads');
-        $config=$scan->read('wp-config.php');
+        // Tokenize only small configuration metadata, independently of the larger upload allowance.
+        $fileLimit=$scan->limits['file_bytes'];$scan->limits['file_bytes']=131072;
+        $config=$scan->read('wp-config.php');$scan->limits['file_bytes']=$fileLimit;
         if($config!==null){
             // Static token inspection avoids mistaking commented-out constants for active custom paths.
             $tokens=token_get_all($config['text']);$active='';
@@ -69,7 +71,7 @@ class VtWpPersistence
     /** Hash only named regular files; never follow links or return their contents. */
     public static function fingerprints(string $root,array $files,array $limits=[]): array
     {
-        $max=['entries'=>10000,'bytes'=>134217728,'file_bytes'=>8388608,'findings'=>300,'depth'=>8,'seconds'=>12];
+        $max=['entries'=>10000,'bytes'=>1073741824,'file_bytes'=>67108864,'findings'=>300,'depth'=>16,'seconds'=>60];
         foreach($max as $key=>$n)$max[$key]=max(1,min($n,(int)($limits[$key]??$n)));
         $reader=self::reader($root,$max);if(!$reader)return ['files'=>[],'coverage'=>['root_unavailable'],'bytes'=>0];
         $out=[];
@@ -78,8 +80,8 @@ class VtWpPersistence
             if(!is_string($file)||!preg_match('~^[A-Za-z0-9_.\-/]+$~D',$file)||$file[0]==='/'||preg_match('~(?:^|/)\.{1,2}(?:/|$)~',$file)){$reader->gap('unsupported_file');continue;}
             $path=$reader->path($file);
             if($path===null){$out[$file]=['state'=>$reader->pathBlocked||file_exists($reader->root.'/'.$file)||is_link($reader->root.'/'.$file)?'unavailable':'missing'];continue;}
-            $read=$reader->read($file);
-            $out[$file]=$read===null?['state'=>'unavailable']:['state'=>'checked','md5'=>hash('md5',$read['text']),'sha256'=>$read['sha256']];
+            $read=$reader->read($file,true);
+            $out[$file]=$read===null?['state'=>'unavailable']:['state'=>'checked','md5'=>$read['md5'],'sha256'=>$read['sha256']];
         }
         return ['files'=>$out,'coverage'=>array_keys($reader->gaps),'bytes'=>$reader->bytes];
     }
@@ -111,7 +113,7 @@ class VtWpPersistence
     private function directory(string $relative): bool {$p=$this->path($relative);return $p!==null&&is_dir($p);}
 
     /** Read regular files only, bound bytes, and reject a replaced/opened inode before reading. */
-    private function read(string $relative): ?array
+    private function read(string $relative,bool $hashOnly=false): ?array
     {
         if(!$this->budget())return null;
         $path=$this->path($relative);if($path===null)return null;
@@ -125,10 +127,17 @@ class VtWpPersistence
         try{
             $opened=fstat($f);clearstatcache(true,$path);
             if(!$opened||$opened['ino']!==$before['ino']||$opened['dev']!==$before['dev']||$this->path($relative)!==$path){$this->gap('file_changed');return null;}
-            $text=stream_get_contents($f,$this->limits['file_bytes']+1);$this->bytes+=strlen($text===false?'':$text);
+            $text='';$length=0;$sha=hash_init('sha256');$md5=$hashOnly?hash_init('md5'):null;
+            while($length<$before['size']){
+                if(!$this->budget())return null;
+                $chunk=fread($f,min(1048576,$before['size']-$length));
+                if($chunk===false||$chunk===''){$this->gap('file_changed');return null;}
+                $length+=strlen($chunk);$this->bytes+=strlen($chunk);hash_update($sha,$chunk);
+                if($hashOnly)hash_update($md5,$chunk);else $text.=$chunk;
+            }
             $after=fstat($f);clearstatcache(true,$path);$current=@lstat($path);
-            if($text===false||strlen($text)!==$before['size']||!$after||!$current||$after['size']!==$before['size']||$after['mtime']!==$before['mtime']||$after['ctime']!==$before['ctime']||$current['ino']!==$before['ino']||$current['dev']!==$before['dev']||$this->path($relative)!==$path){$this->gap('file_changed');return null;}
-            $this->files++;return ['text'=>$text,'sha256'=>hash('sha256',$text)];
+            if($length!==$before['size']||!$after||!$current||$after['size']!==$before['size']||$after['mtime']!==$before['mtime']||$after['ctime']!==$before['ctime']||$current['ino']!==$before['ino']||$current['dev']!==$before['dev']||$this->path($relative)!==$path){$this->gap('file_changed');return null;}
+            $this->files++;return $hashOnly?['md5'=>hash_final($md5),'sha256'=>hash_final($sha)]:['text'=>$text,'sha256'=>hash_final($sha)];
         }finally{fclose($f);}
     }
     private function add(string $file,string $rule,array $read,int $line=0): void

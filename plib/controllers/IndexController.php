@@ -682,6 +682,7 @@ class IndexController extends pm_Controller_Action
     {
         if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
         if($this->role()!=='admin'){$this->respond(['error'=>'forbidden']);return;}
+        @set_time_limit(180);
         $domain=$this->sanitize($this->_getParam('domain',''));
         if(!$domain||!in_array($domain,PleskDomains::hostedForCurrentUser(false),true)){$this->respond(['error'=>'forbidden']);return;}
         if(session_status()===PHP_SESSION_ACTIVE)session_write_close();

@@ -6829,7 +6829,7 @@ window.vtWpReview=async function(domain){
   const job=addFsJob(domain,'wordpress-review');job.label=vtI18n.text('WordPress file review');
   job.msg=vtI18n.text('Checking WordPress files…');renderQueue();vtFsRefresh(domain);
   try{
-    const r=await vtPostAct('wordpress-review',{domain},90000);
+    const r=await vtPostAct('wordpress-review',{domain},180000);
     if(!r?.ok)throw new Error(r?.error||vtI18n.text('Request failed'));
     wpReviewResults[domain]=r;
     updateFsJob(domain,'wordpress-review','done',null,vtI18n.text('WordPress file review complete'));

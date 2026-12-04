@@ -504,9 +504,9 @@ if($mode==='wp-review'){
     if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))out(['error'=>'Another WordPress review is running']);
     try{
         $cached=!is_link($file)?json_decode((string)@file_get_contents($file),true):null;
-        if(is_array($cached)&&time()-(int)($cached['checked_at']??0)>=0&&time()-(int)($cached['checked_at']??0)<60)out($cached+['reused'=>true]);
+        if(is_array($cached)&&($cached['read_policy']??0)===2&&time()-(int)($cached['checked_at']??0)>=0&&time()-(int)($cached['checked_at']??0)<60)out($cached+['reused'=>true]);
         $audit=wp_persistence_audit($root);$core=($audit['state']??'')==='not_applicable'?[]:wp_core_integrity($root);
-        $result=['ok'=>true,'domain'=>$host,'checked_at'=>time(),'audit'=>$audit,'core'=>$core];
+        $result=['ok'=>true,'read_policy'=>2,'domain'=>$host,'checked_at'=>time(),'audit'=>$audit,'core'=>$core];
         // Root-private result cache. Never write into a website or a panel-controlled path.
         if(is_link($file))out(['error'=>'WordPress review cache unavailable']);
         save($file,$result);chmod($file,0600);out($result);

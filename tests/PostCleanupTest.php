@@ -16,3 +16,5 @@ $p->exec('UPDATE wp_postmeta SET post_id=6 WHERE meta_id=119531');try{VtDbCleanu
 echo "Metadata finding targets guarded parent post; changed parent is refused\n";
 
 $p->exec("INSERT INTO wp_posts VALUES(60390,'forum spam','','reply','publish',5690)");$replyScan=['db'=>'main','prefix'=>'wp_','findings'=>[['id'=>60390,'table'=>'wp_posts']]];$replyPlan=VtDbCleanup::postPlan($p,$replyScan,60390);check($replyPlan['items'][0]['type']==='reply','Forum reply Trash refused');echo "Published forum reply can be planned for Trash\n";
+
+$p->exec("INSERT INTO wp_posts VALUES(77,'spam form message','Contact form','flamingo_inbound','flamingo-spam',0)");$forms=['db'=>'main','prefix'=>'wp_','findings'=>[['id'=>77,'table'=>'wp_posts']]];$formPlan=VtDbCleanup::postPlan($p,$forms,77);check($formPlan['items'][0]['type']==='flamingo_inbound'&&$formPlan['items'][0]['status']==='flamingo-spam','Flamingo submission planned safely');check($p->query('SELECT post_status FROM wp_posts WHERE ID=77')->fetchColumn()==='flamingo-spam','Plan is read only');

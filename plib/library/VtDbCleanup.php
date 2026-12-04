@@ -72,7 +72,7 @@ class VtDbCleanup
         }
         if(!$found)throw new RuntimeException('Post is not in this saved scan');
         $q=$pdo->prepare("SELECT ID,post_content,post_title,post_type,post_status FROM `$db`.`{$prefix}posts` WHERE ID=? AND LENGTH(post_content)<=1048576 AND LENGTH(post_title)<=4096");$q->execute([$id]);$row=$q->fetch(PDO::FETCH_ASSOC);
-        if(!$row||!in_array($row['post_type'],['post','page','reply'],true)||$row['post_status']==='trash')throw new RuntimeException('Post unavailable, already trashed or not supported');
+        if(!$row||!in_array($row['post_type'],['post','page','reply','flamingo_inbound'],true)||$row['post_status']==='trash')throw new RuntimeException('Post unavailable, already trashed or not supported');
         $options=$pdo->query("SELECT option_name,option_value FROM `$db`.`{$prefix}options` WHERE option_name IN ('page_on_front','page_for_posts')")->fetchAll(PDO::FETCH_KEY_PAIR);
         if(in_array($id,array_map('intval',array_values($options)),true))throw new RuntimeException('The homepage or posts-index page cannot be trashed here');
         $q=$pdo->prepare("SELECT ID FROM `$db`.`{$prefix}posts` WHERE post_parent=? AND post_type='page' AND post_status='publish' LIMIT 1");$q->execute([$id]);if($q->fetchColumn())throw new RuntimeException('This page has published child pages; review it in WordPress');

@@ -1590,5 +1590,9 @@
   "Core and startup files cannot be deleted here. Use core restoration or review them manually.": "Çekirdek ve başlangıç dosyaları burada silinemez. Çekirdeği geri yükleyin veya elle inceleyin.",
   "Remove this file from the website? A private quarantine copy is kept so you can restore it. Removing a legitimate file can affect the site.": "Bu dosya siteden kaldırılsın mı? Geri yüklemek için özel bir karantina kopyası saklanır. Geçerli bir dosyayı kaldırmak siteyi etkileyebilir.",
   "File removed from the website. Restore is available under quarantined files.": "Dosya siteden kaldırıldı. Karantinadaki dosyalardan geri yükleyebilirsiniz.",
-  "Preview deletion is only available for reviewed uploads.": "Önizlemeden silme yalnızca incelenmiş yüklemeler için kullanılabilir."
+  "Preview deletion is only available for reviewed uploads.": "Önizlemeden silme yalnızca incelenmiş yüklemeler için kullanılabilir.",
+  "Contact form submission (Flamingo)": "İletişim formu iletisi (Flamingo)",
+  "Contact form metadata (Flamingo)": "İletişim formu meta verileri (Flamingo)",
+  "Trash form submission": "Form iletisini çöpe taşı",
+  "Trash selected records": "Seçilen kayıtları çöpe taşı"
 }

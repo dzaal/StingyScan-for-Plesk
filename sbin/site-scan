@@ -1573,11 +1573,11 @@ if ($mode === 'wpoptiondelete') {
 if ($mode === 'wpposttrash') {
     $payload=json_decode((string)base64_decode((string)($argv[4]??''),true),true);$item=$payload['items'][0]??null;
     if(($argv[3]??'')!=='trash'||!is_array($payload)||count($payload['items']??[])!==1||!is_array($item)||!is_int($item['id']??null)||$item['id']<1
-        ||!preg_match('/^[a-f0-9]{64}$/',$item['hash']??'')||!in_array($item['type']??'',['post','page','reply'],true)||!preg_match('/^[a-z0-9_-]{1,30}$/',$item['status']??'')
+        ||!preg_match('/^[a-f0-9]{64}$/',$item['hash']??'')||!in_array($item['type']??'',['post','page','reply','flamingo_inbound'],true)||!preg_match('/^[a-z0-9_-]{1,30}$/',$item['status']??'')
         ||!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/',$payload['db']??'')||!preg_match('/^[a-zA-Z0-9_]{1,64}$/',$payload['prefix']??''))out(['error'=>'Invalid post Trash parameters']);
     $run=wp_cli_for((string)($argv[2]??''));$encoded=base64_encode(json_encode($payload));
     $common='$p=json_decode(base64_decode("'.$encoded.'"),true);global $wpdb;if(DB_NAME!==$p["db"]||$wpdb->prefix!==$p["prefix"])throw new Exception("WordPress configuration changed");'
-        .'$verify=function()use($p){$i=$p["items"][0];$post=get_post($i["id"]);if(!$post||!in_array($post->post_type,["post","page","reply"],true)||!hash_equals($i["hash"],hash("sha256",$post->post_content.chr(0).$post->post_title))||$post->post_status!==$i["status"]||$post->post_type!==$i["type"])throw new Exception("Post changed; preview again");'
+        .'$verify=function()use($p){$i=$p["items"][0];$post=get_post($i["id"]);if(!$post||!in_array($post->post_type,["post","page","reply","flamingo_inbound"],true)||!hash_equals($i["hash"],hash("sha256",$post->post_content.chr(0).$post->post_title))||$post->post_status!==$i["status"]||$post->post_type!==$i["type"])throw new Exception("Post changed; preview again");'
         .'foreach($i["meta_guards"]??[] as $g){global $wpdb;$m=$wpdb->get_row($wpdb->prepare("SELECT post_id,meta_value FROM {$wpdb->postmeta} WHERE meta_id=%d",$g["id"]));if(!$m||(int)$m->post_id!==$i["id"]||!hash_equals($g["hash"],hash("sha256",$m->meta_value)))throw new Exception("Post metadata changed; refresh before trashing");}'
         .'if(!defined("EMPTY_TRASH_DAYS")||!EMPTY_TRASH_DAYS)throw new Exception("WordPress Trash is disabled; post will not be deleted");if(in_array($i["id"],[(int)get_option("page_on_front"),(int)get_option("page_for_posts")],true))throw new Exception("Homepage/posts-index protected");'
         .'if(get_posts(["post_parent"=>$i["id"],"post_type"=>"page","post_status"=>"publish","numberposts"=>1,"fields"=>"ids"]))throw new Exception("Published child pages protected");return $post;};';

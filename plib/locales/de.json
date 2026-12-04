@@ -1590,5 +1590,9 @@
   "Core and startup files cannot be deleted here. Use core restoration or review them manually.": "Core- und Startdateien können hier nicht entfernt werden. Nutzen Sie die Core-Wiederherstellung oder prüfen Sie sie manuell.",
   "Remove this file from the website? A private quarantine copy is kept so you can restore it. Removing a legitimate file can affect the site.": "Diese Datei von der Website entfernen? Eine private Quarantänekopie bleibt zur Wiederherstellung erhalten. Das Entfernen einer legitimen Datei kann die Website beeinträchtigen.",
   "File removed from the website. Restore is available under quarantined files.": "Datei von der Website entfernt. Wiederherstellung ist bei den Quarantänedateien verfügbar.",
-  "Preview deletion is only available for reviewed uploads.": "Löschen in der Vorschau ist nur für geprüfte Uploads verfügbar."
+  "Preview deletion is only available for reviewed uploads.": "Löschen in der Vorschau ist nur für geprüfte Uploads verfügbar.",
+  "Contact form submission (Flamingo)": "Kontaktformular-Eingang (Flamingo)",
+  "Contact form metadata (Flamingo)": "Kontaktformular-Metadaten (Flamingo)",
+  "Trash form submission": "Formulareingang in den Papierkorb",
+  "Trash selected records": "Ausgewählte Datensätze in den Papierkorb"
 }

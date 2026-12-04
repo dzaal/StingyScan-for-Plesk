@@ -162,6 +162,16 @@ A click opens the result under the site: the scan while it runs (with a progress
 - maldet's own daily cron scan (`/etc/cron.daily/maldet`, on when `cron_daily_scan="1"` in `conf.maldet`) runs outside the extension. With ClamAV installed you may not need it; that is up to you.
 - Scanners don't always agree, and VirusTotal can flag a site for spam or phishing content in its database while its files are clean. Signatures starting with `PUA.` or `Heuristics.` are often false alarms.
 
+### WordPress.org comparison and code in unusual places
+
+After a ClamAV, Maldet, Dr.Web or Sophos scan, two extra checks run on the same folder. They do not use virus signatures, so they also catch a fresh backdoor that no scanner knows yet. Like the scan, they only read and report.
+
+- **Compared with WordPress.org.** For every WordPress install in the folder (up to five), WordPress core and every plugin from WordPress.org are compared with the checksums WordPress.org publishes (`wp core verify-checksums --include-root` and `wp plugin verify-checksums --all`, run as the site user). A changed file, or a file that was **added** to core or to a plugin, is listed. Themes, premium plugins and plugins that are not on WordPress.org cannot be compared; they are named as *not compared*. This needs WP-CLI and outgoing access to wordpress.org.
+- **False alarms marked.** A scanner hit in a file that is identical to its official WordPress.org copy gets the label **Official WordPress.org copy**: that hit is very likely a false alarm. Nothing is hidden or counted differently; the label only helps you decide.
+- **Code in unusual places.** PHP in `wp-content/uploads` (comment-only `index.php` placeholders excepted), unknown PHP files in a WordPress folder or directly in `wp-content`, double extensions such as `.php.jpg`, hidden PHP files, a `wp-config.php` in an unusual place, and links that point outside the subscription. These are not verdicts: some plugins write PHP there legitimately, so check each file.
+
+The checks need only file names, the first 4 KB of PHP files in uploads, and WP-CLI. Imunify's stored results do not trigger them. If a check cannot run (no WP-CLI, no database connection, wordpress.org unreachable), the reason is shown and the scan result itself is unaffected.
+
 ### Cleaning and quarantine (administrator)
 
 In the list of infected files, the administrator gets an **Action** column. Nothing happens without a click and a confirmation, and every action can be undone:

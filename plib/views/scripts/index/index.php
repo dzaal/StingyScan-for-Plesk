@@ -366,7 +366,7 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-status-age.old{color:var(--red);font-weight:600}
 
 /* Scan Monitor panel — fixed right, starts at app header height, 50% wide */
-.vt-queue{position:fixed;right:0;top:var(--vt-header-h,56px);width:50vw;max-height:calc(100vh - var(--vt-header-h,56px));
+.vt-queue{box-sizing:border-box;position:fixed;right:0;top:var(--vt-header-h,56px);width:50vw;max-height:calc(100vh - var(--vt-header-h,56px));
   overflow-y:auto;z-index:900;background:var(--surface);border:1px solid var(--blue-border);border-right:none;
   border-radius:10px 0 0 10px;box-shadow:-4px 0 24px rgba(0,0,0,.13);display:none}
 .vt-queue.vt-q-suspended *{animation-play-state:paused!important;transition:none!important}
@@ -375,10 +375,10 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 @media(prefers-reduced-motion:reduce){.vt-queue.vt-q-closing{animation:none}}
 .vt-queue.vt-q-collapsed{max-height:none;overflow:visible}
 .vt-queue.vt-q-collapsed .vt-q-body{display:none}
-.vt-q-head{display:flex;align-items:center;gap:8px;padding:9px 13px;background:var(--blue-bg);border-bottom:1px solid var(--blue-border);position:sticky;top:0;z-index:1;cursor:grab;touch-action:none;user-select:none}
+.vt-q-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 13px;background:var(--blue-bg);border-bottom:1px solid var(--blue-border);position:sticky;top:0;z-index:1;cursor:grab;touch-action:none;user-select:none}
 .vt-queue.vt-q-floating{right:auto;bottom:auto;z-index:2147483000;border-right:1px solid var(--blue-border);border-radius:10px}
 .vt-q-dragging .vt-q-head{cursor:grabbing}
-.vt-q-dragging{user-select:none}
+.vt-q-dragging,.vt-q-resizing{user-select:none}.vt-q-resizing *{cursor:inherit!important}.vt-q-head .vt-q-resize{cursor:nwse-resize;touch-action:none;background:transparent;color:var(--blue);border:1px solid var(--blue-border);border-radius:4px;padding:2px 6px;font-size:16px;line-height:1.3}.vt-queue.vt-q-collapsed .vt-q-resize{display:none}
 .vt-q-head button,.vt-q-head a{cursor:pointer}
 .vt-queue.vt-q-collapsed .vt-q-head{border-bottom:none}
 .vt-q-title{font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.4px}
@@ -1146,6 +1146,7 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
       <button class="vt-row-btn" id="vt-q-cancel" onclick="vtCancelWaiting();event.stopPropagation()" style="display:none"><?= VtI18n::htmlText('Cancel waiting', $vtLanguage) ?></button>
       <button class="vt-row-btn" onclick="vtClearFinished();event.stopPropagation()" style="margin-left:4px"><?= VtI18n::htmlText('Clear done', $vtLanguage) ?></button>
       <button class="vt-q-toggle" id="vt-q-toggle" onclick="event.stopPropagation();vtQueueToggle()"><?= VtI18n::htmlText('▲ Collapse', $vtLanguage) ?></button>
+      <button type="button" class="vt-q-resize" data-queue-resize="se" title="<?= VtI18n::htmlText('Resize Scan Monitor: drag or use arrow keys', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Resize Scan Monitor: drag or use arrow keys', $vtLanguage) ?>" onclick="event.stopPropagation()">&#x2198;</button>
       <button class="vt-q-close" title="<?= VtI18n::htmlText('Close Scan Monitor', $vtLanguage) ?>" onclick="vtQueueClose();event.stopPropagation()">&#x2715;</button>
     </div>
     <div class="vt-q-body" id="vt-q-body">
@@ -4527,14 +4528,17 @@ function liveHTML(d){
 // One line only: what is being checked right now, otherwise the latest result.
 // Below it, an animated bar while waiting for VirusTotal's 4 requests/minute limit.
 // Drag the monitor by its header. Controls keep their normal click/keyboard behavior.
-let vtQueuePosition=null;
+let vtQueuePosition=null,vtQueueSize=null;
+try{const saved=JSON.parse(localStorage.getItem('vt_q_size')||'null');if(saved&&Number.isFinite(saved.width)&&Number.isFinite(saved.height)&&saved.width>0&&saved.height>0)vtQueueSize=saved;}catch{}
 try{
   const saved=JSON.parse(localStorage.getItem('vt_q_position')||'null');
   if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y))vtQueuePosition=saved;
 }catch{}
 function vtPlaceQueue(){
   const box=document.getElementById('vt-queue');
-  if(!box||!vtQueuePosition||box.style.display==='none')return;
+  if(!box||box.style.display==='none')return;
+  if(vtQueueSize)box.style.width=Math.max(Math.min(320,innerWidth-16),Math.min(vtQueueSize.width,innerWidth-16))+'px';
+  if(!vtQueuePosition){if(!vtQueueSize)return;const rect=box.getBoundingClientRect();vtQueuePosition={x:rect.left,y:rect.top};}
   const head=box.querySelector('.vt-q-head');
   const width=box.getBoundingClientRect().width,headerHeight=head?.getBoundingClientRect().height||42;
   // As high as the top of the window: a moved monitor lies above Plesk's own top bar, so its header can always be grabbed
@@ -4545,6 +4549,7 @@ function vtPlaceQueue(){
   vtQueuePosition={x,y};
   box.classList.add('vt-q-floating');box.style.left=x+'px';box.style.top=y+'px';
   box.style.maxHeight=Math.max(headerHeight,innerHeight-y-8)+'px';
+  if(vtQueueSize)box.style.height=box.classList.contains('vt-q-collapsed')?'auto':Math.max(headerHeight,Math.min(vtQueueSize.height,innerHeight-y-8))+'px';
 }
 (function vtEnableQueueDrag(){
   const box=document.getElementById('vt-queue'),head=box?.querySelector('.vt-q-head');if(!head)return;
@@ -4575,6 +4580,44 @@ function vtPlaceQueue(){
   head.addEventListener('click',event=>{
     if(Date.now()<suppressClickUntil&&!event.target.closest('button,a')){event.preventDefault();event.stopImmediatePropagation();}
   },true);
+})();
+function vtQueueResizeRect(rect,edge,dx,dy,vw,vh){
+  const minW=Math.min(320,vw-16),minH=Math.min(180,vh-8),clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,Math.max(lo,hi)));
+  let left=rect.left,top=rect.top,right=left+rect.width,bottom=top+rect.height;
+  if(edge.includes('e'))right=clamp(right+dx,left+minW,vw);
+  if(edge.includes('s'))bottom=clamp(bottom+dy,top+minH,vh-8);
+  if(edge.includes('w'))left=clamp(left+dx,0,right-minW);
+  if(edge.includes('n'))top=clamp(top+dy,0,bottom-minH);
+  return {x:left,y:top,width:right-left,height:bottom-top};
+}
+(function vtEnableQueueResize(){
+  const box=document.getElementById('vt-queue');if(!box)return;
+  let active=null,suppressClickUntil=0;
+  const edgeAt=event=>{
+    if(box.classList.contains('vt-q-collapsed'))return '';
+    if(event.target.closest('[data-queue-resize]'))return 'se';
+    if(event.target.closest('button,a,input,select,textarea'))return '';
+    const r=box.getBoundingClientRect(),pad=7;
+    return (event.clientY-r.top<=pad?'n':r.bottom-event.clientY<=pad?'s':'')+(event.clientX-r.left<=pad?'w':r.right-event.clientX<=pad?'e':'');
+  };
+  const apply=rect=>{vtQueuePosition={x:rect.x,y:rect.y};vtQueueSize={width:rect.width,height:rect.height};vtPlaceQueue();};
+  const save=()=>{try{localStorage.setItem('vt_q_size',JSON.stringify(vtQueueSize));localStorage.setItem('vt_q_position',JSON.stringify(vtQueuePosition));}catch{}};
+  box.addEventListener('pointerdown',event=>{
+    if(event.button!==0||event.isPrimary===false)return;const edge=edgeAt(event);if(!edge)return;
+    active={id:event.pointerId,edge,x:event.clientX,y:event.clientY,rect:box.getBoundingClientRect()};box.setPointerCapture?.(event.pointerId);box.classList.add('vt-q-resizing');box.style.cursor=edge+'-resize';event.preventDefault();event.stopPropagation();
+  },true);
+  box.addEventListener('pointermove',event=>{
+    if(active){if(active.id!==event.pointerId)return;active.moved=true;apply(vtQueueResizeRect(active.rect,active.edge,event.clientX-active.x,event.clientY-active.y,innerWidth,innerHeight));event.preventDefault();return;}
+    const edge=edgeAt(event);box.style.cursor=edge?edge+'-resize':'';
+  });
+  const finish=event=>{if(!active||active.id!==event.pointerId)return;if(active.moved)suppressClickUntil=Date.now()+350;active=null;box.classList.remove('vt-q-resizing');box.style.cursor='';save();if(box.hasPointerCapture?.(event.pointerId))box.releasePointerCapture(event.pointerId);};
+  box.addEventListener('pointerup',finish);box.addEventListener('pointercancel',finish);box.addEventListener('lostpointercapture',finish);
+  box.addEventListener('click',event=>{if(Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();}},true);
+  box.addEventListener('pointerleave',()=>{if(!active)box.style.cursor='';});
+  box.querySelector('[data-queue-resize]')?.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();event.stopPropagation();const step=event.shiftKey?50:20;
+    apply(vtQueueResizeRect(box.getBoundingClientRect(),'se',event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0,event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0,innerWidth,innerHeight));save();
+  });
 })();
 window.addEventListener('resize',vtPlaceQueue);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')stopQTicker();else if(!queueDismissed){renderQueue();startQTicker();}});
@@ -6375,15 +6418,15 @@ function dbsFindingsHTML(r,domain){
     +'<p class="hint">'+vtEsc(vtI18n.text('Database rows checked'))+': '+Object.entries(checked).map(([k,v])=>vtEsc(k)+': '+Number(v||0)).join(' · ')+' · '+Number(r.secs||0)+'s</p></div>'+dbsDatabaseInfoHTML(r)+'</div>';
   h+=dbsCommentCleanHTML(r,domain);
   h+='<div class="vt-dbs-finding-search"><input type="search" class="vt-search" data-dbs-finding-search data-domain="'+vtEsc(domain)+'" placeholder="'+vtEsc(vtI18n.text('Search findings'))+'" aria-label="'+vtEsc(vtI18n.text('Search findings'))+'" value="'+vtEsc(dbsFindingQueries.get(domain)||'')+'" oninput="vtDbsFindingSearch(this)"><span role="status">'+vtEsc(vtI18n.format('Matching records: {matched} / {total}',{matched:visibleFindings.length,total:(r.findings||[]).length}))+'</span></div>';
-  const cleanupCandidates=visibleFindings.some(f=>dbsSelectableKey(r,f)!==null);
-  const bulkHTML=cleanupCandidates?'<div class="vt-dbs-comment-bulk"><label><input type="checkbox" data-dbs-select-all data-domain="'+vtEsc(domain)+'" onchange="vtDbsSelectAllComments(this)"> '+vtEsc(vtI18n.text('Select all findings'))+'</label> <button type="button" class="vt-btn danger vt-dbs-trash" title="'+vtEsc(vtI18n.text('Trash selected records'))+'" data-dbs-trash-selected data-domain="'+vtEsc(domain)+'" onclick="vtDbsTrashSelected(this)" '+(dbsSelectedTrashCount(domain)?'':'disabled')+'>'+vtEsc(vtI18n.text('TRASH'))+' ('+dbsSelectedTrashCount(domain)+')</button> <button type="button" class="vt-btn primary vt-dbs-action" data-dbs-approve-selected data-domain="'+vtEsc(domain)+'" title="'+vtEsc(vtI18n.text('Approve selected findings'))+'" onclick="vtDbsApproveSelected(this)" '+(dbsSelectedApprovable(domain).length?'':'disabled')+'>'+vtEsc(vtI18n.text('Approve'))+'</button></div>':'';h+=bulkHTML;
+  const cleanupCandidates=visibleFindings.some(f=>dbsSelectableKey(r,f)!==null),bulkKeys=dbsBulkSelectableKeys(r,domain),allSelected=bulkKeys.size>0&&[...bulkKeys].every(k=>selected.has(k));
+  const bulkHTML=cleanupCandidates?'<div class="vt-dbs-comment-bulk"><label><input type="checkbox" data-dbs-select-all data-domain="'+vtEsc(domain)+'" onchange="vtDbsSelectAllComments(this)" '+(allSelected?'checked':'')+'> '+vtEsc(vtI18n.text('Select all findings'))+'</label> <button type="button" class="vt-btn danger vt-dbs-trash" title="'+vtEsc(vtI18n.text('Trash selected records'))+'" data-dbs-trash-selected data-domain="'+vtEsc(domain)+'" onclick="vtDbsTrashSelected(this)" '+(dbsSelectedTrashCount(domain)?'':'disabled')+'>'+vtEsc(vtI18n.text('TRASH'))+' ('+dbsSelectedTrashCount(domain)+')</button> <button type="button" class="vt-btn primary vt-dbs-action" data-dbs-approve-selected data-domain="'+vtEsc(domain)+'" title="'+vtEsc(vtI18n.text('Approve selected findings'))+'" onclick="vtDbsApproveSelected(this)" '+(dbsSelectedApprovable(domain).length?'':'disabled')+'>'+vtEsc(vtI18n.text('Approve'))+'</button></div>':'';h+=bulkHTML;
   if(r.cleanup)h+='<p class="hint">'+vtEsc(vtI18n.text(r.cleanup.kind==='post'?'Last post cleanup':'Last comment cleanup'))+': '+Number(r.cleanup.changed)+' · '+vtEsc(r.cleanup.operation)+' · '+vtEsc(r.cleanup.backup||'')+'. '+vtEsc(vtI18n.text('Purge any page cache and rescan to verify.'))+'</p>';
   if(r.public_error)h+='<p class="bad">'+vtEsc(dbsText(r.public_error))+'</p>';
   if(r.public_checked_at)h+='<p class="hint">'+vtEsc(vtI18n.text('Public HTML last checked'))+': '+vtEsc(new Date(r.public_checked_at*1000).toLocaleString(vtI18n.language))+' · '+Number(r.public_pages_checked||0)+' '+vtEsc(vtI18n.text('pages checked'))+'</p>';
   if(r.limited)h+='<p class="vt-dbs-limited">'+vtEsc(vtI18n.text('Limited scan: review the notes; this is not a full clean bill of health.'))+'</p>';
   if(r.notes?.length)h+='<ul>'+r.notes.map(n=>'<li>'+vtEsc(dbsText(n))+'</li>').join('')+'</ul>';
   if(visibleFindings.length){
-    h+='<div class="vt-tbl-wrap"><table class="vt-fs-tbl vt-dbs-findings"><thead><tr><th class="vt-dbs-checkcell">'+(cleanupCandidates?'<input type="checkbox" data-dbs-select-all data-domain="'+vtEsc(domain)+'" aria-label="'+vtEsc(vtI18n.text('Select all findings'))+'" title="'+vtEsc(vtI18n.text('Select all findings'))+'" onchange="vtDbsSelectAllComments(this)" '+(eligible.size&&selected.size===eligible.size?'checked':'')+'>':'')+'</th>'+['Severity','Where','Signatures','Hosts','Excerpt','Public / approval'].map(t=>'<th>'+vtEsc(vtI18n.text(t))+'</th>').join('')+'</tr></thead><tbody>';
+    h+='<div class="vt-tbl-wrap"><table class="vt-fs-tbl vt-dbs-findings"><thead><tr><th class="vt-dbs-checkcell">'+(cleanupCandidates?'<input type="checkbox" data-dbs-select-all data-domain="'+vtEsc(domain)+'" aria-label="'+vtEsc(vtI18n.text('Select all findings'))+'" title="'+vtEsc(vtI18n.text('Select all findings'))+'" onchange="vtDbsSelectAllComments(this)" '+(allSelected?'checked':'')+'>':'')+'</th>'+['Severity','Where','Signatures','Hosts','Excerpt','Public / approval'].map(t=>'<th>'+vtEsc(vtI18n.text(t))+'</th>').join('')+'</tr></thead><tbody>';
     for(const f of visibleFindings){
       // Only link the primary installation; a multisite row ID may refer to another blog.
       let edit='';if(!r.orphan&&f.table===r.prefix+'posts'&&Number.isInteger(f.id)&&f.id>0)edit='post.php?post='+f.id+'&action=edit';else if(!r.orphan&&f.table===r.prefix+'options')edit='options.php';
@@ -6478,6 +6521,10 @@ function dbsSelectableKey(r,f){
   return null;
 }
 function dbsSelectionValue(value){return /^\d+$/.test(value)?Number(value):value;}
+function dbsBulkSelectableKeys(r,domain){
+  const approved=new Set((r?.findings||[]).filter(f=>f.approved).map(f=>dbsSelectableKey(r,f)).filter(k=>k!==null));
+  return new Set(dbsVisibleFindings(r,domain).filter(f=>!f.approved).map(f=>dbsSelectableKey(r,f)).filter(k=>k!==null&&!approved.has(k)));
+}
 function dbsSelectedApprovable(domain){const r=dbsResults[domain],selected=dbsCommentSelection(domain);return (r?.findings||[]).filter(f=>!f.approved&&f.can_approve&&f.key&&f.fingerprint&&selected.has(dbsSelectableKey(r,f)));}
 function dbsSelectedTrashCount(domain){return [...dbsCommentSelection(domain)].filter(k=>typeof k==='number'||k.startsWith('reply:')||k.startsWith('post:')).length;}
 function dbsCommentSelection(domain){if(!dbsSelectedComments.has(domain))dbsSelectedComments.set(domain,new Set());return dbsSelectedComments.get(domain);}
@@ -6486,10 +6533,10 @@ function dbsCommentCheckbox(r,f,domain){
   return '<label class="vt-dbs-select-label" onclick="event.stopPropagation()"><input type="checkbox" class="vt-dbs-comment-select" data-dbs-comment="'+key+'" data-domain="'+vtEsc(domain)+'" aria-label="'+vtEsc(vtI18n.text('Select finding'))+' '+f.id+'" onclick="event.stopPropagation()" onchange="vtDbsCommentSelect(this)" '+(dbsCommentSelection(domain).has(key)?'checked':'')+'></label>';
 }
 function dbsSyncCommentSelection(domain){
-  const selected=dbsCommentSelection(domain),r=dbsResults[domain],available=new Set(dbsVisibleFindings(r,domain).map(f=>dbsSelectableKey(r,f)).filter(k=>k!==null));
+  const selected=dbsCommentSelection(domain),r=dbsResults[domain],available=new Set(dbsVisibleFindings(r,domain).map(f=>dbsSelectableKey(r,f)).filter(k=>k!==null)),bulkAvailable=dbsBulkSelectableKeys(r,domain);
   for(const key of selected)if(!available.has(key))selected.delete(key);
   document.querySelectorAll('[data-dbs-comment]').forEach(x=>{if(x.dataset.domain===domain){const key=dbsSelectionValue(x.dataset.dbsComment);x.checked=selected.has(key);}});
-  document.querySelectorAll('[data-dbs-select-all]').forEach(x=>{if(x.dataset.domain===domain){x.checked=available.size>0&&selected.size===available.size;x.indeterminate=selected.size>0&&selected.size<available.size;}});
+  document.querySelectorAll('[data-dbs-select-all]').forEach(x=>{if(x.dataset.domain===domain){x.checked=bulkAvailable.size>0&&[...bulkAvailable].every(k=>selected.has(k));x.indeterminate=selected.size>0&&!x.checked;}});
   document.querySelectorAll('[data-dbs-approve-selected]').forEach(x=>{if(x.dataset.domain===domain)x.disabled=!dbsSelectedApprovable(domain).length;});
   document.querySelectorAll('[data-dbs-trash-selected]').forEach(x=>{if(x.dataset.domain===domain){const count=dbsSelectedTrashCount(domain);x.disabled=!count;x.textContent=vtI18n.text('TRASH')+' ('+count+')';}});
 }
@@ -6505,7 +6552,7 @@ window.vtDbsApproveSelected=async function(button){
   finally{button.disabled=false;dbsSyncCommentSelection(domain);}
 };
 window.vtDbsCommentSelect=function(input){const selected=dbsCommentSelection(input.dataset.domain),key=dbsSelectionValue(input.dataset.dbsComment);if(input.checked)selected.add(key);else selected.delete(key);dbsSyncCommentSelection(input.dataset.domain);};
-window.vtDbsSelectAllComments=function(input){const domain=input.dataset.domain,selected=dbsCommentSelection(domain),r=dbsResults[domain];selected.clear();if(input.checked)for(const f of dbsVisibleFindings(r,domain)){const key=dbsSelectableKey(r,f);if(key!==null)selected.add(key);}dbsSyncCommentSelection(domain);};
+window.vtDbsSelectAllComments=function(input){const domain=input.dataset.domain,selected=dbsCommentSelection(domain),r=dbsResults[domain];selected.clear();if(input.checked)for(const key of dbsBulkSelectableKeys(r,domain))selected.add(key);dbsSyncCommentSelection(domain);};
 function dbsTrashExpected(domain,ids,kind){const out={},r=dbsResults[domain];for(const id of ids){const f=(r?.findings||[]).find(f=>(kind==='option'?(f.id===id&&f.table===r.prefix+'options'):(kind==='post'?((f.id===id&&f.table===r.prefix+'posts')||(Number(f.source?.post_id)===id&&f.table===r.prefix+'postmeta')):(f.id===id&&f.table===r.prefix+'comments')))&&f.key&&f.fingerprint);if(f)out[f.key]=f.fingerprint;}return out;}
 window.vtDbsOptionDelete=button=>dbsTrashNow(button,button.dataset.domain,[Number(button.dataset.optionId)],'option');
 window.vtDbsCommentTrash=button=>dbsTrashNow(button,button.dataset.domain,[Number(button.dataset.commentId)],'comment');

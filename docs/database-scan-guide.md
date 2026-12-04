@@ -54,3 +54,5 @@ Search matches the stored WordPress site title and home URL, domain, database, t
 ### Contact-form spam stored by Flamingo
 
 Flamingo stores contact-form submissions as `flamingo_inbound` posts and related post metadata, rather than ordinary WordPress comments. Database Scanner labels these explicitly. Selecting a submission, its metadata or both enables **TRASH**; multiple findings for one submission count as one Trash operation. The existing guarded post action saves a private backup and uses WordPress Trash. Homepage, child-page, configuration and changed-content protections remain in place. No action runs until selected by the operator. **Clean comments** processes the WordPress comments table and does not automatically clean Flamingo submissions.
+
+**Select all findings** selects only unapproved visible records. An approved finding also protects other findings for the same comment or form submission from bulk selection. Individual selection remains available for an explicit exception. All top, table-header and bottom selection controls use the same eligibility rules.

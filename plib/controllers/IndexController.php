@@ -716,6 +716,24 @@ class IndexController extends pm_Controller_Action
         return $out;
     }
 
+    /** Explicit preview and one-use administrator confirmation; never a scan side effect. */
+    public function wordpressCoreRepairAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if($this->role()!=='admin'){$this->respond(['error'=>'forbidden']);return;}
+        $domain=$this->sanitize($this->_getParam('domain',''));
+        if(!$domain||!in_array($domain,PleskDomains::hostedForCurrentUser(false),true)){$this->respond(['error'=>'forbidden']);return;}
+        $op=(string)$this->_getParam('op','plan');$args=['wp-core-repair-plan',$domain];
+        if($op==='apply'){
+            $token=(string)$this->_getParam('token','');$files=json_decode((string)$this->_getParam('files','[]'),true);
+            if(!preg_match('/^[a-f0-9]{48}$/D',$token)||!is_array($files)||!$files||count($files)>100||array_filter($files,fn($f)=>!is_string($f)||strlen($f)>240)){$this->respond(['error'=>'Invalid core file selection.']);return;}
+            $args=['wp-core-repair-apply',$domain,$token,base64_encode(json_encode(array_values($files)))];
+        }elseif($op!=='plan'){$this->respond(['error'=>'Invalid core file selection.']);return;}
+        @set_time_limit(180);if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+        try{$r=pm_ApiCli::callSbin('site-scan',$args,pm_ApiCli::RESULT_FULL);$a=json_decode((string)($r['stdout']??''),true);$this->respond(is_array($a)?$a:['error'=>'Core restoration unavailable']);}
+        catch(Throwable $e){$this->respond(['error'=>'Core restoration unavailable']);}
+    }
+
     public function fileScanAction(): void
     {
         if (!$this->getRequest()->isPost()) { $this->respond(['error' => 'POST required']); return; }

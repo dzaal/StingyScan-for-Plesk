@@ -47,4 +47,20 @@ The exact WP Toolkit integration file `wp-content/mu-plugins/wp-toolkit.php` is 
 
 A lone unary operator such as `+` or `~` following an incidental `<?=` marker in validated compressed pixels is not sufficient for a PHP warning: it must be followed by a plausible expression operand. Executable-looking operands, padded code and valid short PHP snippets remain reviewable. This rule is content-based and has no site or filename exceptions.
 
-Dashboard reanalysis requests and actual nightly VT CRON targets enqueue this WordPress review independently of antivirus availability. Server-side manual-rescan fallback uses the same queue. External/non-WordPress sites are excluded by hosted-root/installation checks. Jobs are deduplicated per active domain, run serially with bounded subprocess timeouts, survive browser closure, and are rediscovered through account-scoped monitor metadata. Manual queued checks bypass the short result cache while still reusing official release manifests. Scan buttons share a busy spinner and disabled state; the Dashboard database panel’s scan button is placed at the top right. No core repair is performed.
+Dashboard reanalysis requests and actual nightly VT CRON targets enqueue this WordPress review independently of antivirus availability. Server-side manual-rescan fallback uses the same queue. External/non-WordPress sites are excluded by hosted-root/installation checks. Jobs are deduplicated per active domain, run serially with bounded subprocess timeouts, survive browser closure, and are rediscovered through account-scoped monitor metadata. Manual queued checks bypass the short result cache while still reusing official release manifests. Scan buttons share a busy spinner and disabled state; the Dashboard database panel’s scan button is placed at the top right. Scanning never repairs files automatically.
+
+## Restore official core files
+
+Administrators see a Plesk primary action when concrete changed/missing core files are present. Opening it performs a fresh read-only comparison and displays the exact version, locale and files. Select up to 100 files and press **Restore selected files** to confirm. The preview expires after ten minutes and can be consumed only once.
+
+Only the official HTTPS release archive for that exact version/locale is used, with TLS verification and no redirects/fallback to a newer or English package. Selected archive entries must match the official manifest checksums. The ZIP is never extracted into the website. Symlinks and paths outside core are refused. All originals are backed up before the first replacement; the root identity and observed SHA-256 values are rechecked. Existing owner/group and mode are preserved; newly recreated files use the webroot owner and mode0644. Each replacement is atomic and verified. A normal failure rolls earlier replacements back when their hashes still match; a concurrent edit is never overwritten during rollback. Interrupted operations retain the backup manifest for recovery.
+
+The action is limited to 100 files,8MiB per file,128MiB total original/staged data and an80MiB archive. Missing parent directories or incomplete reference checks require manual investigation/full reinstall. Extra unknown files are not deleted. An explicit restore is not a WordPress upgrade and does not guarantee removal of malware elsewhere. Successful repair queues a fresh read-only file/integrity scan. No automatic repair occurs during scheduled scans.
+
+Backups remain under `/var/lib/stingyscan/core-repair-<id>` (root-only). To undo one as root, use the bundled guarded rollback helper, substituting the exact backup directory:
+
+```bash
+/usr/bin/python3 /usr/local/psa/admin/plib/modules/stingyscan/resources/wp-core-restore.py /var/lib/stingyscan/core-repair-<id> --rollback
+```
+
+Rollback restores the backed-up originals, including any previous malware/custom edits, and refuses files whose contents changed after repair. Keep backups private and check the site afterward.

@@ -511,6 +511,21 @@ function wp_review_kick(): void
 // ── Main ───────────────────────────────────────────────────────
 
 $mode = $argv[1] ?? '';
+if(in_array($mode,['wp-core-repair-plan','wp-core-repair-apply'],true)){
+    $host=strtolower((string)($argv[2]??''));if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host))out(['error'=>'Invalid site name']);
+    $root=docroot($host);if(!$root)out(['error'=>'Website folder not found']);
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpCoreRepair.php';
+    if(is_link($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))out(['error'=>'Core restoration unavailable']);require_once $library;
+    $lock=fopen(root_dir().'/wp-review.lock','c');if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))out(['error'=>'Another WordPress review is running']);
+    try{
+        if($mode==='wp-core-repair-plan')out(VtWpCoreRepair::plan($root,$host,root_dir()));
+        $files=json_decode((string)base64_decode((string)($argv[4]??''),true),true);if(!is_array($files))out(['error'=>'Invalid core file selection.']);
+        $r=VtWpCoreRepair::apply($root,$host,root_dir(),(string)($argv[3]??''),$files);
+        try{$r['job']=wp_review_queue()->enqueue($host,'manual');wp_review_kick();}catch(Throwable $e){$r['verification_pending']=true;}
+        out($r);
+    }catch(DomainException $e){out(['error'=>$e->getMessage()]);}catch(Throwable $e){out(['error'=>'Core restoration unavailable']);}
+    finally{flock($lock,LOCK_UN);fclose($lock);}
+}
 if($mode==='wp-review-list')out(['ok'=>true,'jobs'=>array_values(wp_review_queue()->jobs())]);
 if($mode==='wp-review-worker'){
     $lock=fopen(root_dir().'/wp-review-worker.lock','c');if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))exit(0);

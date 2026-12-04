@@ -26,6 +26,11 @@ class VtWpCoreIntegrity
         return $identity+['state'=>$coverage?'partial':'complete','checked_at'=>time(),'expected'=>count($files),'counts'=>$counts,
             'reference_at'=>$reference['fetched_at'],'cached'=>$reference['cached'],'bytes'=>$read['bytes'],'findings'=>$findings,'coverage'=>array_values(array_unique($coverage))];
     }
+    public static function referenceFor(string $root,string $cacheDir,?callable $transport=null): array
+    {
+        $identity=VtWpPersistence::identity($root);if(!$identity)return ['ok'=>false];
+        return $identity+self::reference($identity,$cacheDir,$transport??[self::class,'fetch']);
+    }
     private static function unavailable(string $reason): array
     {return ['state'=>'partial','findings'=>[],'coverage'=>[$reason],'counts'=>['matched'=>0,'changed'=>0,'missing'=>0,'unavailable'=>0]];}
 

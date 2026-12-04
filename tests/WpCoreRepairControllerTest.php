@@ -1,0 +1,11 @@
+<?php
+class PleskDomains {public static function hostedForCurrentUser($v){return ['owned.example'];}}
+class pm_ApiCli {const RESULT_FULL=1;public static array $calls=[];public static function callSbin($b,$args,$m){self::$calls[]=$args;return ['stdout'=>json_encode(['ok'=>true,'files'=>[]])];}}
+class Base {public $post=true,$role='admin',$params=['domain'=>'owned.example'];public array $answer=[];function getRequest(){return new class($this->post){private $p;function __construct($p){$this->p=$p;}function isPost(){return $this->p;}};}function role(){return $this->role;}function sanitize($d){return $d;}function _getParam($k,$d){return $this->params[$k]??$d;}function respond($r){$this->answer=$r;}}
+$s=file_get_contents(__DIR__.'/../plib/controllers/IndexController.php');$a=strpos($s,'    public function wordpressCoreRepairAction()');$b=strpos($s,'    public function fileScanAction()',$a);eval('class Subject extends Base {'.substr($s,$a,$b-$a).'}');
+function check($ok,$msg){if(!$ok)throw new RuntimeException($msg);}
+$x=new Subject();$x->post=false;$x->wordpressCoreRepairAction();check($x->answer['error']==='POST required'&&!pm_ApiCli::$calls,'GET refused');$x->post=true;$x->role='client';$x->wordpressCoreRepairAction();check($x->answer['error']==='forbidden'&&!pm_ApiCli::$calls,'Client refused');$x->role='admin';$x->params['domain']='other.example';$x->wordpressCoreRepairAction();check($x->answer['error']==='forbidden'&&!pm_ApiCli::$calls,'Unowned host refused');
+$x->params=['domain'=>'owned.example'];$x->wordpressCoreRepairAction();check(pm_ApiCli::$calls===[['wp-core-repair-plan','owned.example']],'Only explicit preview dispatched');
+$x->params+=['op'=>'apply','token'=>str_repeat('a',48),'files'=>json_encode(['index.php'])];$x->wordpressCoreRepairAction();$args=end(pm_ApiCli::$calls);check($args[0]==='wp-core-repair-apply'&&json_decode(base64_decode($args[3]),true)===['index.php'],'Confirmed selected files dispatched');
+$n=count(pm_ApiCli::$calls);$x->params['files']='[{"file":"index.php"}]';$x->wordpressCoreRepairAction();check(count(pm_ApiCli::$calls)===$n,'Malformed files refused');
+echo "Core repair POST/admin/site scope and explicit plan/apply payload guards passed\n";

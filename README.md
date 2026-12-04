@@ -172,7 +172,7 @@ Symlinks are skipped; size, traversal, time and result limits apply. Unreadable 
 
 ### Official WordPress core checksums
 
-The same explicit local scans also compare WordPress core files with the official WordPress.org MD5 manifest for the statically identified release and locale. A separate **WordPress core integrity** report distinguishes matching, changed, missing and uncheckable files. Differences are not automatically malware, and no files are replaced. Plugins, themes, uploads and extra files outside the manifest are excluded.
+The same explicit local scans also compare WordPress core files with the official WordPress.org MD5 manifest for the statically identified release and locale. A separate **WordPress core integrity** report distinguishes matching, changed, missing and uncheckable files. Differences are not automatically malware. Scanning replaces no files. Administrators can explicitly use **Restore official core files** to preview and select changed/missing core files, then confirm a restore from the official package of the same version and locale. Original files are privately backed up before replacement; a fresh integrity job follows. Plugins, themes, uploads and wp-config.php are excluded. Plugins, themes, uploads and extra files outside the manifest are excluded.
 
 Only version and locale are sent to the fixed WordPress.org HTTPS endpoint. A private 24-hour cache is shared per release/locale; failed lookups back off for 15 minutes. Unavailable references, unknown releases, symlinks, unreadable files and reached hashing limits are explicit. This does not consume VirusTotal or other provider credits. See [core comparison scope](docs/wordpress-core-integrity.md).
 

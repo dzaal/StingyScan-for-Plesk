@@ -6959,7 +6959,7 @@ function vtWhyRowHTML(domain,st){
     const anyFlagged=list.length>0
       ||(avast.products||[]).some(pr=>avast.results?.[domain]?.[pr.id]?.findings?.length)
       ||(gsb.enabled&&gsb.results?.[domain]?.threats?.length);
-    if(list.length){
+    if(anyFlagged){
       h+='<details class="vt-collapsible"'+(stepsOpen[domain]?' open':'')+' ontoggle="vtStepsToggle(this,\''+e+'\')">'
         +vtI18n.literal('<summary>How to clean up and remove VT Flag</summary>')
         +'<ol class="vt-why-steps">'
@@ -6968,12 +6968,11 @@ function vtWhyRowHTML(domain,st){
         +'<li>'+vtI18n.text("<strong>Ask the vendors that still flag it for a review.</strong> Opening a review link copies the site URL to your clipboard. Paste it into the form and mention that it has been cleaned and what you did. Most answer within a few days.")+'</li>'
         +'<li>'+vtI18n.text("<strong>Google:</strong> if Chrome shows a red warning, the site owner can ask Google for a review in <a href=\"https://search.google.com/search-console/security-issues\" target=\"_blank\" rel=\"noopener\">Search Console → Security issues</a>. Google usually handles this within a few days.")+'</li>'
         +'<li>'+vtI18n.text("<strong>Click Rescan again after a few days</strong> to see which vendors have removed the site from their list. Results of infected sites are refreshed every day by the background scan anyway. When a vendor says it has removed the site but VirusTotal still shows it: VirusTotal keeps separate reports for <code>www.</code> and <code>http://</code> versions of the address; open them on virustotal.com and click <em>Reanalyze</em> on each.")+'</li>'
-        +'</ol><div class="vt-fs-note">'+vtI18n.format("Contacts from <a href=\"{contacts}\" target=\"_blank\" rel=\"noopener\">VirusTotal's list of vendor contacts</a>. Stingy Scanner never changes anything on the site; cleaning is up to you.",{contacts:vtEsc(VT_FP_LIST)})+'</div>'
-        +'</details>';
-    }
-    if(anyFlagged){
+        +'</ol><div class="vt-fs-note">'+vtI18n.format("Contacts from <a href=\"{contacts}\" target=\"_blank\" rel=\"noopener\">VirusTotal's list of vendor contacts</a>. Stingy Scanner never changes anything on the site; cleaning is up to you.",{contacts:vtEsc(VT_FP_LIST)})+'</div>';
       h+='<div class="vt-why-howto">'+vtI18n.format("<strong>How asking for a review works:</strong> click <em>request a review ↗</em>. The vendor's form opens in a new tab and the site address (<code>{site}</code>) is <strong>copied to your clipboard</strong>: paste it into the form. Stingy Scanner <strong>remembers every request</strong>: the vendor gets <em>✓ Requested</em> with the date and who asked, the count at the top goes up, and it is added to the site's history, for everyone who manages this site. When the vendor confirms the delisting (by e-mail or in their portal), click <em>✓ delisting confirmed</em> to record it — it turns green and is added to the history. Turned down? Click <em>denied</em> (with the reason). Clicked by mistake? <em>undo</em>.",{site:vtEsc('https://'+domain+'/')})+'</div>';
+      h+='</details>';
     }
+
     h+=vtI18n.literal('<table class="vt-fs-tbl vt-why-tbl"><thead><tr><th>Vendor</th><th>Verdict</th><th>Ask for a review</th></tr></thead><tbody>')
       +'<tr class="vt-why-grp"><td colspan="3">'+vtI18n.text('VirusTotal vendors')+' <span>'+vtEsc(vtI18n.format(list.length?(d.total?'{count} of {total} flag this site':'{count} flag this site'):(d.total?'none of {total} flags this site':'none flags this site'),{count:list.length,total:d.total}))+'</span></td></tr>'
       +(list.length?list.map(([v,r])=>{const sinceTs=vendorSince[v];const sinceHtml=sinceTs?'<span class="vt-vsince">'+vtEsc(vtI18n.format('since {date}',{date:fmtDet(sinceTs)}))+'</span>':'';return '<tr'+(reviews[domain]?.[v]?' class="asked'+(reviews[domain][v].confirmed_at?' confirmed':'')+'\"':'')+'><td>'+vtEsc(v)+'</td><td><span class="vt-vnd-pill">'+ICO.shieldx+vtEsc(r)+'</span>'+sinceHtml+'</td><td>'+vtFpLink(v,domain)+'</td></tr>';}).join('')

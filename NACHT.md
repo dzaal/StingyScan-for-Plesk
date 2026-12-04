@@ -108,3 +108,8 @@ Completed hover preview: rightmost SHA-256 code is the hover/focus trigger (no P
 Plan: safe redacted .user.ini preview, image/text tabs with exact marker offsets and escaped binary context; retain evidence hash guards and no website execution. Test all languages and Juno read-only examples.
 
 Completed: review panel moved inside Check the files on the server, with combined antivirus/WordPress red count on its summary (including collapsed state; standalone review stays available without an antivirus engine). Image/Text-marker tabs show bounded escaped context and highlighted opening sequence, exact zero-based offsets, no execution. .user.ini gets an evidence-bound line-numbered summary of startup directives and script basenames; other values/comments/directories hidden. Seven-language labels compiled.127/127 tests and all3builds passed. Guarded Juno9-file deployment backup:/root/stingyscan-sentinel-preview-20261204-132554. Live sintonia.nl:.user.ini ok/redacted; IMG_0579.jpg image+marker evidence ok,one <?= at byte599283,no stderr. No website files modified,version unchanged,no push.
+
+## Collapse vendor-review explanation
+Plan: place How asking for a review works inside the existing How to clean up details, closed by default, preserving all translated copy and vendor controls. Validate existing tests/builds and Juno preview.
+
+Completed: review-request explanation is inside How to clean up and remove VT Flag, following the cleanup steps; default remains collapsed, manual expansion survives row refresh. Existing translated copy retained; help also available for flagged extra services.127/127 tests and3builds passed. Guarded single-view Juno deployment completed. No version bump or push.

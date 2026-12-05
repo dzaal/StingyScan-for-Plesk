@@ -1,6 +1,6 @@
 # Privacy policy: Stingy Reputation Scanner for Plesk
 
-*Last updated: 1 December 2026. Online version: <https://www.digizaal.nl/stingy-scanner/privacy/>*
+*Last updated: 5 December 2026. Online version: <https://www.digizaal.nl/stingy-scanner/privacy/>*
 
 Stingy Scanner is a free Plesk extension made by Dirk Zaal of **Digizaal** (Digizaal webdev VOF), Stuurmankade 224, 1019 WC Amsterdam, the Netherlands (Chamber of Commerce 30153598), <info@digizaal.nl>. This page explains which data the extension handles, where it goes and who is responsible for it.
 
@@ -24,7 +24,7 @@ Digizaal is only responsible for the installation statistics described below (Gi
 
 ## Data that stays on your server
 
-Everything the extension keeps is stored in `/usr/local/psa/var/modules/stingyscan/data/` on your server: settings (including API keys, readable only by the Plesk panel user), cached scan results, budget counters, the history of each site, the administrator accounts it found (login, e-mail address, role) and logs. Logs are rotated according to *Settings → Log rotation*. Uninstalling the extension deletes this folder.
+Everything the extension keeps is stored in `/usr/local/psa/var/modules/stingyscan/data/` on your server: settings (including API keys, readable only by the Plesk panel user), cached scan results, budget counters, the history of each site, the administrator accounts it found (login, e-mail address, role) and logs. Logs are rotated according to *Settings → Log rotation*. Uninstalling the extension deletes this folder. Files that only root may read (quarantine, cleanup backups and the audit log described below) are kept in `/var/lib/stingyscan/`. Uninstalling does not remove that folder; the server administrator can delete it.
 
 ## Data sent to outside services
 
@@ -145,3 +145,14 @@ WordPress review jobs run serially through a root-private queue containing domai
 ### Explicit WordPress core restoration
 
 Only an administrator’s confirmed repair replaces selected official core paths. A ten-minute, one-use preview token is bound to the hosted domain, root identity, WordPress version/locale and observed file hashes. WordPress.org receives only the release/locale package request and the server’s normal IP/user agent; no hosted domain, site contents or credentials are sent. Before replacing anything, originals and a manifest are stored under the root-private `/var/lib/stingyscan/core-repair-<id>` directory. Backups can contain original malicious or customised PHP and are never executed or served by the extension. They remain until an administrator removes them. Plugins, themes, uploads, databases and wp-config.php are outside this action. No repair is initiated by CRON, a rescan or a preview.
+
+### Stingy File scanner, cache remediation, processes and ignore list
+
+None of these features sends anything to Digizaal or to another outside service. They work only with data on your own server.
+
+- **Extra signatures** (Maldet and ClamAV, off by default) are read from the signature files Maldet and ClamAV already keep on the server. Nothing is downloaded or uploaded. A compiled index (`native-signatures.bin`) is kept in the root-only folder `/var/lib/stingyscan/`.
+- **Cache malware remediation** writes one line per automatic action to the root-only audit log `/var/lib/stingyscan/cache-remediation-audit.jsonl`: date, domain, subscription system user, relative file path, framework and cache provider, signature, engine, confidence, SHA-256 checksum, size, mode, action, result, quarantine ID and any processes found. The log is not rotated; it stays until the server administrator removes it. A small state file (`cache-remediation-state.json`) keeps dates and failure counts to detect recurring malware. Deleted cache files are not kept; quarantined files stay in the root-only quarantine for the retention period you set. The action is also written to the site history.
+- **Processes during malware cleanup**: for each process that is found (or stopped), the process ID, the program name, whether it runs or holds the file, and up to 160 characters of its command line are written to the site's history and the StingyScan log. A command line can contain file paths or arguments of the site owner. With *Off* nothing is checked or recorded.
+- **Ignore list**: each entry stores the path, the date, the Plesk login of the user who added it and the optional reason, in the administrator's extension settings. Additions and removals are written to the StingyScan log. Imunify's own ignore list is read from Imunify when the settings are shown and is not stored by StingyScan.
+- **Site history** now records each file a scanner finds (path, scanner and signature; at most 30 new files per scan) separately from cleaning actions.
+- **Stingy File scanner CLEAN** saves the original file in a root-only backup under `/var/lib/stingyscan/` before changing it. Such a backup can contain the malicious code; it is never executed or served, and stays until the server administrator removes it.

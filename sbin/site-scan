@@ -106,6 +106,13 @@ function progress(int $done, int $total, string $phase = ''): void
     if (isset($GLOBALS['on_progress'])) ($GLOBALS['on_progress'])($done, $total, $phase);
 }
 
+/** Website antivirus scope: images are deliberately excluded; disguised .jpg.php files remain. */
+function av_scan_paths(string $root): array
+{
+    $exclude='';foreach(['png','jpg','jpeg','jpe','gif'] as $ext)$exclude.=' ! -iname '.escapeshellarg('*.'.$ext);
+    return array_values(array_filter(explode("\0",(string)shell_exec('find '.escapeshellarg($root).' -type f'.$exclude.' -print0 2>/dev/null')),fn($f)=>$f!==''&&strpos($f,"\n")===false));
+}
+
 function clamav_scan(array $s, string $root): array
 {
     if ($s['mode'] === 'none') {
@@ -114,11 +121,12 @@ function clamav_scan(array $s, string $root): array
     }
     // Scan from a list of the site's files: then ClamAV reports every file, which gives the real progress
     // (a folder scan only reports the infected ones). Same speed as a folder scan.
-    $paths = array_values(array_filter(explode("\0", (string)shell_exec('find ' . escapeshellarg($root) . ' -type f -print0 2>/dev/null')),
-                                       fn($f) => $f !== '' && strpos($f, "\n") === false));
+    $paths = av_scan_paths($root);
     $total = count($paths);
+    if(!$total)return ['found'=>[],'errors'=>0,'timeout'=>false,'files'=>0,'images_excluded'=>true];
     $list  = tempnam(sys_get_temp_dir(), 'sst');
     chmod($list, 0600);
+    register_shutdown_function(static fn()=>@unlink($list));
     file_put_contents($list, implode("\n", $paths) . "\n");
     unset($paths);
     progress(0, $total);
@@ -160,11 +168,15 @@ function maldet_detect(): ?array
 
 function maldet_scan(array $s, string $root): array
 {
-    // Only the website folder: no /tmp etc., which maldet adds to every scan by default
-    $cmd = 'timeout ' . TIMEOUT . ' ' . escapeshellarg($s['bin']) . ' -co scan_tmpdir_paths= -a ' . escapeshellarg($root) . ' 2>&1';
-    exec($cmd, $lines, $code);
+    $paths=av_scan_paths($root);$total=count($paths);progress(0,$total);
+    if(!$total)return ['found'=>[],'errors'=>0,'timeout'=>false,'files'=>0];
+    $list=tempnam(sys_get_temp_dir(),'sst');chmod($list,0600);register_shutdown_function(static fn()=>@unlink($list));
+    file_put_contents($list,implode("\n",$paths)."\n");unset($paths);
+    // Per-run scope and report-only overrides; never modify the server's maldet configuration.
+    $cmd = 'timeout ' . TIMEOUT . ' ' . escapeshellarg($s['bin']) . ' -co '.escapeshellarg('scan_tmpdir_paths=,quarantine_hits=0,quarantine_clean=0').' -f ' . escapeshellarg($list) . ' 2>&1';
+    try{exec($cmd,$lines,$code);}finally{@unlink($list);}
     $out   = implode("\n", $lines);
-    $files = preg_match('/files (\d+), malware hits/', $out, $m) ? (int)$m[1] : count_files($root);
+    $files = preg_match('/files (\d+), malware hits/', $out, $m) ? (int)$m[1] : $total;
     $found = [];
     if (preg_match('/--report (\S+)/', $out, $m)) {
         $hits = '/usr/local/maldetect/sess/session.hits.' . basename($m[1]);
@@ -230,6 +242,8 @@ function imunify_scan(array $s, string $root): array
         if (!file_exists($file) && !is_link($file)) continue; // no longer there (quarantined or deleted): not infected any more
         $st = (string)($it['status'] ?? '');
         $handled = strpos($st, 'cleanup_done') === 0 || strpos($st, 'cleanup_removed') === 0 || strpos($st, 'restored') === 0;
+        // Cleaned by the Stingy File scanner: Imunify still lists it until its own next scan
+        if (!$handled && native_cleaned_version($file)) { $handled = true; $st = 'native_cleaned'; $labels[$st] = 'cleaned by Stingy File scanner'; }
         if (!$handled) $active++;
         $found[] = ['file' => $file, 'signature' => (string)($it['type'] ?? '?') . ($st && $st !== 'found' ? ' (' . ($labels[$st] ?? $st) . ')' : ''),
                     'handled' => $handled];
@@ -350,7 +364,176 @@ function sophos_scan(array $s, string $root): array
             'message' => $failed ? 'Sophos scan error (exit ' . $code . ')' : ''];
 }
 
-const SCANNERS = ['clamav', 'maldet', 'imunify', 'drweb', 'sophos'];
+/** Publish summaries as the panel user, so history locks keep their normal ownership. */
+function record_file_findings(string $host,string $kind,array $result): void
+{
+    try{
+        wp_review_summary([]); // Load the protected fingerprint helper without reading tenant data.
+        $review=$kind==='files:native'?['audit'=>['findings'=>$result['found']??[]],'checked_at'=>$result['finished']??time()]
+            :($kind==='wordpress'?$result:['audit'=>$result['wordpress_audit']??[],'core'=>$result['wordpress_core']??[],'checked_at'=>$result['finished']??time()]);
+        $summary=VtWpReviewApprovals::summary($review);$completed=(int)($result['finished']??$result['checked_at']??time());
+        $hits=[];if($kind==='files:native')foreach(array_slice(array_merge((array)($result['found']??[]),array_filter((array)($result['cache_handled']??[]),fn($f)=>(int)($f['cache']['at']??0)>=$completed-600)),0,200) as $f)$hits[]=['file'=>(string)($f['file']??''),'sha256'=>(string)($f['sha256']??''),'signature'=>(string)($f['signature']??$f['rule']??'')];
+        $cacheEvents=[];foreach(array_slice((array)($GLOBALS['cache_audit']??[]),0,100) as $a){$cacheEvents[]=['action'=>$a['ok']?'cache_'.$a['action']:'cache_failed','file'=>$a['file'],'detail'=>trim($a['provider'].' · '.$a['signature'].($a['override']?' · executable: quarantined instead of deleted':'').($a['error']?' · '.$a['error']:''))];
+            foreach((array)($a['processes']??[]) as $pr)$cacheEvents[]=['action'=>!empty($pr['stopped'])?'process_stopped':'process_would_stop','file'=>$a['file'],'detail'=>process_detail($pr)];}
+        $payload=base64_encode(json_encode(['domain'=>$host,'kind'=>$kind,'ts'=>$completed,'summary'=>$summary,'infected'=>(int)($result['infected']??0),'hits'=>$hits,'cache'=>$cacheEvents]));
+        $code='require "/usr/local/psa/admin/plib/modules/stingyscan/library/VtSiteLog.php"; require "/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpReviewApprovals.php"; $p=json_decode(base64_decode($argv[1]),true); $s=VtWpReviewApprovals::summaryFor($p["domain"],$p["summary"]); VtSiteLog::scanFindings($p["domain"],$p["kind"],$p["ts"],["review"=>$s["count"],"infected"=>$p["infected"]]); if(!empty($p["hits"]))VtSiteLog::fileHits($p["domain"],"Stingy File scanner",$p["hits"],(int)$p["ts"]); foreach($p["cache"]??[] as $c){VtSiteLog::fileAction($p["domain"],$c["action"],$c["file"],"StingyScan",$c["detail"]); if(strpos($c["action"],"process_")===0)@file_put_contents(VtDataDir::path("cron_admin.log"),"[".date("Y-m-d H:i:s")."] [files] ".($c["action"]==="process_stopped"?"Process stopped":"Process would be stopped").": ".$p["domain"]."/".$c["file"]." · ".$c["detail"].PHP_EOL,FILE_APPEND);}';
+        exec('runuser -u psaadm -- '.escapeshellarg(PHP_BINARY).' -r '.escapeshellarg($code).' '.escapeshellarg($payload).' >/dev/null 2>&1');
+    }catch(Throwable $e){}
+}
+/**
+ * Automatic cache malware remediation (Settings → Cache Malware Remediation). Decisions are made by
+ * VtCacheRemediation; this only supplies root's file-system adapters. Every change goes through the
+ * link-refusing Python helper, bound to the scanned fingerprint and the subscription's owner.
+ */
+/**
+ * Before a file is cleaned, quarantined or deleted: processes of the file owner that run it or hold it open.
+ * Settings → cleanup_stop_processes: report (default) lists them, stop kills them (at most 5), off skips the check.
+ */
+function cleanup_processes(string $path, int $uid): array
+{
+    static $mode = null;
+    if ($mode === null) {
+        $mode = 'report';
+        if (cache_library('VtSettings')) { $v = (new VtSettings('admin'))->get('cleanup_stop_processes', 'report'); $mode = in_array($v, ['report', 'stop', 'off'], true) ? $v : 'report'; }
+    }
+    if ($mode === 'off' || $uid < UID_MIN || strpos($path, VHOSTS) !== 0) return [];
+    $r = py_fileop(['procs', rtrim(VHOSTS, '/'), vh_rel($path), (string)$uid, $mode, '5']);
+    return array_values(array_filter((array)($r['processes'] ?? []), 'is_array'));
+}
+function cache_library(string $name): bool
+{
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/'.$name.'.php';
+    if(is_link($library)||!is_file($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))return false;
+    require_once $library;return true;
+}
+function cache_remediate(string $host,string $id,string $root,array $result): array
+{
+    $GLOBALS['cache_audit']=[];
+    if(empty($result['found'])||!cache_library('VtCacheRemediation')||!cache_library('VtSettings'))return $result;
+    $owner=@fileowner($root);$pw=$owner!==false?posix_getpwuid($owner):null;
+    if(!$pw||$owner<UID_MIN)return $result;
+    $mode=VtCacheRemediation::mode((new VtSettings('admin'))->get('cache_malware_action',VtCacheRemediation::DEFAULT_MODE));
+    $lock=fopen(root_dir().'/cache-remediation.lock','c');if(!$lock||!flock($lock,LOCK_EX)){if($lock)fclose($lock);return $result;}
+    try{
+        $stateFile=root_dir().'/cache-remediation-state.json';$all=is_link($stateFile)?[]:json_decode((string)@file_get_contents($stateFile),true);if(!is_array($all))$all=[];
+        $state=(array)($all[$host]??[]);
+        $path=fn(string $rel):string=>$root.'/'.$rel;
+        $io=[
+            'exists'=>function(string $rel)use($root):bool{$p=$root.'/'.$rel;if(!file_exists($p)&&!is_link($p))return false;$real=realpath($p);return $real!==false&&strpos($real.'/',$root.'/')===0;},
+            'sha'=>function(string $rel)use($path,$owner):?string{$r=py_fileop(['sha',rtrim(VHOSTS,'/'),vh_rel($path($rel)),(string)$owner]);return !empty($r['ok'])&&preg_match('/^[a-f0-9]{64}$/D',(string)($r['sha256']??''))?$r['sha256']:null;},
+            'delete'=>function(string $rel,string $sha)use($path,$owner):array{$p=cleanup_processes($path($rel),(int)$owner);return py_fileop(['delete',rtrim(VHOSTS,'/'),vh_rel($path($rel)),(string)$owner,$sha])+['processes'=>$p];},
+            'quarantine'=>function(string $rel,string $sha,array $meta)use($host,$root,$path,$pw,$owner):array{
+                root_dir();if(!is_dir(QDIR))@mkdir(QDIR,0700);
+                return q_add(['host'=>$host,'root'=>$root,'rel'=>$rel,'path'=>$path($rel),'user'=>$pw['name']],'StingyScan (automatic)',$sha,['cache'=>$meta,'auto'=>true],(int)$owner);
+            },
+        ];
+        if($id!=='native')$io['rescan']=function()use($host){try{native_queue()->enqueue($host,'cron');native_kick();}catch(Throwable $e){}};
+        [$result,$audit]=VtCacheRemediation::run($id,$result,['domain'=>$host,'subscription'=>$pw['name'],'mode'=>$mode,'now'=>time()],$io,$state);
+        $all[$host]=$state;if(!is_link($stateFile)){@file_put_contents($stateFile.'.tmp',json_encode($all));@chmod($stateFile.'.tmp',0600);@rename($stateFile.'.tmp',$stateFile);}
+        if($audit){
+            $log=root_dir().'/cache-remediation-audit.jsonl';
+            if(!is_link($log)){$fh=@fopen($log,'a');if($fh){@chmod($log,0600);foreach($audit as $a)fwrite($fh,json_encode($a,JSON_UNESCAPED_SLASHES)."\n");fclose($fh);}}
+            $GLOBALS['cache_audit']=$audit;
+        }
+    }catch(Throwable $e){}
+    finally{flock($lock,LOCK_UN);fclose($lock);}
+    return $result;
+}
+function process_detail(array $p): string
+{
+    return 'PID '.(int)($p['pid']??0).' · '.substr((string)($p['comm']??''),0,40).' · '.(($p['how']??'')==='runs'?'runs the file':'holds the file open')
+        .(($p['reason']??'')==='limit'?' · limit of 5 stops reached':'').(($p['reason']??'')==='changed'?' · process changed; not stopped':'').' · '.substr((string)($p['cmd']??''),0,160);
+}
+/** True when the file's content is exactly what a Stingy File scanner CLEAN wrote (recorded in its private backups) */
+function native_cleaned_version(string $file): bool
+{
+    static $map = null;
+    if ($map === null) {
+        $map = [];
+        foreach (glob(ROOTDIR . '/native-clean-*/payload.json') ?: [] as $p) {
+            if (is_link($p)) continue; $d = json_decode((string)@file_get_contents($p), true);
+            foreach ((array)($d['files'] ?? []) as $f) if (!empty($f['new_sha256']) && !empty($f['file'])) $map[rtrim((string)($d['root'] ?? ''), '/') . '/' . $f['file']][(string)$f['new_sha256']] = true;
+        }
+    }
+    if (!isset($map[$file]) || is_link($file) || !is_file($file)) return false;
+    $sha = @hash_file('sha256', $file);
+    return is_string($sha) && isset($map[$file][$sha]);
+}
+function native_detect(): ?array{return is_file('/usr/local/psa/admin/plib/modules/stingyscan/library/VtNativeFileScan.php')?['id'=>'native','name'=>'Stingy File scanner']:null;}
+function native_library(): void
+{
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtNativeFileScan.php';
+    if(is_link($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))throw new RuntimeException('Native scan unavailable');require_once $library;
+}
+/** Reuse the database scanner's existing local URLhaus/ThreatFox cache and administrator policy. */
+function native_policy(): array
+{
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtThreatHosts.php';
+    if(is_link($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))return ['threat_revision'=>'unavailable','lookup'=>null];require_once $library;
+    $policy='/usr/local/psa/admin/plib/modules/stingyscan/library/VtNativeFilePolicy.php';
+    if(is_link($policy)||@fileowner($policy)!==0||((int)@fileperms($policy)&0022))throw new RuntimeException('Native scan unavailable');require_once $policy;
+    $settings=new VtSettings('admin');$values=['native_io'=>$settings->get('native_io',0),'native_cpu'=>$settings->get('native_cpu',100),'native_concurrency'=>$settings->get('native_concurrency',1),'native_profile'=>$settings->get('native_profile','balanced'),'native_abusech'=>$settings->get('native_abusech',true),'native_review_encoded_php'=>$settings->get('native_review_encoded_php',true),'native_maldet'=>$settings->get('native_maldet',false),'native_clamav'=>$settings->get('native_clamav',false)];
+    $signatures=null;
+    if($values['native_maldet']||$values['native_clamav']){
+        $sig='/usr/local/psa/admin/plib/modules/stingyscan/library/VtNativeSignatures.php';
+        if(!is_link($sig)&&@fileowner($sig)===0&&!((int)@fileperms($sig)&0022)){require_once $sig;try{$signatures=VtNativeSignatures::load((bool)$values['native_maldet'],(bool)$values['native_clamav'],root_dir());}catch(Throwable $e){$signatures=null;}}
+    }
+    $p=VtNativeFilePolicy::limits($values,VtThreatHosts::status(),['VtThreatHosts','lookup'],$signatures);
+    if(getenv('STINGY_HARD_CPU')==='1'&&($p['cpu']??100)<100){
+        // The kernel caps this scan's CPU: no pauses of its own, and the time limit grows with the cap so coverage stays the same
+        $p['seconds']=(int)ceil(($p['seconds']??90)*100/$p['cpu']);$p['cpu']=100;
+    }
+    return $p;
+}
+/** Hard limits with cgroups through systemd, like Imunify's run-with-intensity; null when systemd cannot create a scope here */
+function native_limiter(): ?string
+{
+    static $ok=null;if($ok!==null)return $ok?'cgroups':null;
+    $bin=is_executable('/usr/bin/systemd-run')?'/usr/bin/systemd-run':(is_executable('/bin/systemd-run')?'/bin/systemd-run':'');
+    if($bin===''||!is_dir('/run/systemd/system')){$ok=false;return null;}
+    $cache=root_dir().'/native-limiter.json';$c=json_decode((string)@file_get_contents($cache),true);
+    if(is_array($c)&&($c['bin']??'')===$bin&&(int)($c['at']??0)>time()-86400){$ok=!empty($c['ok']);return $ok?'cgroups':null;}
+    exec(escapeshellarg($bin).' --scope --quiet --collect --slice=stingyscan.slice -p CPUQuota=50% /bin/true >/dev/null 2>&1',$o,$rc);
+    $ok=$rc===0;@file_put_contents($cache,json_encode(['bin'=>$bin,'ok'=>$ok,'at'=>time()]));return $ok?'cgroups':null;
+}
+/** The command prefix that runs one native scan under the CPU and disk limits of Tools → Virus scanner */
+function native_limit_prefix(string $domain): string
+{
+    $p=native_policy();$cpu=(int)($p['cpu']??100);$io=(int)($p['io']??0);
+    if(($cpu>=100&&$io<=0)||native_limiter()===null)return '';
+    $bin=is_executable('/usr/bin/systemd-run')?'/usr/bin/systemd-run':'/bin/systemd-run';
+    $args=[$bin,'--scope','--quiet','--collect','--slice=stingyscan.slice','--unit=stingyscan-native-'.substr(hash('sha256',$domain),0,12).'-'.getmypid()];
+    if($cpu<100)$args=array_merge($args,['-p','CPUQuota='.$cpu.'%']);
+    if($io>0){
+        $disk=is_dir('/var/www/vhosts')?'/var/www/vhosts':'/';
+        $args=array_merge($args,['-p','IOReadBandwidthMax='.$disk.' '.$io.'M']);
+        if(is_file('/sys/fs/cgroup/cgroup.controllers'))$args=array_merge($args,['-p','IOReadIOPSMax='.$disk.' '.($io*200)]); // cgroup v2 only
+    }
+    return implode(' ',array_map('escapeshellarg',$args)).' /usr/bin/env STINGY_HARD_CPU='.($cpu<100?'1':'0').' ';
+}
+function native_scan(array $scanner,string $root): array
+{
+    native_library();$r=VtNativeFileScan::scan($root,root_dir().'/native-cache-'.hash('sha256',$root).'.json',static function($d,$t,$phase,$meta=[]){$GLOBALS['native_meta']=$meta;progress($d,$t,$phase);},native_policy(),!empty($GLOBALS['native_resume']));
+    return $r+['infected'=>0,'errors'=>0,'timeout'=>false,'review_count'=>count($r['found']),'native_state'=>$r['state']];
+}
+function native_queue(): VtWpReviewQueue
+{
+    wp_review_queue();$dir=root_dir().'/native-queue';if(is_link($dir))throw new RuntimeException('Native scan unavailable');if(!is_dir($dir))mkdir($dir,0700);return new VtWpReviewQueue($dir,1800);
+}
+/** Tools → Virus scanner: Pause keeps queued scans waiting and remembers the stopped ones for Continue */
+function native_pause_file(): string { return root_dir().'/native-paused.json'; }
+function native_paused(): bool { return is_file(native_pause_file()); }
+function native_self(array $args): array
+{
+    $r=json_decode((string)shell_exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' '.implode(' ',array_map('escapeshellarg',$args)).' 2>/dev/null'),true);
+    return is_array($r)?$r:[];
+}
+function native_kick(): void
+{
+    if(native_paused())return;
+    $count=(int)(native_policy()['concurrency']??1);for($slot=0;$slot<$count;$slot++)exec('setsid nohup nice -n 19 ionice -c3 '.escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' native-worker '.$slot.' >/dev/null 2>&1 &');
+}
+const SCANNERS = ['clamav', 'maldet', 'imunify', 'drweb', 'sophos', 'native'];
 
 // ── Helpers ────────────────────────────────────────────────────
 
@@ -463,11 +646,11 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
     foreach ($r['found'] as $f) {
         $file = (string)$f['file'];
         if (strpos($file, $root . '/') === 0) $file = substr($file, strlen($root) + 1);
-        $found[] = ['file' => $file, 'signature' => (string)$f['signature']] + (isset($f['handled']) ? ['handled' => (bool)$f['handled']] : []);
+        $found[] = ['file' => $file, 'signature' => (string)$f['signature']] + array_intersect_key($f,array_flip(['sha256','rule','severity','host','decode_chain','offset','length','block_sha256','repairable','listed'])) + (isset($f['handled']) ? ['handled' => (bool)$f['handled']] : []);
     }
     $status = !empty($r['timeout']) ? 'timeout' : (!empty($r['message']) ? 'error' : 'done');
     $audit=[];$core=[];
-    if($status==='done'&&$id!=='imunify'){
+    if($status==='done'&&!in_array($id,['imunify','native'],true)){
         if(isset($GLOBALS['on_progress']))($GLOBALS['on_progress'])(0,0,'WordPress startup and uploads check');
         $audit=wp_persistence_audit($root, function($d,$t,$b){if(isset($GLOBALS['on_progress']))($GLOBALS['on_progress'])($d,$t,'WordPress startup and uploads check');});
         if(($audit['state']??'')!=='not_applicable'){
@@ -480,6 +663,14 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
         if(!is_link($cache)){save($cache,['ok'=>true,'read_policy'=>8,'domain'=>$base['domain'],'checked_at'=>time(),'audit'=>$audit,'core'=>$core]);chmod($cache,0600);}
     }
     return $base + [
+        'resume_available' => !empty($r['resume_available']),
+        'resumed_from' => (int)($r['resumed_from']??0),
+        'native_state' => $r['native_state']??null,
+        'secs' => max(0,(float)($r['secs']??(time()-$started))),
+        'review_count' => (int)($r['review_count']??0),
+        'coverage' => $r['coverage']??[],
+        'bytes' => (int)($r['bytes']??0),
+        'reused' => (int)($r['reused']??0),
         'wordpress_audit' => $audit,
         'wordpress_core' => $core,
         'status'   => $status,
@@ -497,6 +688,12 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
 }
 
 /** Start one trusted root worker; a root-private lock serialises the whole queue. */
+function wp_review_summary(array $r): array
+{
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpReviewApprovals.php';
+    if(is_link($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))throw new RuntimeException('Review unavailable');
+    require_once $library;return VtWpReviewApprovals::summary($r);
+}
 function wp_review_queue(): VtWpReviewQueue
 {
     $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpReviewQueue.php';
@@ -536,7 +733,8 @@ if($mode==='wp-review-worker'){
         if(!empty($r['ok'])&&isset($r['audit'])){
             $count=count($r['audit']['findings']??[])+(int)($r['core']['counts']['changed']??0)+(int)($r['core']['counts']['missing']??0);
             $state=($r['audit']['state']??'')==='not_applicable'?'not_applicable':($count?'suspicious':(($r['audit']['state']??'')==='complete'&&($r['core']['state']??'')==='complete'?'clean':'review'));
-            save(DATA.'/vt_wordpress_review_'.hash('sha256',$job['domain']).'.json',['count'=>$count,'state'=>$state,'checked_at'=>(int)($r['checked_at']??time())]);
+            save(DATA.'/vt_wordpress_review_'.hash('sha256',$job['domain']).'.json',wp_review_summary($r));
+            record_file_findings($job['domain'],'wordpress',$r);
         }
 
     }}finally{flock($lock,LOCK_UN);fclose($lock);}
@@ -568,7 +766,7 @@ if(in_array($mode,['wp-review','wp-review-enqueue','wp-review-status','wp-review
                             $saved=VtWpPersistence::applyCurrentExclusions($latest);save($file,$saved);chmod($file,0600);
                             $count=count($saved['audit']['findings']??[])+(int)($saved['core']['counts']['changed']??0)+(int)($saved['core']['counts']['missing']??0);
                             $state=$count?'suspicious':(($saved['audit']['state']??'')==='complete'&&($saved['core']['state']??'')==='complete'?'clean':'review');
-                            save(DATA.'/vt_wordpress_review_'.hash('sha256',$host).'.json',['count'=>$count,'state'=>$state,'checked_at'=>(int)($saved['checked_at']??0)]);
+                            save(DATA.'/vt_wordpress_review_'.hash('sha256',$host).'.json',wp_review_summary($saved));
                         }
                         flock($migrationLock,LOCK_UN);
                     }
@@ -659,12 +857,83 @@ if ($mode === 'framework' || $mode === 'frameworks') {
     }
     out(['websites'=>$results,'roots'=>$roots,'next'=>$processed===40||count($lines)>$processed?$offset+$processed:0]);
 }
+if($mode==='native-order'){
+    $host=strtolower((string)($argv[2]??''));$move=(string)($argv[3]??'');
+    if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host)||!in_array($move,['top','up','down'],true))out(['error'=>'Invalid queue action']);
+    if(!native_queue()->move($host,$move))out(['error'=>'Only queued scans can be moved']);native_kick();out(['ok'=>true]);
+}
+if($mode==='native-wake'){native_kick();out(['ok'=>true]);}
+if($mode==='imunify-ignore'){ // read-only: Imunify's own malware ignore list, for Settings → Ignore list
+    $s=imunify_detect();if(!$s)out(['installed'=>false,'items'=>[]]);
+    $items=[];foreach((array)(imunify_json($s,'malware ignore list')['items']??[]) as $it)if(is_array($it))$items[]=['path'=>(string)($it['path']??''),'added'=>(int)($it['added_date']??0),'type'=>(string)($it['resource_type']??'file')];
+    out(['installed'=>true,'items'=>$items]);
+}
+if($mode==='native-list')out(['jobs'=>array_values(native_queue()->jobs()),'paused'=>native_paused(),'limiter'=>native_limiter()??'nice']);
+if($mode==='native-pause'){
+    // Workers take nothing new; running scans stop with their checkpoint, to be resumed by Continue
+    if(is_link(native_pause_file()))out(['error'=>'Unsafe pause file']);
+    file_put_contents(native_pause_file(),json_encode(['at'=>time(),'sites'=>[]]));$sites=[];
+    foreach(native_queue()->jobs() as $j)if(($j['state']??'')==='running'&&preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',(string)($j['domain']??''))){native_self(['stop','native',$j['domain']]);$sites[]=$j['domain'];}
+    file_put_contents(native_pause_file(),json_encode(['at'=>time(),'sites'=>$sites]));
+    out(['ok'=>true,'paused'=>true,'stopped'=>$sites]);
+}
+if($mode==='native-continue'){
+    $p=is_link(native_pause_file())?[]:json_decode((string)@file_get_contents(native_pause_file()),true);@unlink(native_pause_file());$resumed=0;
+    foreach(array_reverse(is_array($p['sites']??null)?$p['sites']:[]) as $h){
+        if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',(string)$h))continue;
+        $r=native_self(['resume','native',$h]);if(empty($r['started']))$r=native_self(['start','native',$h]); // no checkpoint: from the start
+        if(!empty($r['started'])){$resumed++;native_queue()->move($h,'top');}
+    }
+    native_kick();out(['ok'=>true,'paused'=>false,'resumed'=>$resumed]);
+}
+if($mode==='native-stop-all'){
+    // Everything stops: queued scans are cancelled, running ones stopped (their checkpoint stays for Resume)
+    if(!is_link(native_pause_file()))file_put_contents(native_pause_file(),json_encode(['at'=>time(),'sites'=>[]]));
+    $q=native_queue();$cancelled=0;$stopped=0;
+    foreach($q->jobs() as $j){
+        $h=(string)($j['domain']??'');if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$h))continue;
+        if(($j['state']??'')==='queued'){
+            $q->finish($h,(string)$j['job'],['error'=>'stopped']);$cancelled++;
+            $f=DATA.'/vt_scan_native_'.hash('sha256',$h).'.json';$r=is_link($f)?null:json_decode((string)@file_get_contents($f),true);
+            if(is_array($r)&&($r['status']??'')==='queued'&&($r['scan_id']??'')===($j['job']??''))save($f,['status'=>'stopped','finished'=>time(),'message'=>'Scan stopped by user']+$r);
+        }elseif(($j['state']??'')==='running'){native_self(['stop','native',$h]);$stopped++;}
+    }
+    @unlink(native_pause_file());
+    out(['ok'=>true,'cancelled'=>$cancelled,'stopped'=>$stopped]);
+}
+if($mode==='native-worker'){
+    $slot=(string)($argv[2]??'0');if(!preg_match('/^[0-3]$/D',$slot)||(int)$slot>=(int)(native_policy()['concurrency']??1))exit(0);
+    $worker=fopen(root_dir().'/native-worker'.($slot==='0'?'':'-'.$slot).'.lock','c');if(!$worker||!flock($worker,LOCK_EX|LOCK_NB))exit(0);
+    try{$q=native_queue();while((int)$slot<(int)(native_policy()['concurrency']??1)&&!native_paused()&&($job=$q->take())){
+        $f=DATA.'/vt_scan_native_'.hash('sha256',$job['domain']).'.json';$snapshot=json_decode((string)@file_get_contents($f),true);
+        exec('setsid '.native_limit_prefix($job['domain']).'nice -n 19 ionice -c3 '.escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' --run native '.escapeshellarg($job['domain']).' '.escapeshellarg($job['job']).(!empty($snapshot['resume_requested'])?' resume':'').' >/dev/null 2>&1');$r=json_decode((string)@file_get_contents($f),true);
+        $q->finish($job['domain'],$job['job'],['ok'=>($r['status']??'')==='done']);
+    }}finally{flock($worker,LOCK_UN);fclose($worker);}
+    foreach(native_queue()->jobs() as $j)if(($j['state']??'')==='queued'){native_kick();break;}exit(0);
+}
+if($mode==='native-clean'){
+    $host=strtolower((string)($argv[2]??''));if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host))out(['error'=>'Invalid site name']);
+    $root=docroot($host);if(!$root)out(['error'=>'Website folder not found']);
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtNativeFileClean.php';
+    if(is_link($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))out(['error'=>'File cleaning unavailable']);
+    native_library();require_once $library;
+    $rel=(string)($argv[3]??'');$processes=[];
+    if($rel!==''&&!preg_match('#(^|/)\.\.?(/|$)#',$rel)&&is_file($root.'/'.$rel)&&!is_link($root.'/'.$rel))$processes=cleanup_processes($root.'/'.$rel,(int)@fileowner($root));
+    try{$policy=native_policy();out(VtNativeFileClean::clean($root,$rel,(string)($argv[4]??''),root_dir(),$policy['lookup'])+['processes'=>$processes]);}
+    catch(Throwable $e){out(['error'=>$e instanceof DomainException?$e->getMessage():'File cleaning unavailable']);}
+}
+if($mode==='native-preview'){
+    $host=strtolower((string)($argv[2]??''));if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host))out(['error'=>'Invalid site name']);
+    $root=docroot($host);if(!$root)out(['error'=>'Website folder not found']);native_library();
+    $policy=native_policy();out(VtNativeFileScan::preview($root,(string)($argv[3]??''),(string)($argv[4]??''),$policy['lookup']));
+}
 if ($mode === 'list') {
     // Every known scanner, installed or not, so the settings can show what was found
     $names = ['clamav' => 'ClamAV', 'maldet' => 'Maldet', 'imunify' => 'Imunify', 'drweb' => 'Dr.Web', 'sophos' => 'Sophos'];
     $found = scanners();
     $list  = [];
     foreach (SCANNERS as $id) {
+        if($id==='native')continue;
         $s = $found[$id] ?? null;
         $row = ['id' => $id, 'name' => $s['name'] ?? $names[$id], 'installed' => (bool)$s,
                 'instant' => !empty($s['instant']), 'detail' => $s ? scanner_detail($s) : ''];
@@ -2038,7 +2307,92 @@ function imu_restore(array $site): array
 function py_fileop_src(): string
 {
     return <<<'PY'
-import errno, hashlib, json, os, stat, sys
+import errno, hashlib, json, os, signal, stat, sys
+
+# Processes that are never stopped: web servers, shared PHP/panel workers, mail, database and system services
+NEVER = ('httpd', 'apache', 'apache2', 'nginx', 'lshttpd', 'litespeed', 'lsphp', 'php-fpm', 'sw-engine', 'sw-cp-server',
+         'sshd', 'cron', 'crond', 'systemd', 'init', 'mysqld', 'mariadbd', 'postgres', 'postfix', 'master', 'dovecot',
+         'exim', 'proftpd', 'pure-ftpd', 'psa', 'plesk', 'imunify', 'clamd', 'freshclam')
+
+def never(comm, exe):
+    names = (comm.lower(), os.path.basename(exe).lower())
+    return any(n == x or n.startswith(x + '-') or n.startswith(x + ':') or n.startswith(x + '.') for n in names for x in NEVER)
+
+def proc_ids(d):
+    uids, start = None, None
+    with open(d + '/status') as f:
+        for line in f:
+            if line.startswith('Uid:'):
+                uids = [int(x) for x in line.split()[1:5]]
+    with open(d + '/stat') as f:
+        start = f.read().rsplit(')', 1)[1].split()[19]
+    return uids, start
+
+def procs(target, path, uid, mode, limit):
+    # Processes of the file owner that run the file (executable or script argument) or hold it open
+    root = os.environ.get('STINGY_PROCROOT', '/proc')
+    mine = {os.getpid(), os.getppid()}
+    out = []
+    if uid < 1000:
+        return out
+    for name in os.listdir(root):
+        if not name.isdigit() or int(name) in mine or name == '1':
+            continue
+        d = root + '/' + name
+        try:
+            uids, start = proc_ids(d)
+            if not uids or any(u != uid for u in uids):
+                continue  # only processes entirely owned by the file owner: never root, system or other accounts
+            with open(d + '/comm') as f:
+                comm = f.read().strip()
+            try:
+                exe = os.readlink(d + '/exe')
+            except OSError:
+                exe = ''
+            with open(d + '/cmdline', 'rb') as f:
+                args = [a.decode('utf-8', 'replace') for a in f.read().split(b'\0') if a]
+            how = ''
+            try:
+                st = os.stat(d + '/exe')
+                if (st.st_dev, st.st_ino) == target:
+                    how = 'runs'
+            except OSError:
+                pass
+            if not how:
+                try:
+                    cwd = os.readlink(d + '/cwd')
+                except OSError:
+                    cwd = ''
+                if any(a == path or (cwd and not a.startswith('/') and os.path.normpath(os.path.join(cwd, a)) == path) for a in args[1:]):
+                    how = 'runs'
+            if not how:
+                for fd in os.listdir(d + '/fd'):
+                    try:
+                        st = os.stat(d + '/fd/' + fd)
+                    except OSError:
+                        continue
+                    if (st.st_dev, st.st_ino) == target:
+                        how = 'holds'
+                        break
+            if not how:
+                continue
+            item = {'pid': int(name), 'comm': comm[:40], 'cmd': ' '.join(args)[:200], 'how': how, 'stopped': False, 'reason': ''}
+            if not exe or never(comm, exe):
+                continue  # kernel threads, web servers and shared workers are never stopped (nor listed)
+            if mode != 'stop':
+                item['reason'] = 'report_only'
+            elif sum(1 for x in out if x['stopped']) >= limit:
+                item['reason'] = 'limit'
+            else:
+                if proc_ids(d) != (uids, start):
+                    item['reason'] = 'changed'
+                else:
+                    os.kill(int(name), signal.SIGKILL)
+                    item['stopped'] = True
+            out.append(item)
+        except (OSError, ValueError, IndexError):
+            continue
+    return out
 
 def walk(base, parts):
     fd = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -2068,6 +2422,13 @@ def main():
     if name in ('', '.', '..'):
         raise ValueError('Invalid file path')
     pfd = walk(base, parts[:-1])
+    if op == 'procs':
+        st = os.stat(name, dir_fd=pfd, follow_symlinks=False)
+        if not stat.S_ISREG(st.st_mode):
+            raise ValueError('This is not a regular file')
+        found = procs((st.st_dev, st.st_ino), os.path.join(base, rel), int(sys.argv[4]), sys.argv[5], int(sys.argv[6]))
+        print(json.dumps({'ok': True, 'processes': found}))
+        return
     if op == 'take':
         out = sys.argv[4]
         fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=pfd)
@@ -2076,6 +2437,8 @@ def main():
             raise ValueError('This is not a regular file')
         if st.st_nlink > 1:
             raise ValueError('The file has other hard links, so it was not moved')
+        if len(sys.argv) > 6 and st.st_uid != int(sys.argv[6]):
+            raise ValueError('The file does not belong to this subscription')
         with os.fdopen(fd, 'rb') as r, os.fdopen(os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), 'wb') as w:
             copy(r, w, 8388608 if len(sys.argv) > 5 else None)
             w.flush()
@@ -2094,6 +2457,39 @@ def main():
         os.unlink(name, dir_fd=pfd)
         print(json.dumps({'ok': True, 'uid': st.st_uid, 'gid': st.st_gid, 'mode': '%04o' % stat.S_IMODE(st.st_mode),
                           'mtime': int(st.st_mtime), 'size': st.st_size}))
+    elif op in ('sha', 'delete'):
+        # Cache remediation. sha: fingerprint of a regular, single-link file of this subscription.
+        # delete: the same checks, the fingerprint must still match, and the name must still point at the
+        # very same inode right before it is unlinked (time-of-check/time-of-use).
+        uid = int(sys.argv[4])
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=pfd)
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            raise ValueError('This is not a regular file')
+        if st.st_nlink > 1:
+            raise ValueError('The file has other hard links, so it was not changed')
+        if st.st_uid != uid:
+            raise ValueError('The file does not belong to this subscription')
+        h = hashlib.sha256()
+        with os.fdopen(fd, 'rb') as r:
+            while True:
+                b = r.read(1 << 20)
+                if not b:
+                    break
+                h.update(b)
+            after = os.fstat(r.fileno())
+        if (after.st_size, after.st_mtime_ns, after.st_ctime_ns) != (st.st_size, st.st_mtime_ns, st.st_ctime_ns):
+            raise ValueError('The file changed while it was being read, so nothing was changed')
+        if op == 'sha':
+            print(json.dumps({'ok': True, 'sha256': h.hexdigest(), 'size': st.st_size}))
+            return
+        if h.hexdigest() != sys.argv[5]:
+            raise ValueError('The file changed since it was scanned, so it was not deleted')
+        now = os.stat(name, dir_fd=pfd, follow_symlinks=False)
+        if (now.st_ino, now.st_dev, now.st_size, now.st_mtime_ns, now.st_ctime_ns) != (st.st_ino, st.st_dev, st.st_size, st.st_mtime_ns, st.st_ctime_ns):
+            raise ValueError('The file changed since it was scanned, so it was not deleted')
+        os.unlink(name, dir_fd=pfd)
+        print(json.dumps({'ok': True, 'size': st.st_size, 'uid': st.st_uid, 'mode': '%04o' % stat.S_IMODE(st.st_mode), 'mtime': int(st.st_mtime)}))
     elif op == 'put':
         src, uid, gid, mode, mtime = sys.argv[4], int(sys.argv[5]), int(sys.argv[6]), int(sys.argv[7], 8), int(sys.argv[8])
         fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=pfd)
@@ -2141,7 +2537,7 @@ function vh_rel(string $path): string
     return substr($path, strlen(VHOSTS));
 }
 
-function q_add(array $site, string $by = '',string $expected=''): array
+function q_add(array $site, string $by = '',string $expected='',array $extra=[],?int $uid=null): array
 {
     if($expected!==''&&!preg_match('/^[a-f0-9]{64}$/D',$expected))return ['error'=>'Invalid file fingerprint'];
     root_dir();
@@ -2151,17 +2547,19 @@ function q_add(array $site, string $by = '',string $expected=''): array
     $dir = QDIR . '/' . $qid;
     if (!@mkdir($dir, 0700)) return ['error' => 'Could not create the quarantine folder'];
     $copy = $dir . '/file';
-    $r = py_fileop(array_merge(['take', rtrim(VHOSTS, '/'), vh_rel($site['path']), $copy],$expected!==''?[$expected]:[]));
+    $owner = $uid ?? (int)(posix_getpwnam($site['user'])['uid'] ?? 0);
+    $processes = cleanup_processes($site['path'], $owner);
+    $r = py_fileop(array_merge(['take', rtrim(VHOSTS, '/'), vh_rel($site['path']), $copy],$expected!==''?[$expected]:[],$expected!==''&&$uid!==null?[(string)$uid]:[]));
     if (empty($r['ok'])) { @unlink($copy); @rmdir($dir); return ['error' => $r['error'] ?? 'The file could not be moved']; }
     $meta = [
         'qid' => $qid, 'domain' => $site['host'], 'rel' => $site['rel'], 'path' => $site['path'], 'user' => $site['user'],
         'owner' => posix_getpwuid((int)$r['uid'])['name'] ?? (string)$r['uid'], 'uid' => (int)$r['uid'], 'gid' => (int)$r['gid'],
         'mode' => (string)$r['mode'], 'mtime' => (int)$r['mtime'], 'size' => (int)$r['size'],
         'sha256' => hash_file('sha256', $copy), 'at' => time(), 'by' => $by,
-    ];
+    ] + array_diff_key($extra, array_flip(['qid', 'domain', 'rel', 'path', 'uid', 'gid', 'mode', 'mtime', 'size', 'sha256', 'at']));
     file_put_contents($dir . '/meta.json', json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     chmod($dir . '/meta.json', 0600);
-    return ['ok' => true, 'qid' => $qid, 'item' => array_diff_key($meta, ['path' => 1])];
+    return ['ok' => true, 'qid' => $qid, 'item' => array_diff_key($meta, ['path' => 1]), 'processes' => $processes];
 }
 
 function q_meta(string $qid): ?array
@@ -2237,19 +2635,46 @@ function q_restore(string $qid): array
     return ['ok' => true, 'qid' => $qid, 'domain' => $m['domain'], 'rel' => $m['rel'], 'note' => ''];
 }
 
-if ($mode !== 'start' && $mode !== '--run') out(['error' => 'usage: site-scan list | start <scanner> <hostname> | fileact <op> <hostname> <file> | wpconfigs | cmsconfigs | adminlog <hostname> <from> <to> | logsec <hostname> | mailcheck <domain> | wpuser | wpreset | dump <db> [prefix] [hostname] | dbscan <db> <prefix|-> <host|-> [--start]']);
+if ($mode !== 'start' && $mode !== '--run' && $mode !== 'stop' && $mode !== 'resume') out(['error' => 'usage: site-scan list | start <scanner> <hostname> | fileact <op> <hostname> <file> | wpconfigs | cmsconfigs | adminlog <hostname> <from> <to> | logsec <hostname> | mailcheck <domain> | wpuser | wpreset | dump <db> [prefix] [hostname] | dbscan <db> <prefix|-> <host|-> [--start]']);
 
+$resumeRequested=$mode==='resume';if($resumeRequested)$mode='start';
 $id   = (string)($argv[2] ?? '');
 $host = strtolower(trim((string)($argv[3] ?? '')));
+if($resumeRequested&&$id!=='native')out(['error'=>'No saved native scan to resume']);
+$GLOBALS['native_resume']=($argv[5]??'')==='resume';
 if (!in_array($id, SCANNERS, true)) out(['error' => 'Unknown scanner']);
 if (!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/', $host)) out(['error' => 'Invalid site name']);
-$all     = scanners();
+$resultFile = DATA . '/vt_scan_' . $id . '_' . ($id==='native'?hash('sha256',$host):preg_replace('/[^a-z0-9]/', '_', $host)) . '.json';
+$control=null;
+if(in_array($mode,['start','stop'],true)){
+    $control=fopen(root_dir().'/scan-control-'.hash('sha256',$id.'|'.$host).'.lock','c');
+    if(!$control||!flock($control,LOCK_EX))out(['error'=>'Could not lock scan']);
+}
+if($mode==='stop'){
+    if($id==='imunify')out(['error'=>'No active scan to stop']);
+    $previous=!is_link($resultFile)?json_decode((string)@file_get_contents($resultFile),true):null;
+    if(is_array($previous)&&(($previous['domain']??$host)!==$host||($previous['scanner']??$id)!==$id))out(['error'=>'Scan target changed']);
+    if(!is_array($previous)||!in_array($previous['status']??'',['running','queued'],true))out(['ok'=>true,'already_finished'=>true]);
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtFileScanStop.php';
+    if(is_link($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))out(['error'=>'Scan could not be stopped']);
+    require_once $library;
+    try{VtFileScanStop::terminate(__FILE__,$id,$host,(string)($previous['scan_id']??''));}
+    catch(Throwable $e){out(['error'=>'Scan could not be stopped']);}
+    if($id==='native'){$root=docroot($host);$previous['resume_available']=$root&&is_file(root_dir().'/native-cache-'.hash('sha256',$root).'.json.checkpoint');}
+    $previous['status']='stopped';$previous['finished']=time();$previous['message']='Scan stopped by user';$previous['limited']=true;
+    save($resultFile,$previous);
+    if(!empty($previous['found']))record_file_findings($host,'files:'.$id,$previous);
+    if($id==='native'){try{native_queue()->finish($host,(string)($previous['scan_id']??''),['error'=>'stopped']);}catch(Throwable $e){}}
+    out(['ok'=>true,'stopped'=>true]);
+}
+$all     = $id==='native'?['native'=>native_detect()]:scanners();
 $scanner = $all[$id] ?? null;
 if (!$scanner) out(['error' => $id . ' is not installed on this server']);
 
-$resultFile = DATA . '/vt_scan_' . $id . '_' . preg_replace('/[^a-z0-9]/', '_', $host) . '.json';
-$lockFile   = root_dir() . '/scan.lock'; // not in the data folder: root would open whatever the panel user put there
+$resultFile = DATA . '/vt_scan_' . $id . '_' . ($id==='native'?hash('sha256',$host):preg_replace('/[^a-z0-9]/', '_', $host)) . '.json';
+$lockFile   = root_dir() . ($id==='native'?'/native-site-'.hash('sha256',docroot($host)?:$host).'.lock':'/scan.lock'); // not in the data folder: root would open whatever the panel user put there
 $base       = ['domain' => $host, 'scanner' => $id, 'name' => $scanner['name']];
+if(in_array($id,['clamav','maldet'],true))$base['images_excluded']=true;
 
 // One scan engine only: with ClamAV installed, Maldet never runs (ClamAV already uses Maldet's signatures)
 if ($id === 'maldet' && isset($all['clamav'])) {
@@ -2259,29 +2684,51 @@ if ($id === 'maldet' && isset($all['clamav'])) {
 }
 
 if ($mode === 'start') {
+    if($resumeRequested)$base['resume_requested']=true;
+    $base['scan_id']=bin2hex(random_bytes(12));
     $prev = json_decode((string)@file_get_contents($resultFile), true);
     if (in_array($prev['status'] ?? '', ['running', 'queued'], true) && time() - (int)($prev['started'] ?? 0) < TIMEOUT + 600) {
         out(['started' => true, 'already' => true] + $base);
     }
     $root = docroot($host);
     if (!$root) out(['error' => 'Could not find the website folder of ' . $host]);
+    if($id==='native'){
+        if($resumeRequested&&!is_file(root_dir().'/native-cache-'.hash('sha256',$root).'.json.checkpoint'))out(['error'=>'No saved native scan to resume']);
+        $queue=native_queue();$old=$queue->job($host);
+        if($old&&($prev['scan_id']??'')===($old['job']??'')&&!in_array($prev['status']??'',['running','queued'],true))$queue->finish($host,$old['job'],['ok'=>true]);
+        $job=$queue->enqueue($host,($argv[4]??'')==='cron'?'cron':'manual');$base['scan_id']=$job['job'];$base['source']=$job['source']??'manual';
+        save($resultFile,$base+['status'=>'queued','started'=>time(),'root'=>substr($root,strlen(VHOSTS))]);
+        if($control){flock($control,LOCK_UN);fclose($control);$control=null;}
+        native_kick();out(['started'=>true]+$base);
+    }
+
 
     $lock = fopen($lockFile, 'c');
     $free = $lock && flock($lock, LOCK_EX | LOCK_NB);
     if ($free) flock($lock, LOCK_UN);
     if ($lock) fclose($lock);
     save($resultFile, $base + ['status' => $free ? 'running' : 'queued', 'started' => time(), 'root' => substr($root, strlen(VHOSTS))]);
+    // Do not let the detached child inherit a held start/stop lock. Its run token guards a stop-before-launch race.
+    if($control){flock($control,LOCK_UN);fclose($control);$control=null;}
     exec('setsid nohup ' . escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__)
-         . ' --run ' . escapeshellarg($id) . ' ' . escapeshellarg($host) . ' >/dev/null 2>&1 &');
+         . ' --run ' . escapeshellarg($id) . ' ' . escapeshellarg($host) . ' ' . escapeshellarg($base['scan_id']) . ' >/dev/null 2>&1 &');
     out(['started' => true] + $base);
 }
 
+$run=(string)($argv[4]??'');
+if($run!==''){
+    if(!preg_match('/^[a-f0-9]{24}$/D',$run))exit(1);$base['scan_id']=$run;
+    $current=json_decode((string)@file_get_contents($resultFile),true);
+    if(($current['scan_id']??'')!==$run||($current['status']??'')==='stopped')exit(0);
+    if($id==='native')$base['source']=$current['source']??'manual';
+}
 // --run: wait for any other scan to finish (one at a time on the server)
 $lock = fopen($lockFile, 'c');
 if (!$lock || !flock($lock, LOCK_EX)) {
     save($resultFile, $base + ['status' => 'error', 'finished' => time(), 'message' => 'Could not start the scan']);
     exit(0);
 }
+if($run!==''){$current=json_decode((string)@file_get_contents($resultFile),true);if(($current['scan_id']??'')!==$run||($current['status']??'')==='stopped')exit(0);}
 ftruncate($lock, 0); fwrite($lock, "$id $host"); fflush($lock);
 
 // Rate limit actual work, including read-only Imunify result requests, across all users. The limiter keeps its
@@ -2295,6 +2742,7 @@ $reserve = 'runuser -u psaadm -- ' . escapeshellarg(PHP_BINARY) . ' -r '
                         . 'try { echo VtCheckRateLimiter::reserve(' . var_export($id, true) . '); } catch (\Throwable $e) { echo "x"; }')
          . ' 2>/dev/null';
 while (true) {
+    if($id==='native')break; // Local FIFO worker already bounds native work; no external service credits/rate.
     $wait = trim((string)shell_exec($reserve));
     if (!preg_match('/^\d+$/', $wait)) {
         save($resultFile, $base + ['status' => 'error', 'finished' => time(), 'message' => 'Request rate limiter unavailable']);
@@ -2319,9 +2767,13 @@ $GLOBALS['on_progress'] = function (int $done, int $total, string $phase) use ($
     if (microtime(true) - $last < 2 && $done < $total) return;
     $last = microtime(true);
     save($resultFile, $base + ['status' => 'running', 'started' => $started, 'root' => substr($root, strlen(VHOSTS)),
-                               'done' => $done, 'total' => $total, 'phase' => $phase]);
+                               'done' => $done, 'total' => $total, 'phase' => $phase]+($base['scanner']==='native'?($GLOBALS['native_meta']??[]):[]));
 };
 
-save($resultFile, finish($base, $id, $scanner, $root, $started));
+$result=finish($base,$id,$scanner,$root,$started);
+if(($result['status']??'')==='done'&&cache_library('VtFileIgnore')&&cache_library('VtSettings'))$result=VtFileIgnore::apply($result,$root,VtFileIgnore::entries((new VtSettings('admin'))->get(VtFileIgnore::SETTING,[])),$id);
+if(($result['status']??'')==='done')$result=cache_remediate($host,$id,$root,$result);
+save($resultFile,$result);
+if(($result['status']??'')==='done')record_file_findings($host,'files:'.$id,$result);
 ftruncate($lock, 0);
 flock($lock, LOCK_UN);

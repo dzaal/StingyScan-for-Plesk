@@ -2,6 +2,8 @@
 
 Open **Tools → Database scan**. Search for a domain, customer or database, then expand its row. Click **Scan**, or use a category's dropdown to scan the matching sites. Scan Monitor shows stages and counters; the site row shows a slim progress line. Opening the overview alone does not start a scan.
 
+Opening a site closes any other open site and hides the other rows; closing it brings the list back without moving the row. Click **Last scan** to sort on the date of the latest database scan. Filters are reset each time you open Database scan; when nothing matches, the list names the active filters and offers **Clear filters**.
+
 The native scanner reads database content for suspicious scripts, redirects and spam links, including WordPress comments and supported forum replies. These are review signals, not proof that the site is infected. VirusTotal reputation and database findings are separate results.
 
 ## Amstelglorie example

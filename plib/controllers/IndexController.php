@@ -10,6 +10,7 @@ require_once $_vtLib . '/VtHosting.php';
 require_once $_vtLib . '/VtSettings.php';
 require_once $_vtLib . '/VtIpBans.php';
 require_once $_vtLib . '/VtLogSummary.php';
+require_once $_vtLib . '/VtLongTask.php';
 require_once $_vtLib . '/VtSchedule.php';
 require_once $_vtLib . '/VtCronForecast.php';
 require_once $_vtLib . '/VtCache.php';
@@ -20,6 +21,10 @@ require_once $_vtLib . '/VtNotifier.php';
 require_once $_vtLib . '/VtPanelNotify.php';
 require_once $_vtLib . '/VtHistory.php';
 require_once $_vtLib . '/VtManualQueue.php';
+require_once $_vtLib . '/VtWpReviewJobs.php';
+require_once $_vtLib . '/VtNativeFileJobs.php';
+require_once $_vtLib . '/VtNativeFilePolicy.php';
+require_once $_vtLib . '/VtWpReviewApprovals.php';
 require_once $_vtLib . '/VtEvents.php';
 require_once $_vtLib . '/VtScanEngine.php';
 require_once $_vtLib . '/VtCommentSpam.php';
@@ -124,6 +129,95 @@ class IndexController extends pm_Controller_Action
 
     // ── AJAX ────────────────────────────────────────────────────
 
+    /** Local read-only review uses hosting ownership, independently of VirusTotal's budget. */
+    private function enqueueWordPressReviewForSite(string $domain): void
+    {
+        if(!in_array($domain,PleskDomains::hostedForCurrentUser(false),true))return;
+        try{VtWpReviewJobs::enqueue($domain,'manual');}catch(Throwable $e){}
+        try{VtNativeFileJobs::enqueue($domain,'manual');VtLongTask::fileScan($this->longTasksOn(),'native',$domain);}catch(Throwable $e){}
+    }
+
+    /** Background scans in Plesk's own task list (Settings → Notifications → Background task progress) */
+    private function longTasksOn(): bool
+    {
+        return (bool)$this->settings->get('plesk_task_progress', true);
+    }
+
+    // ── Tools → Virus scanner (administrator): the Stingy anti-virus Scanner on many websites at once ──
+    private function nativeSbin(array $args): array
+    {
+        try{$r=pm_ApiCli::callSbin('site-scan',$args,pm_ApiCli::RESULT_FULL);$a=json_decode(trim((string)($r['stdout']??'')),true);return is_array($a)?$a:[];}
+        catch(Throwable $e){return ['error'=>$e->getMessage()];}
+    }
+
+    /** Every hosted website with its latest native scan: status, findings, files, progress */
+    public function nativeOverviewAction(): void
+    {
+        if (session_status()===PHP_SESSION_ACTIVE) session_write_close();
+        if($this->role()!=='admin'){$this->respond(['error'=>'forbidden']);return;}
+        $list=$this->nativeSbin(['native-list']);$jobs=[];
+        foreach((array)($list['jobs']??[]) as $j)if(isset($j['domain']))$jobs[$j['domain']]=$j;
+        $sites=[];
+        foreach(PleskDomains::hostedForCurrentUser(false) as $d){
+            if(VtExternal::is($d))continue;
+            $r=self::scanResult('native',$d)??[];$st=(string)($r['status']??'');
+            if(in_array($st,['running','queued'],true)&&in_array($jobs[$d]['state']??'',['done','failed'],true)&&(string)($jobs[$d]['job']??'')===(string)($r['scan_id']??''))$st='error';
+            $sites[]=['d'=>$d,'st'=>$st,'n'=>(int)($r['review_count']??0),'files'=>(int)($r['files']??0),'done'=>(int)($r['done']??0),'total'=>(int)($r['total']??0),
+                'fin'=>(int)($r['finished']??0),'start'=>(int)($r['started']??0),'state'=>(string)($r['native_state']??''),'resume'=>!empty($r['resume_available']),
+                'phase'=>(string)($r['phase']??''),'cur'=>(string)($r['current_file']??''),'msg'=>(string)($r['message']??'')];
+        }
+        $a=new VtSettings('admin');
+        $this->respond(['ok'=>true,'sites'=>$sites,'paused'=>!empty($list['paused']),'limiter'=>(string)($list['limiter']??'nice'),'io'=>VtNativeFilePolicy::io($a->get('native_io',0)),'cpu'=>VtNativeFilePolicy::cpu($a->get('native_cpu',100)),'concurrency'=>VtNativeFilePolicy::concurrency($a->get('native_concurrency',1))]);
+    }
+
+    /** Queue the native scan of many websites (at most 100 per request) */
+    public function nativeScanManyAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if($this->role()!=='admin'){$this->respond(['error'=>'forbidden']);return;}
+        $mine=array_flip(PleskDomains::hostedForCurrentUser(false));$started=0;$failed=[];
+        foreach(array_slice(array_unique(array_filter(explode(',',strtolower((string)$this->_getParam('domains',''))))),0,100) as $d){
+            $d=$this->sanitize($d);if(!$d||!isset($mine[$d])||VtExternal::is($d))continue;
+            $r=$this->nativeSbin(['start','native',$d]);
+            if(!empty($r['started'])){$started++;VtLongTask::fileScan($this->longTasksOn(),'native',$d);}else $failed[$d]=(string)($r['error']??'');
+        }
+        if($started)$this->appendLog('[files] Virus scanner: '.$started.' websites queued for the Stingy anti-virus Scanner');
+        $this->respond(['ok'=>true,'started'=>$started,'failed'=>$failed]);
+    }
+
+    /** Pause, continue or stop the whole native queue */
+    public function nativeControlAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if($this->role()!=='admin'){$this->respond(['error'=>'forbidden']);return;}
+        $op=(string)$this->_getParam('op','');$map=['pause'=>'native-pause','continue'=>'native-continue','stop'=>'native-stop-all'];
+        if(!isset($map[$op])){$this->respond(['error'=>'invalid']);return;}
+        $r=$this->nativeSbin([$map[$op]]);
+        if(!empty($r['ok']))$this->appendLog('[files] Virus scanner: '.($op==='pause'?'paused':($op==='continue'?'continued':'stopped')).' by '.$this->settings->getUserId());
+        $this->respond($r?:['error'=>'Request failed']);
+    }
+
+    /** CPU budget per scan and simultaneous scans */
+    public function nativeTuneAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if($this->role()!=='admin'){$this->respond(['error'=>'forbidden']);return;}
+        $a=new VtSettings('admin');
+        if($this->_getParam('cpu',null)!==null)$a->set('native_cpu',VtNativeFilePolicy::cpu($this->_getParam('cpu')));
+        if($this->_getParam('io',null)!==null)$a->set('native_io',VtNativeFilePolicy::io($this->_getParam('io')));
+        if($this->_getParam('concurrency',null)!==null){$a->set('native_concurrency',VtNativeFilePolicy::concurrency($this->_getParam('concurrency')));$this->nativeSbin(['native-wake']);}
+        $this->respond(['ok'=>true,'cpu'=>VtNativeFilePolicy::cpu($a->get('native_cpu',100)),'io'=>VtNativeFilePolicy::io($a->get('native_io',0)),'concurrency'=>VtNativeFilePolicy::concurrency($a->get('native_concurrency',1))]);
+    }
+
+    /** Settings → Notifications: Scan Monitor or Plesk's task list (per user) */
+    public function progressUiAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        $on=(string)$this->_getParam('mode','')!=='monitor';
+        $this->settings->set('plesk_task_progress',$on);
+        $this->respond(['ok'=>true,'plesk_task_progress'=>$on]);
+    }
+
     public function scanAction(): void
     {
         $domain = $this->sanitize($this->_getParam('domain', ''));
@@ -140,6 +234,8 @@ class IndexController extends pm_Controller_Action
         if ($cached && !$force && !$this->cache->isStale($domain)) {
             $this->respond($cached); return;
         }
+
+        if(!$force||!$cached)$this->enqueueWordPressReviewForSite($domain);
 
         if (!$this->effectiveApiKey) {
             $this->respond(['status' => 'error', 'domain' => $domain, 'message' => 'No API key configured']); return;
@@ -207,6 +303,8 @@ class IndexController extends pm_Controller_Action
             $this->respond(['error' => 'forbidden']); return;
         }
 
+        $this->enqueueWordPressReviewForSite($domain);
+
         if ($this->cache->manualBudgetRemaining() <= 0) {
             $this->respond(['status' => 'budget_exceeded', 'domain' => $domain,
                             'message' => 'Daily limit for manual rescans reached']);
@@ -219,7 +317,6 @@ class IndexController extends pm_Controller_Action
             // fetches the fresh report with scan&force=1 once VT has finished.
             $this->cache->charge(true);
             $this->appendLog("[manual] Rescan started: $domain");
-            require_once __DIR__.'/../library/VtWpReviewJobs.php';VtWpReviewJobs::enqueue($domain,'manual');
         } elseif ($result['status'] === 'ratelimit') {
             $this->appendLog("[manual] Rate-limit (per-minute) on rescan: $domain");
         } elseif ($result['status'] === 'quota_exceeded') {
@@ -354,7 +451,7 @@ class IndexController extends pm_Controller_Action
             'results' => $results,
             'budget'  => $budgetInfo,
             'scans'    => self::scanResults($domains),
-            'wordpress_review' => self::wordpressReviewSummaries($domains),
+            'wordpress_review' => self::wordpressReviewSummaries(PleskDomains::hostedForCurrentUser(false)),
             'dbcontent_available' => class_exists('VtDbBackground')&&VtDbBackground::available(),
             'dbcontent' => array_map([self::class,'dbContentSummary'],array_intersect_key(self::loadDbContent(),array_flip($domains))),
             'wordpress_sites' => PleskDomains::hostedForCurrentUser(true),
@@ -591,6 +688,7 @@ class IndexController extends pm_Controller_Action
                 'message'=>'Installed, but switched off in Settings',
                 'can_enable'=>$installed];
         }
+        if(is_file(__DIR__.'/../library/VtNativeFileScan.php'))$out[]=['id'=>'native','name'=>'Stingy File scanner','label'=>'Stingy File scanner','native'=>true];
         return $out;
     }
 
@@ -683,25 +781,33 @@ class IndexController extends pm_Controller_Action
     public function wordpressReviewAction(): void
     {
         if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
-        if($this->role()!=='admin'){$this->respond(['error'=>'forbidden']);return;}
         @set_time_limit(180);
         $domain=$this->sanitize($this->_getParam('domain',''));
         if(!$domain||!in_array($domain,PleskDomains::hostedForCurrentUser(false),true)){$this->respond(['error'=>'forbidden']);return;}
         if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
         try{
             $op=(string)$this->_getParam('op','scan');
-            $args=[$op==='status'?'wp-review-status':($op==='preview'?'wp-review-preview':'wp-review-enqueue'),$domain];
+            if(!in_array($op,['scan','status','preview','approve'],true)){$this->respond(['error'=>'WordPress review unavailable']);return;}
+            $args=[in_array($op,['status','approve'],true)?'wp-review-status':($op==='preview'?'wp-review-preview':'wp-review-enqueue'),$domain];
             if($op==='preview')$args[]=(string)$this->_getParam('file','');
             $res=pm_ApiCli::callSbin('site-scan',$args,pm_ApiCli::RESULT_FULL);
             $data=json_decode(trim((string)($res['stdout']??'')),true);
-            $review=$op==='status'?($data['result']??null):($op==='scan'?$data:null);
+            if($op==='approve'){
+                if(empty($data['result']['ok']))throw new RuntimeException('WordPress review unavailable');
+                $key=(string)$this->_getParam('key','');$yes=(string)$this->_getParam('approved','1')==='1';VtWpReviewApprovals::set($domain,$data['result'],$key,$yes);
+                $marked=VtWpReviewApprovals::decorate($domain,['audit'=>$data['result']['audit']??[],'core'=>$data['result']['core']??[]]);
+                foreach(['audit','core'] as $kind)foreach($marked[$kind]['findings']??[] as $item)if(($item['approval_key']??'')===$key&&$key!==''){VtSiteLog::fileAction($domain,$yes?'approve':'unapprove',(string)($item['file']??''),$this->settings->getUserId(),$kind==='core'?'WordPress core integrity':'WordPress startup and uploads check');break 2;}
+            }
+            $review=in_array($op,['status','approve'],true)?($data['result']??null):($op==='scan'?$data:null);
             if(is_array($review)&&!empty($review['ok'])&&isset($review['audit'])){
-                $summary=['count'=>count($review['audit']['findings']??[])+(int)($review['core']['counts']['changed']??0)+(int)($review['core']['counts']['missing']??0),'checked_at'=>(int)($review['checked_at']??0)];
-                $summary['state']=($review['audit']['state']??'')==='not_applicable'?'not_applicable':($summary['count']?'suspicious':(($review['audit']['state']??'')==='complete'&&($review['core']['state']??'')==='complete'?'clean':'review'));
+                $summary=VtWpReviewApprovals::summary($review);
                 $file=VtDataDir::path('vt_wordpress_review_'.hash('sha256',$domain).'.json');
                 $tmp=$file.'.'.bin2hex(random_bytes(6));
                 if(@file_put_contents($tmp,json_encode($summary),LOCK_EX)!==false)@rename($tmp,$file);
             }
+            if(is_array($data['result']??null))$data['result']=VtWpReviewApprovals::decorate($domain,$data['result']);
+            elseif(isset($data['audit']))$data=VtWpReviewApprovals::decorate($domain,$data);
+            $shown=$data['result']??$data;if(is_array($shown)&&isset($shown['audit'])){try{VtSiteLog::scanFindings($domain,'wordpress',(int)($shown['checked_at']??0),['review'=>(int)($shown['pending_count']??0)]);}catch(Throwable $e){}}
             $this->respond(is_array($data)?$data:['error'=>'WordPress review unavailable']);
         }catch(Throwable $e){$this->respond(['error'=>'WordPress review unavailable']);}
     }
@@ -711,6 +817,7 @@ class IndexController extends pm_Controller_Action
         $out=[];
         foreach($domains as $domain){
             $r=json_decode((string)@file_get_contents(VtDataDir::path('vt_wordpress_review_'.hash('sha256',$domain).'.json')),true);
+            if(is_array($r))$r=VtWpReviewApprovals::summaryFor($domain,$r);
             if(is_array($r))$out[$domain]=['count'=>max(0,min(100000,(int)($r['count']??0))),'checked_at'=>(int)($r['checked_at']??0),'state'=>in_array($r['state']??'',['not_applicable','suspicious','clean','review'],true)?$r['state']:'review'];
         }
         return $out;
@@ -734,19 +841,84 @@ class IndexController extends pm_Controller_Action
         catch(Throwable $e){$this->respond(['error'=>'Core restoration unavailable']);}
     }
 
+    public function filePreviewAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if(!($p=$this->scanParams()))return;[$domain,$scanner]=$p;
+        if($scanner!=='native'){$this->respond(['error'=>'forbidden']);return;}
+        $file=(string)$this->_getParam('file','');$found=null;
+        foreach(self::scanResult('native',$domain)['found']??[] as $f)if(($f['file']??'')===$file){$found=$f;break;}
+        if(!$found){$this->respond(['error'=>'Preview unavailable']);return;}
+        try{$r=pm_ApiCli::callSbin('site-scan',['native-preview',$domain,$file,(string)$found['sha256']],pm_ApiCli::RESULT_FULL);$data=json_decode((string)($r['stdout']??''),true);}
+        catch(Throwable $e){$data=['error'=>'Preview unavailable'];}
+        $this->respond(is_array($data)?$data:['error'=>'Preview unavailable']);
+    }
+    public function fileNativeApproveAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if(!($p=$this->scanParams()))return;[$domain,$scanner]=$p;
+        if($scanner!=='native'){$this->respond(['error'=>'forbidden']);return;}
+        $r=self::scanResult('native',$domain);$key=(string)$this->_getParam('key','');$f=null;
+        foreach($r['found']??[] as $item)if(($item['approval_key']??'')===$key&&$key!==''){$f=$item;break;}
+        if(!$f){$this->respond(['error'=>'Preview unavailable']);return;}
+        try{
+            $reply=pm_ApiCli::callSbin('site-scan',['native-preview',$domain,$f['file'],$f['sha256']],pm_ApiCli::RESULT_FULL);$current=json_decode((string)($reply['stdout']??''),true);
+            if(empty($current['ok']))throw new RuntimeException('changed');
+            $yes=(string)$this->_getParam('approved','1')==='1';VtWpReviewApprovals::set($domain,['audit'=>['findings'=>$r['found']]],$key,$yes);
+            VtSiteLog::fileAction($domain,$yes?'approve':'unapprove',(string)$f['file'],$this->settings->getUserId(),'Stingy File scanner'.(!empty($f['signature'])?' · '.$f['signature']:''));
+            $this->respond(['ok'=>true,'result'=>self::scanResult('native',$domain)]);
+        }catch(Throwable $e){$this->respond(['error'=>'A file changed while being checked']);}
+    }
+
+    public function fileNativeCleanAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if(!($p=$this->scanParams()))return;[$domain,$scanner]=$p;
+        if($scanner!=='native'){$this->respond(['error'=>'forbidden']);return;}
+        $file=(string)$this->_getParam('file','');$found=null;
+        foreach(self::scanResult('native',$domain)['found']??[] as $f)if(($f['file']??'')===$file&&empty($f['approved'])&&!empty($f['repairable'])){$found=$f;break;}
+        if(!$found||!preg_match('/\.php[0-9]?$/iD',$file)){$this->respond(['error'=>'This file cannot be cleaned automatically.']);return;}
+        try{
+            $r=pm_ApiCli::callSbin('site-scan',['native-clean',$domain,$file,(string)$found['sha256']],pm_ApiCli::RESULT_FULL);$a=json_decode((string)($r['stdout']??''),true);
+            if(!empty($a['ok'])){VtSiteLog::fileAction($domain,'clean',$file,$this->settings->getUserId(),'Stingy File scanner · '.(!empty($found['signature'])?$found['signature'].' removed · ':'').'backup '.($a['backup']??''));$this->appendLog('[files] Stingy File scanner cleaned '.$domain.' / '.$file);$this->logCleanupProcesses($domain,$file,$this->settings->getUserId(),(array)($a['processes']??[]));self::faMarkResults($domain,$file,'cleaned');VtNativeFileJobs::enqueue($domain,'manual');} // the same file found by ClamAV/Maldet/Imunify no longer counts
+            $this->respond(is_array($a)?$a:['error'=>'File cleaning unavailable']);
+        }catch(Throwable $e){$this->respond(['error'=>'File cleaning unavailable']);}
+    }
+
+    public function fileQueueAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if(!($p=$this->scanParams()))return;[$domain,$scanner]=$p;
+        $move=(string)$this->_getParam('move','');if($scanner!=='native'||!in_array($move,['top','up','down'],true)){$this->respond(['error'=>'Invalid queue action']);return;}
+        try{$r=pm_ApiCli::callSbin('site-scan',['native-order',$domain,$move],pm_ApiCli::RESULT_FULL);$a=json_decode((string)($r['stdout']??''),true);$this->respond((is_array($a)?$a:['error'=>'Invalid queue action'])+['jobs'=>VtNativeFileJobs::jobs(PleskDomains::hostedForCurrentUser(false))]);}
+        catch(Throwable $e){$this->respond(['error'=>'Invalid queue action']);}
+    }
+
+    public function fileScanStopAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if(!($p=$this->scanParams()))return;[$domain,$scanner]=$p;
+        try{$r=pm_ApiCli::callSbin('site-scan',['stop',$scanner,$domain],pm_ApiCli::RESULT_FULL);$a=json_decode((string)($r['stdout']??''),true);}
+        catch(Throwable $e){$a=['error'=>'Scan could not be stopped'];}
+        if(!empty($a['stopped']))$this->appendLog('[files] '.$scanner.' '.$domain.': Scan stopped by user');
+        $this->respond((is_array($a)?$a:['error'=>'Scan could not be stopped'])+['result'=>self::scanResult($scanner,$domain)]);
+    }
+
     public function fileScanAction(): void
     {
         if (!$this->getRequest()->isPost()) { $this->respond(['error' => 'POST required']); return; }
         if (!($p = $this->scanParams())) return;
         [$domain, $scanner] = $p;
+        if(!in_array($scanner,['imunify','native'],true))$this->enqueueWordPressReviewForSite($domain);
         try {
-            $res = pm_ApiCli::callSbin('site-scan', ['start', $scanner, $domain], pm_ApiCli::RESULT_FULL);
+            $res = pm_ApiCli::callSbin('site-scan', [(string)$this->_getParam('resume','')==='1'?'resume':'start', $scanner, $domain], pm_ApiCli::RESULT_FULL);
             $out = json_decode(trim((string)($res['stdout'] ?? '')), true);
         } catch (\Throwable $e) {
             $out = ['error' => 'Could not start the scan: ' . $e->getMessage()];
         }
         if (!is_array($out)) $out = ['error' => 'Could not start the scan'];
         if (!empty($out['started']) && empty($out['already'])) $this->appendLog("[files] {$out['name']} scan started: $domain");
+        if (!empty($out['started'])) VtLongTask::fileScan($this->longTasksOn(), $scanner, $domain);
         $this->respond($out + ['result' => self::scanResult($scanner, $domain)]);
     }
 
@@ -921,6 +1093,7 @@ class IndexController extends pm_Controller_Action
                 case 'quarantine':
                     VtSiteLog::fileAction($domain, 'quarantine', $file, $by, 'moved to quarantine (' . (int)($r['item']['size'] ?? 0) . ' bytes)');
                     $this->appendLog("[files] quarantined $domain/$file by $by");
+                    $this->logCleanupProcesses($domain, $file, $by, (array)($r['processes'] ?? []));
                     self::faMarkResults($domain, $file, 'quarantined');
                     break;
                 case 'unquarantine':
@@ -957,18 +1130,28 @@ class IndexController extends pm_Controller_Action
             $f = self::scanFile($scanner, $domain); $tmp = $f . '.' . bin2hex(random_bytes(6)) . '.tmp';
             if (@file_put_contents($tmp, json_encode($r, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) !== false && !@rename($tmp, $f)) @unlink($tmp);
         }
+        if(($r['status']??'')==='done'){try{$review=VtWpReviewApprovals::decorate($domain,['audit'=>$r['wordpress_audit']??[],'core'=>$r['wordpress_core']??[]]);VtSiteLog::scanFindings($domain,'files:'.$scanner,(int)($r['finished']??0),['infected'=>(int)($r['infected']??0),'review'=>$scanner==='native'?(int)($r['review_count']??0):(int)($review['pending_count']??0)],$this->settings->getUserId());}catch(Throwable $e){}}
         $this->respond(['result' => $r]);
     }
 
     private static function scanFile(string $scanner, string $domain): string
     {
-        return VtDataDir::path('vt_scan_' . $scanner . '_' . preg_replace('/[^a-z0-9]/', '_', $domain) . '.json');
+        return VtDataDir::path('vt_scan_' . $scanner . '_' . ($scanner==='native'?hash('sha256',$domain):preg_replace('/[^a-z0-9]/', '_', $domain)) . '.json');
     }
 
     private static function scanResult(string $scanner, string $domain): ?array
     {
         $d = json_decode((string)@file_get_contents(self::scanFile($scanner, $domain)), true);
-        if (!is_array($d)) return null;
+        if (!is_array($d)||($d['domain']??$domain)!==$domain||($d['scanner']??$scanner)!==$scanner) return null;
+        if(isset($d['wordpress_audit'])||isset($d['wordpress_core'])){
+            $review=VtWpReviewApprovals::decorate($domain,['audit'=>$d['wordpress_audit']??[],'core'=>$d['wordpress_core']??[]]);
+            if(isset($d['wordpress_audit']))$d['wordpress_audit']=$review['audit'];
+            if(isset($d['wordpress_core']))$d['wordpress_core']=$review['core'];
+        }
+        // Ignore list entries added after the scan count straight away (the next scan stores the same result)
+        require_once __DIR__.'/../library/VtFileIgnore.php';
+        $d=VtFileIgnore::apply($d,(string)($d['root']??''),VtFileIgnore::entries((new VtSettings('admin'))->get(VtFileIgnore::SETTING,[])),$scanner);
+        if($scanner==='native'){$review=VtWpReviewApprovals::decorate($domain,['audit'=>['findings'=>$d['found']??[]]]);$d['found']=$review['audit']['findings'];$d['review_count']=$review['pending_count'];}
         // A scan that has said "running" or "queued" for hours has died
         if (in_array($d['status'] ?? '', ['running', 'queued'], true) && time() - (int)($d['started'] ?? 0) > 4200 * 3) {
             $d['status'] = 'error'; $d['message'] = 'The scan stopped unexpectedly';
@@ -1002,6 +1185,7 @@ class IndexController extends pm_Controller_Action
         if (!$domain) { $this->respond(['error' => 'invalid']); return; }
         if (!$this->mayVtCheck($domain)) { $this->respond(['error' => 'forbidden']); return; }
         VtManualQueue::enqueue([$domain], $this->settings->getUserId()); // the server finishes it with this user's key and budget
+        VtLongTask::rescan($this->longTasksOn(), $domain);
         $this->respond(['ok' => true]);
     }
 
@@ -1065,8 +1249,9 @@ class IndexController extends pm_Controller_Action
             'completed_at' => array_intersect_key($q['completed_at'] ?? [], array_flip($done)),
             'dbcontent' => $database,
             'dbcontent_jobs' => $databaseJobs,
-            'wordpress_jobs' => $this->role()==='admin'?VtWpReviewJobs::jobs(array_keys($mine)):[],
-            'wordpress_review' => self::wordpressReviewSummaries(array_keys($mine)),
+            'wordpress_jobs' => VtWpReviewJobs::jobs(PleskDomains::hostedForCurrentUser(false)),
+            'native_jobs' => VtNativeFileJobs::jobs(PleskDomains::hostedForCurrentUser(false)),
+            'wordpress_review' => self::wordpressReviewSummaries(PleskDomains::hostedForCurrentUser(false)),
             'detection_revision' => (string)@filemtime(VtDataDir::path('vt_frameworks.json')).':'.(string)@filesize(VtDataDir::path('vt_frameworks.json')).':'.(string)@filemtime(VtDataDir::path('vt_hosting.json')),
         ]);
     }
@@ -1247,6 +1432,8 @@ class IndexController extends pm_Controller_Action
         $s   = $this->settings->all();
         $ownKey = $s['api_key'] ?? '';
         $s['api_key_readable'] = $ownKey;
+        $s['has_own_key']=$ownKey!=='';
+        $s['can_manage_api_budget']=$this->role()==='admin'||$ownKey!=='';
         $s['role']             = $this->role();
         $s['background_scan_time'] = (new VtSettings('admin'))->get('background_scan_time', '03:00');
         $s['schedule_timezone'] = date_default_timezone_get();
@@ -1301,6 +1488,11 @@ class IndexController extends pm_Controller_Action
         else unset($s['dbscan_allow_email_links']);
         if ($this->role() === 'admin') $s['dbscan_allow_hosts'] = (array)(new VtSettings('admin'))->get('dbscan_allow_hosts',[]);
         else unset($s['dbscan_allow_hosts']);
+        if($this->role()==='admin')$s['native_abusech']=(bool)(new VtSettings('admin'))->get('native_abusech',true);else unset($s['native_abusech']);
+        $nativeSettings=new VtSettings('admin');$s['native_scanner']=VtNativeFilePolicy::describe(['native_concurrency'=>$nativeSettings->get('native_concurrency',1),'native_profile'=>$nativeSettings->get('native_profile','balanced'),'native_abusech'=>$nativeSettings->get('native_abusech',true),'native_maldet'=>$nativeSettings->get('native_maldet',false),'native_clamav'=>$nativeSettings->get('native_clamav',false),'native_review_encoded_php'=>$nativeSettings->get('native_review_encoded_php',true)],VtThreatHosts::status());
+        if($this->role()==='admin'){require_once __DIR__.'/../library/VtNativeSignatures.php';$s['native_scanner']['signature_sources']=['maldet'=>VtNativeSignatures::status('maldet'),'clamav'=>VtNativeSignatures::status('clamav')];}
+        if($this->role()==='admin'){require_once __DIR__.'/../library/VtCacheRemediation.php';$s['cache_malware_action']=VtCacheRemediation::mode($nativeSettings->get('cache_malware_action',VtCacheRemediation::DEFAULT_MODE));$v=$nativeSettings->get('cleanup_stop_processes','report');$s['cleanup_stop_processes']=in_array($v,['report','stop','off'],true)?$v:'report';}else unset($s['cache_malware_action'],$s['cleanup_stop_processes']);
+        if($this->role()!=='admin'){unset($s['native_profile'],$s['native_review_encoded_php'],$s['native_concurrency']);}
         if ($this->role() === 'admin') {
             try { $s['cron_forecast']=VtCronForecast::snapshot((string)$s['background_scan_time']); }
             catch (Throwable $e) { $s['cron_forecast']=['available'=>false]; }
@@ -1337,6 +1529,7 @@ class IndexController extends pm_Controller_Action
         }
 
         $allowed = ['api_key', 'wordpress_only', 'wp_rogue_scan', 'wp_user_delete', 'ip_geo_lookup', 'notify_enabled', 'notify_events', 'notify_email', 'daily_limit', 'auto_scan_share', 'clean_ttl_days', 'infected_ttl_days', 'review_name', 'review_company', 'review_email'];
+        if($this->role()!=='admin'&&trim((string)($input['api_key']??''))===''&&(string)$this->settings->get('api_key','')==='')$allowed=array_values(array_diff($allowed,['daily_limit','auto_scan_share']));
         $save    = [];
         foreach ($allowed as $k) {
             if (!isset($input[$k])) continue;
@@ -1504,6 +1697,28 @@ class IndexController extends pm_Controller_Action
             (new VtSettings('admin'))->set('check_rates', $save['check_rates']);
             unset($save['check_rates']);
         }
+        $nativeSave=[];
+        foreach(['native_abusech','native_maldet','native_clamav','native_review_encoded_php','native_profile','native_concurrency'] as $key)if(isset($input[$key])){
+            if($this->role()!=='admin'){$this->respond(['error'=>'Administrator only']);return;}
+            if($key==='native_profile'){
+                if(!is_string($input[$key])||!isset(VtNativeFilePolicy::profiles()[$input[$key]])){$this->respond(['error'=>'Invalid scan profile']);return;}
+                $nativeSave[$key]=$input[$key];
+            }elseif($key==='native_concurrency'){
+                if(!is_scalar($input[$key])||!preg_match('/^[1-4]$/D',(string)$input[$key])){$this->respond(['error'=>'Choose 1 to 4 simultaneous scans']);return;}
+                $nativeSave[$key]=(int)$input[$key];
+            }else $nativeSave[$key]=filter_var($input[$key],FILTER_VALIDATE_BOOLEAN);
+        }
+        if(isset($input['cache_malware_action'])){
+            if($this->role()!=='admin'){$this->respond(['error'=>'Administrator only']);return;}
+            if(!in_array($input['cache_malware_action'],['delete','quarantine','off'],true)){$this->respond(['error'=>'Invalid cache malware action']);return;}
+            $nativeSave['cache_malware_action']=$input['cache_malware_action'];
+        }
+        if(isset($input['cleanup_stop_processes'])){
+            if($this->role()!=='admin'){$this->respond(['error'=>'Administrator only']);return;}
+            if(!in_array($input['cleanup_stop_processes'],['report','stop','off'],true)){$this->respond(['error'=>'Invalid process setting']);return;}
+            $nativeSave['cleanup_stop_processes']=$input['cleanup_stop_processes'];
+        }
+        if($nativeSave){if($this->settings->getUserId()==='admin')$save+=$nativeSave;else (new VtSettings('admin'))->setAll($nativeSave);}
         if($this->role()==='admin'&&isset($input['dbscan_allow_email_links'])){
             $emailLinks=in_array($input['dbscan_allow_email_links'],[true,1,'1','true'],true);
             if($this->settings->getUserId()==='admin')$save['dbscan_allow_email_links']=$emailLinks;
@@ -1546,6 +1761,7 @@ class IndexController extends pm_Controller_Action
         }
         $save['login'] = $this->settings->getUserId(); // lets the notifier find this user's address
         $this->settings->setAll($save);
+        if(isset($nativeSave['native_concurrency']))VtNativeFileJobs::wake();
         // Clear cached error results when API key changes so they get rescanned
         if (isset($save['api_key'])) {
             $this->cache->clearErrors();
@@ -2031,6 +2247,7 @@ class IndexController extends pm_Controller_Action
             $this->appendLog('[logsec] ' . $domain . ': access log scanned, ' . (int)($j['failed_logins'] ?? 0) . ' failed logins from '
                 . (int)($j['unique_ips'] ?? 0) . ' addresses, ' . (int)($j['comment_attempts'] ?? 0) . ' comment posts (24 h)'
                 . (!empty($j['botnet_possible']) ? ', possible botnet activity' : ''));
+            try{VtSiteLog::scanFindings($domain,'logs',(int)($j['ts']??time()),['failed_logins'=>(int)($j['failed_logins']??0)>10?(int)$j['failed_logins']:0,'spam'=>(int)($j['comment_spam']['marked_spam_24h']??0)+(int)($j['database_content']['online_malware_comments']??0)],$this->settings->getUserId());}catch(Throwable $e){}
             $this->respond($j);
         } catch (\Throwable $e) {
             $report('error',100);
@@ -3264,7 +3481,7 @@ class IndexController extends pm_Controller_Action
     {
         $this->dbContentRecordHistory();
         VtHistory::scope($this->historyScope());
-        $this->respond(['framework_distribution'=>VtFrameworkStore::distribution(PleskDomains::hostedForCurrentUser(false)), 'days' => VtHistory::days(92), 'scope' => $this->role() === 'admin' ? 'server' : 'own','database_scanner_available'=>VtHistory::databaseScannerAvailable(),'timezone'=>date_default_timezone_get()]);
+        $this->respond(['native_hits'=>VtSiteLog::dailyNativeHits(PleskDomains::hostedForCurrentUser(false)),'native_hit_demo'=>$this->role()==='admin'?VtFindingStats::demo():[],'framework_distribution'=>VtFrameworkStore::distribution(PleskDomains::hostedForCurrentUser(false)), 'days' => VtHistory::days(92), 'scope' => $this->role() === 'admin' ? 'server' : 'own','database_scanner_available'=>VtHistory::databaseScannerAvailable(),'timezone'=>date_default_timezone_get()]);
     }
 
     /** Recent per-domain status changes for the events feed in the Trend tab */
@@ -3339,6 +3556,37 @@ class IndexController extends pm_Controller_Action
     {
         $uid = preg_replace('/[^a-z0-9_\-]/i', '_', $this->settings->getUserId());
         return VtDataDir::path('cron_' . $uid . '.log');
+    }
+
+    /** Settings → Ignore list: StingyScan's own entries (editable) and Imunify's (read-only). Administrator only. */
+    public function fileIgnoreAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if($this->role()!=='admin'){$this->respond(['error'=>'Administrator only']);return;}
+        require_once __DIR__.'/../library/VtFileIgnore.php';
+        $admin=new VtSettings('admin');$op=(string)$this->_getParam('op','list');$path=(string)$this->_getParam('path','');$by=$this->settings->getUserId();
+        try{
+            if($op==='add'){$admin->set(VtFileIgnore::SETTING,VtFileIgnore::add($admin->get(VtFileIgnore::SETTING,[]),$path,$by,(string)$this->_getParam('note','')));$this->appendLog('[files] ignore list: added '.VtFileIgnore::normalize($path).' by '.$by);}
+            elseif($op==='remove'){$admin->set(VtFileIgnore::SETTING,VtFileIgnore::remove($admin->get(VtFileIgnore::SETTING,[]),$path));$this->appendLog('[files] ignore list: removed '.VtFileIgnore::normalize($path).' by '.$by);}
+            elseif($op!=='list')throw new InvalidArgumentException('Unknown action');
+        }catch(InvalidArgumentException $e){$this->respond(['error'=>$e->getMessage()]);return;}
+        $imunify=['installed'=>false,'items'=>[]];
+        try{$r=pm_ApiCli::callSbin('site-scan',['imunify-ignore'],pm_ApiCli::RESULT_FULL);$a=json_decode((string)($r['stdout']??''),true);if(is_array($a))$imunify=$a;}catch(Throwable $e){}
+        $this->respond(['ok'=>true,'items'=>VtFileIgnore::entries($admin->get(VtFileIgnore::SETTING,[])),'imunify'=>$imunify]);
+    }
+
+    /** Processes found during a cleanup: in the site's malware history and the StingyScan log (Settings → cleanup_stop_processes) */
+    private function logCleanupProcesses(string $domain, string $file, string $by, array $processes): void
+    {
+        foreach (array_slice($processes, 0, 20) as $p) {
+            if (!is_array($p)) continue;
+            $stopped = !empty($p['stopped']);
+            $detail = 'PID ' . (int)($p['pid'] ?? 0) . ' · ' . substr((string)($p['comm'] ?? ''), 0, 40) . ' · ' . (($p['how'] ?? '') === 'runs' ? 'runs the file' : 'holds the file open')
+                . (($p['reason'] ?? '') === 'limit' ? ' · limit of 5 stops reached' : '') . (($p['reason'] ?? '') === 'changed' ? ' · process changed; not stopped' : '')
+                . ' · ' . substr((string)($p['cmd'] ?? ''), 0, 160);
+            VtSiteLog::fileAction($domain, $stopped ? 'process_stopped' : 'process_would_stop', $file, $by, $detail);
+            $this->appendLog('[files] ' . ($stopped ? 'Process stopped' : 'Process would be stopped') . ": $domain/$file · $detail");
+        }
     }
 
     private function appendLog(string $msg): void

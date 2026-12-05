@@ -3,7 +3,8 @@
 class VtWpReviewQueue
 {
     private string $file;
-    public function __construct(string $directory){$this->file=$directory.'/wp-review-queue.json';}
+    private int $lease;
+    public function __construct(string $directory,int $leaseSeconds=300){$this->lease=max(300,min(3600,$leaseSeconds));$this->file=$directory.'/wp-review-queue.json';}
     private function update(callable $change): array
     {
         if(is_link($this->file)||is_link($this->file.'.lock'))throw new RuntimeException('Unsafe review queue');
@@ -28,11 +29,20 @@ class VtWpReviewQueue
     }
     public function take(): ?array
     {
-        $next=null;$this->update(function($q)use(&$next){foreach($q as $host=>$j){if($j['state']==='running'&&time()-(int)($j['started']??0)>300){$q[$host]['state']='failed';$q[$host]['finished']=time();}if($next===null&&$j['state']==='queued'){$q[$host]['state']='running';$q[$host]['started']=time();$next=$q[$host];}}return $q;});return $next;
+        $next=null;$this->update(function($q)use(&$next){foreach($q as $host=>$j){if($j['state']==='running'&&time()-(int)($j['started']??0)>$this->lease){$q[$host]['state']='failed';$q[$host]['finished']=time();}if($next===null&&$j['state']==='queued'){$q[$host]['state']='running';$q[$host]['started']=time();$next=$q[$host];}}return $q;});return $next;
     }
     public function finish(string $host,string $id,array $result): void
     {
         $this->update(function($q)use($host,$id,$result){if(($q[$host]['job']??'')!==$id)return $q;$q[$host]['state']=!empty($result['ok'])?'done':'failed';$q[$host]['finished']=time();$q[$host]['count']=count($result['audit']['findings']??[])+(int)($result['core']['counts']['changed']??0)+(int)($result['core']['counts']['missing']??0);return $q;});
+    }
+    public function move(string $host,string $direction): bool
+    {
+        if(!in_array($direction,['top','up','down'],true))return false;$moved=false;
+        $this->update(function($q)use($host,$direction,&$moved){
+            $keys=array_keys(array_filter($q,static fn($j)=>($j['state']??'')==='queued'));$index=array_search($host,$keys,true);if($index===false)return $q;
+            $target=$direction==='top'?0:max(0,min(count($keys)-1,$index+($direction==='up'?-1:1)));$item=$keys[$index];array_splice($keys,$index,1);array_splice($keys,$target,0,[$item]);
+            $out=[];foreach($q as $domain=>$job)if(($job['state']??'')!=='queued')$out[$domain]=$job;foreach($keys as $domain)$out[$domain]=$q[$domain];$moved=true;return $out;
+        });return $moved;
     }
     public function job(string $host): ?array
     {if(is_link($this->file))return null;$q=json_decode((string)@file_get_contents($this->file),true);return is_array($q[$host]??null)?$q[$host]:null;}

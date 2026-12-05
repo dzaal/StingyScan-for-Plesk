@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Restore staged core bytes only. No PHP execution; anchored, no-follow directory descriptors."""
-import os,sys,json,hashlib,stat,secrets
+import os,sys,json,hashlib,stat,secrets,re,base64
 LIMIT=8388608
 
 def digest(fd):
@@ -13,11 +13,11 @@ def digest(fd):
   h.update(b)
  return h.hexdigest()
 
-def valid(name):
+def valid(name,native=False):
  parts=name.split('/')
- return bool(name) and all(p not in ('','.','..') for p in parts) and not name.startswith('/') and '\\' not in name and '\x00' not in name and (name.startswith(('wp-admin/','wp-includes/')) or name in ('index.php','license.txt','readme.html','xmlrpc.php') or ('/' not in name and name.startswith('wp-') and name.endswith('.php') and name!='wp-config.php'))
+ return bool(name) and all(p not in ('','.','..') for p in parts) and not name.startswith('/') and '\\' not in name and '\x00' not in name and ((native and re.search(r'\.php[0-9]?$',name,re.I) is not None) or (not native and (name.startswith(('wp-admin/','wp-includes/')) or name in ('index.php','license.txt','readme.html','xmlrpc.php') or ('/' not in name and name.startswith('wp-') and name.endswith('.php') and name!='wp-config.php'))))
 
-def run(directory,rollback=False):
+def run(directory,rollback=False,native=False):
  with open(os.path.join(directory,'payload.json')) as f:p=json.load(f)
  root=p['root'];rfd=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW);rs=os.fstat(rfd)
  if [rs.st_dev,rs.st_ino]!=p['root_identity']:raise ValueError('Website root changed')
@@ -36,10 +36,13 @@ def run(directory,rollback=False):
   except FileNotFoundError:return None
   try:
    before=os.fstat(f)
-   if not stat.S_ISREG(before.st_mode) or before.st_size>LIMIT:raise ValueError('Unsafe core file')
+   if not stat.S_ISREG(before.st_mode) or before.st_size>LIMIT or (native and before.st_nlink!=1):raise ValueError('Unsafe core file')
    sha=digest(f);after=os.fstat(f)
    if (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):raise ValueError('Core file changed')
-   return {'sha256':sha,'uid':before.st_uid,'gid':before.st_gid,'mode':stat.S_IMODE(before.st_mode)&0o777,'dev':before.st_dev,'ino':before.st_ino}
+   attrs={}
+   if native and hasattr(os,'listxattr'):
+    attrs={k:base64.b64encode(os.getxattr(f,k)).decode('ascii') for k in os.listxattr(f)}
+   return {'xattrs':attrs,'sha256':sha,'uid':before.st_uid,'gid':before.st_gid,'mode':stat.S_IMODE(before.st_mode)&0o777,'dev':before.st_dev,'ino':before.st_ino}
   finally:os.close(f)
  def write(fd,name,source,meta):
   tmp='.stingyscan-core-'+secrets.token_hex(16)+'.tmp';f=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600,dir_fd=fd)
@@ -52,6 +55,7 @@ def run(directory,rollback=False):
      while view:
       n=os.write(f,view);view=view[n:]
    if os.geteuid()==0:os.fchown(f,meta['uid'],meta['gid'])
+   for key,value in meta.get('xattrs',{}).items():os.setxattr(f,key,base64.b64decode(value))
    os.fchmod(f,meta['mode']);os.fsync(f);os.close(f);f=None
    os.replace(tmp,name,src_dir_fd=fd,dst_dir_fd=fd);os.fsync(fd)
   finally:
@@ -79,14 +83,14 @@ def run(directory,rollback=False):
  try:
   if rollback:
    with open(os.path.join(directory,'backup.json')) as f:entries=json.load(f)['entries']
-   if any(not valid(e['file']) for e in entries):raise ValueError('Invalid backup')
+   if any(not valid(e['file'],native) for e in entries):raise ValueError('Invalid backup')
    return {'ok':undo(entries),'rollback':True}
   old_total=0
   if len(p['files'])<1 or len(p['files'])>100:raise ValueError('Selection limit')
   # All originals and their manifest are saved before the first replacement.
   for i,item in enumerate(p['files']):
    name=item['file']
-   if not valid(name):raise ValueError('Invalid core path')
+   if not valid(name,native):raise ValueError('Invalid core path')
    fd=parent(name);base=name.split('/')[-1];before=snapshot(fd,base)
    if item['state']=='missing':
     if before is not None:raise ValueError('Missing file appeared')
@@ -130,6 +134,6 @@ def run(directory,rollback=False):
   for fd in parents.values():os.close(fd)
 
 if __name__=='__main__':
- try:result=run(sys.argv[1],len(sys.argv)>2 and sys.argv[2]=='--rollback')
+ try:result=run(sys.argv[1],'--rollback' in sys.argv[2:],'--native' in sys.argv[2:])
  except Exception:result={'ok':False,'error':'Core restoration failed; review the backup and scan again.'}
  print(json.dumps(result))

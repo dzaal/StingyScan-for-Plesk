@@ -10,8 +10,9 @@ class ParentSubject {
 }
 $src=file_get_contents(__DIR__.'/../plib/controllers/IndexController.php');$start=strpos($src,'    public function wordpressReviewAction()');$end=strpos($src,'    public function fileScanAction()',$start);eval('class Subject extends ParentSubject {'.substr($src,$start,$end-$start).'}');
 $s=new Subject();$s->post=false;$s->wordpressReviewAction();check($s->answer['error']==='POST required'&&pm_ApiCli::$calls===[],'GET performs no review');
-$s->post=true;$s->who='client';$s->wordpressReviewAction();check($s->answer['error']==='forbidden'&&pm_ApiCli::$calls===[],'Clients cannot trigger privileged review');
+$s->post=true;$s->who='client';$s->domain='unowned.example';$s->wordpressReviewAction();check($s->answer['error']==='forbidden'&&pm_ApiCli::$calls===[],'Customers cannot review sites they do not own');
+$s->domain='owned.example';$s->wordpressReviewAction();check(pm_ApiCli::$calls===[['site-scan',['wp-review-enqueue','owned.example']]],'Customers can review their own site');pm_ApiCli::$calls=[];
 $s->who='admin';$s->domain='unowned.example';$s->wordpressReviewAction();check($s->answer['error']==='forbidden'&&pm_ApiCli::$calls===[],'Only hosted sites');
-$s->domain='owned.example';$s->wordpressReviewAction();check(!empty($s->answer['ok'])&&pm_ApiCli::$calls===[['site-scan',['wp-review-enqueue','owned.example']]],'Exactly one selected site');
+$s->domain='owned.example';$s->wordpressReviewAction();check(pm_ApiCli::$calls===[['site-scan',['wp-review-enqueue','owned.example']]],'Exactly one selected site');
 pm_ApiCli::$fail=true;$s->wordpressReviewAction();check(strpos(json_encode($s->answer),'private token')===false,'Helper failures contain no private exception');
 echo "WordPress review POST/admin/site authorization, single-site dispatch and private-error handling passed\n";

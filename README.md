@@ -15,6 +15,19 @@ When a site is hacked, the damage does not stop when the malware is gone. Browse
 
 Made by **Dirk Zaal** of **[Digizaal](https://www.digizaal.nl)**, a web development and hosting company in Amsterdam. Product and support page: **[digizaal.nl/stingy-scanner](https://www.digizaal.nl/stingy-scanner/)**. *Stingy* because it is sparing with every API call. Stingy Scanner was called **VT Site Scanner** until version 1.35; see [Coming from VT Site Scanner](#coming-from-vt-site-scanner-1x).
 
+## What’s new in 2.26.0
+
+- **Cache malware remediation:** confirmed malware in verified, disposable cache files (WP Rocket, WP Super Cache, WP-Optimize, Autoptimize, Breeze minification, Joomla, Laravel) is deleted automatically (the default), quarantined, or only reported. Everything else stays for your review. See [Cache malware remediation](#cache-malware-remediation).
+- **Maldet and ClamAV signatures in the Stingy File scanner:** optional, using the signature files already on the server. See [Signature sources](#signature-sources).
+- **Signature sources column:** Settings → File scanners shows how fresh the abuse.ch, Maldet and ClamAV signatures are.
+- **Ignore list:** files and folders the file scanners no longer report, next to Imunify's own ignore list. See [Ignore list](#ignore-list).
+- **Processes during cleanup:** CLEAN, Quarantine and cache remediation report (or stop) the file owner's processes that run or hold the malicious file. See [Processes during malware cleanup](#processes-during-malware-cleanup).
+- **Focused panels:** on the Dashboard, Malware File Scanner, Log file scanner and Database scan, opening a site closes other panels, hides the other sites and slides its panel open; closing it brings the list back without moving the row you clicked.
+- **Database scan list:** sort on the *Last scan* column; filters are reset each time you open the page; an empty list names the active filters and offers **Clear filters**.
+- **Clearer file history:** after a Stingy File scanner **CLEAN**, Imunify's old *infected* entry for that file no longer counts. Finding a file and cleaning it are now separate events in the site history.
+
+For details, see the [release notes](CHANGELOG.md), [cache remediation](docs/cache-remediation.md) and [file scanner signatures](docs/file-scanner-signatures.md).
+
 ## What’s new in 2.25.5
 
 - **WordPress file review:** startup/upload observations and official core integrity checks, with their own background task, safe file previews and explicit, backed-up core restoration.
@@ -36,7 +49,7 @@ This release publishes the latest corrections tested on Juno.
 Existing settings, keys and saved results are retained on update. For the complete changes, see [What’s New / changelog](CHANGELOG.md#2250--2026-12-02). [Install or update](#installation) using the release ZIPs, not GitHub’s source-code archive.
 
 
-> **Scans, lookups and breach checks read and report.** Content changes require an explicit action: file cleanup/quarantine, WordPress account actions, or the Database scan TRASH/DELETE controls. Some actions require confirmation; Database scan Trash runs immediately and saves a private backup first. Approval records a finding-specific exception without changing WordPress content. See the relevant sections for protections and recovery.
+> **Scans, lookups and breach checks read and report.** Content changes require an explicit action: file cleanup/quarantine, WordPress account actions, or the Database scan TRASH/DELETE controls. The one exception is [cache malware remediation](#cache-malware-remediation): by default, confirmed malware in a verified, disposable cache file is deleted after a file scan. Set it to *Quarantine* or *Off* in **Settings → File scanners** if you prefer. Some actions require confirmation; Database scan Trash runs immediately and saves a private backup first. Approval records a finding-specific exception without changing WordPress content. See the relevant sections for protections and recovery.
 
 > [!TIP]
 > **Beta testers wanted.** Do you run a Plesk server with many websites, as a hosting company, agency or sysadmin? Try Stingy Scanner for two weeks and tell us what you think. You get early access to new versions, direct contact with the developer, and a mention in this README if you like.
@@ -107,7 +120,7 @@ Stingy Scanner was built to fix that:
 - **Scan Monitor**: a panel on the right that shows the VirusTotal lookups, file scans and Pwned? breach tests that are running, waiting and finished, each with its steps and result (blue = VirusTotal running, amber = file scan running, green = done and clean, red = failed or infected). The pause for VirusTotal's 4-requests-per-minute limit is waited out automatically instead of failing. Waiting entries have queue controls to reorder or remove them. Click the **Scan Monitor** button to open or close the panel with an animation; the monitor always opens fully. Drag the edges or corners to resize it, or use the ↘ handle (arrow keys, Shift for larger steps). Position and size are remembered in this browser and kept within the viewport. Closing stops its rendering, countdown timer and child animations. Reopening shows current task state. Live countdowns appear only below 1,000 seconds and update directly, without rebuilding every queue row. Database and access-log scans also appear here with their own progress details.
 - **Rescans keep going when you leave the page.** A rescan is also queued on the server, and a task that runs every 5 minutes finishes it if the browser was closed first.
 - **Group or Sort:** sites grouped by reseller and customer, or one flat list. Click the **Domain**, **Score** or **Last scan** header to sort (within each group in Group mode). Mode, sort column and direction are remembered. *Last scan* shows how long ago the site was checked, with the exact time on hover.
-- **Details per site:** click anywhere on a site's row (or its score) to open its details: the vendors that flag it with review links, Google Safe Browsing and AVG / Avast if switched on, and the history of the site. Click again to close.
+- **Details per site:** click anywhere on a site's row (or its score) to open its details: the vendors that flag it with review links, Google Safe Browsing and AVG / Avast if switched on, and the history of the site. Opening a site closes any other open site and hides the other rows, so you see one site at a time. Click again (or close the panel) to bring the full list back; the row you clicked stays where it was.
 - **History per site:** when it was first detected, when vendors started or stopped flagging it, status changes and every review request (see [Cleaned, but still red?](#cleaned-but-still-red)).
 - **Optional Google Safe Browsing**, Google's official API: every site each night and live when you open its details (see [Google Safe Browsing](#google-safe-browsing-optional)).
 - **Optional AVG / Avast Web Shield** classification (experimental), asked live (see [AVG / Avast Web Shield](#avg--avast-web-shield-optional-experimental)).
@@ -120,8 +133,8 @@ Stingy Scanner was built to fix that:
 - **E-mail notifications:** one summary e-mail with status changes and the full list of infected sites (see [Notifications](#notifications)).
 - **Works for every Plesk user level:** administrator, reseller and client (see [Users and roles](#users-and-roles)).
 - **Category menus:** the small arrow next to each status button (All, Infected, Suspicious, …) opens a menu with **Rescan**, which rescans every site in that category, worst first and never more than today's manual budget allows. The menu next to **All** also has **Refresh site list**.
-- **File scanners on demand:** in a site's details, one file-scan button for the engine found on the server (ClamAV, or Maldet when ClamAV is missing) plus Imunify's results. Results and infected files appear right under the site (see [File scanners](#file-scanners-clamav-maldet-imunify)).
-- **Clean and quarantine** (administrator): let Imunify clean a file after showing what changes, or move it to a root-only quarantine; both can be undone (see [Cleaning and quarantine](#cleaning-and-quarantine-administrator)).
+- **File scanners on demand:** in a site's details, one file-scan button for the engine found on the server (ClamAV, or Maldet when ClamAV is missing) plus Imunify's results and the built-in Stingy File scanner. Results and infected files appear right under the site (see [File scanners](#file-scanners-clamav-maldet-imunify) and [Stingy File scanner](#stingy-file-scanner-built-in)).
+- **Clean and quarantine** (administrator): let Imunify clean a file after showing what changes, remove a recognised injection with the Stingy File scanner's **CLEAN**, or move a file to a root-only quarantine (see [Cleaning and quarantine](#cleaning-and-quarantine-administrator)).
 - **Rogue admin detection** (administrator): every hour Stingy Scanner compares who has admin rights on each site with the scan before. A **new admin**, an **existing account made admin**, **admin rights without the administrator role**, a **role that got admin rights**, a new **Multisite super admin**, an admin's **e-mail address changed** or a **new application password** appears in **Tools → Admin changes** and is e-mailed once, with **Approve** and **Explain** (requests from the site's access log, the Stream audit log, the account's logins). Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel admins are compared too. **Trusted admin addresses** (your own and your agencies') are approved automatically. In a site's details every admin account gets badges: **red** for strong signals (a change, a breached address), **grey** for hints (generic name, free or unrelated e-mail domain). **Delete** the user (posts go to another admin), **🛠 Fix** a pwned address, or **Reset pwd** via WP-CLI; **▶ Log** shows recent logins and content activity. See [Rogue admin detection](#rogue-admin-detection-administrator).
 - **Tools → Pwned Admins:** every administrator of every WordPress, Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel site on the server and whether their e-mail address is in a known data breach (with the year of each breach), with search, filters (Pwned / Not pwned / Not tested) and a view per address; each address is tested once. **🛠 Fix** e-mails the administrator a warning with the breaches and links to check or change the password, or (WordPress, emergency) resets the password. Add any other address by hand (see [Pwned Admins](#pwned-admins-data-breaches)).
 - **Installation statistics ("Talk to mama", off by default):** only when you switch it on in Settings, shares the host name, version and number of hosted websites with Digizaal once a week; untick it to stop (see [Installation statistics](#installation-statistics-talk-to-mama)).
@@ -135,7 +148,7 @@ Dashboard URL rows distinguish **Alias for …**, **301/302 redirect to …**, a
 
 ## File scanners (ClamAV, maldet, Imunify)
 
-VirusTotal judges a site from the outside (its URL and domain). To look inside a site, click the site (or its **Details** button): the details show a line **Check the files on the server** with the file-scan buttons. They are for further investigation and run only when you click them. A scan or rescan never starts a file scan, and neither does the nightly background scan.
+VirusTotal judges a site from the outside (its URL and domain). To look inside a site, click the site (or its **Details** button): the details show a line **Check the files on the server** with the file-scan buttons. The ClamAV, Maldet, Dr.Web and Sophos scans are for further investigation and run only when you click them. The built-in [Stingy File scanner](#stingy-file-scanner-built-in) is different: a Dashboard **Rescan** and the nightly background scan also queue it for the site, at low priority and one site at a time.
 
 **One scan engine, chosen automatically.** Maldet scans with ClamAV's engine when ClamAV is installed, and copies its own signatures (`rfxn.hdb`, `rfxn.ndb`, `rfxn.yara`) into ClamAV's database. A ClamAV scan therefore already covers Maldet, and running both would only scan every file twice. So a file scan uses exactly one engine:
 
@@ -155,16 +168,69 @@ VirusTotal judges a site from the outside (its URL and domain). To look inside a
 
 A click opens the result under the site: the scan while it runs (with a progress bar, the number of files done and an estimate of the time left), then the result (labelled with the engine that was used) and the list of infected files with the signature that matched. **← Details** goes back to the site details. While a file scan runs, or when it found infected files, the site's **Details** button shows a spinner or a red number. **Scan again** runs a new scan.
 
-- **On demand only.** One scan runs at a time on the server; a click while another scan is busy waits its turn and starts by itself. You can leave the page; the scan keeps running.
-- **Detection only.** The extension asks the scanner to report, never to clean, quarantine or delete. maldet runs with its own quarantine setting, which is off by default; leave `quarantine_hits=0` in `/usr/local/maldetect/conf.maldet`.
-- **Why Imunify is read-only:** Imunify handles what it finds according to its own settings (*Default action on detect*, for example *cleanup*). Starting an Imunify scan from here could therefore change files, so the extension only reads its results.
+- **Engine scans on demand only.** One engine scan runs at a time on the server; a click while another scan is busy waits its turn and starts by itself. You can leave the page; the scan keeps running.
+- **The engines only detect.** The extension asks ClamAV and Maldet to report, never to clean, quarantine or delete. The one automatic action is StingyScan's own [cache malware remediation](#cache-malware-remediation), for confirmed malware in verified cache files only; set it to *Off* to make every scan detection-only. maldet runs with its own quarantine setting, which is off by default; leave `quarantine_hits=0` in `/usr/local/maldetect/conf.maldet`.
+- **Why Imunify is read-only:** Imunify handles what it finds according to its own settings (*Default action on detect*, for example *cleanup*). Starting an Imunify scan from here could therefore change files, so the extension only reads its results. Cache malware remediation and the ignore list do apply to the Imunify results that StingyScan shows.
 - Scans run at low CPU and disk priority. A large site takes a few minutes (about 17,000 files took 5–6 minutes with ClamAV in testing).
 - maldet's own daily cron scan (`/etc/cron.daily/maldet`, on when `cron_daily_scan="1"` in `conf.maldet`) runs outside the extension. With ClamAV installed you may not need it; that is up to you.
 - Scanners don't always agree, and VirusTotal can flag a site for spam or phishing content in its database while its files are clean. Signatures starting with `PUA.` or `Heuristics.` are often false alarms.
 
+### Stingy File scanner (built in)
+
+The built-in scanner needs no ClamAV or Maldet, uses no VirusTotal credits and never runs website code. It inspects PHP, JavaScript, HTML and template files for encoded injections and, with abuse.ch switched on, for script destinations on the URLhaus/ThreatFox lists. It runs from a site's details, after a Dashboard **Rescan** and in the nightly scan, one site at a time at low priority.
+
+**Tools → Malware File Scanner** (administrator) lists every website with its latest Stingy File scanner result. Scan the selected sites or all shown sites, filter on *Infected*, *Clean*, *Not scanned* or *Scanning*, and **Pause**, **Continue** or **Stop** the queue. You can also set the CPU and disk-read limit per scan and the number of simultaneous scans (1–4).
+
+The options are in **Settings → File scanners** (administrator only): scan depth, signature source, extra signatures, detection sensitivity, simultaneous site scans, cache malware remediation, processes during cleanup and the ignore list. Click **Save settings** to apply them; the ignore list saves each entry right away.
+
+It also flags PHP files that start with an image header (PNG, GIF, JPEG, WebP): with PHP code behind the header this is the *cloaked image* backdoor that remote image caches get tricked into storing; without code it is an image or downloaded page saved under a PHP name, shown for review. Such whole-file findings have a **Quarantine** button.
+
+To check the scanner, `php tools/make-test-samples.php <folder>` writes harmless samples for every rule (plus the EICAR test string for ClamAV and Imunify) and a `.htaccess` that blocks the folder from the web. Use a folder inside a test site and delete it afterwards.
+
+#### Signature sources
+
+Besides its own rules, the Stingy File scanner can use signatures that are already on the server (**Extra signatures**, both off by default):
+
+- **Maldet signatures:** known malware files by MD5/SHA-256 hash (`md5v2.dat`, `sha256v2.dat`, `custom.md5.dat`) and Maldet's byte patterns (`hex.dat`, `custom.hex.dat`).
+- **ClamAV hash databases:** the plain hash lists in `/var/lib/clamav` (`*.hdb`, `*.hsb`, for example InterServer and Sanesecurity). ClamAV's compressed main/daily databases, `.ndb`/`.ldb` patterns and YARA rules need the ClamAV engine and stay with the ClamAV scanner. Mail-only lists (spam, phishing, scam, junk) are skipped.
+
+Nothing is downloaded: Maldet (`maldet -u`) and ClamAV (`freshclam`) keep the files up to date. Like ClamAV, empty files never match, files on ClamAV's allowlist (`*.fp`) never match and signatures retired in `*.ign2` are dropped. The signatures are compiled once per update into a root-only index (about 0.5 s); in testing, matching 75 MB of WordPress core took about 5 seconds. A hash hit is a confirmed detection; a byte-pattern hit is shown for review. Details: [file scanner signatures](docs/file-scanner-signatures.md).
+
+The **Signature sources** column on the right of the settings shows, for abuse.ch URLhaus/ThreatFox, Maldet and ClamAV: when they were last updated, how often the provider publishes, the recommended update check, which scanners use them, and a mark that turns orange or red when they are older than expected, with how to fix it.
+
+| Source | Publishes | Recommended update check |
+|---|---|---|
+| abuse.ch URLhaus / ThreatFox | Some exports every 5 minutes | 15–60 minutes (StingyScan downloads at most once an hour, with scans) |
+| Maldet | As new signatures become available | 6 hours |
+| ClamAV | Generally daily, sometimes more frequently | 1 hour |
+
+#### Cache malware remediation
+
+Malware in a cache file comes back from its source, and the cache file itself is disposable. **Settings → File scanners → Cache Malware Remediation** chooses what happens to **confirmed** malware in a **verified** cache folder after every file scan (manual and scheduled, all engines):
+
+- **Delete** (default): the cache file is removed; the plugin regenerates it. No copy is kept, so there is nothing to restore.
+- **Quarantine:** the file is moved to the quarantine, where **Restore** can put it back.
+- **Off:** only reported.
+
+A file counts as a cache file when it is in a verified plugin or framework cache (WP Rocket, WP Super Cache, WP-Optimize, Autoptimize, Breeze minification, Joomla cache, Laravel cache and compiled views, with that plugin installed and its own file names), **or simply in a folder called `cache`** (also `caches`, `.cache`, `_cache`, `page-cache`, `page_cache`), whatever plugin made it. Such files are removed and only reported: they don't need your approval and leave the review list. Executable cache files (`.php`, …) are always quarantined instead of deleted, so they can be restored. Never touched: protected files (`.htaccess`, `index.php`, `wp-config.php`, …), backups, upload/session/backup folders, Laravel's `bootstrap/cache` (the site's compiled configuration), folders only named `tmp`, `temp` or `compiled`, and heuristic detections; those are left for review. A PHP file that starts with image bytes counts as sure malware here. Each file is re-checked (owner, checksum, no links) right before the action. Remediated files stop counting as infected but stay on record, in the site history and in a root-only audit log. At most 100 files are handled per scan. Malware that keeps coming back shows a warning and, when another engine found it, a targeted Stingy File scanner rescan (at most once a day). After three automatic removals of the same malware in seven days it is no longer removed automatically: then the source must be found. See [cache remediation](docs/cache-remediation.md).
+
+#### Processes during malware cleanup
+
+Before CLEAN, Quarantine or cache remediation, StingyScan looks for processes of the file's owner that **run** the file or **hold it open**, so they cannot write it back:
+
+- **Report only** (default): nothing is stopped; each process that would be stopped is listed in the site history and the StingyScan log.
+- **Stop process:** at most 5 processes per cleanup are stopped (`SIGKILL`), right before the file action, after checking again that each process still belongs to the owner and has not been replaced.
+- **Off:** no check.
+
+Only processes that run entirely as the file's owner (a normal account, not root or a system account) are considered. Web servers, PHP-FPM/LSPHP and other shared workers, mail, database, cron and SSH processes are never stopped. The check applies to Stingy File scanner CLEAN, every Quarantine and automatic cache remediation. Imunify's own cleanups follow Imunify's setting. This is an administrator setting.
+
+#### Ignore list
+
+**Settings → File scanners → Ignore list** (administrator only) holds files or folders (under `/var/www/vhosts/<site>/…`, never a whole subscription folder) that the StingyScan file scanners no longer report, whatever their content, for example a database tool you use on purpose. A folder covers everything below it. It applies to the results of every engine StingyScan shows, from the next scan on. Each entry has an optional reason, the date and the Plesk login that added it; the table has a search box and sorts on date. The list holds up to 500 entries; additions and removals are written to the StingyScan log. Ignored findings stay on record as *ignored* and stop counting at once. Imunify's own ignore list is shown in the same table, read-only (manage it in Imunify). Unlike an approval, an ignore entry does not depend on the file's content: a changed file stays ignored.
+
 ### WordPress startup and uploads check
 
-A Dashboard **Rescan**, and every domain selected for the nightly CRON scan, also queue the local WordPress file and integrity check. These checks use no VirusTotal credits. A serial background worker continues after the browser is closed; the Scan Monitor discovers its current/recent jobs. Administrators can use **WordPress file review** in a Dashboard site panel to run the startup/upload and core checks directly, with a Scan Monitor task and private per-site results. The review has its own white panel and WordPress shield. Red count pills identify observations on the site row, customer/reseller group, panel, subsections and completed monitor task. Real file counts show core hashing progress; uploads use an indeterminate bar because their total is not known in advance. **Scan all** in the file-scanner section also starts the independent WordPress task. No antivirus engine is required for this direct review. Non-WordPress roots are explicitly identified; nested installations are not automatically searched.
+A Dashboard **Rescan**, and every domain selected for the nightly CRON scan, also queue the local WordPress file and integrity check (and a Stingy File scanner scan, see above). These checks use no VirusTotal credits. A serial background worker continues after the browser is closed; the Scan Monitor discovers its current/recent jobs. Administrators can use **WordPress file review** in a Dashboard site panel to run the startup/upload and core checks directly, with a Scan Monitor task and private per-site results. The review has its own white panel and WordPress shield. Red count pills identify observations on the site row, customer/reseller group, panel, subsections and completed monitor task. Real file counts show core hashing progress; uploads use an indeterminate bar because their total is not known in advance. **Scan all** in the file-scanner section also starts the independent WordPress task. No antivirus engine is required for this direct review. Non-WordPress roots are explicitly identified; nested installations are not automatically searched.
 
 The same bounded, read-only check also follows a successful explicit local file scan and reviews PHP-like upload filenames, PHP markers in media, top-level must-use plugins/drop-ins and active PHP startup/handler settings. Its expandable report contains paths, hashes and line numbers, without file contents or secret setting values. These are **review observations, not confirmed malware**: legitimate plugins and hosting settings can appear. They do not change the antivirus infected count or VirusTotal verdict, and have no automatic cleanup actions.
 
@@ -178,9 +244,10 @@ Only version and locale are sent to the fixed WordPress.org HTTPS endpoint. A pr
 
 ### Cleaning and quarantine (administrator)
 
-In the list of infected files, the administrator gets an **Action** column. Nothing happens without a click and a confirmation, and every action can be undone:
+In the list of infected files, the administrator gets an **Action** column. Nothing happens without a click (the only automatic action is [cache malware remediation](#cache-malware-remediation)):
 
 - **Clean** (needs ImunifyAV+ or Imunify360): Stingy Scanner first asks Imunify whether it recognises the file; if Imunify has not seen it yet, it scans only that file (detection only). It then shows **what Imunify will change** (removed lines in red) before you confirm. Imunify removes the malicious code, or empties the file when the whole file is malicious, and keeps the original: **Undo** puts it back. Files Imunify does not recognise cannot be cleaned; use Quarantine for those. This also works for files ClamAV found.
+- **CLEAN** (Stingy File scanner, PHP files): removes exactly the injected block the scanner recognised, when the finding is marked repairable. The original file is first saved in a root-only backup under `/var/lib/stingyscan/`. The cleaned file must pass a PHP syntax check and a fresh scan; otherwise the change is rolled back. The file is then rescanned. There is no Undo button for this yet. Imunify may still list the file until its own next scan; StingyScan shows it as *cleaned by Stingy File scanner* and no longer counts it.
 - **Quarantine** (any server): the file is moved to `/var/lib/stingyscan/quarantine`, a folder only root can open, together with its original place, permissions, date and checksum. **Restore** puts it back exactly, and never overwrites a file that is there again.
 - A quarantined or cleaned file **no longer counts as infected**: the counts and badges go down right away; after a restore it counts again.
 - **Quarantined files are kept 30 days**, then the nightly scan deletes them (**Settings → Quarantine**; 0 = keep them until you delete them). **Delete** removes one file for good from the site's details; **Settings → Quarantine** shows how many files are in quarantine and has **Delete all quarantined files**. Deleted files cannot be restored; both ask first.
@@ -204,6 +271,8 @@ Every optional online service and every internal scanner has its own **1–5 req
 - **Signatures** (when both are installed): whether the Maldet signatures (`rfxn.hdb`, `rfxn.ndb`, `rfxn.yara`) are in ClamAV's signature folder. If they are missing, run `maldet -u` on the server.
 - **Active engine:** the engine the rules above choose, and the label of its button.
 - **Imunify:** an on/off switch for the Imunify results button.
+- **Signature sources** (right-hand column): the age of the abuse.ch, Maldet and ClamAV signatures, see [Signature sources](#signature-sources).
+- **Stingy File scanner options:** scan depth, extra signatures, cache malware remediation, processes during cleanup and the ignore list, see [Stingy File scanner](#stingy-file-scanner-built-in).
 
 The switches save right away and apply to the whole server; only the administrator can change them. The extension checks what is installed once an hour, and again each time the administrator opens Settings. After you install or remove a scanner, **Re-detect engines** updates it immediately.
 
@@ -416,6 +485,8 @@ Mail is sent with the server's own mail system (PHP `mail()` via sendmail), from
 
 Open **Dashboard → site details → Access log security scan** to read the site's retained access logs and review signals from the last 24 hours. The progress bar shows the current log file, files/bytes/lines read, recent requests and failed-login signals, followed by firewall, mail, Wordfence, stored-comment and WHMCS stages when available. The percentage represents stages; the log-reading portion is measured by bytes, not a time estimate. Request patterns are signals, not proof that a password was rejected or an attack succeeded.
 
+**Tools → Log file scanner** lists every website's failed logins and comment posts. Opening a website there works like the Dashboard: other open panels close, the other rows are hidden, and closing the panel brings the list back without moving the row.
+
 The same task appears in Scan Monitor. Progress updates replace only the small progress block; they do not rebuild the site list or findings on every poll. Polling pauses while both the scan panel and monitor are closed, or the browser tab is hidden; the scan request itself continues. Rescan logs starts a fresh read.
 
 The panel shows all-time WordPress spam-status totals, spam created in the last 24 hours, a bounded recent-comment preview and the latest native database finding summary. **Open Database scan** goes directly to that site's deep overview; **Scan database content** runs the native scan. These counts are separate from scanner findings and HTTP comment-submission attempts. A comment's recent period uses its creation date, not the date it was marked as spam.
@@ -480,6 +551,8 @@ Stingy Scanner does not delete orphan databases or their tables. After you delet
 Click **Scan**, or choose **Rescan / Scan all** from a category dropdown. Category counts and actions follow the site search, including matching sites inside collapsed groups. Work runs serially, supports Stop and appears in Scan Monitor. No scan starts just by opening the overview, and no VirusTotal quota is used. Inventory loads independently of Dashboard startup, with the shared page-loading indicator.
 
 **Clean comments** is an explicit Trash-only action for the site's configured WordPress table prefix. It walks the entire comment table in keyset batches of 100, independently of the 200 displayed-findings limit. It selects comments marked as spam by WordPress, or spam-word matches with at least three distinct external URLs (including old BBCode links). Ordinary linked discussions, scanner-approved comments, plugin-specific record types and oversized content are retained. The existing guarded WordPress Trash helper checks current content/status and saves a private backup before changing each batch; disabled WordPress Trash refuses deletion. Each page and applied batch is logged. The scan monitor shows the database/table, checked, skipped and trashed totals, with ID-range progress. Stop takes effect between requests; keep the extension tab open to continue processing. A database rescan refreshes totals afterward. This heuristic does not guarantee every selected comment is spam: use individual review for uncertain material. WordPress publication approval and scanner approval are separate.
+
+Opening a site in the list closes any other open site, hides the other rows and slides its panel open; closing it brings the list back without moving the row. Click the **Last scan** header to sort on the date of the latest database scan (newest first; click again to reverse). The status filter and framework filter are reset each time you open Database scan. When no site matches, the list names the active filters and offers **Clear filters**.
 
 See the [Database scan review guide](docs/database-scan-guide.md) for a step-by-step spam review workflow, an actual saved **Amstelglorie spam-reply screenshot**, and the related **Tools → Frameworks** hosting application overview.
 
@@ -808,6 +881,8 @@ This removes the extension and its scheduled task. To also delete all stored set
 rm -rf /usr/local/psa/var/modules/stingyscan
 ```
 
+Root-only files (quarantine, cleanup backups, the cache remediation audit log and the signature index) are in `/var/lib/stingyscan` and are not removed on uninstall. Check the quarantine first, then remove that folder too if you no longer need it.
+
 ---
 
 ## FAQ
@@ -828,7 +903,7 @@ Each vendor updates its own blocklist on its own schedule: some within hours, ot
 Only in AVG's own Web Shield: open the site with AVG installed and Web Shield on; the block page shows the ID. It is not derived from the address or the detection name (`URF…`) that Stingy Scanner shows, so the extension cannot work it out for you. Web Shield blocks the page, so opening it this way is safe.
 
 **Does Stingy Scanner change or delete anything by itself?**
-No. Cleaning, quarantine, password resets and deleting an account only happen when you click them (and some only after a second click or a setting). Database backups are copies; Stingy Scanner never deletes a database or a backup. The only thing it deletes automatically is its own temporary dump after a ClamAV scan of an orphan database.
+Only one thing on websites: [cache malware remediation](#cache-malware-remediation). By default it deletes confirmed malware in verified, disposable cache files after a file scan (executable cache files are quarantined instead). Set it to *Quarantine* or *Off* if you want no automatic deletion. The optional *Stop process* setting can also stop the file owner's processes during a cleanup. Everything else (cleaning, quarantine, password resets, deleting an account, Database scan Trash) only happens when you click it, and some only after a second click. Database backups are copies; Stingy Scanner never deletes a database or a backup. Besides that, it deletes its own temporary files, such as the dump after a ClamAV scan of an orphan database, and quarantined files after the retention period you set.
 
 **Why are orphan databases not checked by VirusTotal?**
 Their hostnames no longer exist in DNS, so nobody can visit them and a VirusTotal check would only use quota that the real sites need. You can use the native **Scan database content** command in Tools → Orphan databases, or the separate ClamAV dump scan when available.
@@ -883,7 +958,7 @@ The chart counts every site that is not flagged, at today's number of sites. Ear
 
 The full privacy policy is in [PRIVACY.md](PRIVACY.md) and online at [digizaal.nl/stingy-scanner/privacy](https://www.digizaal.nl/stingy-scanner/privacy/). Questions and support: [digizaal.nl/stingy-scanner](https://www.digizaal.nl/stingy-scanner/#support).
 
-All data stays on your server in `/usr/local/psa/var/modules/stingyscan/data/`: settings (including the API keys, readable only by the panel user), cached results, budget counters and logs (rotated, see [Settings](#settings)). Nothing is stored in this repository.
+All data stays on your server in `/usr/local/psa/var/modules/stingyscan/data/`: settings (including the API keys, readable only by the panel user, and the file ignore list), cached results, budget counters, site history and logs (rotated, see [Settings](#settings)). Files only root may see are kept in `/var/lib/stingyscan/`: the quarantine, cleanup backups, the Stingy File scanner's signature index and the cache remediation audit log (`cache-remediation-audit.jsonl`). Nothing is stored in this repository.
 
 What leaves the server, and only for the services you switched on:
 

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/VtDataDir.php';
 require_once __DIR__ . '/VtEvents.php';
+require_once __DIR__.'/VtFindingStats.php';
 
 /**
  * VtSiteLog — history per site: when vendors started or stopped flagging it, and every
@@ -61,6 +62,25 @@ class VtSiteLog
         self::add($domain, [['ts' => time(), 'type' => 'file', 'action' => $action, 'file' => $file, 'by' => $by, 'detail' => $detail]]);
     }
 
+    /**
+     * Files a scanner found, one event each, like a clean or a quarantine. A file is logged once per content version
+     * (path + SHA-256), so rescans do not repeat it; at most 30 new ones per scan keep the site's history readable.
+     */
+    public static function fileHits(string $domain,string $scanner,array $hits,int $ts=0): void
+    {
+        if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$domain)||!$hits)return;
+        $ts=$ts>0?min($ts,time()):time();
+        self::add($domain,[],static function($list)use($scanner,$hits,$ts){
+            $seen=[];foreach($list as $e)if(isset($e['hit_key']))$seen[$e['hit_key']]=true;
+            $out=[];foreach($hits as $h){$file=(string)($h['file']??'');if($file==='')continue;
+                $key=hash('sha256',$file.'|'.(string)($h['sha256']??''));if(isset($seen[$key]))continue;$seen[$key]=true;
+                $what=(string)($h['signature']??$h['rule']??'');
+                $out[]=['ts'=>$ts,'type'=>'file','action'=>'found','file'=>substr($file,0,1000),'by'=>'','detail'=>$scanner.($what!==''?' · '.$what:''),'hit_key'=>$key];
+                if(count($out)>=30)break;
+            }return $out;
+        });
+    }
+
     /** ClamAV scan of a database (a temporary dump, deleted after the scan). $error set when the scan failed. */
     public static function dbScan(string $domain, string $db, string $prefix, ?bool $clean, array $found, int $size, string $by, string $error = ''): void
     {
@@ -72,6 +92,18 @@ class VtSiteLog
     public static function dbContentScan(string $domain,string $verdict,int $high,int $medium,int $low,string $by,string $error=''): void
     {
         self::add($domain,[['ts'=>time(),'type'=>'dbcontent','verdict'=>$verdict,'high'=>$high,'medium'=>$medium,'low'=>$low,'by'=>$by]+($error!==''?['error'=>$error]:[])]);
+    }
+
+    /** One finding summary per completed scan. Signals require review; they are not infection proof. */
+    public static function scanFindings(string $domain,string $kind,int $completed,array $counts,string $by='scanner'): void
+    {
+        if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$domain)||!preg_match('/^(?:files:[a-z]+|wordpress|logs)$/D',$kind))return;
+        $counts=array_map(static fn($v)=>max(0,min(1000000000,(int)$v)),array_intersect_key($counts,array_flip(['review','infected','failed_logins','spam'])));
+        if($kind==='files:native'){try{VtFindingStats::record($domain,$completed>0?$completed:time(),(int)($counts['review']??0)+(int)($counts['infected']??0));}catch(Throwable $e){}}
+        if(!array_sum($counts))return;$id=hash('sha256',$kind.'|'.$completed);
+        self::add($domain,[],static function($list)use($kind,$completed,$counts,$by,$id){foreach($list as $e)if(($e['scan_key']??'')===$id)return [];
+            return [['ts'=>$completed>0?$completed:time(),'type'=>'scan_findings','kind'=>$kind,'counts'=>$counts,'by'=>$by,'scan_key'=>$id]];
+        });
     }
 
     /** The Avast / AVG classification of a site changed ('' = no classification) */
@@ -129,6 +161,8 @@ class VtSiteLog
         usort($events, fn($a, $b) => $b['ts'] <=> $a['ts']);
         return $events;
     }
+
+    public static function dailyNativeHits(array $allowed): array{return VtFindingStats::series($allowed,self::load());}
 
     /** The whole history of a site, newest first, with the status changes merged in */
     public static function history(string $domain): array

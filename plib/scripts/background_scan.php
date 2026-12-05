@@ -16,6 +16,7 @@ define('VT_CRON', true);
 
 $plibDir = dirname(__DIR__) . '/library';
 require_once $plibDir.'/VtWpReviewJobs.php';
+require_once $plibDir.'/VtNativeFileJobs.php';
 require_once $plibDir . '/VtDataDir.php';
 require_once $plibDir . '/VtSettings.php';
 require_once $plibDir . '/VtCache.php';
@@ -114,6 +115,7 @@ foreach ($toScan as $i => $domain) {
     if ($i > 0) sleep($delay);
 
     VtWpReviewJobs::enqueue($domain,'cron');
+    VtNativeFileJobs::enqueue($domain,'cron');
     $result = $api->getReport($domain);
 
     if ($result['status'] === 'quota_exceeded') {

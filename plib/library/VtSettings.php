@@ -53,6 +53,18 @@ class VtSettings
         'infected_ttl_days'  => 0.5,
         'tier'               => 'free', // 'free' | 'premium' | 'custom'
         'check_rates'        => [],     // per optional provider/scanner, 1–5 requests per minute
+        'native_concurrency' => 1,
+        'native_cpu'        => 100, // Tools → Virus scanner: CPU budget of one native scan, percent of a core
+        'native_io'         => 0,   // Tools → Virus scanner: disk read limit of one native scan in MB/s; 0 = unlimited
+        'native_profile' => 'balanced',
+        'native_review_encoded_php' => true,
+        'file_ignore' => [], // Settings → Ignore list: [{path, added, by, note}] files or folders under /var/www/vhosts (VtFileIgnore)
+        'cleanup_stop_processes' => 'report', // report | stop | off: owner processes that run or hold a file being cleaned, quarantined or deleted
+        'cache_malware_action' => 'delete', // delete | quarantine | off: confirmed malware in verified disposable cache files (VtCacheRemediation)
+        'plesk_task_progress' => true, // show background scans in Plesk's own task list (see VtLongTask)
+        'native_maldet'     => false, // also match Maldet (LMD) hash and hex signatures already on this server
+        'native_clamav'     => false, // also match ClamAV hash databases (*.hdb, *.hsb) already on this server
+        'native_abusech'    => true, // reuse the existing local URLhaus/ThreatFox downloads for native file inspection
         'abusech_auth_key'   => '', // administrator, this server only; never returned to the browser
         'threatfox_domains'  => false, // optional abuse.ch domain feed
         'dbscan_allow_email_links' => true, // narrowly recognise encoded mailto links

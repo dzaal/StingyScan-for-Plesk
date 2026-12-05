@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 2.26.2 — 2026-12-05
 
 - Database scan: hovering Other data names its parts in plain language (revisions, Flamingo contact form messages, media records and more), and tables of a second WordPress installation in the same database are grouped under its prefix.
 - Database scan: the storage chart sweeps open clockwise, slice after slice; hovering a slice or its legend line moves that slice 4 px out of the ring with a small shadow.

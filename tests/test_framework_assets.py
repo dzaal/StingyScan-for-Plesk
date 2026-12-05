@@ -1,7 +1,6 @@
 import json,pathlib,re,xml.etree.ElementTree as ET
 root=pathlib.Path(__file__).resolve().parents[1]
 apps=json.loads((root/'plib/resources/frameworks.json').read_text())['applications']
-sources=json.loads((root/'htdocs/images/frameworks/SOURCES.json').read_text())
 for ident,app in apps.items():
  p=root/'htdocs'/app['logo'];tree=ET.fromstring(p.read_bytes())
  assert tree.tag=='{http://www.w3.org/2000/svg}svg',ident
@@ -17,8 +16,9 @@ for ident,app in apps.items():
    if 'url(' in val.lower():
     match=re.fullmatch(r'url\(#([A-Za-z][\w.-]*)\)',val)
     assert match and match.group(1) in paints,ident
- assert ident in sources and 'license' in sources[ident],ident
+ src=app.get('logo_source') or {}
+ assert src.get('file')==app['logo'] and src.get('license') and src.get('kind') in ('brand','generic','owner-supplied') and src.get('source'),ident
 assert (root/'htdocs/images/frameworks/php.svg').read_text().find('#777BB4')>=0,'PHP brand colour'
-print(f'{len(apps)} local SVGs: valid viewBoxes, no raster/scripts/external references, bounded size and license records passed')
+print(f'{len(apps)} local SVGs: valid viewBoxes, no raster/scripts/external references, bounded size and license records in frameworks.json passed')
 
 assert {n.attrib.get('fill') for n in ET.parse(root/'htdocs/images/frameworks/joomla.svg').getroot().iter()} >= {'#5090CD','#F44321','#F9A542','#7AC043'},'Joomla four-colour mark'

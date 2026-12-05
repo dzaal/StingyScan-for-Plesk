@@ -22,7 +22,7 @@ Only local MySQL/MariaDB metadata is supported by this adapter. PostgreSQL and r
 
 ## UI and account scope
 
-Dashboard shows the logo immediately left of the existing score, with no new table column. Per the preview feedback it has no FRAMEWORK heading, a 36px-high SVG (1.8× the original), and only an Unknown/Unavailable name line. Database scan puts its 30px logo-only indicator after the disclosure arrow, directly left of the website name, without the FRAMEWORK heading. Database inventory uses the same component. SVGs are local, validated, transparent and contain no raster images, scripts, external references or runtime CDN requests. `htdocs/images/frameworks/SOURCES.json` records upstream brand assets/licensing; unavailable brand marks use original generic artwork. Unidentified PHP uses the PHP logo.
+Dashboard shows the logo immediately left of the existing score, with no new table column. Per the preview feedback it has no FRAMEWORK heading, a 36px-high SVG (1.8× the original), and only an Unknown/Unavailable name line. Database scan puts its 30px logo-only indicator after the disclosure arrow, directly left of the website name, without the FRAMEWORK heading. Database inventory uses the same component. SVGs are local, validated, transparent and contain no raster images, scripts, external references or runtime CDN requests. each application's `logo_source` in `plib/resources/frameworks.json` records upstream brand assets/licensing; unavailable brand marks use original generic artwork. Unidentified PHP uses the PHP logo.
 
 Tooltips contain category, version when available, confidence, secondaries, prefix, evidence and last detection time. Multiple applications have a separate visible count. Dynamic Framework filters count only authorized sites/databases, including secondary applications in filter membership. Statistics counts each authorized hosted website once under its primary application; pending and Unknown remain visible. It uses a labelled donut with noncrossing external connector lines. Each clickable label has a local framework SVG, a thin slice-coloured border, count and percentage. Logos remain on up to three slices of at least 10%. The separate bottom link list is removed; labels link directly to Tools → Frameworks. Small categories beyond nine are grouped visually, with the full list preserved in the tooltip.
 
@@ -79,3 +79,14 @@ Chart leaders exit radially, then fan out beyond the donut’s bounding box. The
 ## Craft constant bootstraps
 
 Static include resolution also recognizes bounded literal `define()` path expressions and chained local path constants, without evaluating PHP or tenant functions. Native dirname/magic-directory expressions are resolved by trusted detector code. Dynamic values, object methods and commented-out definitions do not activate an application; subscription path boundaries and file/depth limits remain enforced. The model4 cache invalidation refreshes older fallback identities. Across381currently configured sites, this change only corrected hetvaarbedrijf.nl from CustomPHP to CraftCMS5.11.5.1; other identities were unchanged.
+
+## Central registry (version 2)
+
+`plib/resources/frameworks.json` is the single source for everything StingyScan knows about an application:
+
+- **Recognition:** `required_files`, `directories`, `patterns`, `composer`, `entry_pattern`, `priority` and the rest, used by `VtFramework::detect()` on the active entry graph.
+- **Installed applications:** `installed_files` is a complete-installation fingerprint (from the framework research where tested; otherwise the recognition files). After detecting the active application, the detector checks the website root and up to 40 folders one level below it (not `wp-content`, `vendor`, `cache` and the like, and not other websites' document roots). A match that the active entry does not reach is reported as a secondary application with `installed_only` and `location`. Support-file content signatures tell look-alikes apart; one application per location, by priority.
+- **Logo:** `logo` (local SVG) and `logo_source` (`file`, `kind` brand / generic / owner-supplied, `source`, `brand_source`, `license`, colours, `homepage`).
+- **Knowledge:** `knowledge` holds `database` (config candidates and keys), `users`, `administrators`, `audit`, `content`, `user_content` (comments), `password_hashing`, `logs`, `cache_candidates`, `references` and `verification`. `null` means unknown, never absent. Use `VtFramework::knowledge($id, $section)`. Top-level `semantics` and `hosting` hold the shared rules (credentials are never stored or reported, prefixes are resolved from configuration, etc.).
+
+The knowledge is a research seed: verify it against the installed version before an action depends on it.

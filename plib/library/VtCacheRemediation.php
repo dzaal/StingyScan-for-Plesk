@@ -58,6 +58,8 @@ final class VtCacheRemediation
             $e('WordPress', 'WP-Optimize', 'wp-content/cache/wpo-cache', $wp, ['wp-content/plugins/wp-optimize'], '~(?:^|/)[a-z0-9_.-]*\.(?:html|rss-xml)(?:\.gz)?$~iD', true, 'WPO_CACHE_FILES_DIR in wp-optimize source', 'WP-Optimize: Purge cache'),
             $e('WordPress', 'WP-Optimize minify', 'wp-content/cache/wpo-minify', $wp, ['wp-content/plugins/wp-optimize'], '~\.(?:min\.(?:css|js)(?:\.gz|\.json)?|(?:css|js)\.transient)$~iD', true, 'wpo-minify in wp-optimize source'),
             $e('WordPress', 'Autoptimize', 'wp-content/cache/autoptimize', $wp, ['wp-content/plugins/autoptimize'], '~(?:^|/)autoptimize_(?:single_|snippet_)?[0-9a-f]{32}\.(?:css|js|php)$~iD', true, 'AUTOPTIMIZE_CACHEFILE_PREFIX . md5 in autoptimize source', 'Autoptimize: Delete cache'),
+            // WPML: WPML_Cache_Directory = uploads/cache/wpml; Twig's filesystem cache names files <2 hex>/<sha256>.php (verified 2026-12-05)
+            $e('WordPress', 'WPML Twig cache', 'wp-content/uploads/cache/wpml/twig', $wp, ['wp-content/plugins/sitepress-multilingual-cms'], '~^[0-9a-f]{2}/[0-9a-f]{64}\.php$~D', true, 'WPML_Cache_Directory and Twig FilesystemCache in sitepress-multilingual-cms source', 'WPML: Support → Troubleshooting → Clear the cache'),
             $e('WordPress', 'Breeze minification', 'wp-content/cache/breeze-minification', $wp, ['wp-content/plugins/breeze'], '~\.(?:css|js)$~iD', true, 'BREEZE_MINIFICATION_CACHE in breeze source'),
             $e('WordPress', 'Breeze', 'wp-content/cache/breeze', $wp, ['wp-content/plugins/breeze'], null, false, 'Directory in breeze source; file naming not verified'),
             // WordPress, not installed on the reference server: recognised, detection-only until verified
@@ -165,7 +167,7 @@ final class VtCacheRemediation
                 $inner = implode('/', array_slice($parts, $at + $m));
                 $cand = ['framework' => $entry['fw'], 'provider' => $entry['provider'], 'dir' => $pre . $entry['path'], 'app_root' => $app,
                          'inner' => $inner, 'provider_verified' => $provOk, 'auto' => $entry['auto'] && $provOk, 'files' => $entry['files'],
-                         'evidence' => $entry['evidence'], 'invalidate' => $entry['invalidate'], 'score' => ($provOk ? 1000 : 0) + $m * 10 + ($entry['auto'] ? 1 : 0)];
+                         'evidence' => $entry['evidence'], 'invalidate' => $entry['invalidate'], 'span' => [$at, $m], 'score' => ($provOk ? 1000 : 0) + $m * 10 + ($entry['auto'] ? 1 : 0)];
                 if (!$best || $cand['score'] > $best['score']) $best = $cand;
             }
         }
@@ -184,7 +186,11 @@ final class VtCacheRemediation
         $reason = '';
         if (in_array($base, self::PROTECTED_NAMES, true)) $reason = 'protected_file';
         elseif (preg_match(self::BACKUP, $base)) $reason = 'backup_file';
-        else foreach (array_slice($parts, 0, -1) as $dir) if (in_array(strtolower($dir), self::PROTECTED_DIRS, true)) { $reason = 'protected_folder'; break; }
+        // A protected folder (uploads, sessions, backups) is only passed when a verified cache registered inside it names it
+        else foreach (array_slice($parts, 0, -1) as $i => $dir) {
+            $inEntry = !empty($best['provider_verified']) && empty($best['by_name']) && isset($best['span']) && $i >= $best['span'][0] && $i < $best['span'][0] + $best['span'][1];
+            if (!$inEntry && in_array(strtolower($dir), self::PROTECTED_DIRS, true)) { $reason = 'protected_folder'; break; }
+        }
         if ($reason === '' && !$best['provider_verified']) $reason = $best['framework'] ? 'provider_not_verified' : 'unknown_cache';
         if ($reason === '' && !$best['auto']) $reason = 'detection_only';
         if ($reason === '' && (!$best['files'] || !preg_match($best['files'], $best['inner']))) $reason = 'not_a_generated_cache_file';
@@ -193,7 +199,7 @@ final class VtCacheRemediation
             foreach (array_slice($parts, 0, -1) as $dir) if (in_array(strtolower($dir), self::CACHE_NAMES, true)) { $reason = ''; $best['by_name'] = true; break; }
         $best['eligible'] = $reason === '';
         $best['reason'] = $reason;
-        unset($best['score'], $best['files']);
+        unset($best['score'], $best['files'], $best['span']);
         return $best;
     }
 

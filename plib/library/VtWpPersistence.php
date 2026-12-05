@@ -51,8 +51,9 @@ class VtWpPersistence
         $real=realpath($root);
         if($real===false||!is_dir($real)||is_link(rtrim($root,'/')))return ['state'=>'partial','findings'=>[],'coverage'=>['root_unavailable'],'files'=>0,'bytes'=>0,'entries'=>0];
         $scan=new self();$scan->progress=$progress;$scan->root=rtrim($real,'/');$scan->started=microtime(true);
-        $defaults=['entries'=>120000,'bytes'=>536870912,'file_bytes'=>8388608,'findings'=>300,'depth'=>16,'seconds'=>60];
-        foreach($defaults as $key=>$max)$scan->limits[$key]=max(1,min($max,(int)($limits[$key]??$max)));
+        $defaults=self::profileLimits('balanced');
+        $max=['entries'=>300000,'bytes'=>8589934592,'file_bytes'=>67108864,'findings'=>300,'depth'=>30,'seconds'=>150];
+        foreach($max as $key=>$cap)$scan->limits[$key]=max(1,min($cap,(int)($limits[$key]??$defaults[$key])));
         // Two independent conventional installation markers; never load wp-config.php.
         if(!$scan->plain('wp-settings.php')||!$scan->directory('wp-includes')){
             return ['state'=>$scan->gaps?'partial':'not_applicable','findings'=>[],'coverage'=>array_keys($scan->gaps),'files'=>0,'bytes'=>0,'entries'=>0];
@@ -227,14 +228,29 @@ class VtWpPersistence
     private function plain(string $relative): bool {$p=$this->path($relative);return $p!==null&&is_file($p);}
     private function directory(string $relative): bool {$p=$this->path($relative);return $p!==null&&is_dir($p);}
 
+    /**
+     * Limits per scan depth (Settings → Stingy File scanner → Scan depth), shared with the Stingy File scanner:
+     * Quick is light, Thorough reads big originals whole. Seconds stay below the worker's 180-second limit.
+     */
+    public static function profileLimits(string $profile): array
+    {
+        $p=['quick'=>['file_bytes'=>2097152,'bytes'=>536870912,'seconds'=>45,'entries'=>120000,'depth'=>16],
+            'balanced'=>['file_bytes'=>8388608,'bytes'=>2147483648,'seconds'=>90,'entries'=>200000,'depth'=>20],
+            'thorough'=>['file_bytes'=>67108864,'bytes'=>8589934592,'seconds'=>150,'entries'=>300000,'depth'=>30]];
+        return ($p[$profile]??$p['balanced'])+['findings'=>300];
+    }
+    /** Bytes read at the start and at the end of an image above the per-file limit (hidden PHP sits there) */
+    public const EDGE_BYTES=1048576;
+
     /** Read regular files only, bound bytes, and reject a replaced/opened inode before reading. */
-    private function read(string $relative,bool $hashOnly=false): ?array
+    private function read(string $relative,bool $hashOnly=false,bool $edges=false): ?array
     {
         if(!$this->budget())return null;
         $path=$this->path($relative);if($path===null)return null;
         if(!is_file($path)){ $this->gap('unsupported_file');return null; }
         $before=@lstat($path);
         if(!$before||($before['mode']&0170000)!==0100000){$this->gap('unreadable');return null;}
+        if($edges&&!$hashOnly&&$before['size']>$this->limits['file_bytes'])return $this->readEdges($relative,$path,$before);
         if($before['size']>$this->limits['file_bytes']||$before['size']>$this->limits['bytes']-$this->bytes){$this->gap('file_too_large');return null;}
         // Honor mode restrictions even when the privileged caller itself could read the file.
         if(($before['mode']&0444)===0){$this->gap('unreadable');return null;}
@@ -253,6 +269,21 @@ class VtWpPersistence
             $after=fstat($f);clearstatcache(true,$path);$current=@lstat($path);
             if($length!==$before['size']||!$after||!$current||$after['size']!==$before['size']||$after['mtime']!==$before['mtime']||$after['ctime']!==$before['ctime']||$current['ino']!==$before['ino']||$current['dev']!==$before['dev']||$this->path($relative)!==$path){$this->gap('file_changed');return null;}
             $this->files++;return $hashOnly?['md5'=>hash_final($md5),'sha256'=>hash_final($sha)]:['text'=>$text,'sha256'=>hash_final($sha)];
+        }finally{fclose($f);}
+    }
+    /** A large image: its first and last EDGE_BYTES only; the checksum of the whole file is taken without keeping it */
+    private function readEdges(string $relative,string $path,array $before): ?array
+    {
+        $n=self::EDGE_BYTES;if(2*$n>$this->limits['bytes']-$this->bytes){$this->gap('limit_reached');return null;}
+        if(($before['mode']&0444)===0){$this->gap('unreadable');return null;}
+        $f=@fopen($path,'rb');if(!$f){$this->gap('unreadable');return null;}
+        try{
+            $opened=fstat($f);if(!$opened||$opened['ino']!==$before['ino']||$opened['dev']!==$before['dev']){$this->gap('file_changed');return null;}
+            $head=(string)fread($f,$n);fseek($f,-$n,SEEK_END);$tail=(string)fread($f,$n);
+            $after=fstat($f);if(!$after||$after['size']!==$before['size']||$after['mtime']!==$before['mtime']){$this->gap('file_changed');return null;}
+            $this->bytes+=strlen($head)+strlen($tail);$this->files++;
+            // The two parts are separated so a marker can never be formed across the gap
+            return ['text'=>$head."\0\0\0\0".$tail,'sha256'=>null,'partial'=>true,'path'=>$path];
         }finally{fclose($f);}
     }
     private function add(string $file,string $rule,array $read,int $line=0): void
@@ -298,14 +329,18 @@ class VtWpPersistence
     {
         if(self::excludedFromReview($relative))return;
         if(!$this->plain($relative))return;
-        $read=$this->read($relative);if($read===null)return;
+        $image=$kind==='uploads'&&preg_match('/\.(?:jpe?g|png|gif|webp|ico)$/i',$relative)&&!preg_match('/\.(?:php[0-9]?|phtml|phar)(?:\.|$)/i',basename($relative));
+        $read=$this->read($relative,false,$image);if($read===null)return;
         if(($kind==='mu'||$kind==='dropin')&&trim($read['text'])!=='')$this->add($relative,$kind==='mu'?'mu_plugin':'dropin',$read);
         if($kind==='uploads'){
             if(preg_match('/\.(?:php[0-9]?|phtml|phar)(?:\.|$)/i',basename($relative))){
                 $known=$this->knownPluginData($relative,$read);
                 if($known)$this->recognised[$known]=($this->recognised[$known]??0)+1;else $this->add($relative,'executable_upload',$read);
             }
-            elseif(VtWpImageMarkers::shouldReview($read['text']))$this->add($relative,'php_in_media',$read);
+            elseif(VtWpImageMarkers::shouldReview($read['text'])){
+                if(!empty($read['partial'])){$sha=@hash_file('sha256',$read['path']);if(!is_string($sha))return;$read['sha256']=$sha;}
+                $this->add($relative,'php_in_media',$read);
+            }
         }
         if($kind==='config'){
             foreach(preg_split('/\r\n|\n|\r/',$read['text']) as $n=>$line){

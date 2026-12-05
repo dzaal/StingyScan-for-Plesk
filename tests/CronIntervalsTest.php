@@ -8,11 +8,13 @@ foreach([0,1,6,10085,7.5,'bad',[],INF] as $value){try{VtSettings::intervalMinute
 $now=strtotime('2026-12-04 00:01:00 UTC');$target=['db'=>'main','prefix'=>'wp_'];
 $r=['ok'=>true,'ts'=>$now-120]+$target;
 check(!VtDbBackground::due($r,$target,$now,86400),'Midnight bypassed selected interval');
-check(VtDbBackground::due(['ok'=>true,'ts'=>$now-300]+$target,$target,$now,300),'Five-minute database interval ignored');
-check(!VtDbBackground::due(['ok'=>true,'ts'=>$now-7199]+$target,$target,$now,7200),'Database scan ran early');
-check(VtDbBackground::due(['ok'=>true,'ts'=>$now-7200]+$target,$target,$now,7200),'Database exact boundary ignored');
-check(!VtDbBackground::due(['ok'=>false,'ts'=>$now-299]+$target,$target,$now,300),'Failure retry storm');
-check(VtDbBackground::due(['ok'=>false,'ts'=>$now-300]+$target,$target,$now,300),'Short interval retry ignored');
+// Automatic database scans: at most once per 24 hours, whatever the interval setting, also after a failure
+check(!VtDbBackground::due(['ok'=>true,'ts'=>$now-300]+$target,$target,$now,300),'Five-minute interval ran within 24 hours');
+check(!VtDbBackground::due(['ok'=>true,'ts'=>$now-86399]+$target,$target,$now,7200),'Database scan ran within 24 hours');
+check(VtDbBackground::due(['ok'=>true,'ts'=>$now-86400]+$target,$target,$now,7200),'Database 24-hour boundary ignored');
+check(!VtDbBackground::due(['ok'=>true,'ts'=>$now-100000]+$target,$target,$now,172800),'Longer interval ignored');
+check(!VtDbBackground::due(['ok'=>false,'ts'=>$now-3600]+$target,$target,$now,300),'Failure retried within 24 hours');
+check(VtDbBackground::due(['ok'=>false,'ts'=>$now-86400]+$target,$target,$now,300),'Failure never retried');
 check(!VtAdminWatch::due($now-299,$now,300),'Admin comparison ran early');
 check(VtAdminWatch::due($now-300,$now,300),'Admin short interval ignored');
 check(!VtAdminWatch::due($now-7199,$now,7200),'Admin long interval ignored');

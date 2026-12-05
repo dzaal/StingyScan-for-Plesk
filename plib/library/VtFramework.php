@@ -2,7 +2,10 @@
 /** Static application recognition. Never includes, evaluates or executes tenant files. */
 class VtFramework
 {
-    public const MODEL = 4;
+    public const MODEL = 5;
+    /** Folders below the website root that are never an application installation of their own */
+    private const NOT_INSTALLS = ['wp-admin','wp-includes','wp-content','cgi-bin','error_docs','plesk-stat','node_modules','vendor','cache','logs','tmp','temp','images','img','css','js','fonts','assets','uploads','media','static'];
+    private const INSTALL_DIRS = 40;
     private const MAX_BYTES = 262144;
     private const MAX_FILES = 80;
     private const MAX_DEPTH = 6;
@@ -16,6 +19,24 @@ class VtFramework
     {
         static $registry;
         return $registry ??= json_decode((string)file_get_contents(dirname(__DIR__).'/resources/frameworks.json'), true)['applications'];
+    }
+
+    /** The whole central registry: semantics, hosting and applications */
+    public static function document(): array
+    {
+        static $doc;
+        return $doc ??= json_decode((string)file_get_contents(dirname(__DIR__).'/resources/frameworks.json'), true);
+    }
+
+    /**
+     * Central per-application knowledge (database, users, administrators, audit, content, user_content,
+     * password_hashing, logs, cache_candidates, references, verification). null means unknown, never "absent".
+     */
+    public static function knowledge(string $id, ?string $section = null)
+    {
+        $k = self::registry()[$id]['knowledge'] ?? null;
+        if ($section === null) return $k;
+        return is_array($k) ? ($k[$section] ?? null) : null;
     }
 
     public static function signatureHash(): string
@@ -196,7 +217,7 @@ class VtFramework
     }
 
     /** Configured root + configured index order; only the active entry's local graph is followed. */
-    public function detect(string $root, string $subscription, array $indexes = [], ?array $cached = null): array
+    public function detect(string $root, string $subscription, array $indexes = [], ?array $cached = null, array $otherRoots = []): array
     {
         $this->watch=[];$this->contents=[];$this->bytes=0;$this->limited=false;
         $root=realpath($root)?:'';$this->boundary=realpath($subscription)?:'';
@@ -207,7 +228,13 @@ class VtFramework
         if (preg_match('/^\s*DirectoryIndex\s+([^\r\n#]+)/mi',$ht,$m)) $indexes=preg_split('/\s+/',trim($m[1]));
         if (!$indexes) $indexes=['index.html','index.cgi','index.pl','index.php','index.xhtml','index.htm'];
         $entry=null;$entryText='';
-        foreach (array_slice($indexes,0,20) as $index) {
+        // A homepage rewrite (RewriteRule ^$ target) is applied before DirectoryIndex: "/" never serves index.html then
+        if(($home=self::homeRewrite($ht))!==null){
+            $p=$this->path($root.'/'.$home);
+            if($p&&is_dir($p)){foreach(['index.php','index.html','index.htm'] as $name)if(($q=$this->path($p.'/'.$name))&&is_file($q)){$p=$q;break;}}
+            if($p&&is_file($p)){$entry=$p;$entryText=$this->read($p);}
+        }
+        if(!$entry)foreach (array_slice($indexes,0,20) as $index) {
             $index=trim($index,"\"'");
             if (!preg_match('/^[a-zA-Z0-9_.-]+$/D',$index)) continue;
             if ($p=$this->path($root.'/'.$index)) { if(is_file($p)) { $entry=$p;$entryText=$this->read($p);break; } }
@@ -284,10 +311,7 @@ class VtFramework
                 }
                 if(!empty($a['graph_pattern'])){if(!self::match($a['graph_pattern'],implode("\n",$graph)))continue;$e[]='Active local bootstrap graph';}
                 if(!$e)continue;
-                $version=null;
-                if($a['version'] && preg_match('~'.str_replace('~','\\~',$a['version'][1]).'~',$this->read($base.'/'.$a['version'][0]),$m))$version=substr($m[1],0,40);
-                foreach($a['versions']??[] as $candidate)if(!$version&&preg_match('~'.str_replace('~','\\~',$candidate[1]).'~',$this->read($base.'/'.$candidate[0]),$m))$version=substr($m[1],0,40);
-                foreach($a['composer'] as $dep)if(!$version&&isset($deps['versions'][$dep])&&preg_match('/^v?\d+(?:\.\d+){1,3}(?:[-+][\w.-]+)?$/D',$deps['versions'][$dep]))$version=ltrim($deps['versions'][$dep],'v');
+                $version=$this->version($a,$base,$deps);
                 $r=self::result($id,array_values(array_unique($e)),$version,$export?90:$a['confidence']);$r['_priority']=$a['priority'];$r['_application_root']=$base;$hits[$id]=$r;
             }
         }
@@ -296,11 +320,81 @@ class VtFramework
         uasort($hits,static fn($a,$b)=>$b['_priority']<=>$a['_priority']);
         $result=$hits?array_shift($hits):self::result($entry&&$entryText!==''? (preg_match('/\.php$/i',$entry)?'php':(preg_match('/\.(?:html?|xhtml)$/i',$entry)?'html':'unknown')):'unknown', $entry?['Active entry: '.$entryRel]:[],null,$entry?60:0);
         if($this->limited&&in_array($result['framework_id'],['html','php'],true))$result=self::result('unknown',['Static inspection incomplete']);
+        $known=[];foreach(array_merge([$result],$hits) as $hit)if(isset($hit['_application_root']))$known[$hit['framework_id'].'|'.$hit['_application_root']]=true;
         unset($result['_priority']);foreach($hits as &$hit)unset($hit['_priority'],$hit['_application_root']);unset($hit);
-        $result['secondary_frameworks']=array_values($hits);
+        $exclude=array_values(array_filter(array_map('realpath',$otherRoots),static fn($p)=>$p&&$p!==$root));
+        $result['secondary_frameworks']=array_merge(array_values($hits),$this->installed($root,$known,$exclude));
         $result['inspection_limited']=$this->limited;
         if($entry&&preg_match('/\.php$/i',$entry))$result['entry_language']='php';
         return $result+['model'=>self::MODEL,'signature_hash'=>self::signatureHash(),'root'=>$root,'indexes'=>$configuredIndexes,'watch'=>$this->watch,'content_hashes'=>array_map(static fn($text)=>hash('sha256',$text),$this->contents),'checked_at'=>time(),'files_read'=>count($this->contents),'bytes_read'=>$this->bytes];
+    }
+
+    /** Version from the application's own version file, then from its package in composer.lock */
+    private function version(array $a,string $base,array $deps): ?string
+    {
+        $rules=array_merge($a['version']?[$a['version']]:[],$a['versions']??[]);
+        foreach($rules as [$file,$pattern])if(preg_match('~'.str_replace('~','\\~',$pattern).'~m',$this->read($base.'/'.$file),$m))return substr($m[1],0,40);
+        foreach(array_merge($a['composer'],$a['version_packages']??[]) as $dep)if(isset($deps['versions'][$dep])&&preg_match('/^v?\d+(?:\.\d+){1,3}(?:[-+][\w.-]+)?$/D',$deps['versions'][$dep]))return ltrim($deps['versions'][$dep],'v');
+        return null;
+    }
+
+    /**
+     * Local target of a homepage rewrite in .htaccess ("RewriteRule ^$ /webpages/index.php [L]"), or null.
+     * Only with RewriteEngine On; a rule guarded by "!-d" never applies to the root directory, so it is skipped.
+     */
+    public static function homeRewrite(string $htaccess): ?string
+    {
+        $engine=false;$conds=[];
+        foreach(preg_split('/\r\n|\n|\r/',$htaccess) as $line){
+            $line=trim($line);if($line===''||$line[0]==='#')continue;
+            if(preg_match('/^RewriteEngine\s+(on|off)\b/i',$line,$m)){$engine=strtolower($m[1])==='on';continue;}
+            if(preg_match('/^RewriteCond\s+(.+)$/i',$line,$m)){$conds[]=$m[1];continue;}
+            if(!preg_match('/^RewriteRule\s+(\S+)\s+(\S+)/i',$line,$m))continue;
+            $attached=$conds;$conds=[];
+            if(!$engine||!in_array($m[1],['^$','^/?$','^/$'],true))continue;
+            if(array_filter($attached,static fn($c)=>preg_match('/\s!-d\b/',$c)))continue;
+            $target=preg_replace('/[?#].*$/','',$m[2]);
+            if($target===''||$target==='-'||preg_match('~^[a-z][a-z0-9+.-]*:|\.\.|\$~i',$target)||!preg_match('~^/?[\w./-]+$~',$target))continue;
+            return ltrim($target,'/');
+        }
+        return null;
+    }
+
+    /**
+     * Installed but not the active website: a complete installation (the registry's installed_files) in the website
+     * root or one folder below it that the active entry never reaches, e.g. a WordPress behind index.html or a
+     * forgotten /old/ copy. It is still reachable over the web. One application per location (highest priority).
+     */
+    private function installed(string $root,array $known,array $exclude): array
+    {
+        $list=@scandir($root);if(!is_array($list))return [];
+        $dirs=[''=>array_flip($list)];
+        foreach($list as $name){
+            if($name===''||$name[0]==='.'||in_array(strtolower($name),self::NOT_INSTALLS,true))continue;
+            $path=$root.'/'.$name;if(is_link($path)||!is_dir($path))continue;
+            $real=realpath($path);if(!$real||in_array($real,$exclude,true)||!$this->path($path))continue;
+            $entries=@scandir($path);if(!is_array($entries))continue;
+            $dirs[$name]=array_flip($entries);if(count($dirs)>self::INSTALL_DIRS)break;
+        }
+        $found=[];
+        foreach($dirs as $dir=>$names){
+            $base=$dir===''?$root:$root.'/'.$dir;$best=null;
+            foreach(self::registry() as $id=>$a){
+                $files=$a['installed_files']??[];if(!$files||isset($known[$id.'|'.$base]))continue;
+                if(!isset($names[explode('/',$files[0])[0]]))continue;
+                $ok=true;foreach($files as $f){$p=$this->path($base.'/'.$f);if(!$p||!file_exists($p)){$ok=false;break;}}
+                // Content signatures of support files tell look-alikes apart (ownCloud/Nextcloud, osCommerce/Zen Cart)
+                foreach($a['patterns'] as $rule)if($ok&&$rule['file']!=='index.php'&&$rule['file']!=='@startup'&&!self::match($rule['pattern'],$this->read($base.'/'.$rule['file'])))$ok=false;
+                if(!$ok||($best&&$best[1]>=$a['priority']))continue;
+                $best=[$id,$a['priority'],$files];
+            }
+            if(!$best)continue;
+            [$id,$priority,$files]=$best;$location='/'.($dir===''?'':$dir.'/');
+            $evidence=array_merge(['Installed, not the active website: '.$location],array_map(static fn($f)=>'File: '.$f,$files));
+            $r=self::result($id,$evidence,$this->version(self::registry()[$id],$base,['composer'=>[],'packages'=>[],'versions'=>[]]),80);
+            $r['installed_only']=true;$r['location']=$location;$found[]=$r;
+        }
+        return $found;
     }
 
     private static function unchanged(array $watch,array $hashes): bool

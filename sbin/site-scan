@@ -427,7 +427,7 @@ function cache_remediate(string $host,string $id,string $root,array $result): ar
                 return q_add(['host'=>$host,'root'=>$root,'rel'=>$rel,'path'=>$path($rel),'user'=>$pw['name']],'StingyScan (automatic)',$sha,['cache'=>$meta,'auto'=>true],(int)$owner);
             },
         ];
-        if($id!=='native')$io['rescan']=function()use($host){try{native_queue()->enqueue($host,'cron');native_kick();}catch(Throwable $e){}};
+        if($id!=='native')$io['rescan']=function()use($host){try{if(auto_gate('native',$host,'cron')){native_queue()->enqueue($host,'cron');native_kick();}}catch(Throwable $e){}};
         [$result,$audit]=VtCacheRemediation::run($id,$result,['domain'=>$host,'subscription'=>$pw['name'],'mode'=>$mode,'now'=>time()],$io,$state);
         $all[$host]=$state;if(!is_link($stateFile)){@file_put_contents($stateFile.'.tmp',json_encode($all));@chmod($stateFile.'.tmp',0600);@rename($stateFile.'.tmp',$stateFile);}
         if($audit){
@@ -438,6 +438,40 @@ function cache_remediate(string $host,string $id,string $root,array $result): ar
     }catch(Throwable $e){}
     finally{flock($lock,LOCK_UN);fclose($lock);}
     return $result;
+}
+/**
+ * WordPress review: PHP files that a verified plugin generates into its own registered cache folder (for example
+ * WPML's compiled Twig templates in uploads/cache/wpml/twig) are removed automatically and only reported in one line.
+ * Each file must match the plugin's exact file naming and content, and still have the reviewed SHA-256.
+ * Settings → cache action: delete (default) or quarantine; off leaves them as findings. They regenerate on demand,
+ * so they never count as recurring malware.
+ */
+function wp_review_cache_cleanup(string $host,string $root,array $audit): array
+{
+    if(empty($audit['findings'])||!cache_library('VtCacheRemediation')||!cache_library('VtSettings'))return $audit;
+    $mode=VtCacheRemediation::mode((new VtSettings('admin'))->get('cache_malware_action',VtCacheRemediation::DEFAULT_MODE));if($mode==='off')return $audit;
+    $owner=@fileowner($root);$pw=$owner!==false?posix_getpwuid($owner):null;if(!$pw||$owner<UID_MIN)return $audit;
+    $exists=function(string $rel)use($root):bool{$p=$root.'/'.$rel;if(!file_exists($p)&&!is_link($p))return false;$real=realpath($p);return $real!==false&&strpos($real.'/',$root.'/')===0;};
+    $keep=[];$done=['deleted'=>0,'quarantined'=>0,'failed'=>0];$providers=[];$log=[];
+    foreach($audit['findings'] as $f){
+        $rel=(string)($f['file']??'');$sha=(string)($f['sha256']??'');
+        $c=($rel!==''&&preg_match('/^[a-f0-9]{64}$/D',$sha))?VtCacheRemediation::classify($rel,$exists):null;
+        $path=$root.'/'.$rel;
+        $ok=$c&&$c['eligible']&&empty($c['by_name'])&&($c['provider']??'')==='WPML Twig cache'&&!is_link($path)&&is_file($path)
+            &&strpos((string)@file_get_contents($path,false,null,0,4096),'WPML\\Core\\Twig\\')!==false&&@hash_file('sha256',$path)===$sha;
+        if(!$ok){$keep[]=$f;continue;}
+        $r=$mode==='quarantine'
+            ?q_add(['host'=>$host,'root'=>$root,'rel'=>$rel,'path'=>$path,'user'=>$pw['name']],'StingyScan (automatic)',$sha,['cache'=>['provider'=>$c['provider'],'dir'=>$c['dir']],'auto'=>true],(int)$owner)
+            :py_fileop(['delete',rtrim(VHOSTS,'/'),vh_rel($path),(string)$owner,$sha]);
+        $status=!empty($r['ok'])?($mode==='quarantine'?'quarantined':'deleted'):'failed';$done[$status]++;
+        if($status==='failed')$keep[]=$f+['cache'=>true,'cache_status'=>'failed'];else $providers[$c['provider']]=true;
+        $log[]=['at'=>time(),'domain'=>$host,'engine'=>'wordpress','file'=>$rel,'sha256'=>$sha,'provider'=>$c['provider'],'action'=>$status==='failed'?$mode:$status,'ok'=>$status!=='failed','error'=>$status==='failed'?(string)($r['error']??''):''];
+    }
+    if(!$log)return $audit;
+    $audit['findings']=$keep;$audit['cache_cleaned']=$done+['providers'=>array_keys($providers),'at'=>time()];
+    $file=root_dir().'/cache-remediation-audit.jsonl';
+    if(!is_link($file)){$fh=@fopen($file,'a');if($fh){@chmod($file,0600);foreach($log as $a)fwrite($fh,json_encode($a,JSON_UNESCAPED_SLASHES)."\n");fclose($fh);}}
+    return $audit;
 }
 function process_detail(array $p): string
 {
@@ -528,6 +562,16 @@ function native_self(array $args): array
     $r=json_decode((string)shell_exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' '.implode(' ',array_map('escapeshellarg',$args)).' 2>/dev/null'),true);
     return is_array($r)?$r:[];
 }
+/** Saved unfinished scans (Resume) are dropped after 2 days; the next scan of that site starts over */
+function native_checkpoint_purge(int $days=2): int
+{
+    $n=0;$cut=time()-$days*86400;
+    foreach(glob(root_dir().'/native-cache-*.json.checkpoint')?:[] as $f){
+        if(is_link($f)||!is_file($f)||@fileowner($f)!==0)continue;
+        $m=@filemtime($f);if($m!==false&&$m<$cut&&@unlink($f))$n++;
+    }
+    return $n;
+}
 function native_kick(): void
 {
     if(native_paused())return;
@@ -595,6 +639,26 @@ function root_dir(): string
     return ROOTDIR;
 }
 
+/**
+ * Automatic (CRON) scans: each kind at most once per 24 hours per site. Every start, manual or automatic, is
+ * recorded; a CRON request within 24 hours of the last start is skipped. Manual scans are never held back.
+ */
+const AUTO_MIN_INTERVAL = 86400;
+function auto_gate(string $kind, string $host, string $source): bool
+{
+    $file = root_dir() . '/auto-scan-last.json';
+    $lock = fopen($file . '.lock', 'c'); if ($lock) flock($lock, LOCK_EX);
+    try {
+        $all = !is_link($file) ? json_decode((string)@file_get_contents($file), true) : null; $all = is_array($all) ? $all : [];
+        $now = time(); $key = $kind . '|' . $host;
+        if ($source === 'cron' && $now - (int)($all[$key] ?? 0) < AUTO_MIN_INTERVAL) return false;
+        $all[$key] = $now;
+        foreach ($all as $k => $t) if ($now - (int)$t > 2 * AUTO_MIN_INTERVAL) unset($all[$k]);
+        save($file, $all);
+        return true;
+    } finally { if ($lock) { flock($lock, LOCK_UN); fclose($lock); } }
+}
+
 /** Document root of the site, from Plesk's database (parent domains for WordPress subsites) */
 function docroot(string $host): ?string
 {
@@ -621,7 +685,9 @@ function wp_persistence_audit(string $root,?callable $progress=null): array
             return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];
         require_once $library;
     }
-    try{return VtWpPersistence::scan($root,[],$progress);}
+    // Scan depth (Settings → Stingy File scanner): Quick, Balanced or Thorough also sets these limits
+    $profile='balanced';if(cache_library('VtSettings')){try{$profile=(string)(new VtSettings('admin'))->get('native_profile','balanced');}catch(Throwable $e){}}
+    try{return drop_empty_findings($root,VtWpPersistence::scan($root,VtWpPersistence::profileLimits($profile),$progress));}
     catch(Throwable $e){return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];}
 }
 
@@ -634,19 +700,49 @@ function wp_core_integrity(string $root,?callable $progress=null): array
             return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];
         require_once $library;
     }
-    try{return VtWpCoreIntegrity::scan($root,root_dir().'/wordpress-checksums',null,[],$progress);}
+    try{return drop_empty_findings($root,VtWpCoreIntegrity::scan($root,root_dir().'/wordpress-checksums',null,[],$progress));}
     catch(Throwable $e){return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];}
+}
+
+/**
+ * True when the finding's file is now harmless by its characteristics: empty (0 bytes), or a small folder
+ * placeholder with no code ("Silence is golden" index.php, see VtPlaceholder). No scan ever reports those.
+ */
+function empty_file(string $root, string $file): bool
+{
+    if ($file === '') return false;
+    $p = $file[0] === '/' ? $file : $root . '/' . $file;
+    clearstatcache(true, $p);
+    if (is_link($p) || !is_file($p)) return false;
+    $size = @filesize($p);
+    if ($size === 0) return true;
+    if ($size === false || $size > 512 || !cache_library('VtPlaceholder')) return false;
+    $s = @file_get_contents($p, false, null, 0, 513);
+    return is_string($s) && strlen($s) === $size && VtPlaceholder::is($s);
+}
+/** Drop findings of empty files from a WordPress review part; core counts follow */
+function drop_empty_findings(string $root, array $part): array
+{
+    if (empty($part['findings'])) return $part;
+    $keep = [];
+    foreach ($part['findings'] as $f) {
+        if (empty_file($root, (string)($f['file'] ?? ''))) { $st = (string)($f['state'] ?? ''); if ($st !== '' && isset($part['counts'][$st])) { $part['counts'][$st]--; $part['counts']['empty'] = ($part['counts']['empty'] ?? 0) + 1; } continue; }
+        $keep[] = $f;
+    }
+    $part['findings'] = $keep;
+    return $part;
 }
 
 /** Run an adapter and build the common result */
 function finish(array $base, string $id, array $scanner, string $root, int $started): array
 {
     $r = ($id . '_scan')($scanner, $root);
-    $found = [];
+    $found = []; $empty = 0;
     foreach ($r['found'] as $f) {
         $file = (string)$f['file'];
         if (strpos($file, $root . '/') === 0) $file = substr($file, strlen($root) + 1);
-        $found[] = ['file' => $file, 'signature' => (string)$f['signature']] + array_intersect_key($f,array_flip(['sha256','rule','severity','host','decode_chain','offset','length','block_sha256','repairable','listed'])) + (isset($f['handled']) ? ['handled' => (bool)$f['handled']] : []);
+        if (empty_file($root, $file)) { if (empty($f['handled'])) $empty++; continue; } // a 0-byte file is never a finding
+        $found[] = ['file' => $file, 'signature' => (string)$f['signature']] + array_intersect_key($f,array_flip(['sha256','rule','severity','host','decode_chain','offset','length','block_sha256','repairable','listed','size','image'])) + (isset($f['handled']) ? ['handled' => (bool)$f['handled']] : []);
     }
     $status = !empty($r['timeout']) ? 'timeout' : (!empty($r['message']) ? 'error' : 'done');
     $audit=[];$core=[];
@@ -667,7 +763,7 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
         'resumed_from' => (int)($r['resumed_from']??0),
         'native_state' => $r['native_state']??null,
         'secs' => max(0,(float)($r['secs']??(time()-$started))),
-        'review_count' => (int)($r['review_count']??0),
+        'review_count' => max(0, (int)($r['review_count']??0) - ($id === 'native' ? $empty : 0)),
         'coverage' => $r['coverage']??[],
         'bytes' => (int)($r['bytes']??0),
         'reused' => (int)($r['reused']??0),
@@ -678,7 +774,7 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
         'finished' => $r['scanned_at'] ?? time(),
         'root'     => substr($root, strlen(VHOSTS)),
         'files'    => (int)$r['files'],
-        'infected' => (int)($r['infected'] ?? count($found)),
+        'infected' => max(0, (int)($r['infected'] ?? count($found)) - (isset($r['infected']) ? $empty : 0)),
         'found'    => array_slice($found, 0, MAX_LIST),
         'listed'   => count($found),
         'errors'   => (int)$r['errors'],
@@ -747,7 +843,7 @@ if(in_array($mode,['wp-review','wp-review-enqueue','wp-review-status','wp-review
     if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host))out(['error'=>'Invalid site name']);
     $root=docroot($host);if(!$root)out(['error'=>'Website folder not found']);
     $private=root_dir();$file=$private.'/wp-review-'.hash('sha256',$host).'.json';
-    if($mode==='wp-review-enqueue'){if(!is_file($root.'/wp-settings.php')||!is_dir($root.'/wp-includes'))out(['ok'=>true,'audit'=>['state'=>'not_applicable'],'core'=>[]]);$job=wp_review_queue()->enqueue($host,(string)($argv[3]??'manual'));wp_review_kick();out(['ok'=>true,'job'=>$job]);}
+    if($mode==='wp-review-enqueue'){if(!is_file($root.'/wp-settings.php')||!is_dir($root.'/wp-includes'))out(['ok'=>true,'audit'=>['state'=>'not_applicable'],'core'=>[]]);if(!auto_gate('wp-review',$host,(string)($argv[3]??'manual')))out(['ok'=>true,'skipped'=>'Reviewed in the last 24 hours']);$job=wp_review_queue()->enqueue($host,(string)($argv[3]??'manual'));wp_review_kick();out(['ok'=>true,'job'=>$job]);}
     if($mode==='wp-review-status'){
         $queue=wp_review_queue();$job=$queue->job($host);if(($job['state']??'')==='running'&&time()-(int)($job['started']??0)>600)$queue->finish($host,$job['job'],['error'=>'WordPress review unavailable']);
         $snapshot=!is_link($file.'.progress')?json_decode((string)@file_get_contents($file.'.progress'),true):null;
@@ -800,6 +896,9 @@ if(in_array($mode,['wp-review','wp-review-enqueue','wp-review-status','wp-review
         };
         $report('WordPress startup and uploads check',0,0,0);
         $audit=wp_persistence_audit($root,fn($d,$t,$b)=>$report('WordPress startup and uploads check',$d,$t,$b));
+        try{$audit=wp_review_cache_cleanup($host,$root,$audit);}catch(Throwable $e){}
+        // File size of each finding, for the panel (regular files inside the site only)
+        foreach($audit['findings']??[] as $i=>$f){$p=$root.'/'.(string)($f['file']??'');if(($f['file']??'')!==''&&!is_link($p)&&is_file($p)){$real=realpath($p);if($real!==false&&strpos($real,$root.'/')===0)$audit['findings'][$i]['size']=(int)@filesize($p);}}
         $report('Checking official WordPress core checksums',0,0,0);
         $core=($audit['state']??'')==='not_applicable'?[]:wp_core_integrity($root,fn($d,$t,$b)=>$report('Checking official WordPress core checksums',$d,$t,$b));
         $result=['ok'=>true,'read_policy'=>8,'domain'=>$host,'checked_at'=>time(),'audit'=>$audit,'core'=>$core];
@@ -829,6 +928,8 @@ if ($mode === 'framework' || $mode === 'frameworks') {
     $sql .= ' ORDER BY d.name LIMIT '.($host!==''?'1':$offset.',40');
     $lines=explode("\n",trim((string)shell_exec('plesk db -Ne '.escapeshellarg($sql).' 2>/dev/null')));
     $results=[];$roots=[];$processed=0;$started=microtime(true);$dir=root_dir().'/frameworks';
+    // Other websites' folders inside a website root are their own site, not an installation of this one
+    $allRoots=array_values(array_filter(explode("\n",trim((string)shell_exec('plesk db -Ne '.escapeshellarg("SELECT h.www_root FROM hosting h").' 2>/dev/null')))));
     if (!is_dir($dir)) @mkdir($dir,0700);
     if (is_link($dir)||@fileowner($dir)!==0) out(['error'=>'Unsafe detector cache']);
     foreach($lines as $line) {
@@ -847,7 +948,7 @@ if ($mode === 'framework' || $mode === 'frameworks') {
         $cache=$dir.'/'.hash('sha256',$domain).'.json';
         $old=$mode==='framework'?null:json_decode((string)@file_get_contents($cache),true);
         try {
-            $detected=(new VtFramework())->detect($real,$boundary,$indexes,is_array($old)?$old:null);
+            $detected=(new VtFramework())->detect($real,$boundary,$indexes,is_array($old)?$old:null,$allRoots);
             save($cache,$detected);
             $results[$domain]=VtFramework::publicResult($detected);
             $roots[$domain]=substr($detected['_application_root']??$real,strlen(VHOSTS));
@@ -904,6 +1005,7 @@ if($mode==='native-stop-all'){
 if($mode==='native-worker'){
     $slot=(string)($argv[2]??'0');if(!preg_match('/^[0-3]$/D',$slot)||(int)$slot>=(int)(native_policy()['concurrency']??1))exit(0);
     $worker=fopen(root_dir().'/native-worker'.($slot==='0'?'':'-'.$slot).'.lock','c');if(!$worker||!flock($worker,LOCK_EX|LOCK_NB))exit(0);
+    if($slot==='0')native_checkpoint_purge();
     try{$q=native_queue();while((int)$slot<(int)(native_policy()['concurrency']??1)&&!native_paused()&&($job=$q->take())){
         $f=DATA.'/vt_scan_native_'.hash('sha256',$job['domain']).'.json';$snapshot=json_decode((string)@file_get_contents($f),true);
         exec('setsid '.native_limit_prefix($job['domain']).'nice -n 19 ionice -c3 '.escapeshellarg(PHP_BINARY).' '.escapeshellarg(__FILE__).' --run native '.escapeshellarg($job['domain']).' '.escapeshellarg($job['job']).(!empty($snapshot['resume_requested'])?' resume':'').' >/dev/null 2>&1');$r=json_decode((string)@file_get_contents($f),true);
@@ -925,7 +1027,7 @@ if($mode==='native-clean'){
 if($mode==='native-preview'){
     $host=strtolower((string)($argv[2]??''));if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host))out(['error'=>'Invalid site name']);
     $root=docroot($host);if(!$root)out(['error'=>'Website folder not found']);native_library();
-    $policy=native_policy();out(VtNativeFileScan::preview($root,(string)($argv[3]??''),(string)($argv[4]??''),$policy['lookup']));
+    $policy=native_policy();out(VtNativeFileScan::preview($root,(string)($argv[3]??''),(string)($argv[4]??''),$policy['lookup'],$policy['signatures']??null));
 }
 if ($mode === 'list') {
     // Every known scanner, installed or not, so the settings can show what was found
@@ -1839,6 +1941,28 @@ if ($mode === 'wpoptiondelete') {
     [$rc,$got]=$run('eval '.escapeshellarg($change));if($rc!==0||!preg_match('/STINGY_OPTION:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Setting deletion interrupted; refresh before retrying','backup'=>$backup]);$result=json_decode((string)base64_decode($m[1],true),true);if(!is_array($result))out(['error'=>'Invalid setting deletion response','backup'=>$backup]);out($result+['backup'=>$backup]);
 }
 
+if ($mode === 'wpreplytrash') {
+    // bbPress forum replies, up to 100 per call: verify unchanged, back up post + metadata, then wp_trash_post
+    $payload=json_decode((string)base64_decode((string)($argv[4]??''),true),true);
+    if(($argv[3]??'')!=='trash'||!is_array($payload)||!is_array($payload['items']??null)||count($payload['items'])<1||count($payload['items'])>100
+        ||!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/',$payload['db']??'')||!preg_match('/^[a-zA-Z0-9_]{1,64}$/',$payload['prefix']??''))out(['error'=>'Invalid cleanup parameters']);
+    $seen=[];foreach($payload['items'] as $item){if(!is_int($item['id']??null)||$item['id']<1||isset($seen[$item['id']])||!preg_match('/^[a-f0-9]{64}$/',$item['hash']??'')||($item['type']??'')!=='reply'||!preg_match('/^[a-z0-9_-]{1,30}$/',$item['status']??''))out(['error'=>'Invalid reply selection']);$seen[$item['id']]=true;}
+    $run=wp_cli_for((string)($argv[2]??''));$encoded=base64_encode(json_encode($payload));
+    $common='$p=json_decode(base64_decode("'.$encoded.'"),true);global $wpdb;if(DB_NAME!==$p["db"]||$wpdb->prefix!==$p["prefix"])throw new Exception("WordPress configuration changed");'
+        .'$verify=function($i){$post=get_post($i["id"]);if(!$post||$post->post_type!=="reply"||!hash_equals($i["hash"],hash("sha256",$post->post_content.chr(0).$post->post_title))||$post->post_status!==$i["status"])throw new Exception("Reply changed; scan again");return $post;};';
+    $snapshot=$common.'$rows=[];foreach($p["items"] as $i){$post=$verify($i);$rows[]=["post"=>$post->to_array(),"meta"=>get_post_meta($post->ID)];}echo "STINGY_REPLIES:".base64_encode(json_encode(["posts"=>$rows],JSON_THROW_ON_ERROR));';
+    [$rc,$got]=$run('eval '.escapeshellarg($snapshot));
+    if($rc!==0||!preg_match('/STINGY_REPLIES:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Could not verify replies before cleanup: '.substr($got,0,300)]);
+    $data=json_decode((string)base64_decode($m[1],true),true);if(!is_array($data)||count($data['posts']??[])!==count($payload['items'])||strlen($got)>16777216)out(['error'=>'Reply backup exceeds the cleanup limit']);
+    $backup=root_dir().'/replies-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(6)).'.json';$fp=fopen($backup,'x');if(!$fp)out(['error'=>'Could not create reply backup']);chmod($backup,0600);
+    $bytes=json_encode(['wp_config'=>(string)$argv[2],'db'=>$payload['db'],'prefix'=>$payload['prefix'],'operation'=>'trash','created_at'=>time()]+$data,JSON_THROW_ON_ERROR);$n=fwrite($fp,$bytes);fflush($fp);fclose($fp);
+    if($n!==strlen($bytes))out(['error'=>'Could not complete reply backup; no replies changed']);
+    $change=$common.'$changed=[];$error=null;try{if(!defined("EMPTY_TRASH_DAYS")||!EMPTY_TRASH_DAYS)throw new Exception("WordPress Trash is disabled; no replies were deleted");foreach($p["items"] as $i)$verify($i);'
+        .'foreach($p["items"] as $i){$post=$verify($i);$ok=wp_trash_post($post->ID);if(!$ok||is_wp_error($ok)||get_post_status($post->ID)!=="trash")throw new Exception("WordPress refused reply ".$post->ID);$changed[]=$post->ID;}}catch(Throwable $e){$error=$e->getMessage();}echo "STINGY_REPLIES:".base64_encode(json_encode(["ok"=>$error===null,"changed"=>$changed,"error"=>$error]));';
+    [$rc,$got]=$run('eval '.escapeshellarg($change));
+    if($rc!==0||!preg_match('/STINGY_REPLIES:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Cleanup interrupted; check WordPress before retrying','backup'=>$backup]);
+    $result=json_decode((string)base64_decode($m[1],true),true);if(!is_array($result))out(['error'=>'Cleanup response was invalid','backup'=>$backup]);out($result+['backup'=>$backup]);
+}
 if ($mode === 'wpposttrash') {
     $payload=json_decode((string)base64_decode((string)($argv[4]??''),true),true);$item=$payload['items'][0]??null;
     if(($argv[3]??'')!=='trash'||!is_array($payload)||count($payload['items']??[])!==1||!is_array($item)||!is_int($item['id']??null)||$item['id']<1
@@ -1864,7 +1988,7 @@ if ($mode === 'wpposttrash') {
 if ($mode === 'wpcomments') {
     // Only fixed comment operations; caller never supplies executable PHP or filesystem destinations.
     $act=(string)($argv[3]??'');$payload=json_decode((string)base64_decode((string)($argv[4]??''),true),true);
-    if($act!=='trash'||!is_array($payload)||!is_array($payload['items']??null)||count($payload['items'])<1||count($payload['items'])>100
+    if(!in_array($act,['trash','unapprove'],true)||!is_array($payload)||!is_array($payload['items']??null)||count($payload['items'])<1||count($payload['items'])>100
         ||!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/',$payload['db']??'')||!preg_match('/^[a-zA-Z0-9_]{1,64}$/',$payload['prefix']??''))out(['error'=>'Invalid cleanup parameters']);
     $seen=[];
     foreach($payload['items'] as $item){
@@ -1889,7 +2013,7 @@ if ($mode === 'wpcomments') {
     // Trash must never silently become permanent deletion on a site with EMPTY_TRASH_DAYS=0.
     $change=$common.'$changed=[];$error=null;try{'.($act==='trash'?'if(!defined("EMPTY_TRASH_DAYS")||!EMPTY_TRASH_DAYS)throw new Exception("WordPress Trash is disabled; no comments were deleted");':'')
         .'foreach($p["items"] as $item){$verify($item);}foreach($p["items"] as $item){$verify($item);'
-        .'if($item["status"]==="trash")continue;$ok=wp_trash_comment($item["id"]);'
+        .($act==='unapprove'?'if($item["status"]!=="1")continue;$ok=wp_set_comment_status($item["id"],"hold");':'if($item["status"]==="trash")continue;$ok=wp_trash_comment($item["id"]);')
         .'if(!$ok)throw new Exception("WordPress refused comment ".$item["id"]);$changed[]=$item["id"];}}catch(Throwable $e){$error=$e->getMessage();}echo "STINGY_CLEANUP:".base64_encode(json_encode(["ok"=>$error===null,"changed"=>$changed,"error"=>$error]));';
     [$rc,$got]=$run('eval '.escapeshellarg($change));
     if($rc!==0||!preg_match('/STINGY_CLEANUP:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Cleanup interrupted; check WordPress before retrying','backup'=>$backup]);
@@ -2162,7 +2286,7 @@ if ($mode === 'fileact') {
     if ($op === 'unquarantine') fa_out(q_restore((string)($argv[3] ?? '')));
     if ($op === 'qinfo')        out(q_info());
     if ($op === 'qdelete')      out(q_delete((string)($argv[3] ?? '')));
-    if ($op === 'qpurge')       out(q_purge(max(1, (int)($argv[3] ?? 0))));  // older than N days
+    if ($op === 'qpurge')       { native_checkpoint_purge(); out(q_purge(max(1, (int)($argv[3] ?? 0)))); }  // older than N days
     if ($op === 'qdeleteall')   out(q_purge(0));
     $host = strtolower(trim((string)($argv[3] ?? '')));
     if (!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/', $host)) out(['error' => 'Invalid site name']);
@@ -2694,6 +2818,7 @@ if ($mode === 'start') {
     if (!$root) out(['error' => 'Could not find the website folder of ' . $host]);
     if($id==='native'){
         if($resumeRequested&&!is_file(root_dir().'/native-cache-'.hash('sha256',$root).'.json.checkpoint'))out(['error'=>'No saved native scan to resume']);
+        if(!auto_gate('native',$host,($argv[4]??'')==='cron'?'cron':'manual'))out(['started'=>false,'skipped'=>'Scanned in the last 24 hours']+$base);
         $queue=native_queue();$old=$queue->job($host);
         if($old&&($prev['scan_id']??'')===($old['job']??'')&&!in_array($prev['status']??'',['running','queued'],true))$queue->finish($host,$old['job'],['ok'=>true]);
         $job=$queue->enqueue($host,($argv[4]??'')==='cron'?'cron':'manual');$base['scan_id']=$job['job'];$base['source']=$job['source']??'manual';

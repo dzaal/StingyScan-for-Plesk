@@ -61,8 +61,8 @@ class VtDbBackground
     public static function due(?array $report,array $target,int $now,int $interval=86400): bool
     {
         if(!$report||($report['db']??'')!==$target['db']||($report['prefix']??'')!==$target['prefix'])return true;
-        $interval=max(300,min(604800,$interval));
-        $ts=(int)($report['ts']??0);if(empty($report['ok']))return $now-$ts>=min(3600,$interval);
+        $interval=max(86400,min(604800,$interval)); // automatic scans: at most once per 24 hours, also after a failure
+        $ts=(int)($report['ts']??0);
         return $now-$ts>=$interval;
     }
     public static function jobs(array $allowed): array

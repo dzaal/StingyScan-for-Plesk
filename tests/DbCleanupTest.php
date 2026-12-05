@@ -34,3 +34,28 @@ check(in_array(205,$all)&&in_array(206,$all),'Beyond capped list and moderator s
 check(count($all)===204,'Unexpected automatic selection');
 echo "Automatic comment keyset cleanup beyond finding cap, approvals and false-positive prevention passed\n";
 $q->execute([209,$spam,'','spam','']);$urlApproved=[hash('sha256','wp_comments|209|comment_author_url')=>['fingerprint'=>'approved']];$page=VtDbCleanup::commentBatch($p,['db'=>'main','prefix'=>'wp_'],'owned.test',208,209,$urlApproved);check($page['items']===[]&&$page['skipped']===1,'Automatic comments preserve author URL approval even when WordPress marked spam');
+
+// scope "findings": every comment the scan flags (one spam link is enough), allowlisted hosts and clean text stay
+$p2=new PDO('sqlite::memory:');$p2->exec("CREATE TABLE wp_comments(comment_ID INTEGER,comment_content TEXT,comment_author_url TEXT,comment_approved TEXT,comment_type TEXT)");
+$q2=$p2->prepare('INSERT INTO wp_comments VALUES(?,?,?,?,?)');
+foreach([[1,'buy viagra <a href="http://spam.test/">link</a>','','1',''],[2,'Nice article, thanks','','1',''],[3,'see <a href="http://friend.test/">my site</a>','','1',''],[4,'<script>alert(1)</script>','','0',''],[5,'buy viagra <a href="http://spam.test/">link</a>','','trash','']] as $row)$q2->execute($row);
+$spamOnly=VtDbCleanup::commentBatch($p2,['db'=>'main','prefix'=>'wp_'],'owned.test',0,0);
+$all=VtDbCleanup::commentBatch($p2,['db'=>'main','prefix'=>'wp_'],'owned.test',0,0,[],'findings',['friend.test']);
+check(array_column($spamOnly['items'],'id')===[],'Clean comments keeps a single-link spam comment for review');
+check(array_column($all['items'],'id')===[1,4],'Trash all findings: flagged comments only, not clean, allowlisted or already trashed: '.json_encode(array_column($all['items'],'id')));
+$p2->exec("DELETE FROM wp_comments");$q2->execute([1,'Plain, approved comment','','1','']);
+check(VtDbCleanup::plan($p2,['db'=>'main','prefix'=>'wp_','findings'=>[['table'=>'wp_comments','id'=>1,'sigs'=>['x']]]],'owned.test','unapprove',1)['items'][0]['status']==='1','Unapprove plans an approved comment');
+$p2->exec("UPDATE wp_comments SET comment_approved='0'");
+check(VtDbCleanup::plan($p2,['db'=>'main','prefix'=>'wp_','findings'=>[['table'=>'wp_comments','id'=>1,'sigs'=>['x']]]],'owned.test','unapprove',1)['items']===[],'Unapprove skips a comment that is not approved');
+try{VtDbCleanup::plan($p2,['db'=>'main','prefix'=>'wp_','findings'=>[]],'owned.test','unapprove');throw new Exception('Bulk unapprove without selection accepted');}catch(RuntimeException $e){}
+echo "Trash all comment findings scope and unapprove plans passed\n";
+
+// Forum replies (bbPress posts of type "reply"): flagged content or title, not clean, approved, trashed or other types
+$p3=new PDO('sqlite::memory:');$p3->exec("CREATE TABLE wp_posts(ID INTEGER,post_status TEXT,post_type TEXT,post_content TEXT,post_title TEXT)");
+$q3=$p3->prepare('INSERT INTO wp_posts VALUES(?,?,?,?,?)');
+foreach([[1,'publish','reply','buy viagra <a href="http://spam.test/">x</a>','Reply To: Club'],[2,'publish','reply','Great match yesterday','Reply To: Club'],[3,'publish','post','buy viagra <a href="http://spam.test/">x</a>','Post'],[4,'trash','reply','buy viagra <a href="http://spam.test/">x</a>','R'],[5,'pending','reply','<script>alert(1)</script>','R'],[6,'publish','reply','buy viagra <a href="http://spam.test/">x</a>','R']] as $row)$q3->execute($row);
+$approved=[hash('sha256','wp_posts|6|post_content')=>['fingerprint'=>'x']];
+$rb=VtDbCleanup::replyBatch($p3,['db'=>'main','prefix'=>'wp_'],'owned.test',0,0,$approved);
+check(array_column($rb['items'],'id')===[1,5]&&$rb['done']&&$rb['skipped']===2,'Reply batch: flagged replies only: '.json_encode(array_column($rb['items'],'id')));
+check($rb['items'][0]['hash']===hash('sha256','buy viagra <a href="http://spam.test/">x</a>'."\0".'Reply To: Club')&&$rb['items'][1]['status']==='pending','Reply hash binds content and title; status kept');
+echo "Forum reply batch passed\n";

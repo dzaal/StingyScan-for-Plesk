@@ -1,5 +1,46 @@
 # Changes
 
+## Unreleased
+
+- Database scan: hovering Other data names its parts in plain language (revisions, Flamingo contact form messages, media records and more), and tables of a second WordPress installation in the same database are grouped under its prefix.
+- Database scan: the storage chart sweeps open clockwise, slice after slice; hovering a slice or its legend line moves that slice 4 px out of the ring with a small shadow.
+- Database scan: in the findings list the first column is 74 px and the actions column 120 px wide (buttons stacked); Excerpt takes the remaining width.
+- Database scan: the storage chart splits out Forum posts online and offline (bbPress replies, topics, forums; trash, spam and pending count as offline), Plugin data (binary tables included) and Logs & statistics (plugin log, hit and statistics tables); hovering a slice lists its largest tables or post types. The chart animates in once when a site is opened.
+- Frameworks: a homepage rewrite in .htaccess (`RewriteRule ^$ /webpages/index.php`) is followed before the DirectoryIndex order, so a site whose `/` goes to its application is no longer reported as HTML because an old `index.html` is present (northernbayboats.com, hansvanbrakel.com, djpolyesta.nl: Wotan).
+- Database scan: the opened website is kept in the address (`#/tools/dbscan/<site>`), so a page refresh or the browser's back button returns to it instead of the full list.
+- Database scan: "Limited scan" only for real gaps (time limit reached, a table that could not be read), with those notes inside the warning. Values over 64 KB (checked in their first 64 KB), the 200-finding cap and allowlist overrides are listed under Notes instead and no longer make a scan limited or "review".
+- Database scan: Trash all comment findings also covers bbPress forum replies (stored as posts of type reply, not as comments), up to 100 per step with backup, unchanged-check and WordPress Trash; the button now also appears on forum sites. Findings of that type are labelled "Forum reply (bbPress)".
+- Database scan: Clean comments and Trash all comment findings show a progress bar (how far through the comments table) with a percentage.
+- Database scan: Database information has a pie chart of how the space is used: pages, posts, comments online and offline, media entries, settings & metadata, binary (BLOB) tables and other data, with size, share and number of records per part. Measured with table sizes and indexed counts (about 0.1 s on a 300 MB database); for scans with older chart data it is measured again when the site is opened.
+- Frameworks: one central registry (`plib/resources/frameworks.json`, version 2) now holds, per application, the recognition rules, the logo and its source (file, upstream source, brand page, licence, colours, homepage; replaces `htdocs/images/frameworks/SOURCES.json`) and the application knowledge from the framework research: database configuration keys, users, administrators, audit tables, content and comment tables, password hashing, logs, cache folders and references. Code reads it through `VtFramework::knowledge()`.
+- Frameworks: installed but not active applications are reported, e.g. a complete WordPress behind an `index.html`, or a forgotten copy in `/old/`. They are still reachable over the web and are listed as "installed, not the active website" (root) or "separate installation in /old/" (subfolder). Folders of other websites are skipped.
+- Frameworks: Kirby and Statamic recognised (Statamic before the Laravel it runs on); version numbers for phpBB, MyBB, SMF, OpenCart, Matomo, Roundcube, Grav, Concrete, TYPO3, DokuWiki, MediaWiki and newer PrestaShop, and from composer.lock for package-based CMSes.
+- Database scan: the search box filters again while typing (it only worked after clicking a category); the same fix for "Include orphaned".
+- Database scan: "Trash all comment findings" trashes every comment the scan flags, going through the whole comments table instead of only the 200 listed, with the same allowlist, backups and WordPress Trash as Clean comments.
+- Database scan: UNAPPROVE button on comments that are approved in WordPress; it takes the comment offline (Pending) without deleting it.
+- Database scan: findings list has the checkbox, a risk pill (yellow Medium, red High/Urgent, grey Low/Review), signatures and hosts stacked in the first column; the Severity and Hosts columns are gone.
+- Stingy File scanner: saved unfinished scans (Resume) are removed after 2 days.
+- ClamAV/Maldet and Imunify findings and "Cleaned and quarantined files" are a responsive list instead of a table: long paths wrap at each folder (folders muted, file name bold), actions move below the file in narrow panels.
+- WordPress review: the scan depth setting (Quick, Balanced, Thorough) now also sets its limits: 2 MB per file and 512 MB per scan, 8 MB and 2 GB, or 64 MB and 8 GB. Images above the per-file limit are checked at their first and last megabyte (where hidden PHP sits) instead of being skipped, so large photo originals no longer cause "Some files exceed the read limit".
+- Folder placeholders such as "Silence is golden" index.php are never shown as findings. They are recognised by size (at most 512 bytes) and code: PHP's tokenizer must find nothing but comments, exit/die, the ABSPATH/WPINC guard or a 403/404 status. Wording alone never counts, so disguised code is still reported.
+- No scan reports an empty (0-byte) file as a finding any more: ClamAV, Maldet, Imunify, the Stingy File scanner and the WordPress review (uploads and core checks) skip them; the counts follow.
+- Approved findings take one line: the file name and Undo approval; size, type and description are hidden.
+- WordPress file review: after the first review the button says RESCAN (light grey); findings show the file size.
+- WordPress review: WPML's compiled Twig templates (wp-content/uploads/cache/wpml/twig/xx/<sha256>.php, verified in the WPML source) are removed automatically and reported in one line instead of being listed as PHP in uploads. Only exact Twig file names with WPML's Twig code and the reviewed checksum qualify; other cache folders inside uploads stay protected. The cache action setting applies (delete, quarantine or off).
+- Statistics: with demo hits switched on, the demo figures only fill the days before the first real recorded day; from then on the real Stingy File Scanner hits are shown.
+- Admin changes: Scan now is light grey; while it scans, a progress bar shows the overall progress (x of y) and the website being read; the icon at the top left is half the size. The Tools card follows the same progress.
+- Malware File Scanner page: the logo at the top left is half the size; each website name in the list has an outline.
+- Fix: Stingy File scanner findings that only matched a Maldet or ClamAV signature (for example ntunnel_mysql.php) could not be approved or previewed ("Preview unavailable"). The check now also recognises signature matches, and the preview shows the signature name with the start of the file or the matching bytes.
+- Stingy File scanner findings show the file size.
+- Automatic scans run at most once per 24 hours per site for each kind: VirusTotal reputation (also for infected or suspicious sites), Stingy File scanner (also after a ClamAV/Imunify scan), WordPress review and database scan (also after a failed scan; the interval setting starts at 1440 minutes). Manual scans are never held back.
+- Fix: parallel VirusTotal scans overwrote each other's saved results and budget counts, so sites looked out of date again and were rescanned many times a day (digizaal.nl 13 times before noon) while the daily counter showed too few calls. The cache is now written under a lock, merged with the current file and replaced atomically.
+- Tools: a new Reputation Scanner card opens the dashboard with the VirusTotal reputation of every website.
+- Tools: while a tool scans, its card shows a thin overall progress bar at the bottom (Reputation Scanner, Malware File Scanner, Database scan, Log file scanner, Admin changes); hover it for "x of y done".
+- Every Stingy File scanner finding now has a Quarantine button (administrator), not only whole-file malware.
+- ClamAV/Maldet and Imunify findings use the same layout as the Stingy File scanner (file name, signature label, actions on the right); no sideways scrolling in the scanner panels.
+- Scan-again buttons say RESCAN and are light grey; the duplicate "Scan again" link next to the result is gone.
+- The hover preview of a file closes as soon as you act on the file (Approve, CLEAN, Quarantine, Clean, Restore) or when the file leaves the list.
+
 ## 2.26.1 — 2026-12-05
 
 - Fix: the Scan Monitor showed only the first Stingy File scanner scan of a batch; it now keeps following waiting and running Stingy and WordPress review scans until the queue is empty.

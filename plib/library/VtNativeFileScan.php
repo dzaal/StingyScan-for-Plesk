@@ -173,13 +173,20 @@ class VtNativeFileScan
         $cursor=$root;foreach(explode('/',$relative) as $part){$cursor.='/'.$part;if(is_link($cursor))return null;}
         return $text;
     }
-    public static function preview(string $root,string $relative,string $expected,?callable $lookup=null): array
+    public static function preview(string $root,string $relative,string $expected,?callable $lookup=null,$signatures=null): array
     {
         $root=realpath($root);if(!$root||str_contains($relative,"\0")||preg_match('~(?:^|/)\.{1,2}(?:/|$)|^/~',$relative))return ['error'=>'Preview unavailable'];
         $path=$root.'/'.$relative;$cursor=$root;foreach(explode('/',$relative) as $part){$cursor.='/'.$part;if(is_link($cursor))return ['error'=>'Preview unavailable'];}
         $real=realpath($path);if(!$real||!str_starts_with($real,$root.'/')||!is_file($real)||filesize($real)>8388608)return ['error'=>'Preview unavailable'];
         $s=self::read($root,$relative,8388608);if(!is_string($s)||!hash_equals($expected,hash('sha256',$s)))return ['error'=>'A file changed while being checked'];
-        $hits=array_merge(self::disguised($relative,$s),self::inspect($s,$lookup));if(!$hits)return ['error'=>'Preview unavailable'];
+        $hits=array_merge(self::disguised($relative,$s),self::inspect($s,$lookup));
+        // Maldet / ClamAV signature matches: show the matching bytes (hex pattern) or the start of the file (whole-file hash)
+        if($signatures&&method_exists($signatures,'match'))foreach($signatures->match($s,$expected) as $hit){
+            $at=isset($hit['offset'])?max(0,(int)$hit['offset']-300):0;
+            $hits[]=['encoded'=>'['.(string)($hit['signature']??'signature').']'."
+".substr($s,$at,isset($hit['offset'])?900:2000),'decoded'=>''];
+        }
+        if(!$hits)return ['error'=>'Preview unavailable'];
         return ['ok'=>true,'file'=>$relative,'text'=>implode("\n\n",array_column($hits,'encoded')),'decoded'=>implode("\n\n",array_column($hits,'decoded')),'delete_allowed'=>false];
     }
     public static function matchesSourceHash(string $root,string $file,string $sha): bool
@@ -246,7 +253,7 @@ class VtNativeFileScan
             if(!$limits['review_encoded_php'])$hits=array_values(array_filter($hits,static fn($hit)=>($hit['rule']??'')!=='encoded-php-execution'));
             $stored=$hits;foreach($stored as &$item){unset($item['encoded'],$item['decoded']);}unset($item);
             $newCache['files'][$relative]=['sha256'=>$sha,'hits'=>$stored];$completed[$relative]=$sha;
-            foreach($hits as $hit){unset($hit['encoded'],$hit['decoded']);if(count($found)<200)$found[]=['file'=>$relative,'sha256'=>$sha]+$hit;else $gaps['findings_limited']=true;}
+            foreach($hits as $hit){unset($hit['encoded'],$hit['decoded']);if(count($found)<200)$found[]=['file'=>$relative,'sha256'=>$sha,'size'=>strlen($source)]+$hit;else $gaps['findings_limited']=true;}
             if($checkpoint&&microtime(true)-$lastCheckpoint>=$limits['checkpoint_seconds']){
                 self::saveJson($checkpoint,['version'=>self::VERSION,'root'=>$root,'completed'=>$completed,'cache'=>$newCache]);$lastCheckpoint=microtime(true);
             }

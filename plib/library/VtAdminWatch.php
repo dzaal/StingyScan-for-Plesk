@@ -135,8 +135,12 @@ class VtAdminWatch
         $state = self::load(); // again, inside the lock
         if (!$force && !self::due((int)($state['t']??0),time(),$interval)) { flock($lock,LOCK_UN); fclose($lock); return []; }
         $seen  = [];
-        foreach (VtPwned::wpInstalls() as $host => $list) {
+        $installs = VtPwned::wpInstalls();
+        $total = array_sum(array_map('count', $installs)) + 1; $done = 0; // + 1: the other CMSs at the end
+        self::progress($done, $total, '');
+        foreach ($installs as $host => $list) {
             foreach ($list as $s) {
+                self::progress($done++, $total, (string)$host);
                 $key  = $s['db'] . '|' . $s['prefix'];
                 if (isset($seen[$key])) continue; // one database used by two host names
                 $seen[$key] = true;
@@ -155,6 +159,7 @@ class VtAdminWatch
             }
         }
         // Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel: their administrators (read for Pwned Admins too)
+        self::progress($done, $total, 'Joomla, Drupal, Nextcloud, WHMCS, Laravel', true);
         $other = [];
         foreach (VtPwned::accounts(true) as $host => $list) {
             foreach ($list as $a) {
@@ -189,6 +194,7 @@ class VtAdminWatch
         $state['events'] = array_slice(array_merge($new, $state['events'] ?? []), 0, 500);
         $state['t'] = $now;
         self::save($state);
+        @unlink(VtDataDir::path(self::PROGRESS));
         flock($lock, LOCK_UN);
         $mail = array_values(array_filter($new, fn($e) => in_array($e['type'], self::REVIEW, true) && empty($e['approved'])));
         if ($mail) self::mail($mail);
@@ -343,6 +349,24 @@ class VtAdminWatch
     }
 
     // ── Storage ─────────────────────────────────────────────────
+
+    public const PROGRESS = 'vt_admin_watch_progress.json';
+
+    /** Progress of a running scan for the page: done/total and the website read now (written at most every 0.3 s) */
+    private static function progress(int $done, int $total, string $host, bool $force = false): void
+    {
+        static $last = 0.0;
+        if (!$force && $done > 0 && microtime(true) - $last < 0.3) return;
+        $last = microtime(true);
+        @file_put_contents(VtDataDir::path(self::PROGRESS), json_encode(['done' => $done, 'total' => $total, 'host' => $host, 't' => time()]), LOCK_EX);
+    }
+
+    /** The running scan's progress, or null when no scan is running */
+    public static function currentProgress(): ?array
+    {
+        $p = json_decode((string)@file_get_contents(VtDataDir::path(self::PROGRESS)), true);
+        return is_array($p) && time() - (int)($p['t'] ?? 0) < 120 ? $p : null;
+    }
 
     private static function load(): array
     {

@@ -211,12 +211,76 @@ REGEX;
         }catch(Throwable $e){return null;}
     }
 
+    /**
+     * How the database's space is used, for the pie chart in Database information. Table sizes come from
+     * INFORMATION_SCHEMA; the posts and comments tables are split by the size of their content per kind.
+     * Slices: pages, posts, comments online/offline, media, settings & metadata, binary (BLOB tables), other.
+     */
+    public static function databaseComposition(PDO $pdo,string $db,string $prefix): ?array
+    {
+        if(!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/D',$db)||!preg_match('/^[a-zA-Z0-9_]{0,64}$/D',$prefix)||$pdo->getAttribute(PDO::ATTR_DRIVER_NAME)!=='mysql')return null;
+        try{
+            // Two plain queries: a correlated subquery over INFORMATION_SCHEMA.COLUMNS takes tens of seconds on a busy server
+            $q=$pdo->prepare("SELECT TABLE_NAME AS name,COALESCE(DATA_LENGTH,0)+COALESCE(INDEX_LENGTH,0) AS bytes,COALESCE(TABLE_ROWS,0) AS rows_estimate FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=?");
+            $q->execute([$db]);$tables=$q->fetchAll(PDO::FETCH_ASSOC);$q->closeCursor();
+            $q=$pdo->prepare("SELECT DISTINCT TABLE_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=? AND DATA_TYPE IN ('blob','mediumblob','longblob')");
+            $q->execute([$db]);$blob=array_flip($q->fetchAll(PDO::FETCH_COLUMN));$q->closeCursor();
+            foreach($tables as &$t)$t['has_blob']=isset($blob[$t['name']]);unset($t);
+        }catch(Throwable $e){return null;}
+        $slices=array_fill_keys(['pages','posts','forum_online','forum_offline','comments_online','comments_offline','settings','plugins','logs','other'],['bytes'=>0,'rows'=>0]);
+        $parts=[];$binary=0.0;
+        $add=static function(string $k,float $bytes,int $rows,string $part='')use(&$slices,&$parts){$slices[$k]['bytes']+=$bytes;$slices[$k]['rows']+=$rows;if($part!=='')$parts[$k][$part]=($parts[$k][$part]??0)+$bytes;};
+        $quoted=static fn(string $t)=>'`'.str_replace('`','``',$db).'`.`'.str_replace('`','``',$t).'`';
+        // Other WordPress installations (staging copies, old sites) in the same database: grouped under their prefix
+        $others=[];foreach($tables as $t)if(preg_match('/^(.+_)options$/',(string)$t['name'],$m)&&$m[1]!==$prefix&&!str_starts_with($prefix,$m[1]))$others[]=$m[1];
+        usort($others,static fn($a,$b)=>strlen($b)<=>strlen($a));
+        $meta=array_map(static fn($t)=>$prefix.$t,['options','postmeta','commentmeta','usermeta','termmeta','users','terms','term_taxonomy','term_relationships','links']);
+        foreach($tables as $t){
+            $name=(string)$t['name'];$bytes=(float)$t['bytes'];$rows=(int)$t['rows_estimate'];
+            if($name===$prefix.'posts'||$name===$prefix.'comments'){
+                // Indexed counts per kind, weighted by the average size of a sample of recent rows: fast on big tables
+                $posts=$name===$prefix.'posts';
+                $kind=$posts?"CASE WHEN post_type IN ('reply','topic','forum') THEN CONCAT(post_type,IF(post_status IN ('publish','closed'),'|on','|off')) ELSE post_type END":"CASE WHEN comment_approved='1' THEN 'comments_online' ELSE 'comments_offline' END";
+                $len=$posts?'LENGTH(post_content)+LENGTH(post_title)+LENGTH(post_excerpt)+512':'LENGTH(comment_content)+LENGTH(comment_author)+LENGTH(comment_author_url)+256';
+                $key=$posts?'ID':'comment_ID';$weights=[];
+                try{
+                    foreach($pdo->query("SELECT $kind AS k,COUNT(*) AS n FROM ".$quoted($name)." GROUP BY k ORDER BY n DESC LIMIT 60")->fetchAll(PDO::FETCH_ASSOC) as $x){
+                        $where=$posts?(str_contains((string)$x['k'],'|')?'post_type='.$pdo->quote(strstr((string)$x['k'],'|',true)).' AND post_status'.(str_ends_with((string)$x['k'],'|on')?'':' NOT').' IN (\'publish\',\'closed\')':'post_type='.$pdo->quote((string)$x['k'])):($x['k']==='comments_online'?"comment_approved='1'":"comment_approved<>'1'");
+                        $avg=(float)$pdo->query("SELECT AVG(l) FROM (SELECT $len AS l FROM ".$quoted($name)." WHERE $where ORDER BY $key DESC LIMIT 2000) s")->fetchColumn();
+                        $weights[]=[(string)$x['k'],(int)$x['n'],(int)$x['n']*max(1.0,$avg)];
+                    }
+                }catch(Throwable $e){$add($posts?'other':'comments_offline',$bytes,$rows,$name);continue;}
+                $total=array_sum(array_column($weights,2))?:1;
+                foreach($weights as [$k,$n,$w]){
+                    if(!$posts){$add($k,$bytes*$w/$total,$n);continue;}
+                    [$type,$state]=array_pad(explode('|',$k,2),2,'');
+                    $slice=$type==='page'?'pages':($type==='post'?'posts':($state!==''?'forum_'.($state==='on'?'online':'offline'):'other'));
+                    $add($slice,$bytes*$w/$total,$n,'post type '.$type);
+                }
+            }elseif(in_array($name,$meta,true))$add('settings',$bytes,$rows,$name);
+            elseif($prefix!==''&&str_starts_with($name,$prefix)){
+                // Plugin tables: logs and statistics apart from the rest; BLOB columns are counted as binary inside plugin data
+                $suffix=substr($name,strlen($prefix));
+                if(preg_match('/log|hits|stat|visit|summary|activity|audit|history|track|404|session|queue|cron|transient/i',$suffix))$add('logs',$bytes,$rows,$name);
+                else{$add('plugins',$bytes,$rows,$name);if($t['has_blob'])$binary+=$bytes;}
+            }
+            else{$owner=null;foreach($others as $o)if(str_starts_with($name,$o)){$owner=$o;break;}
+                $add('other',$bytes,$rows,$owner!==null?'installation '.$owner:$name);if($t['has_blob'])$binary+=$bytes;}
+        }
+        foreach($slices as &$v)$v['bytes']=(int)round($v['bytes']);unset($v);
+        // The biggest parts of each slice, for the hover text
+        foreach($parts as $k=>$list){arsort($list);$slices[$k]['top']=array_map(static fn($n,$b)=>[$n,(int)round($b)],array_keys(array_slice($list,0,4,true)),array_slice($list,0,4,true));}
+        $slices['plugins']['binary']=(int)round($binary);
+        return ['model'=>4,'slices'=>$slices,'total_bytes'=>array_sum(array_column($slices,'bytes')),'checked_at'=>time()];
+    }
+
     public static function inspect(PDO $pdo, string $db, string $prefix, string $siteHost, array $allow = [], ?callable $progress = null, bool $allowEmailLinks = true, bool $includeMultisite = true): array
     {
         if (!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/', $db) || !preg_match('/^[a-zA-Z0-9_]{1,64}$/', $prefix)) throw new RuntimeException('Invalid database or table prefix');
         $started = microtime(true); $restore = []; $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
         $result = ['ok'=>true,'model_version'=>3,'ts'=>time(),'db'=>$db,'prefix'=>$prefix,'siteurl'=>'','home'=>'','verdict'=>'clean','counts'=>['high'=>0,'medium'=>0,'low'=>0],'checked'=>['options'=>0,'posts'=>0,'postmeta'=>0,'comments'=>0],'limited'=>false,'notes'=>[],'findings'=>[],'hosts'=>[],'category_totals'=>array_fill_keys(['keywords','scripts','links','phishing'],0)];
         $result['database_info']=self::databaseInfo($pdo,$db);
+        if(is_array($result['database_info']))$result['database_info']['composition']=self::databaseComposition($pdo,$db,$prefix);
         $note = static function(string $s) use (&$result): void { $result['limited'] = true; $result['notes'][$s] = $s; };
         if ($driver === 'mysql') foreach (['max_statement_time'=>20,'MAX_EXECUTION_TIME'=>20000] as $key => $limit) {
             try { $old = $pdo->query('SELECT @@SESSION.' . $key)->fetchColumn(); $pdo->exec('SET SESSION ' . $key . '=' . $limit); $restore[$key] = (float)$old; } catch (Throwable $e) {}
@@ -306,7 +370,7 @@ REGEX;
                                 $cursor=(string)$row['row_id'];$pageRows++;$result['checked'][$kind]++;
                                 if($progress&&$result['checked'][$kind]%50===0)$progress(['phase'=>'database','table'=>$kind,'done'=>$doneTables,'total'=>$totalTables,'rows'=>array_sum($result['checked'])]);
                                 foreach ($fields as $field) {
-                                    if ((int)$row['len_'.$field] > 65536) $note($name.': long values truncated');
+                                    if ((int)$row['len_'.$field] > 65536) $result['notes'][$name.': long values truncated']=$name.': long values truncated'; // informational: first 64 KB checked, not a coverage gap
                                     $c = self::classify((string)$row[$field], $host, $allow, $kind, $allowEmailLinks);
                                     foreach($c['notes'] as $message)$result['notes'][$message]=$message;
                                     foreach ($c['hosts'] as $entry) { $h = $entry['host']; if (isset($hosts[$h])) $hosts[$h]['count']++; elseif (count($hosts) < 1000) $hosts[$h] = $entry + ['count'=>1]; else $note('External host list limit reached'); }

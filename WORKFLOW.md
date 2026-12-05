@@ -1,3 +1,98 @@
+# StingyScan for Plesk: project workflow
+
+StingyScan (formerly VT Site Scanner) is a Plesk extension that checks every website on a Plesk server: reputation
+(VirusTotal and other lookups), files (the Stingy File scanner plus ClamAV, Maldet and Imunify when present),
+databases (spam, injected scripts, hidden links), WordPress persistence and admin changes, logs, frameworks and
+leaked passwords. Live installation: **juno.digizaal.net** (about 450 websites). Owner: Digizaal, Amsterdam.
+
+## Repositories
+
+| Remote | URL | Use |
+|---|---|---|
+| `stingyscan` | https://github.com/dzaal/StingyScan-for-Plesk | the real repository: push here |
+| `origin` | https://github.com/dzaal/VT-Scanner-for-Plesk | old name, kept as a bridge for 1.x installations; do not remove |
+
+Work happens on `main`. Commit and push only when asked; no `Co-Authored-By` lines for Claude.
+A version bump in `META_INF/meta.xml` that is pushed makes the GitHub Action publish a release
+(`stingyscan-<version>.zip` and the legacy `virustotal-extension-<version>.zip`). Bump only when a release is wanted.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `META_INF/meta.xml` | extension id, version, Plesk requirements |
+| `plib/controllers/IndexController.php` | every panel request (`?action=...`): JSON endpoints, permissions, scans started from the UI |
+| `plib/views/scripts/index/index.php` | the whole UI: one page with inline CSS and one `(function(){…})()` script. Inline `on*` handlers need `window.*` exports |
+| `plib/library/Vt*.php` | logic, one class per subject: `VtDbScan` (database scan, storage chart), `VtDbCleanup` (comment and reply cleanup), `VtFramework` (framework detection), `VtNativeFileScan` / `VtNativeSignatures` (Stingy File scanner), `VtWpPersistence` (WordPress file review), `VtSettings`, `VtI18n`, … |
+| `plib/resources/frameworks.json` | central framework registry (version 2): signatures, versions, logo sources and per-application knowledge (database, admins, audit, logs, comments). See `docs/framework-detection.md` |
+| `plib/locales/*.json`, `plib/locales/messages.tsv` | translations in 7 languages (en, nl, de, fr, es, it, tr); the TSV is pipe-separated in that order |
+| `sbin/site-scan` | root helper: everything that needs root (file scans, quarantine, WordPress actions through WP-CLI-like PHP, framework detection) |
+| `sbin/extension-update` | self-updater for GitHub installations |
+| `htdocs/` | images (framework logos in `htdocs/images/frameworks`), `js/i18n.js` |
+| `tests/` | PHP tests (`*Test.php`), browser-logic tests (`test_*.cjs`, run with Node), Python asset tests |
+| `tools/` | helpers, e.g. `make-test-samples.php` (harmless test files for the scanners) |
+| `docs/` | design notes per subject |
+| `CHANGELOG.md` | every change goes under `## Unreleased` until a release |
+
+### Data on the server
+
+| Path | What |
+|---|---|
+| `/usr/local/psa/var/modules/stingyscan/data/` | panel data: settings, scan results (`vt_dbcontent*.json`, …), caches, approvals |
+| `/var/lib/stingyscan/` | root data: quarantine, native scan caches and checkpoints (purged after 2 days), backups before CLEAN (`native-clean-<id>/`), comment and reply backups |
+| `/usr/local/psa/admin/plib/modules/stingyscan/` | installed code |
+| `/usr/local/psa/admin/sbin/modules/stingyscan/site-scan` | installed root helper |
+
+## Daily loop
+
+1. Change code locally (Windows, Git Bash).
+2. Check the page script after UI changes: strip PHP from `index.php`, extract the inline scripts and run
+   `node --check` on the result.
+3. Run the tests that touch the change, e.g. `php tests/DbScanTest.php`, `node tests/test_dbscan_integration.cjs`,
+   `php tests/*I18n*.php` after adding strings. A few tests fail on Windows only (FrameworkTest, WordPress
+   persistence tests): copy `plib/library`, `plib/resources`, `tests` to `/tmp` on juno and run them there.
+4. Add a line to `CHANGELOG.md` under `## Unreleased`.
+5. Install on juno (allowed without asking; see below) and check.
+
+### Installing on juno from Windows
+
+`deploy.sh` needs rsync, which is missing on Windows. Use `build.sh` and `plesk bin extension --upgrade`.
+Do not rebuild the locales. Juno is busy (load around 15) and sometimes drops SSH, so the upgrade runs detached:
+
+```bash
+Z=$(bash build.sh) && scp -q "$Z" root@juno.digizaal.net:/tmp/stingyscan.zip && ssh root@juno.digizaal.net \
+ 'nohup setsid sh -c "plesk bin extension --upgrade /tmp/stingyscan.zip > /tmp/stingy-upg.log 2>&1; rm -f /tmp/stingyscan.zip" >/dev/null 2>&1 </dev/null & echo started'
+ssh root@juno.digizaal.net 'until [ ! -e /tmp/stingyscan.zip ]; do sleep 3; done; cat /tmp/stingy-upg.log; rm -f /tmp/stingy-upg.log'
+```
+
+Expected: `The extension was successfully upgraded.`
+
+### Checking on juno
+
+- Prefer SSH checks over browser logins: a Plesk login from a test browser replaces the owner's session and
+  expires their open Plesk tabs.
+- Run the root helper directly, e.g. `php /usr/local/psa/admin/sbin/modules/stingyscan/site-scan framework <domain>`.
+- Read-only database checks: `plesk db -Ne "…"`.
+
+## Rules for working on live sites
+
+- Never trash, change or restore content of a live website without the owner's action. Cleanup buttons
+  (Trash all, CLEAN, Unapprove) are built and tested, not run on customer data.
+- Restoring a quarantined or cleaned file into a live site needs an explicit yes.
+- digizaal.nl pages are not changed without approval.
+- Do not add sources VirusTotal already covers (Spamhaus, PhishTank and the like).
+
+## Conventions
+
+- Every visible text goes through `VtI18n` / `vtI18n.text()` and gets all 7 translations, in the JSON files and in
+  `messages.tsv`.
+- Plain language in the UI; results distinguish real gaps ("Limited scan") from informational notes.
+- Large tables: indexed counts and samples instead of full scans (the storage chart takes about 0.1 s on a 300 MB
+  database); long tasks run in batches with progress.
+- The database scan keeps the opened site in the address (`#/tools/dbscan/<site>`); other tools use `#/tools/<tool>`.
+
+---
+
 # Release and update workflow
 
 Repository: https://github.com/dzaal/StingyScan-for-Plesk

@@ -10,7 +10,7 @@ function frameworkTooltip(r){
   lines.push(vtI18n.text('Confidence')+': '+Number(r.framework_confidence||0)+'%');
   if(r.framework_detected_at)lines.push(vtI18n.text('Last detection')+': '+new Date(r.framework_detected_at*1000).toLocaleString(vtI18n.language));
   if(r.prefix!==undefined)lines.push(vtI18n.text('Table prefix')+': '+(r.prefix||'∅'));
-  for(const s of r.secondary_frameworks||[])lines.push('+ '+s.framework_name+(s.prefix!==undefined?' ['+(s.prefix||'∅')+']':'')+(s.framework_version?' '+s.framework_version:''));
+  for(const s of r.secondary_frameworks||[])lines.push('+ '+s.framework_name+(s.prefix!==undefined?' ['+(s.prefix||'∅')+']':'')+(s.framework_version?' '+s.framework_version:'')+(s.installed_only?' · '+(s.location&&s.location!=='/'?vtI18n.format('separate installation in {location}',{location:s.location}):vtI18n.text('installed, not the active website')):''));
   if(r.associated_sites?.length)lines.push(vtI18n.text('Associated websites')+': '+r.associated_sites.join(', '));
   lines.push(...(r.framework_evidence||[]));
   for(const s of r.secondary_frameworks||[])lines.push(...(s.framework_evidence||[]));

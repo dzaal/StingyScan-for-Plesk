@@ -1,5 +1,13 @@
 # Changes
 
+## 2.26.1 — 2026-12-05
+
+- Fix: the Scan Monitor showed only the first Stingy File scanner scan of a batch; it now keeps following waiting and running Stingy and WordPress review scans until the queue is empty.
+- Malware File Scanner: tidier findings list (file name, a coloured description, signature and host as small labels, buttons on the right, no sideways scrolling); the Findings, Files checked and Last scan columns are spaced and right-aligned; the extra purple logo tile is removed.
+- Cache malware: removed cache files are no longer listed anywhere; one line says how many were deleted or quarantined. Only files that could not be removed stay in the findings list.
+- Fix: many cache files with the same signature in one scan counted as repeated returns, so automatic removal stopped after three files and a false "Recurring cache malware" warning appeared. Recurrence now counts once per scan and only across later scans.
+- Fix: in Cleaned and quarantined files the description column no longer squeezes file names to one letter per line; the cache warning wraps.
+
 ## 2.26.0 — 2026-12-05
 
 - Add the Stingy File scanner: a built-in scanner that runs with site scans without VirusTotal credits and never runs website code, with Tools → Malware File Scanner, scan depth/CPU/disk limits, approvals, and CLEAN for encoded hidden iframe injections (the original is kept in a root-only backup).

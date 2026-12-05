@@ -1855,5 +1855,10 @@
   "Green: as fresh as the provider publishes. Orange: older than expected. Red: out of date.": "Yeşil: sağlayıcının yayın sıklığı kadar güncel. Turuncu: beklenenden eski. Kırmızı: güncel değil.",
   "PHP code hidden behind an image header": "Görüntü başlığının arkasına gizlenmiş PHP kodu",
   "Image or downloaded page saved as a PHP file (no PHP code)": "PHP dosyası olarak kaydedilmiş görüntü veya indirilmiş sayfa (PHP kodu yok)",
-  "Show the {count} removed cache files": "Kaldırılan {count} önbellek dosyasını göster"
+  "Show the {count} removed cache files": "Kaldırılan {count} önbellek dosyasını göster",
+  "Cache malware removed automatically": "Önbellek kötü amaçlı yazılımı otomatik kaldırıldı",
+  "{count} deleted": "{count} silindi",
+  "{count} quarantined": "{count} karantinada",
+  "{count} could not be removed (listed below)": "{count} kaldırılamadı (aşağıda)",
+  "Quarantined files can be restored under Cleaned and quarantined files.": "Karantinadaki dosyalar Temizlenen ve karantinaya alınan dosyalar bölümünden geri yüklenebilir."
 }

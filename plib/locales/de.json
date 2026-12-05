@@ -1855,5 +1855,10 @@
   "Green: as fresh as the provider publishes. Orange: older than expected. Red: out of date.": "Grün: so aktuell, wie der Anbieter veröffentlicht. Orange: älter als erwartet. Rot: veraltet.",
   "PHP code hidden behind an image header": "PHP-Code hinter einem Bild-Header versteckt",
   "Image or downloaded page saved as a PHP file (no PHP code)": "Bild oder heruntergeladene Seite als PHP-Datei gespeichert (kein PHP-Code)",
-  "Show the {count} removed cache files": "Die {count} entfernten Cache-Dateien anzeigen"
+  "Show the {count} removed cache files": "Die {count} entfernten Cache-Dateien anzeigen",
+  "Cache malware removed automatically": "Cache-Malware automatisch entfernt",
+  "{count} deleted": "{count} gelöscht",
+  "{count} quarantined": "{count} in Quarantäne",
+  "{count} could not be removed (listed below)": "{count} konnten nicht entfernt werden (siehe unten)",
+  "Quarantined files can be restored under Cleaned and quarantined files.": "Dateien in Quarantäne lassen sich unter Bereinigte und in Quarantäne verschobene Dateien wiederherstellen."
 }

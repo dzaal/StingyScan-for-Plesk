@@ -1177,7 +1177,7 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs,.vt-dbs-detail-row>td,.vt-dbs-detail[data-stat
 .vt-cache-rem-opts .vt-nat-help{display:block;margin-top:4px}
 .vt-cache-rem .def{font-weight:400;color:#64748b;font-size:11px}
 @media(max-width:850px){.vt-cache-rem-opts{grid-template-columns:1fr}}
-.vt-cache-box{margin:10px 0;border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.vt-cache-box{white-space:normal;overflow-wrap:anywhere;margin:10px 0;border:1px solid var(--border);border-radius:8px;padding:8px 10px}
 .vt-cache-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .vt-cache-only{margin-left:auto;font-size:12px;display:inline-flex;gap:6px;align-items:center}
 .vt-cache-warn{background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:6px;padding:8px 10px;margin-bottom:8px;color:#7f1d1d}
@@ -1207,6 +1207,23 @@ tr.vt-focus-hidden{display:none!important}
 .vt-sig-src-row dt{color:#6b7280}.vt-sig-src-row dd{margin:0}
 .vt-sig-fix{margin-top:6px;color:var(--orange,#d97706)}
 .vt-cache-tbl td:first-child{overflow-wrap:anywhere}.vt-cache-tbl td:last-child{width:1%;white-space:nowrap}.vt-cache-removed{margin:6px 0}.vt-cache-removed summary{cursor:pointer;font-size:12.5px;color:var(--blue)}
+.vt-fs-tbl.vt-fa-htbl td:first-child{min-width:16ch;word-break:normal;overflow-wrap:anywhere}
+.vt-fs-tbl.vt-fa-htbl td.vt-fa-what{white-space:normal;color:#202020;font-family:inherit;min-width:12ch}
+.vt-fs-tbl td:first-child{min-width:12ch}
+.vt-cache-line{font-size:12.5px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:#f8fafc;margin:6px 0}
+.vt-vs-tbl th:nth-child(n+4),.vt-vs-tbl td:nth-child(n+4){padding-left:22px;text-align:right}
+.vt-vs-tbl th:nth-child(n+4) .vt-lsc-sort{justify-content:flex-end;margin-left:auto}
+.vt-vs-tbl tr.vt-vs-panel>td{white-space:normal;text-align:left;padding-left:0}
+.vt-nat-find-wrap{overflow:visible}
+.vt-fs-tbl.vt-nat-find{table-layout:fixed;width:100%}
+.vt-fs-tbl.vt-nat-find td{padding:8px 10px;vertical-align:top}
+.vt-fs-tbl.vt-nat-find td:first-child{font-family:inherit;word-break:normal;overflow-wrap:anywhere}
+.vt-fs-tbl.vt-nat-find td:first-child .vt-wp-preview-file{font-weight:600}
+.vt-fs-tbl.vt-nat-find th:last-child,.vt-fs-tbl.vt-nat-find td.vt-nat-acts{width:200px;white-space:normal;text-align:right;color:inherit}
+.vt-nat-acts .vt-btn{margin:2px 0 2px 4px}
+.vt-nat-what{margin-top:3px;font-size:12.5px;font-weight:600}.vt-nat-what.bad{color:#b91c1c}.vt-nat-what.warn{color:#b45309}
+.vt-nat-meta{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:11.5px}
+.vt-nat-sig{display:inline-block;font:11px ui-monospace,Consolas,monospace;background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;border-radius:4px;padding:1px 6px;overflow-wrap:anywhere;max-width:100%}
 </style>
 
 <div id="vt-wrap" lang="<?= htmlspecialchars($vtLanguage) ?>" data-tab="dashboard">
@@ -1591,7 +1608,6 @@ tr.vt-focus-hidden{display:none!important}
     <div class="vt-tool-section" id="vtool-virus">
       <div class="vt-card" style="max-width:100%">
         <div class="vt-vs-hero">
-          <div class="vt-vs-logo"><svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 2.6 27.2 7v8.2c0 6.7-4.8 11.7-11.2 14.3C9.6 26.9 4.8 21.9 4.8 15.2V7Z"/><circle cx="16" cy="15.6" r="3.6" fill="currentColor" fill-opacity=".22"/><path d="M16 9.4v2.6M16 19.2v2.6M9.8 15.6h2.6M19.6 15.6h2.6M11.6 11.2l1.8 1.8M18.6 18.2l1.8 1.8M20.4 11.2l-1.8 1.8M13.4 18.2l-1.8 1.8"/><path d="M8.6 7.9a10.6 10.6 0 0 1 6-2.4" stroke-opacity=".55"/></svg></div>
           <div class="vt-vs-title"><h3><?= VtI18n::htmlText('Malware File Scanner', $vtLanguage) ?></h3>
             <span><?= VtI18n::htmlText('Scans the files of many websites at once with the Stingy anti-virus Scanner. Website code is never executed and no VirusTotal credits are used.', $vtLanguage) ?></span></div>
           <div class="vt-vs-state" id="vt-vs-state"></div>
@@ -5060,6 +5076,8 @@ async function vtPollServerQueue(){
     if(data.wordpress_review)wpReviewSyncSummaries(data.wordpress_review);
     if(data.wordpress_jobs)wpReviewSyncJobs(data.wordpress_jobs);
     if(data.native_jobs)nativeSyncJobs(data.native_jobs);
+    // Server-side queues (Stingy File scanner, WordPress review) keep the monitor polling until they are empty
+    if([...(data.native_jobs||[]),...(data.wordpress_jobs||[])].some(j=>['queued','running'].includes(j.state)))startServerQueuePoll();
     if(data.detection_revision)frameworkSyncRevision(data.detection_revision);
     if(data.dbcontent||data.dbcontent_jobs)dbsSyncServerStatus(data.dbcontent,data.dbcontent_jobs);
     const inBrowser=new Set(jobs.filter(j=>ACTIVE.has(j.state)).map(j=>j.domain));
@@ -5243,7 +5261,7 @@ function updateFsJob(domain,id,state,result,msg,progress){
   const j=getFsJob(domain,id); if(!j) return;
   j.state=state; if(result) j.result=result; if(msg) j.msg=msg; if(progress!==undefined) j.progress=progress;
   if(state==='done'&&id==='native'&&result){j.reviewCount=Number(result.review_count)||0;if(typeof vtFindAlert==='function')vtFindAlert('native',domain,j.reviewCount,result.scan_id||result.finished||result.ts);}
-  if(state==='done'||state==='failed'||state==='cancelled') j.endedAt=Date.now();
+  if(state==='done'||state==='failed'||state==='cancelled'){j.endedAt=Date.now();if(id==='native')setTimeout(()=>vtPollServerQueue(),1500);} // the next waiting scan starts now: show it
   renderQueue();
 }
 function fsJobHTML(j){
@@ -7719,6 +7737,7 @@ window.vtNativeApprove=async function(button){
   button.disabled=true;const domain=button.dataset.domain;
   try{const r=await vtPostAct('file-native-approve',{domain,scanner:'native',key:button.dataset.key,approved:button.dataset.approved});if(!r?.ok)throw new Error(r?.error||vtI18n.text('Could not save'));wpPreviewDismiss();(scans[domain]=scans[domain]||{}).native=r.result;fsFull[domain+'|native']=r.result;vtFsRefresh(domain);}catch(e){button.disabled=false;vtToast(e.message,'error');}
 };
+const NATIVE_RULE_LABEL={'abusech-reference':'abuse.ch-listed script destination','encoded-php-execution':'Encoded PHP execution','image-cloaked-php':'PHP code hidden behind an image header','image-as-php':'Image or downloaded page saved as a PHP file (no PHP code)','maldet-hash':'Known malware file (Maldet)','maldet-hex':'Maldet signature match','clamav-hash':'Known malware file (ClamAV hash database)','encoded-hidden-iframe':'Encoded hidden iframe'};
 // Whole-file findings (nothing to repair inside the file): move the file to quarantine, restorable
 const NATIVE_WHOLE_FILE=['image-cloaked-php','image-as-php','maldet-hash','maldet-hex','clamav-hash'];
 function nativeQuarantineButton(domain,f){
@@ -9029,8 +9048,8 @@ function faHandledHTML(domain){
   const list=handled[domain]||[], e=vtEsca(domain);
   if(!list.length&&!faNote[domain]) return '';
   let h=vtI18n.literal('<div class="vt-fa-handled"><div class="vt-tr-title" style="margin-top:12px">Cleaned and quarantined files</div>')+faNoteHTML(domain);
-  if(list.length) h+=vtI18n.literal('<table class="vt-fs-tbl"><thead><tr><th>File</th><th>What happened</th><th></th></tr></thead><tbody>')
-    +list.map((hd,j)=>'<tr><td>'+vtEsc(hd.file)+'</td><td class="vt-fa-cell">'+(hd.action==='cleaned'?vtI18n.literal('Cleaned by Imunify'):vtI18n.literal('In quarantine'))
+  if(list.length) h+=vtI18n.literal('<table class="vt-fs-tbl vt-fa-htbl"><thead><tr><th>File</th><th>What happened</th><th></th></tr></thead><tbody>')
+    +list.map((hd,j)=>'<tr><td>'+vtEsc(hd.file)+'</td><td class="vt-fa-what">'+(hd.action==='cleaned'?vtI18n.literal('Cleaned by Imunify'):vtI18n.literal('In quarantine'))
       +' · '+vtAgo(hd.at)+(hd.by?' · by '+vtEsc(hd.by):'')
       +(hd.action==='quarantined'&&fileact.qdays>0?' · <span class="hint">deleted automatically on '+new Date((hd.at+fileact.qdays*86400)*1000).toLocaleDateString(vtI18n.language)+'</span>':'')
       +'</td><td class="vt-fa-cell"><a onclick="vtFaAskH(\''+e+'\','+j+')">'+(hd.action==='cleaned'?vtI18n.literal('Undo'):vtI18n.literal('Restore'))+'</a>'
@@ -9115,42 +9134,31 @@ function nativeScanSummary(r){
   return vtI18n.format('{date} · {count} Source files checked - {size} MB - {seconds} sec.',{date,count:Number(r.files)||0,size:number.format((Number(r.bytes)||0)/1048576),seconds:number.format(seconds)});
 }
 // ── Cache malware: what was found in cache folders and what automatic remediation did ──
-let fsCacheOnly=false;
-window.vtFsCacheOnly=function(on,domain){fsCacheOnly=!!on;vtFsRefresh(domain);};
 const CACHE_STATUS={detected:['unchecked','Cache malware detected'],deleted:['clean','Cache malware automatically deleted'],quarantined:['clean','Cache malware automatically quarantined'],review:['suspicious','Cache malware awaiting review'],failed:['infected','Cache remediation failed']};
 const CACHE_REASON={mode_off:'Automatic remediation is off',not_confirmed:'Heuristic or unconfirmed detection',protected_file:'Protected file',protected_folder:'Protected folder',backup_file:'Backup file',provider_not_verified:'Cache plugin not verified on disk',unknown_cache:'Unrecognised cache folder',detection_only:'Detection only for this cache',not_a_generated_cache_file:'Not a generated cache file of this plugin',recurring_limit:'Removed repeatedly; stopped to avoid an endless loop',batch_limit:'Waiting for the next scan (batch limit)',retry_limit:'Earlier attempts failed',unsafe_path:'Unsafe path'};
-function fsCacheRows(r){return [...(r?.found||[]).filter(f=>f.cache),...(r?.cache_handled||[])];}
 function cacheRemediationHTML(domain,r){
-  const rows=fsCacheRows(r),sum=r?.cache_remediation;if(!rows.length&&!r?.cache_recurring)return '';
+  // Cache malware is handled automatically: one line with what was removed, never a table.
+  // Anything that could not be removed automatically stays in the normal findings list.
+  const sum=r?.cache_remediation||{},gone=(sum.deleted||0)+(sum.quarantined||0),failed=sum.failed||0;
+  if(!gone&&!failed&&!r?.cache_recurring)return '';
   const t=x=>vtEsc(vtI18n.text(x));
   let h='<div class="vt-cache-box">';
   if(r.cache_recurring)h+='<div class="vt-cache-warn" role="alert"><b>'+t('Recurring cache malware')+'</b> '+t('Malware has reappeared in regenerated cache files. The original source of the infection may still be present in the website files or database.')+' '+t('Scan the website files and the database.')+'</div>';
-  h+='<div class="vt-cache-head"><b>'+t('Cache')+'</b>'+(sum?'<span class="hint">'+vtEsc(vtI18n.format('{deleted} deleted · {quarantined} quarantined · {review} awaiting review · {failed} failed',{deleted:sum.deleted||0,quarantined:sum.quarantined||0,review:(sum.review||0)+(sum.detected||0),failed:sum.failed||0}))+'</span>':'')
-    +'<label class="vt-cache-only"><input type="checkbox" '+(fsCacheOnly?'checked ':'')+'onchange="vtFsCacheOnly(this.checked,\''+vtEsca(domain)+'\')"> '+t('Show only cache-related detections')+'</label></div>';
-  // Two columns: the file (with cache provider and signature below it, or once per group) and the status.
-  // Removed files are only counted in the head line; their list opens on request.
-  const table=list0=>{let x='<table class="vt-fs-tbl vt-cache-tbl"><thead><tr><th>'+t('File')+'</th><th>'+t('Status')+'</th></tr></thead><tbody>';
-    const g=new Map();for(const f of list0){const k=(f.cache.provider||'')+'|'+(f.signature||f.rule||'');if(!g.has(k))g.set(k,[]);g.get(k).push(f);}
-    for(const [,list] of g){const many=list.length>1,what=f=>vtEsc(f.cache.provider||'')+(f.cache.framework?' ('+vtEsc(f.cache.framework)+')':'')+' · '+vtEsc(f.signature||f.rule||'');
-      if(many)x+='<tr class="vt-cache-group"><td colspan="2">'+what(list[0])+' · '+vtEsc(vtI18n.format('{count} files',{count:list.length}))+'</td></tr>';
-      for(const f of list){const c=f.cache,st=CACHE_STATUS[c.status]||['',c.status];
-        x+='<tr><td><code>'+vtEsc(f.file)+'</code>'+(many?'':'<div class="hint vt-fa-sig">'+what(f)+'</div>')+'</td><td><span class="vt-badge '+st[0]+'">'+t(st[1])+'</span>'
-          +(c.recurring?' <span class="vt-badge infected">'+t('Recurring cache malware')+'</span>':'')
-          +(c.override?'<div class="hint">'+t('Executable file: quarantined instead of deleted')+'</div>':'')
-          +(c.reason&&CACHE_REASON[c.reason]?'<div class="hint">'+t(CACHE_REASON[c.reason])+'</div>':'')+(c.error?'<div class="hint">'+vtEsc(c.error)+'</div>':'')+'</td></tr>';}
-    }
-    return x+'</tbody></table>';};
-  const removed=rows.filter(f=>['deleted','quarantined'].includes(f.cache?.status)),open=rows.filter(f=>!removed.includes(f));
-  if(open.length)h+=table(open);
-  if(removed.length)h+='<details class="vt-cache-removed"><summary>'+vtEsc(vtI18n.format('Show the {count} removed cache files',{count:removed.length}))+'</summary>'+table(removed)+'</details>';
-  h+='<p class="hint">'+t('Removing infected cache files does not necessarily remove the original source of the infection.')+'</p></div>';
-  return h;
+  const parts=[];
+  if(sum.deleted)parts.push(vtI18n.format('{count} deleted',{count:sum.deleted}));
+  if(sum.quarantined)parts.push(vtI18n.format('{count} quarantined',{count:sum.quarantined}));
+  if(failed)parts.push(vtI18n.format('{count} could not be removed (listed below)',{count:failed}));
+  if(parts.length)h+='<div class="vt-cache-line">🧹 <b>'+t('Cache malware removed automatically')+':</b> '+vtEsc(parts.join(' · '))+(sum.quarantined?' <span class="hint">'+t('Quarantined files can be restored under Cleaned and quarantined files.')+'</span>':'')+'</div>';
+  return h+'</div>';
 }
 function nativeResultHTML(domain,r){
   const n=Number(r.review_count)||0,partial=r.native_state!=='complete',cacheOnly=!n&&((r.cache_remediation?.deleted||0)+(r.cache_remediation?.quarantined||0)>0||r.cache_recurring);
   let h='<p><span class="vt-badge '+(n?'suspicious':cacheOnly?'suspicious':partial?'unchecked':'clean')+'">'+vtEsc(vtI18n.text(n?'Suspicious':cacheOnly?(r.cache_recurring?'Recurring cache malware':'Cache cleaned; source not verified'):r.status==='running'?'Scanning…':partial?'Partial coverage':'Clean'))+'</span> '+vtEsc(vtI18n.format('Review observations: {count}',{count:n}))+'</p><p class="hint vt-native-scan-summary">'+vtEsc(nativeScanSummary(r))+'</p>';
   if(r.coverage?.length)h+='<p class="hint">'+vtEsc(vtI18n.text('Partial coverage'))+': '+r.coverage.map(x=>vtEsc(vtI18n.text({limit_reached:'The scan budget was reached',file_too_large:'Some files exceed the read limit',unreadable:'Some files or folders were unreadable',symlink_skipped:'Symbolic links were skipped',depth_limited:'Some folders exceed the depth limit',findings_limited:'The observation list was limited'}[x]||'Partial coverage'))).join(' · ')+'</p>';
-  if(r.found?.length)h+='<div class="vt-wp-audit-table"><table class="vt-fs-tbl"><thead><tr><th>'+vtEsc(vtI18n.text('File'))+'</th><th>'+vtEsc(vtI18n.text('Review'))+'</th></tr></thead><tbody>'+r.found.map(f=>{if(fsCacheOnly&&!f.cache)return '';f={...f,native:true};return '<tr'+wpPreviewRowAttrs(domain,f)+(f.approved?' class="vt-wp-approved"':'')+'><td>'+wpPreviewButton(domain,f,f.file)+'<div>'+vtEsc(vtI18n.text(f.rule==='abusech-reference'?'abuse.ch-listed script destination':f.rule==='encoded-php-execution'?'Encoded PHP execution':f.rule==='image-cloaked-php'?'PHP code hidden behind an image header':f.rule==='image-as-php'?'Image or downloaded page saved as a PHP file (no PHP code)':f.rule==='maldet-hash'?'Known malware file (Maldet)':f.rule==='maldet-hex'?'Maldet signature match':f.rule==='clamav-hash'?'Known malware file (ClamAV hash database)':'Encoded hidden iframe'))+(/^(maldet|clamav)-/.test(f.rule||'')&&f.signature?' <code>'+vtEsc(f.signature)+'</code>':'')+'</div><div class="hint">'+vtEsc((f.decode_chain||[]).join(' → '))+(f.listed?' · abuse.ch / '+vtEsc(f.listed.source||'URLhaus'):'')+'</div><code>'+vtEsc(f.host||'')+'</code></td><td>'+wpApprovalButton(domain,f)+nativeCleanButton(domain,f)+nativeQuarantineButton(domain,f)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  if(r.found?.length)h+='<div class="vt-wp-audit-table vt-nat-find-wrap"><table class="vt-fs-tbl vt-nat-find"><thead><tr><th>'+vtEsc(vtI18n.text('File'))+'</th><th>'+vtEsc(vtI18n.text('Review'))+'</th></tr></thead><tbody>'+r.found.map(f=>{f={...f,native:true};
+    const what=NATIVE_RULE_LABEL[f.rule]||'Encoded hidden iframe',sev=f.severity==='medium'?'warn':'bad';
+    const meta=[f.signature?'<span class="vt-nat-sig">'+vtEsc(f.signature)+'</span>':'',(f.decode_chain||[]).length?'<span class="hint">'+vtEsc(f.decode_chain.join(' → '))+'</span>':'',f.host?'<span class="vt-nat-sig">'+vtEsc(f.host)+(f.listed?' · abuse.ch / '+vtEsc(f.listed.source||'URLhaus'):'')+'</span>':''].filter(Boolean).join(' ');
+    return '<tr'+wpPreviewRowAttrs(domain,f)+(f.approved?' class="vt-wp-approved"':'')+'><td>'+wpPreviewButton(domain,f,f.file)+'<div class="vt-nat-what '+sev+'">'+vtEsc(vtI18n.text(what))+'</div>'+(meta?'<div class="vt-nat-meta">'+meta+'</div>':'')+'</td><td class="vt-nat-acts">'+wpApprovalButton(domain,f)+nativeCleanButton(domain,f)+nativeQuarantineButton(domain,f)+'</td></tr>';}).join('')+'</tbody></table></div>';
   if(n&&!r.found)h+='<p class="hint">'+vtEsc(vtI18n.text('Loading…'))+'</p>';
   return cacheRemediationHTML(domain,r)+h+vtIgnoredNote(r);
 }
@@ -9186,7 +9194,7 @@ function fsResultHTML(domain,id,inline=false){
       const act=fileact.admin;
       h+=faBulkHTML(domain,id,found)
         +'<table class="vt-fs-tbl"><thead><tr><th>File (in <code>'+vtEsc(r.root||'')+vtI18n.literal('</code>)</th><th>Signature</th>')+(act?vtI18n.literal('<th>Action</th>'):'')+'</tr></thead><tbody>'
-        +found.map((f,i)=>fsCacheOnly&&!f.cache?'':'<tr'+(f.handled||f.action||(act&&faHandledOf(domain,f.file))?' class="handled"':'')+'><td>'+vtEsc(f.file)+'</td><td class="vt-fa-sig">'+vtEsc(f.signature)+'</td>'
+        +found.map((f,i)=>f.cache&&f.handled?'':'<tr'+(f.handled||f.action||(act&&faHandledOf(domain,f.file))?' class="handled"':'')+'><td>'+vtEsc(f.file)+'</td><td class="vt-fa-sig">'+vtEsc(f.signature)+'</td>'
           +(act?'<td class="vt-fa-cell">'+(f.handled?'':faCellHTML(domain,id,i,f))+'</td></tr>'+faPanelHTML(domain,id,i,f):'</tr>')).join('')+'</tbody></table>';
       if((r.listed||r.infected)>found.length) h+='<div class="vt-fs-note">Showing the first '+found.length+' of '+(r.listed||r.infected)+'.</div>';
       h+='<div class="vt-fs-note">'+(act

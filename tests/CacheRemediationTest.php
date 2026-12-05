@@ -100,6 +100,11 @@ check($r['cache_remediation']['failed']===1&&$audit[0]['ok']===false&&$audit[0][
 $calls=[];$state=[];[$r]=VtCacheRemediation::run('clamav',['found'=>[['file'=>$page,'signature'=>'Html.Exploit.Iframe-1']],'infected'=>1],$ctx('delete'),['sha'=>fn()=>null]+io($calls),$state);
 check(!$calls&&$r['found'][0]['cache']['status']==='failed','unreadable file (link, hard link, other owner) is left untouched');
 
+// Many files with one signature in one scan: all removed, one occurrence, not "recurring"
+$many=['found'=>[],'infected'=>12];for($i=0;$i<12;$i++)$many['found'][]=['file'=>'wp-content/cache/wp-rocket/example.com/p'.$i.'/index.html','signature'=>'Html.Exploit.Iframe-1'];
+$state=[];$calls=[];[$r]=VtCacheRemediation::run('clamav',$many,$ctx('delete',2000000),io($calls),$state);
+check($r['cache_remediation']['deleted']===12&&empty($r['cache_recurring'])&&$r['infected']===0,'12 files of one signature in one scan: all removed, no recurring warning');
+check(count(reset($state['recur']))===1,'one scan counts as one occurrence');
 // Recurring cache malware
 $state=[];$one=['found'=>[['file'=>$page,'signature'=>'Html.Exploit.Iframe-1']],'infected'=>1];
 $calls=[];[$r]=VtCacheRemediation::run('clamav',$one,$ctx('delete',1000000),io($calls),$state);check(empty($r['cache_recurring']),'first removal is not recurring');

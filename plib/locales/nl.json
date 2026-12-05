@@ -1855,5 +1855,10 @@
   "Green: as fresh as the provider publishes. Orange: older than expected. Red: out of date.": "Groen: zo vers als de leverancier publiceert. Oranje: ouder dan verwacht. Rood: verouderd.",
   "PHP code hidden behind an image header": "PHP-code verstopt achter een afbeeldingsheader",
   "Image or downloaded page saved as a PHP file (no PHP code)": "Afbeelding of gedownloade pagina opgeslagen als PHP-bestand (geen PHP-code)",
-  "Show the {count} removed cache files": "Toon de {count} verwijderde cachebestanden"
+  "Show the {count} removed cache files": "Toon de {count} verwijderde cachebestanden",
+  "Cache malware removed automatically": "Cachemalware automatisch verwijderd",
+  "{count} deleted": "{count} verwijderd",
+  "{count} quarantined": "{count} in quarantaine",
+  "{count} could not be removed (listed below)": "{count} konden niet worden verwijderd (zie hieronder)",
+  "Quarantined files can be restored under Cleaned and quarantined files.": "Bestanden in quarantaine kun je terugzetten onder Opgeschoonde en in quarantaine geplaatste bestanden."
 }

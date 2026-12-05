@@ -220,6 +220,9 @@ final class VtCacheRemediation
         foreach ($state['recur'] as $k => $list) { $state['recur'][$k] = array_values(array_filter((array)$list, fn($t) => $t > $now - self::RECUR_WINDOW)); if (!$state['recur'][$k]) unset($state['recur'][$k]); }
         $sum = ['mode' => $mode, 'deleted' => 0, 'quarantined' => 0, 'review' => 0, 'failed' => 0, 'detected' => 0, 'recurring' => false, 'at' => $now];
         $audit = []; $found = []; $handled = (array)($result['cache_handled'] ?? []); $actions = 0; $remediated = 0; $recurKeys = [];
+        // Recurrence is counted per scan: many files with the same signature in one scan are one occurrence,
+        // and only earlier scans make a detection "recurring"
+        $prior = $state['recur']; $counted = [];
         foreach ((array)($result['found'] ?? []) as $f) {
             $rel = (string)($f['file'] ?? '');
             if (!empty($f['handled']) || !empty($f['action']) || !empty($f['approved'])) { $found[] = $f; continue; }
@@ -229,8 +232,8 @@ final class VtCacheRemediation
             $plan = self::plan($mode, $cls, $conf);
             $sig = (string)($f['signature'] ?? $f['rule'] ?? '');
             $key = hash('sha256', ($cls['provider'] ?? '') . '|' . $sig);
-            $recurring = !empty($state['recur'][$key]);
-            if ($plan['action'] !== 'none' && count(array_filter($state['recur'][$key] ?? [], fn($t) => $t > $now - self::RECUR_CAP_WINDOW)) >= self::RECUR_CAP)
+            $recurring = (bool)array_filter($prior[$key] ?? [], fn($t) => $t < $now);
+            if ($plan['action'] !== 'none' && count(array_unique(array_filter($prior[$key] ?? [], fn($t) => $t > $now - self::RECUR_CAP_WINDOW && $t < $now))) >= self::RECUR_CAP)
                 $plan = ['action' => 'none', 'status' => 'review', 'reason' => 'recurring_limit', 'override' => ''];
             if ($plan['action'] !== 'none' && $actions >= self::MAX_ACTIONS) $plan = ['action' => 'none', 'status' => 'review', 'reason' => 'batch_limit', 'override' => ''];
             $sha = preg_match('/^[a-f0-9]{64}$/D', (string)($f['sha256'] ?? '')) ? (string)$f['sha256'] : null;
@@ -251,7 +254,7 @@ final class VtCacheRemediation
                 }
             }
             $done = in_array($plan['status'], ['deleted', 'quarantined'], true);
-            if ($done) { $state['recur'][$key][] = $now; $remediated++; if ($recurring) $recurKeys[$key] = true; }
+            if ($done) { if (!isset($counted[$key])) { $state['recur'][$key][] = $now; $counted[$key] = true; } $remediated++; if ($recurring) $recurKeys[$key] = true; }
             elseif ($recurring && $plan['reason'] === 'recurring_limit') $recurKeys[$key] = true;
             $sum[$plan['status'] === 'review' ? 'review' : $plan['status']]++;
             $f['cache'] = ['provider' => $cls['provider'], 'framework' => $cls['framework'], 'dir' => $cls['dir'], 'status' => $plan['status'],

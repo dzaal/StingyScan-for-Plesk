@@ -63,6 +63,34 @@ class VtRateLimiter
     }
 
     /**
+     * Check and reserve in one locked step: returns true when a request may be sent now (and counts it),
+     * otherwise the same answer as check(). Use this instead of check() + record(), so two processes
+     * (admin, reseller, nightly scan) that ask at the same moment can never both take the last free slot.
+     */
+    public function acquire(): bool|array
+    {
+        $fp = fopen($this->stateFile . '.lock', 'c');
+        if (!$fp || !flock($fp, LOCK_EX)) { if ($fp) fclose($fp); return ['wait' => 5]; }
+        try {
+            $state = $this->load();
+            $now   = time();
+            if ($state['date'] !== date('Y-m-d', $now)) $state = $this->fresh($now);
+            if ($state['day_count'] >= self::MAX_PER_DAY) {
+                return ['quota_exceeded' => true, 'retry_after' => max(0, strtotime('tomorrow 00:00:00 UTC') - $now)];
+            }
+            $cutoff              = $now - self::WINDOW_SECS;
+            $state['minute_log'] = array_values(array_filter($state['minute_log'], fn($t) => $t > $cutoff));
+            if (count($state['minute_log']) >= self::MAX_PER_MIN) {
+                return ['wait' => max(1, (int)ceil(self::WINDOW_SECS - ($now - min($state['minute_log']))) + 1)];
+            }
+            $state['minute_log'][] = $now;
+            $state['day_count']++;
+            $this->save($state);
+            return true;
+        } finally { flock($fp, LOCK_UN); fclose($fp); }
+    }
+
+    /**
      * Record one outgoing request (call immediately after sending to VT).
      * Always call this regardless of VT's response — the request was sent
      * and counts against the quota.

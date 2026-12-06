@@ -196,7 +196,7 @@ REGEX;
                 if($ok)$notes[]='Allowlist overrides '.$match['source'].' listing for '.$h;else{$add('urlhaus-link','medium',$at);$listed[$h]=$match;}
             }
         }
-        $excerpt = $sev === null ? '' : mb_substr(substr($text, max(0, $pos - 40)), 0, 228);
+        $excerpt = $sev === null ? '' : mb_substr(substr($text, max(0, $pos - 40)), 0, 456);
         return ['sev'=>$sev,'sigs'=>array_keys($sigs),'hosts'=>array_values($hosts),'excerpt'=>$excerpt,'listed'=>$listed,'notes'=>array_values(array_unique($notes))];
     }
 
@@ -216,6 +216,37 @@ REGEX;
      * INFORMATION_SCHEMA; the posts and comments tables are split by the size of their content per kind.
      * Slices: pages, posts, comments online/offline, media, settings & metadata, binary (BLOB tables), other.
      */
+    /** Post types that only a plugin shows on the website: plugin folder => post types */
+    public const PLUGIN_POST_TYPES=[
+        'bbpress'=>['forum','topic','reply'],
+        'woocommerce'=>['product','product_variation','shop_order','shop_coupon'],
+        'the-events-calendar'=>['tribe_events','tribe_venue','tribe_organizer'],
+        'buddypress'=>['bp-email'],
+        'web-stories'=>['web-story','web-story-template'],
+    ];
+
+    /** Every post type above: leftovers of an inactive plugin may be put in the WordPress Trash */
+    public static function pluginPostTypes(): array{$out=[];foreach(self::PLUGIN_POST_TYPES as $types)foreach($types as $t)$out[]=$t;return $out;}
+
+    /**
+     * Post types in PLUGIN_POST_TYPES whose plugin is not active in this installation (type => plugin folder).
+     * Such leftovers stay in the database but WordPress no longer shows them: they are not public.
+     */
+    public static function inactivePluginPostTypes(PDO $pdo,string $db,string $prefix): array
+    {
+        $active=[];
+        try{
+            $q=$pdo->prepare('SELECT option_value FROM `'.str_replace('`','``',$db).'`.`'.str_replace('`','``',$prefix).'options` WHERE option_name=? LIMIT 1');
+            $q->execute(['active_plugins']);$v=@unserialize((string)$q->fetchColumn(),['allowed_classes'=>false]);$q->closeCursor();
+            if(!is_array($v))return [];   // unreadable: assume nothing about plugins
+            foreach($v as $file)if(is_string($file))$active[strtolower(strtok($file,'/'))]=true;
+            // Multisite: network-activated plugins
+            try{$q=$pdo->prepare('SELECT meta_value FROM `'.str_replace('`','``',$db).'`.`'.str_replace('`','``',preg_replace('/\d+_$/','',$prefix)).'sitemeta` WHERE meta_key=? LIMIT 1');$q->execute(['active_sitewide_plugins']);$n=@unserialize((string)$q->fetchColumn(),['allowed_classes'=>false]);$q->closeCursor();if(is_array($n))foreach(array_keys($n) as $file)$active[strtolower(strtok((string)$file,'/'))]=true;}catch(Throwable $e){}
+        }catch(Throwable $e){return [];}
+        $out=[];foreach(self::PLUGIN_POST_TYPES as $plugin=>$types)if(empty($active[$plugin]))foreach($types as $t)$out[$t]=$plugin;
+        return $out;
+    }
+
     public static function databaseComposition(PDO $pdo,string $db,string $prefix): ?array
     {
         if(!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/D',$db)||!preg_match('/^[a-zA-Z0-9_]{0,64}$/D',$prefix)||$pdo->getAttribute(PDO::ATTR_DRIVER_NAME)!=='mysql')return null;
@@ -230,6 +261,7 @@ REGEX;
         $slices=array_fill_keys(['pages','posts','forum_online','forum_offline','comments_online','comments_offline','settings','plugins','logs','other'],['bytes'=>0,'rows'=>0]);
         $parts=[];$binary=0.0;
         $add=static function(string $k,float $bytes,int $rows,string $part='')use(&$slices,&$parts){$slices[$k]['bytes']+=$bytes;$slices[$k]['rows']+=$rows;if($part!=='')$parts[$k][$part]=($parts[$k][$part]??0)+$bytes;};
+        $inactive=self::inactivePluginPostTypes($pdo,$db,$prefix);
         $quoted=static fn(string $t)=>'`'.str_replace('`','``',$db).'`.`'.str_replace('`','``',$t).'`';
         // Other WordPress installations (staging copies, old sites) in the same database: grouped under their prefix
         $others=[];foreach($tables as $t)if(preg_match('/^(.+_)options$/',(string)$t['name'],$m)&&$m[1]!==$prefix&&!str_starts_with($prefix,$m[1]))$others[]=$m[1];
@@ -254,7 +286,7 @@ REGEX;
                 foreach($weights as [$k,$n,$w]){
                     if(!$posts){$add($k,$bytes*$w/$total,$n);continue;}
                     [$type,$state]=array_pad(explode('|',$k,2),2,'');
-                    $slice=$type==='page'?'pages':($type==='post'?'posts':($state!==''?'forum_'.($state==='on'?'online':'offline'):'other'));
+                    $slice=$type==='page'?'pages':($type==='post'?'posts':($state!==''?'forum_'.($state==='on'&&!isset($inactive[$type])?'online':'offline'):'other'));
                     $add($slice,$bytes*$w/$total,$n,'post type '.$type);
                 }
             }elseif(in_array($name,$meta,true))$add('settings',$bytes,$rows,$name);
@@ -271,7 +303,7 @@ REGEX;
         // The biggest parts of each slice, for the hover text
         foreach($parts as $k=>$list){arsort($list);$slices[$k]['top']=array_map(static fn($n,$b)=>[$n,(int)round($b)],array_keys(array_slice($list,0,4,true)),array_slice($list,0,4,true));}
         $slices['plugins']['binary']=(int)round($binary);
-        return ['model'=>4,'slices'=>$slices,'total_bytes'=>array_sum(array_column($slices,'bytes')),'checked_at'=>time()];
+        return ['model'=>5,'slices'=>$slices,'total_bytes'=>array_sum(array_column($slices,'bytes')),'checked_at'=>time()];
     }
 
     public static function inspect(PDO $pdo, string $db, string $prefix, string $siteHost, array $allow = [], ?callable $progress = null, bool $allowEmailLinks = true, bool $includeMultisite = true): array
@@ -295,9 +327,10 @@ REGEX;
             try { $pdo->query('SELECT 1 FROM ' . $table($name) . ' LIMIT 0'); return true; } catch (Throwable $e) { return false; }
         };
         $hosts = [];
-        $add = static function(array $f) use (&$result): void {
+        $add = static function(array $f) use (&$result, $prefix): void {
             $result['counts'][$f['sev']]++;
             if ($f['sev'] === 'low') return; // Low-risk inline scripts are a count, not hundreds of noisy rows.
+            if (($f['table'] ?? '') === $prefix . 'comments') $result['comment_findings'] = ($result['comment_findings'] ?? 0) + 1; // the spam total of the Log file scanner
             foreach(self::categoryKeys($f['sigs']) as $category)$result['category_totals'][$category]++;
             $result['findings'][] = $f;
             if (count($result['findings']) > 200) {

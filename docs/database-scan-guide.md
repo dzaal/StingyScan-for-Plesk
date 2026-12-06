@@ -2,6 +2,8 @@
 
 Open **Tools → Database scan**. Search for a domain, customer or database, then expand its row. Click **Scan**, or use a category's dropdown to scan the matching sites. Scan Monitor shows stages and counters; the site row shows a slim progress line. Opening the overview alone does not start a scan.
 
+The list shows each database's **Total size** and a small **Cleanable** chart; both columns sort, and the search box also takes a size (`>100mb`, `<1gb`, `2gb`).
+
 Opening a site closes any other open site and hides the other rows; closing it brings the list back without moving the row. Click **Last scan** to sort on the date of the latest database scan. Filters are reset each time you open Database scan; when nothing matches, the list names the active filters and offers **Clear filters**.
 
 The native scanner reads database content for suspicious scripts, redirects and spam links, including WordPress comments and supported forum replies. These are review signals, not proof that the site is infected. VirusTotal reputation and database findings are separate results.
@@ -29,13 +31,21 @@ The public check says **Not observed**. That means its evidence was not found on
 
 WordPress settings offer **DELETE**, not Trash. This removes the whole setting and can affect a plugin or layout. Protected configuration is refused, and setting deletion is not a bulk action.
 
+## Database cleanup
+
+Opening a site also runs the read-only **cleanup analysis**: the donut shows the share of the whole database that the current selection can remove, with an estimate per category and **Clean up · about X MB** above the folded settings. Categories cover old revisions (keep the newest 5 and anything younger than 30 days by default), old auto-drafts, posts in the Trash, pending/spam/trashed comments, pingbacks and trackbacks, metadata and taxonomy relationships without their item, expired transients, duplicate metadata and post-bound oEmbed caches. Spam comments are those WordPress itself marked as spam. Open a category's preview to see the rows before you choose.
+
+**Clean up** asks for a confirmation of the exact selection and then runs as a Plesk background task in batches. Every row is checked again just before WordPress deletes it and each batch is backed up privately first. It can be stopped and resumed, shows in Scan Monitor and ends with a report per category. Rescan afterwards to refresh the findings and totals.
+
+**How the data is stored** shows the database by kind of content; after the analysis the removable part is a hatched slice of its own, and the largest slices have a callout. Hover a slice, callout or legend row to highlight the matching one.
+
 ## Database information and limitations
 
 The right column summarizes the database, table prefix and available table, estimated-row and size totals, separately from rows checked. **Open in Plesk**, when available, opens the authorized subscription's database management screen. Older saved scans can lack these totals until rescanned.
 
 **Long values truncated** means only a bounded part of long field values was inspected. **Row limit reached** means that scan stopped at its configured table-row limit. Neither message means cleanup failed. A capped finding list limits displayed evidence even when counters include additional matches. Read all notes before treating a result as complete.
 
-Live configured WordPress sites are checked automatically each server day. Disconnected/orphan databases and sites without a live configuration remain manual. Orphan targets are labelled **Not connected to a website**: their content can be inspected, but online exposure and cleanup are unavailable.
+Live configured WordPress sites are checked automatically each server day. Disconnected/orphan databases and sites without a live configuration remain manual. Orphan targets are labelled **Not connected to a website**: their content can be inspected and they get the same cleanup analysis, chart and *Cleanable* figure, but online exposure and cleanup are unavailable. **Clean up** and **Trash all comment findings** are disabled with the reason: cleaning up runs through a website's WordPress installation, and an orphan has none. Remove an orphan you no longer need through Plesk instead.
 
 ## Tools → Frameworks (hosting platforms)
 
@@ -55,8 +65,8 @@ Search matches the stored WordPress site title and home URL, domain, database, t
 
 ### Contact-form spam stored by Flamingo
 
-Flamingo stores contact-form submissions as `flamingo_inbound` posts and related post metadata, rather than ordinary WordPress comments. Database Scanner labels these explicitly. Selecting a submission, its metadata or both enables **TRASH**; multiple findings for one submission count as one Trash operation. The existing guarded post action saves a private backup and uses WordPress Trash. Homepage, child-page, configuration and changed-content protections remain in place. No action runs until selected by the operator. **Clean comments** processes the WordPress comments table and does not automatically clean Flamingo submissions.
+Flamingo stores contact-form submissions as `flamingo_inbound` posts and related post metadata, rather than ordinary WordPress comments. Database Scanner labels these explicitly. Selecting a submission, its metadata or both enables **TRASH**; multiple findings for one submission count as one Trash operation. The existing guarded post action saves a private backup and uses WordPress Trash. Homepage, child-page, configuration and changed-content protections remain in place. No action runs until selected by the operator. **Trash all comment findings** processes WordPress comments and forum replies and does not clean Flamingo submissions.
 
 **Select all findings** selects only unapproved visible records. An approved finding also protects other findings for the same comment or form submission from bulk selection. Individual selection remains available for an explicit exception. All top, table-header and bottom selection controls use the same eligibility rules.
 
-**Clean form spam (N)** is shown when the visible findings include unapproved Flamingo spam messages. It processes those distinct submissions using the same guarded Trash action and private backups, with a separate Scan Monitor task and totals. It respects the finding search and scanner approvals; it does not search beyond the saved finding list. Sites with zero WordPress comments correctly do not show **Clean comments**. Form submissions and their metadata are not WordPress comments.
+**Clean form spam (N)** is shown when the visible findings include unapproved Flamingo spam messages. It processes those distinct submissions using the same guarded Trash action and private backups, with a separate Scan Monitor task and totals. It respects the finding search and scanner approvals; it does not search beyond the saved finding list. Sites without comment findings do not show **Trash all comment findings**. It runs as a Plesk background task: it keeps going when the page is refreshed or closed, the page picks up its progress when the site is opened again, and **Stop** stops after the current batch. Form submissions and their metadata are not WordPress comments.

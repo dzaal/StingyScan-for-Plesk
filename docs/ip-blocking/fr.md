@@ -23,9 +23,9 @@ Les autres méthodes conservent le choix de durée. Pour iptables, StingyScanner
 
 ## Bloquer une IP ou une liste sur une période
 
-Le bouton Ban individuel demande un second clic. Dans Log file scanner, choisissez dernière heure, 1 jour, 2 jours ou 1 semaine et analysez cette période. BAN [nombre] IP’s utilise le seuil enregistré dans Paramètres → Blocage IP. La comparaison est strictement supérieure : le défaut 5 exige au moins 6 échecs. Les blocages déjà enregistrés sont exclus. Vérifiez le nombre de candidats et confirmez le lot.
+Le bouton Ban individuel demande un second clic. Dans Log file scanner, choisissez dernière heure, 1 jour, 2 jours ou 1 semaine et analysez cette période. BAN [nombre] IP’s utilise le seuil enregistré dans Paramètres → Blocage IP. La comparaison est strictement supérieure : le défaut 5 exige au moins 6 échecs. Les blocages déjà enregistrés sont exclus. Le nombre sur le bouton est le nombre de candidats ; un clic lance le blocage immédiatement.
 
-La progression affiche traitées/total, IP actuelle et succès/échecs, également dans Scan Monitor. Gardez l’onglet initial ouvert pendant le lot piloté par le navigateur. Fermer le moniteur arrête uniquement son affichage. Un délai dépassé ne prouve pas un rejet du pare-feu : actualisez la liste avant de répéter une opération au résultat incertain.
+Le blocage s’exécute sur le serveur comme tâche d’arrière-plan Plesk, un site après l’autre ; vous pouvez actualiser ou fermer la page. Chaque site a sa propre entrée dans Scan Monitor avec la progression (traitées/total, IP actuelle, succès/échecs) et un bouton Stop ; la tâche apparaît aussi dans la liste des tâches de Plesk. Cochez des sites dans Log file scanner pour bloquer les adresses de tous à la fois. Un bouton *BAN 0 IP's* désactivé signifie que ce site n’a aucune adresse au-dessus du seuil qui ne soit pas encore bloquée. Un délai dépassé ne prouve pas un rejet du pare-feu : actualisez la liste avant de répéter une opération au résultat incertain.
 
 ## Tools → Adresses IP bloquées
 

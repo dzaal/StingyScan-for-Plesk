@@ -22,7 +22,7 @@ foreach ([[-3600, '', '1'],[-7200,'comment','spam'],[-90000,'comment','trash'],[
 $r=(new CountsController)->read();
 if (!CommentsFixture::$logs) throw new RuntimeException('Access-log scan was not recorded');
 if ($r['comments_total']!==4 || $r['comments_added_24h']!==2) throw new RuntimeException(json_encode($r));
-if ($r['comments_by_status']!==['approved'=>2,'pending'=>0,'spam'=>1]) throw new RuntimeException('Incorrect status totals');
+if ($r['comments_by_status']!==['approved'=>2,'pending'=>0,'spam'=>1,'trash'=>1]) throw new RuntimeException('Incorrect status totals');
 CommentsFixture::$pdo->exec('DROP TABLE wp_comments');
 $r=(new CountsController)->read();
 if ($r['comments_total']!==null || empty($r['comments_note'])) throw new RuntimeException('Missing table must remain unavailable, not zero');

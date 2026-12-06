@@ -28,6 +28,7 @@ class VtDbPublic
         foreach($r['findings']??[] as $f){
             if(!$remove($f)){$kept[]=$f;continue;}$changed=true;$sev=$f['sev']??'medium';$r['counts'][$sev]=max(0,($r['counts'][$sev]??0)-1);
             foreach(self::groups($f) as $category)if(isset($r['category_totals'][$category]))$r['category_totals'][$category]=max(0,$r['category_totals'][$category]-1);
+            if(isset($r['comment_findings'])&&($f['sev']??'')!=='low'&&preg_match('/_comments$/',(string)($f['table']??'')))$r['comment_findings']=max(0,(int)$r['comment_findings']-1);
             foreach(array_unique($f['hosts']??[]) as $host)$hostRemoved[$host]=($hostRemoved[$host]??0)+1;
         }
         if(!$changed)return $r;$r['findings']=$kept;
@@ -57,6 +58,7 @@ class VtDbPublic
         $started=microtime(true);$restore=[];
         if($pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql')foreach(['max_statement_time'=>4,'MAX_EXECUTION_TIME'=>4000] as $setting=>$limit){try{$old=$pdo->query('SELECT @@SESSION.'.$setting)->fetchColumn();$pdo->exec('SET SESSION '.$setting.'='.$limit);$restore[$setting]=(float)$old;}catch(Throwable $e){}}
         foreach($r['findings']??[] as $i=>$f)$r['findings'][$i]['can_approve']=false;
+        $inactive=VtDbScan::inactivePluginPostTypes($pdo,$db,$prefix);
         try{foreach($r['findings']??[] as $i=>$f){
             if(microtime(true)-$started>10){$r['findings'][$i]['public']=['state'=>'unknown','reason'=>'Publication metadata read limit reached'];$r['findings'][$i]['public_pages']=[];continue;}
             $table=(string)($f['table']??'');if(!preg_match('/^'.preg_quote($prefix,'/').'(?:[0-9]+_)?(options|posts|postmeta|comments)$/',$table,$m))continue;$kind=$m[1];$bp=substr($table,0,-strlen($kind));$field=(string)($f['field']??'');
@@ -68,7 +70,7 @@ class VtDbPublic
             $where="t.`{$ids[$kind]}`=?";$args=[$id];if(!$id&&$kind==='options'){$where='t.option_name=?';$args=[str_starts_with($f['ref']??'','cron:')?'cron':($f['ref']??'')];}
             try{
                 $q=$pdo->prepare("SELECT $select FROM $from WHERE $where LIMIT 1");$q->execute($args);$row=$q->fetch(PDO::FETCH_ASSOC);$q->closeCursor();if(!$row){$r['findings'][$i]['public']=['state'=>'unknown','reason'=>'Source row no longer exists'];continue;}
-                $fullText=(string)$row['value'];$text=mb_substr($fullText,0,65536);$oldExcerpt=(string)($f['excerpt']??'');$excerptAt=$oldExcerpt!==''?strpos($text,$oldExcerpt):false;if($excerptAt!==false)$r['findings'][$i]['excerpt']=mb_substr(substr($text,$excerptAt),0,228);$r['findings'][$i]['key']=hash('sha256',$table.'|'.$row['row_id'].'|'.$field);$r['findings'][$i]['id']=(int)$row['row_id'];$sigs=$f['sigs']??[];sort($sigs);
+                $fullText=(string)$row['value'];$text=mb_substr($fullText,0,65536);$oldExcerpt=(string)($f['excerpt']??'');$excerptAt=$oldExcerpt!==''?strpos($text,$oldExcerpt):false;if($excerptAt!==false)$r['findings'][$i]['excerpt']=mb_substr(substr($text,$excerptAt),0,456);$r['findings'][$i]['key']=hash('sha256',$table.'|'.$row['row_id'].'|'.$field);$r['findings'][$i]['id']=(int)$row['row_id'];$sigs=$f['sigs']??[];sort($sigs);
                 $r['findings'][$i]['fingerprint']=hash('sha256',$fullText.'|'.$row['bytes'].'|'.implode(',',$sigs).'|'.($f['sev']??''));$r['findings'][$i]['can_approve']=(int)$row['bytes']<=1048576;
                 $meta=array_intersect_key($row,array_flip(['post_id','post_type','post_status','post_title','post_date','post_date_gmt','post_modified','post_modified_gmt','comment_date','comment_date_gmt','protected','comment_approved','option_name','meta_key']));$r['findings'][$i]['source']=$meta;
                 if(VtDbScan::isLogRecord($meta)){$r['findings'][$i]['can_approve']=false;$r['findings'][$i]['public']=['state'=>'not_public','reason'=>'Stored email log'];$r['findings'][$i]['public_pages']=[];continue;}
@@ -76,6 +78,7 @@ class VtDbPublic
                 $pub=['state'=>'not_checked','reason'=>'Public pages have not been checked'];
                 $internal=in_array($row['post_type']??'',['flamingo_inbound','flamingo_contact','oembed_cache','wpcf7_contact_form'],true);
                 if($internal)$pub=['state'=>'not_public','reason'=>'Internal WordPress data, not normally a public page'];
+                elseif(isset($inactive[$row['post_type']??'']))$pub=['state'=>'not_public','reason'=>'The plugin that shows this content is not active','plugin'=>$inactive[$row['post_type']]];
                 elseif($kind==='comments'&&($row['comment_approved']??'')!=='1')$pub=['state'=>'not_public','reason'=>'Comment is spam, trashed or awaiting approval'];
                 elseif($kind!=='options'&&(!empty($row['protected'])||!in_array($row['post_status']??'',['publish','inherit'],true)))$pub=['state'=>'not_public','reason'=>'Content is not publicly published or is password protected'];
                 if($pub['state']==='not_public'||($f['public']['state']??'')!=='online'||($f['fingerprint']??'')!==$r['findings'][$i]['fingerprint'])$r['findings'][$i]['public']=$pub;

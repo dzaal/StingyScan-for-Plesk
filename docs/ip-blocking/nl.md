@@ -23,9 +23,9 @@ Bij andere methoden blijft de duurkeuze beschikbaar. Voor iptables bewaart Sting
 
 ## Eén IP of een lijst voor een gekozen periode blokkeren
 
-De afzonderlijke Ban-knop vraagt een tweede klik. Kies in Log file scanner het laatste uur, 1 dag, 2 dagen of 1 week en scan die periode. BAN [aantal] IP’s gebruikt de opgeslagen drempel bij Instellingen → IP-blokkering. Het aantal moet strikt hoger zijn: standaard 5 betekent minimaal 6 mislukkingen. Al geregistreerde blokkades worden uitgesloten. Controleer het aantal kandidaten en bevestig de bulkactie.
+De afzonderlijke Ban-knop vraagt een tweede klik. Kies in Log file scanner het laatste uur, 1 dag, 2 dagen of 1 week en scan die periode. BAN [aantal] IP’s gebruikt de opgeslagen drempel bij Instellingen → IP-blokkering. Het aantal moet strikt hoger zijn: standaard 5 betekent minimaal 6 mislukkingen. Al geregistreerde blokkades worden uitgesloten. Het getal op de knop is het aantal kandidaten; klikken start het bannen meteen.
 
-De voortgang toont verwerkt/totaal, het huidige IP en geslaagd/mislukt, ook in Scan Monitor. Houd het oorspronkelijke browsertabblad open zolang de bulkactie loopt. Scan Monitor sluiten stopt alleen de weergave. Een time-out bewijst niet dat de firewall een actie heeft afgewezen: vernieuw bij twijfel eerst de lijst voordat je opnieuw probeert.
+Het bannen loopt op de server als Plesk-achtergrondtaak, de ene website na de andere, dus je kunt de pagina vernieuwen of sluiten. Elke website krijgt een eigen regel in Scan Monitor met voortgang (verwerkt/totaal, huidig IP, geslaagd/mislukt) en een Stop-knop; de taak staat ook in de takenlijst van Plesk. Vink websites aan in Log file scanner om de adressen van al die websites tegelijk te bannen. Een uitgeschakelde knop *BAN 0 IP's* betekent dat die website geen adres boven de drempel heeft dat nog niet gebannen is. Een time-out bewijst niet dat de firewall een actie heeft afgewezen: vernieuw bij twijfel eerst de lijst voordat je opnieuw probeert.
 
 ## Tools → Geblokkeerde IP-adressen
 

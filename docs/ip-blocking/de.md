@@ -23,9 +23,9 @@ Andere Methoden behalten die Dauerauswahl. Bei iptables speichert StingyScanner 
 
 ## Einzelne IP oder Liste für einen Zeitraum sperren
 
-Die einzelne Ban-Schaltfläche verlangt einen zweiten Klick. Wählen Sie im Log file scanner letzte Stunde, 1 Tag, 2 Tage oder 1 Woche und scannen Sie den Zeitraum. BAN [Anzahl] IP’s verwendet den gespeicherten Schwellenwert unter Einstellungen → IP-Sperren. Es gilt strikt größer: Standard 5 bedeutet mindestens 6 Fehlschläge. Bereits registrierte Sperren werden ausgeschlossen. Prüfen und bestätigen Sie die Kandidatenzahl.
+Die einzelne Ban-Schaltfläche verlangt einen zweiten Klick. Wählen Sie im Log file scanner letzte Stunde, 1 Tag, 2 Tage oder 1 Woche und scannen Sie den Zeitraum. BAN [Anzahl] IP’s verwendet den gespeicherten Schwellenwert unter Einstellungen → IP-Sperren. Es gilt strikt größer: Standard 5 bedeutet mindestens 6 Fehlschläge. Bereits registrierte Sperren werden ausgeschlossen. Die Zahl auf der Schaltfläche ist die Kandidatenzahl; ein Klick startet das Sperren sofort.
 
-Der Fortschritt zeigt verarbeitet/gesamt, aktuelle IP und Erfolge/Fehler, auch im Scan Monitor. Lassen Sie den ursprünglichen Browser-Tab während der Stapelaktion geöffnet. Das Schließen des Monitors stoppt nur dessen Darstellung. Ein Timeout beweist keine Ablehnung durch die Firewall: aktualisieren Sie bei unklarem Ergebnis vor einem erneuten Versuch die Liste.
+Das Sperren läuft auf dem Server als Plesk-Hintergrundaufgabe, eine Website nach der anderen; Sie können die Seite neu laden oder schließen. Jede Website hat im Scan Monitor einen eigenen Eintrag mit Fortschritt (verarbeitet/gesamt, aktuelle IP, Erfolge/Fehler) und einer Stopp-Schaltfläche; die Aufgabe erscheint auch in der Aufgabenliste von Plesk. Markieren Sie Websites im Log file scanner, um die Adressen aller gleichzeitig zu sperren. Eine deaktivierte Schaltfläche *BAN 0 IP's* bedeutet, dass diese Website keine noch nicht gesperrte Adresse über dem Schwellenwert hat. Ein Timeout beweist keine Ablehnung durch die Firewall: aktualisieren Sie bei unklarem Ergebnis vor einem erneuten Versuch die Liste.
 
 ## Tools → Gesperrte IP-Adressen
 

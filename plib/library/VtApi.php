@@ -40,11 +40,10 @@ class VtApi
      */
     public function getReport(string $domain): array
     {
-        $check = $this->limiter->check();
+        $check = $this->limiter->acquire();
         if ($check !== true) return $this->limitResult($domain, $check);
 
         $res = $this->request('GET', 'domains/' . rawurlencode($domain));
-        $this->limiter->record();
 
         if ($res['code'] === 404) {
             // Domain not yet in VT — submit homepage URL and return pending
@@ -67,17 +66,17 @@ class VtApi
      */
     public function reanalyze(string $domain): array
     {
-        $check = $this->limiter->check();
+        $check = $this->limiter->acquire();
         if ($check !== true) return $this->limitResult($domain, $check);
 
         // Re-analyse the *domain* object — that is what getReport() reads.
         // (POST /urls/{id}/analyse only refreshes the homepage URL object.)
         $res = $this->request('POST', 'domains/' . rawurlencode($domain) . '/analyse');
-        $this->limiter->record();
         if ($res['code'] === 404) {
             // Domain unknown to VT yet: submit the homepage URL, which creates it
+            $check = $this->limiter->acquire();
+            if ($check !== true) return $this->limitResult($domain, $check);
             $res = $this->request('POST', 'urls', ['url' => 'https://' . $domain]);
-            $this->limiter->record();
         }
         if ($res['code'] === 200) {
             $analysisId = $res['body']['data']['id'] ?? null;
@@ -95,6 +94,10 @@ class VtApi
      */
     public function getAnalysisStatus(string $analysisId): array
     {
+        // A poll is a VirusTotal request too: it counts against the same per-minute and daily limit.
+        // When the key is busy the caller simply polls again later.
+        $check = $this->limiter->acquire();
+        if ($check !== true) return ['status' => !empty($check['quota_exceeded']) ? 'quota_exceeded' : 'ratelimit', 'wait' => $check['wait'] ?? null];
         $res = $this->request('GET', 'analyses/' . rawurlencode($analysisId));
         if ($res['code'] !== 200) {
             return ['status' => 'unknown', 'http_code' => $res['code']];
@@ -106,6 +109,8 @@ class VtApi
     /** Submit a URL to VT for first-time scanning */
     public function submitUrl(string $domain): void
     {
+        // Counted like every other request; when the key is busy the submission waits for the next scan
+        if ($this->limiter->acquire() !== true) return;
         $this->request('POST', 'urls', ['url' => 'https://' . $domain]);
     }
 

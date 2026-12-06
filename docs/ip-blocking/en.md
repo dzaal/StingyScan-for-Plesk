@@ -23,9 +23,9 @@ Other methods retain the duration selector. For iptables, Stingy Scanner records
 
 ## Block one IP or a selected-period list
 
-An individual Ban button asks for a second click. In the Log file scanner, select last hour, 1 day, 2 days or 1 week and scan that period. BAN [number] IP’s uses the saved failed-login threshold from Settings → IP blocking. The comparison is strictly greater than the threshold: the default 5 means at least 6 failures. Already recorded bans are excluded. Review the candidate count and confirm the batch.
+An individual Ban button asks for a second click. In the Log file scanner, select last hour, 1 day, 2 days or 1 week and scan that period. BAN [number] IP’s uses the saved failed-login threshold from Settings → IP blocking. The comparison is strictly greater than the threshold: the default 5 means at least 6 failures. Already recorded bans are excluded. The number on the button is the number of candidates; clicking it starts banning at once.
 
-Bulk progress shows processed/total, current IP and successes/failures, also in Scan Monitor. Keep the original browser tab open while the browser-driven batch runs. Closing Scan Monitor stops its rendering, not the batch. A timeout does not prove that the firewall rejected an operation: refresh the list before retrying uncertain results.
+Banning runs on the server as a Plesk background task, one website after another, so the page can be refreshed or closed. Each website has its own entry with progress (processed/total, current IP, successes/failures) and a Stop button in Scan Monitor; the task also appears in Plesk's own task list. Select websites with the checkboxes in the Log file scanner to ban the addresses of all of them at once. A disabled *BAN 0 IP's* button means that website has no address above the threshold that is not banned yet. A timeout does not prove that the firewall rejected an operation: refresh the list before retrying uncertain results.
 
 ## Tools → Banned IP addresses
 

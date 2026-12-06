@@ -23,9 +23,9 @@ Los otros métodos conservan el selector de duración. Con iptables, StingyScann
 
 ## Bloquear una IP o una lista del período seleccionado
 
-El botón Ban individual requiere un segundo clic. En Log file scanner, elija última hora, 1 día, 2 días o 1 semana y escanee ese período. BAN [número] IP’s usa el umbral guardado en Ajustes → Bloqueo de IP. La comparación es estrictamente mayor: el valor predeterminado 5 exige al menos 6 fallos. Se excluyen bloqueos ya registrados. Revise el número de candidatos y confirme el lote.
+El botón Ban individual requiere un segundo clic. En Log file scanner, elija última hora, 1 día, 2 días o 1 semana y escanee ese período. BAN [número] IP’s usa el umbral guardado en Ajustes → Bloqueo de IP. La comparación es estrictamente mayor: el valor predeterminado 5 exige al menos 6 fallos. Se excluyen bloqueos ya registrados. El número del botón es el número de candidatos; un clic inicia el bloqueo de inmediato.
 
-El progreso muestra procesadas/total, IP actual y éxitos/fallos, también en Scan Monitor. Mantenga abierta la pestaña original mientras se ejecuta el lote. Cerrar el monitor solo detiene su representación. Un timeout no demuestra que el cortafuegos rechazó la operación: actualice primero la lista antes de repetir una acción de resultado incierto.
+El bloqueo se ejecuta en el servidor como tarea en segundo plano de Plesk, un sitio tras otro; puede actualizar o cerrar la página. Cada sitio tiene su propia entrada en Scan Monitor con el progreso (procesadas/total, IP actual, éxitos/fallos) y un botón Stop; la tarea también aparece en la lista de tareas de Plesk. Marque sitios en Log file scanner para bloquear las direcciones de todos a la vez. Un botón *BAN 0 IP's* desactivado significa que ese sitio no tiene ninguna dirección por encima del umbral que aún no esté bloqueada. Un timeout no demuestra que el cortafuegos rechazó la operación: actualice primero la lista antes de repetir una acción de resultado incierto.
 
 ## Tools → Direcciones IP bloqueadas
 

@@ -23,9 +23,9 @@ Diğer yöntemlerde süre seçimi korunur. iptables için StingyScanner bitişi 
 
 ## Tek IP veya seçili dönem listesi engelleme
 
-Tekil Ban düğmesi ikinci tıklama ister. Log file scanner içinde son saat, 1 gün, 2 gün veya 1 hafta seçip o dönemi tarayın. BAN [sayı] IP’s, Ayarlar → IP engelleme bölümündeki kayıtlı eşiği kullanır. Karşılaştırma kesinlikle büyüktür: varsayılan 5 en az 6 başarısızlık gerektirir. Önceden kayıtlı engeller hariç tutulur. Aday sayısını inceleyip toplu işlemi onaylayın.
+Tekil Ban düğmesi ikinci tıklama ister. Log file scanner içinde son saat, 1 gün, 2 gün veya 1 hafta seçip o dönemi tarayın. BAN [sayı] IP’s, Ayarlar → IP engelleme bölümündeki kayıtlı eşiği kullanır. Karşılaştırma kesinlikle büyüktür: varsayılan 5 en az 6 başarısızlık gerektirir. Önceden kayıtlı engeller hariç tutulur. Düğmedeki sayı aday sayısıdır; tıklamak engellemeyi hemen başlatır.
 
-İlerleme; işlenen/toplam, güncel IP ve başarı/hata sayılarını Scan Monitor içinde de gösterir. Tarayıcı tarafından yürütülen toplu işlem boyunca ilk sekmeyi açık tutun. Monitörü kapatmak yalnızca görüntülemeyi durdurur. Zaman aşımı, güvenlik duvarının işlemi reddettiğini kanıtlamaz: sonucu belirsiz işlemleri yinelemeden önce listeyi yenileyin.
+Engelleme sunucuda bir Plesk arka plan görevi olarak, web sitesi web sitesi ardından çalışır; sayfayı yenileyebilir veya kapatabilirsiniz. Her web sitesinin Scan Monitor içinde ilerleme (işlenen/toplam, güncel IP, başarı/hata) ve Stop düğmesi olan kendi kaydı vardır; görev Plesk'in görev listesinde de görünür. Hepsinin adreslerini aynı anda engellemek için Log file scanner içinde web sitelerini işaretleyin. Devre dışı bir *BAN 0 IP's* düğmesi, o web sitesinin eşiğin üzerinde henüz engellenmemiş bir adresi olmadığı anlamına gelir. Zaman aşımı, güvenlik duvarının işlemi reddettiğini kanıtlamaz: sonucu belirsiz işlemleri yinelemeden önce listeyi yenileyin.
 
 ## Tools → Engellenen IP adresleri
 

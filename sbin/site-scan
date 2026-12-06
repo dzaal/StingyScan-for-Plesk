@@ -547,7 +547,7 @@ function native_limit_prefix(string $domain): string
 }
 function native_scan(array $scanner,string $root): array
 {
-    native_library();$r=VtNativeFileScan::scan($root,root_dir().'/native-cache-'.hash('sha256',$root).'.json',static function($d,$t,$phase,$meta=[]){$GLOBALS['native_meta']=$meta;progress($d,$t,$phase);},native_policy(),!empty($GLOBALS['native_resume']));
+    native_library();$r=VtNativeFileScan::scan($root,root_dir().'/native-cache-'.hash('sha256',$root).'.json',static function($d,$t,$phase,$meta=[]){$GLOBALS['native_meta']=$meta;progress($d,$t,$phase);},native_policy()+['core_md5'=>native_core_md5($root)],!empty($GLOBALS['native_resume']));
     return $r+['infected'=>0,'errors'=>0,'timeout'=>false,'review_count'=>count($r['found']),'native_state'=>$r['state']];
 }
 function native_queue(): VtWpReviewQueue
@@ -691,6 +691,18 @@ function wp_persistence_audit(string $root,?callable $progress=null): array
     catch(Throwable $e){return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];}
 }
 
+/** Official WordPress core checksums (shared cache with the core check), used to cover oversized but unmodified core files */
+function native_core_md5(string $root): array
+{
+    if(!is_file($root.'/wp-includes/version.php'))return [];
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtWpCoreIntegrity.php';
+    if(!class_exists('VtWpCoreIntegrity',false)){
+        if(is_link($library)||!is_file($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))return [];
+        require_once $library;
+    }
+    try{$ref=VtWpCoreIntegrity::referenceFor($root,root_dir().'/wordpress-checksums');return !empty($ref['ok'])&&is_array($ref['checksums']??null)?$ref['checksums']:[];}
+    catch(Throwable $e){return [];}
+}
 /** Official reference comparison is read-only and uses a root-private release/locale cache. */
 function wp_core_integrity(string $root,?callable $progress=null): array
 {
@@ -765,6 +777,9 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
         'secs' => max(0,(float)($r['secs']??(time()-$started))),
         'review_count' => max(0, (int)($r['review_count']??0) - ($id === 'native' ? $empty : 0)),
         'coverage' => $r['coverage']??[],
+        'too_large' => array_slice((array)($r['too_large']??[]),0,25),
+        'core_verified' => (int)($r['core_verified']??0),
+        'core_changed' => array_slice((array)($r['core_changed']??[]),0,25),
         'bytes' => (int)($r['bytes']??0),
         'reused' => (int)($r['reused']??0),
         'wordpress_audit' => $audit,
@@ -969,7 +984,28 @@ if($mode==='imunify-ignore'){ // read-only: Imunify's own malware ignore list, f
     $items=[];foreach((array)(imunify_json($s,'malware ignore list')['items']??[]) as $it)if(is_array($it))$items[]=['path'=>(string)($it['path']??''),'added'=>(int)($it['added_date']??0),'type'=>(string)($it['resource_type']??'file')];
     out(['installed'=>true,'items'=>$items]);
 }
-if($mode==='native-list')out(['jobs'=>array_values(native_queue()->jobs()),'paused'=>native_paused(),'limiter'=>native_limiter()??'nice']);
+/** Number of simultaneous Stingy File scans (Settings), 1 when the settings cannot be read */
+function native_concurrency_setting(): int
+{
+    try{
+        if(!class_exists('VtSettings',false)){$l='/usr/local/psa/admin/plib/modules/stingyscan/library/VtSettings.php';
+            if(is_link($l)||@fileowner($l)!==0||((int)@fileperms($l)&0022))return 1;require_once $l;}
+        return max(1,min(4,(int)(new VtSettings('admin'))->get('native_concurrency',1)));
+    }catch(Throwable $e){return 1;}
+}
+// Average duration of recent finished scans on this server, for the waiting-time estimate (cached for 10 minutes)
+function native_avg_seconds(): int
+{
+    $c=root_dir().'/native-avg.json';$a=is_link($c)?null:json_decode((string)@file_get_contents($c),true);
+    if(is_array($a)&&time()-(int)($a['at']??0)<600)return (int)$a['avg'];
+    $files=glob(DATA.'/vt_scan_native_*.json')?:[];usort($files,static fn($x,$y)=>@filemtime($y)<=>@filemtime($x));$d=[];
+    foreach(array_slice($files,0,120) as $f){if(is_link($f))continue;$r=json_decode((string)@file_get_contents($f),true);
+        if(is_array($r)&&!empty($r['finished'])&&!empty($r['started'])&&$r['finished']>=$r['started'])$d[]=(int)$r['finished']-(int)$r['started'];if(count($d)>=40)break;}
+    $avg=$d?(int)round(array_sum($d)/count($d)):60;
+    if(!is_link($c))@file_put_contents($c,json_encode(['at'=>time(),'avg'=>$avg]));return $avg;
+}
+if($mode==='native-list')out(['jobs'=>array_values(native_queue()->jobs()),'paused'=>native_paused(),'limiter'=>native_limiter()??'nice',
+    'avg_seconds'=>native_avg_seconds(),'concurrency'=>native_concurrency_setting()]);
 if($mode==='native-pause'){
     // Workers take nothing new; running scans stop with their checkpoint, to be resumed by Continue
     if(is_link(native_pause_file()))out(['error'=>'Unsafe pause file']);
@@ -980,12 +1016,24 @@ if($mode==='native-pause'){
 }
 if($mode==='native-continue'){
     $p=is_link(native_pause_file())?[]:json_decode((string)@file_get_contents(native_pause_file()),true);@unlink(native_pause_file());$resumed=0;
-    foreach(array_reverse(is_array($p['sites']??null)?$p['sites']:[]) as $h){
+    // Every website shown as Paused (stopped with a checkpoint) continues too, not only those Pause stopped
+    $list=is_array($p['sites']??null)?$p['sites']:[];
+    foreach(glob(DATA.'/vt_scan_native_*.json')?:[] as $f){if(is_link($f))continue;$r=json_decode((string)@file_get_contents($f),true);
+        if(is_array($r)&&($r['status']??'')==='stopped'&&!empty($r['resume_available'])&&is_string($r['domain']??null)&&!in_array($r['domain'],$list,true))$list[]=$r['domain'];}
+    foreach(array_reverse($list) as $h){
         if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',(string)$h))continue;
         $r=native_self(['resume','native',$h]);if(empty($r['started']))$r=native_self(['start','native',$h]); // no checkpoint: from the start
         if(!empty($r['started'])){$resumed++;native_queue()->move($h,'top');}
     }
     native_kick();out(['ok'=>true,'paused'=>false,'resumed'=>$resumed]);
+}
+if($mode==='native-forget'){
+    // Stop from the website's row: a paused scan becomes a stopped one (its checkpoint is removed, no Resume)
+    $h=strtolower((string)($argv[2]??''));if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$h))out(['error'=>'Invalid site name']);
+    $root=docroot($h);if($root){$cp=root_dir().'/native-cache-'.hash('sha256',$root).'.json.checkpoint';if(is_file($cp)&&!is_link($cp))@unlink($cp);}
+    $f=DATA.'/vt_scan_native_'.hash('sha256',$h).'.json';$r=is_link($f)?null:json_decode((string)@file_get_contents($f),true);
+    if(is_array($r)&&!in_array($r['status']??'',['running','queued'],true)){$r['resume_available']=false;if(($r['status']??'')==='stopped')$r['message']='Scan stopped by user';save($f,$r);}
+    out(['ok'=>true]);
 }
 if($mode==='native-stop-all'){
     // Everything stops: queued scans are cancelled, running ones stopped (their checkpoint stays for Resume)
@@ -1941,6 +1989,58 @@ if ($mode === 'wpoptiondelete') {
     [$rc,$got]=$run('eval '.escapeshellarg($change));if($rc!==0||!preg_match('/STINGY_OPTION:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Setting deletion interrupted; refresh before retrying','backup'=>$backup]);$result=json_decode((string)base64_decode($m[1],true),true);if(!is_array($result))out(['error'=>'Invalid setting deletion response','backup'=>$backup]);out($result+['backup'=>$backup]);
 }
 
+if ($mode === 'wpdbtidy') {
+    // Database cleanup, one batch of one category: recheck every item with the same rules as the analysis (VtDbTidy),
+    // back up the rows, recheck again and delete with WordPress's own functions. Returns an outcome per item.
+    $payload=json_decode((string)base64_decode((string)($argv[4]??''),true),true);
+    $library='/usr/local/psa/admin/plib/modules/stingyscan/library/VtDbTidy.php';
+    if(is_link($library)||!is_file($library)||@fileowner($library)!==0||((int)@fileperms($library)&0022))out(['error'=>'Cleanup rules unavailable']);
+    require_once $library;
+    if(($argv[3]??'')!=='run'||!is_array($payload)||!isset(VtDbTidy::CATEGORIES[$payload['cat']??''])||!is_array($payload['items']??null)||count($payload['items'])<1||count($payload['items'])>100
+        ||!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/',$payload['db']??'')||!preg_match('/^[a-zA-Z0-9_]{1,64}$/',$payload['prefix']??''))out(['error'=>'Invalid cleanup parameters']);
+    $clean=[];
+    foreach($payload['items'] as $it){
+        $id=$it['id']??null;
+        if(!(is_int($id)&&$id>0)&&!(is_string($id)&&preg_match('/^(\d{1,20}:\d{1,20}|(options|sitemeta):\d{1,20})$/',$id)))out(['error'=>'Invalid cleanup parameters']);
+        $clean[]=['id'=>$id];
+    }
+    $payload=['db'=>$payload['db'],'prefix'=>$payload['prefix'],'cat'=>$payload['cat'],'settings'=>VtDbTidy::settings((array)($payload['settings']??[])),'items'=>$clean];
+    $run=wp_cli_for((string)($argv[2]??''));
+    $source=preg_replace('/^<\?php\s*/','',(string)file_get_contents($library));
+    $common=$source.'$p=json_decode(base64_decode("'.base64_encode(json_encode($payload)).'"),true);global $wpdb;if(DB_NAME!==$p["db"]||$wpdb->prefix!==$p["prefix"])throw new Exception("WordPress configuration changed");$wpdb->suppress_errors(true);'
+        .'$q=function(string $sql,array $a){global $wpdb;$wpdb->last_error="";if($a)$sql=$wpdb->prepare(str_replace("?","%s",$sql),...$a);$r=$wpdb->get_results($sql,ARRAY_A);if($wpdb->last_error!=="")throw new RuntimeException($wpdb->last_error);return $r?:[];};'
+        .'$recheck=function()use($p,$q){$t=new VtDbTidy($q,$p["prefix"],null,$p["settings"],time());$found=[];foreach($t->candidates($p["cat"],array_column($p["items"],"id")) as $it)$found[(string)$it["id"]]=$it;return $found;};'
+        .'$rows=function(array $found)use($p){global $wpdb;$out=[];$ids=fn($k)=>implode(",",array_map("intval",$k));$table=VtDbTidy::CATEGORIES[$p["cat"]][0];if(!$found)return [];'
+        .'if($table==="posts"){$i=$ids(array_keys($found));$out["posts"]=$wpdb->get_results("SELECT * FROM {$wpdb->posts} WHERE ID IN ($i)",ARRAY_A);$out["postmeta"]=$wpdb->get_results("SELECT * FROM {$wpdb->postmeta} WHERE post_id IN ($i)",ARRAY_A);$out["comments"]=$wpdb->get_results("SELECT * FROM {$wpdb->comments} WHERE comment_post_ID IN ($i)",ARRAY_A);$out["term_relationships"]=$wpdb->get_results("SELECT * FROM {$wpdb->term_relationships} WHERE object_id IN ($i)",ARRAY_A);}'
+        .'elseif($table==="comments"){$i=$ids(array_keys($found));$out["comments"]=$wpdb->get_results("SELECT * FROM {$wpdb->comments} WHERE comment_ID IN ($i)",ARRAY_A);$out["commentmeta"]=$wpdb->get_results("SELECT * FROM {$wpdb->commentmeta} WHERE comment_id IN ($i)",ARRAY_A);}'
+        .'elseif($table==="term_relationships"){foreach($found as $it)$out["term_relationships"][]=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->term_relationships} WHERE object_id=%d AND term_taxonomy_id=%d",$it["o"],$it["tt"]),ARRAY_A);}'
+        .'elseif($table==="options"){foreach($found as $it){if($it["sc"]==="network"){foreach(["_site_transient_timeout_","_site_transient_"] as $pre)$out["sitemeta"][]=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->sitemeta} WHERE meta_key=%s",$pre.$it["n"]),ARRAY_A);}else{foreach($it["sc"]==="site"?["_site_transient_timeout_","_site_transient_"]:["_transient_timeout_","_transient_"] as $pre)$out["options"][]=$wpdb->get_row($wpdb->prepare("SELECT * FROM {$wpdb->options} WHERE option_name=%s",$pre.$it["n"]),ARRAY_A);}}}'
+        .'else{$idc=$table==="usermeta"?"umeta_id":"meta_id";$i=$ids(array_keys($found));$out[$table]=$wpdb->get_results("SELECT * FROM ".$wpdb->{$table}." WHERE $idc IN ($i)",ARRAY_A);}return $out;};';
+    [$rc,$got]=$run('eval '.escapeshellarg($common.'$f=$recheck();echo "STINGY_TIDY:".base64_encode(json_encode(["found"=>array_keys($f),"rows"=>$rows($f)],JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR));'));
+    if($rc!==0||!preg_match('/STINGY_TIDY:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Could not check the items before cleanup: '.substr($got,0,300)]);
+    $snapshot=json_decode((string)base64_decode($m[1],true),true);
+    if(!is_array($snapshot)||strlen($m[1])>67108864)out(['error'=>'Cleanup backup exceeds the limit']);
+    $backup=null;
+    if($snapshot['found']){
+        $backup=root_dir().'/dbtidy-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(6)).'.json';$fp=fopen($backup,'x');if(!$fp)out(['error'=>'Could not create cleanup backup']);chmod($backup,0600);
+        $bytes=json_encode(['wp_config'=>(string)$argv[2],'db'=>$payload['db'],'prefix'=>$payload['prefix'],'operation'=>'delete','category'=>$payload['cat'],'created_at'=>time(),'rows'=>$snapshot['rows']],JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);
+        $n=fwrite($fp,$bytes);fflush($fp);fclose($fp);if($n!==strlen($bytes))out(['error'=>'Could not complete cleanup backup; nothing was deleted']);
+    }
+    // Delete: recheck once more, then WordPress deletes each item that still matches; the rest is skipped with a reason
+    $change=$common.'$out=[];$found=$recheck();'
+        .'if($p["cat"]==="oembed"){$per=[];foreach($found as $it)$per[$it["o"]][]=(int)$it["id"];foreach($per as $post=>$mids){$all=array_map("intval",$wpdb->get_col($wpdb->prepare("SELECT meta_id FROM {$wpdb->postmeta} WHERE post_id=%d AND meta_key LIKE %s",$post,$wpdb->esc_like("_oembed_")."%")));sort($all);sort($mids);if($all===$mids){$first=true;foreach($mids as $mid){$found[(string)$mid]["whole_post"]=$first;$found[(string)$mid]["skip_delete"]=!$first;$first=false;}}}}'
+        .'foreach($p["items"] as $item){$k=(string)$item["id"];if(!isset($found[$k])){$out[$k]=["skipped","No longer matches the cleanup rule",0,null];continue;}$it=$found[$k];'
+        .'try{if(!empty($it["skip_delete"])){$out[$k]=["deleted","",(int)$it["b"],0];continue;}[$ok,$why,$linked]=VtDbTidy::wpDelete($p["cat"],$it);'
+        .'if($ok)$out[$k]=["deleted","",(int)$it["b"],$linked];elseif(str_starts_with($why,"skip:"))$out[$k]=["skipped",substr($why,5),0,null];else $out[$k]=["failed",$why,0,null];}'
+        .'catch(Throwable $e){$out[$k]=["failed",substr($e->getMessage(),0,200),0,null];}}'
+        .'if($p["cat"]==="oembed"){$done=array_keys(array_filter($out,fn($o)=>$o[0]==="deleted"));if($done){$left=$wpdb->get_col("SELECT meta_id FROM {$wpdb->postmeta} WHERE meta_id IN (".implode(",",array_map("intval",$done)).")");foreach($left as $mid)$out[(string)$mid]=["failed","Still present after deletion",0,null];}}'
+        .'echo "STINGY_TIDY:".base64_encode(json_encode(["ok"=>true,"outcomes"=>$out]));';
+    [$rc,$got]=$run('eval '.escapeshellarg($change));
+    if($rc!==0||!preg_match('/STINGY_TIDY:([A-Za-z0-9+\/=]+)/',$got,$m))out(['error'=>'Cleanup batch interrupted; it is checked again on retry: '.substr($got,0,200),'backup'=>$backup]);
+    $result=json_decode((string)base64_decode($m[1],true),true);if(!is_array($result)||!is_array($result['outcomes']??null))out(['error'=>'Invalid cleanup response','backup'=>$backup]);
+    out($result+['backup'=>$backup]);
+}
+
 if ($mode === 'wpreplytrash') {
     // bbPress forum replies, up to 100 per call: verify unchanged, back up post + metadata, then wp_trash_post
     $payload=json_decode((string)base64_decode((string)($argv[4]??''),true),true);
@@ -1966,11 +2066,11 @@ if ($mode === 'wpreplytrash') {
 if ($mode === 'wpposttrash') {
     $payload=json_decode((string)base64_decode((string)($argv[4]??''),true),true);$item=$payload['items'][0]??null;
     if(($argv[3]??'')!=='trash'||!is_array($payload)||count($payload['items']??[])!==1||!is_array($item)||!is_int($item['id']??null)||$item['id']<1
-        ||!preg_match('/^[a-f0-9]{64}$/',$item['hash']??'')||!in_array($item['type']??'',['post','page','reply','flamingo_inbound'],true)||!preg_match('/^[a-z0-9_-]{1,30}$/',$item['status']??'')
+        ||!preg_match('/^[a-f0-9]{64}$/',$item['hash']??'')||!in_array($item['type']??'',['post','page','reply','flamingo_inbound','oembed_cache','forum','topic','product','product_variation','shop_order','shop_coupon','tribe_events','tribe_venue','tribe_organizer','bp-email','web-story','web-story-template'],true)||!preg_match('/^[a-z0-9_-]{1,30}$/',$item['status']??'')
         ||!preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/',$payload['db']??'')||!preg_match('/^[a-zA-Z0-9_]{1,64}$/',$payload['prefix']??''))out(['error'=>'Invalid post Trash parameters']);
     $run=wp_cli_for((string)($argv[2]??''));$encoded=base64_encode(json_encode($payload));
     $common='$p=json_decode(base64_decode("'.$encoded.'"),true);global $wpdb;if(DB_NAME!==$p["db"]||$wpdb->prefix!==$p["prefix"])throw new Exception("WordPress configuration changed");'
-        .'$verify=function()use($p){$i=$p["items"][0];$post=get_post($i["id"]);if(!$post||!in_array($post->post_type,["post","page","reply","flamingo_inbound"],true)||!hash_equals($i["hash"],hash("sha256",$post->post_content.chr(0).$post->post_title))||$post->post_status!==$i["status"]||$post->post_type!==$i["type"])throw new Exception("Post changed; preview again");'
+        .'$verify=function()use($p){$i=$p["items"][0];$post=get_post($i["id"]);if(!$post||(!in_array($post->post_type,["post","page","reply","flamingo_inbound","oembed_cache"],true)&&post_type_exists($post->post_type))||!hash_equals($i["hash"],hash("sha256",$post->post_content.chr(0).$post->post_title))||$post->post_status!==$i["status"]||$post->post_type!==$i["type"])throw new Exception("Post changed; preview again");'
         .'foreach($i["meta_guards"]??[] as $g){global $wpdb;$m=$wpdb->get_row($wpdb->prepare("SELECT post_id,meta_value FROM {$wpdb->postmeta} WHERE meta_id=%d",$g["id"]));if(!$m||(int)$m->post_id!==$i["id"]||!hash_equals($g["hash"],hash("sha256",$m->meta_value)))throw new Exception("Post metadata changed; refresh before trashing");}'
         .'if(!defined("EMPTY_TRASH_DAYS")||!EMPTY_TRASH_DAYS)throw new Exception("WordPress Trash is disabled; post will not be deleted");if(in_array($i["id"],[(int)get_option("page_on_front"),(int)get_option("page_for_posts")],true))throw new Exception("Homepage/posts-index protected");'
         .'if(get_posts(["post_parent"=>$i["id"],"post_type"=>"page","post_status"=>"publish","numberposts"=>1,"fields"=>"ids"]))throw new Exception("Published child pages protected");return $post;};';

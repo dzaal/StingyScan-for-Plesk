@@ -6,6 +6,7 @@ require __DIR__.'/../plib/library/VtDbScan.php';
 require __DIR__.'/../plib/library/VtDbTargets.php';
 require __DIR__.'/../plib/library/VtDbPublic.php';
 require __DIR__.'/../plib/library/VtDbCleanup.php';
+require __DIR__.'/../plib/library/VtDbTidyJob.php';
 class pm_ApiCli {const RESULT_FULL=1;public static $calls=0;public static $changed=[77];public static $args=[];public static function callSbin($name,$args,$mode){self::$calls++;self::$args=$args;return ['stdout'=>json_encode(['ok'=>true,'changed'=>self::$changed,'backup'=>'/private/backup.json'])];}}
 
 class PleskDomains {public static array $allowed=['owned.test'];public static array $orphans=[];public static array $sources=[];public static array $configs=[];public static array $databases=[];public static function wordPressSources():array{return self::$sources;}public static function databasesForCurrentUser():array{return self::$databases;}public static function relatedForCurrentUser():array{return array_keys(self::$orphans);}public static function pdo():PDO{return DbControllerFixture::$pdo;}public static function hostedForCurrentUser(bool $wp):array{return self::$allowed;}public static function owners(array $d):array{return array_fill_keys($d,['c'=>'Customer']);}}

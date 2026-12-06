@@ -18,7 +18,19 @@ class VtDbBackground
     }
     public static function summary(array $r): array
     {
-        return array_intersect_key($r,array_flip(['ok','ts','secs','verdict','counts','checked','limited','notes','error','categories','category_totals','approved_count','pending_counts','attention_counts','public_checked_at','public_pages_checked','model_version','public_error','online_comment_alerts','online_malware_comments']));
+        $out=array_intersect_key($r,array_flip(['ok','ts','secs','verdict','counts','checked','limited','notes','error','categories','category_totals','approved_count','pending_counts','attention_counts','public_checked_at','public_pages_checked','model_version','public_error','online_comment_alerts','online_malware_comments']));
+        if(($b=self::tidyBrief($r))!==null)$out['tidy_brief']=$b;
+        return $out;
+    }
+    /** Database cleanup with the default selection: bytes, rows and the share of the checked data (small charts) */
+    public static function tidyBrief(array $r): ?array
+    {
+        $t=$r['tidy']??null;if(!is_array($t)||!empty($t['error'])||!isset($t['categories']))return null;
+        $on=[];foreach((array)$t['categories'] as $k=>$c)if(!empty($c['default'])&&!empty($c['available']))$on[$k]=true;
+        $bytes=0;$count=0;foreach((array)($t['atoms']??[]) as $a)foreach((array)($a['cats']??[]) as $c)if(isset($on[$c])){$bytes+=(int)($a['bytes']??0);$count+=(int)($a['count']??0);break;}
+        // Share of the whole database (as in the storage chart); older analyses fall back to the scan's database size
+        $den=(int)($t['database_bytes']??0)?:(int)($r['database_info']['size_bytes']??0);if($den<=0)$den=isset($t['denominator'])?(int)$t['denominator']:0;
+        return ['bytes'=>$bytes,'count'=>$count,'pct'=>$den>0?min(100,round(100*$bytes/$den,2)):null];
     }
     private static function read(string $name): array
     {
@@ -29,6 +41,21 @@ class VtDbBackground
         $file=VtDataDir::path($name);$lock=fopen($file.'.lock','c');if(!$lock||!flock($lock,LOCK_EX)){if($lock)fclose($lock);throw new RuntimeException('Could not lock database scan storage');}
         try{$a=$change(self::read($name));$tmp=tempnam(dirname($file),'.dbdaily-');if(!$tmp)throw new RuntimeException('Could not stage database scan');try{chmod($tmp,0600);if(file_put_contents($tmp,json_encode($a,JSON_INVALID_UTF8_SUBSTITUTE))===false||!rename($tmp,$file))throw new RuntimeException('Could not save database scan');}finally{if(is_file($tmp))unlink($tmp);}return $a;}
         finally{flock($lock,LOCK_UN);fclose($lock);}
+    }
+    /** The Dashboard's cleanup chart: update only this value in the summary cache */
+    public static function saveTidyBrief(string $domain,?array $brief): void
+    {
+        if(!is_file(VtDataDir::path('vt_dbcontent_summary.json')))return;
+        self::update('vt_dbcontent_summary.json',static function($a)use($domain,$brief){if(isset($a[$domain])&&is_array($a[$domain])){if($brief===null)unset($a[$domain]['tidy_brief']);else $a[$domain]['tidy_brief']=$brief;}return $a;});
+    }
+    /** Once: summaries cached before the cleanup chart existed get it from the saved scans */
+    public static function backfillTidyBriefs(): void
+    {
+        $flag=VtDataDir::path('vt_dbcontent_summary.tidy2'); // .tidy2: percentages of the whole database
+        if(is_file($flag)||!is_file(VtDataDir::path('vt_dbcontent_summary.json')))return;
+        $briefs=[];foreach(self::read('vt_dbcontent.json') as $domain=>$r)if(is_array($r)&&($b=self::tidyBrief($r))!==null)$briefs[$domain]=$b;
+        self::update('vt_dbcontent_summary.json',static function($a)use($briefs){foreach($briefs as $d=>$b)if(isset($a[$d])&&is_array($a[$d]))$a[$d]['tidy_brief']=$b;return $a;});
+        @touch($flag);
     }
     public static function saveSummary(string $domain,array $r): void
     {

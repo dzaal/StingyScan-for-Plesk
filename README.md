@@ -15,6 +15,16 @@ When a site is hacked, the damage does not stop when the malware is gone. Browse
 
 Made by **Dirk Zaal** of **[Digizaal](https://www.digizaal.nl)**, a web development and hosting company in Amsterdam. Product and support page: **[digizaal.nl/stingy-scanner](https://www.digizaal.nl/stingy-scanner/)**. *Stingy* because it is sparing with every API call. Stingy Scanner was called **VT Site Scanner** until version 1.35; see [Coming from VT Site Scanner](#coming-from-vt-site-scanner-1x).
 
+## What’s new (unreleased, after 2.26.2)
+
+- **Database cleanup:** a cleanup analysis per WordPress database with 19 categories (revisions, auto-drafts, Trash, spam/pending comments, pingbacks, orphaned metadata, expired transients, duplicate metadata, oEmbed caches and more), a donut with the share of the whole database it can remove, and **Clean up** as a Plesk background task with a backup per batch. See [Database cleanup](#database-cleanup).
+- **Database list:** sortable **Total size** and **Cleanable** columns, a size filter in the search box (`>100mb`), and a small cleanup chart on the Dashboard. **How the data is stored** shows the removable part as hatched slices, with callouts beside the largest slices.
+- **Orphan databases** get the same analysis and panel as WordPress sites; cleaning up stays off for them, with the reason.
+- **Trash all comment findings** and **bulk IP banning** run as Plesk background tasks: they keep going when the page is refreshed or closed and appear in the Scan Monitor and in Plesk's own task list.
+- **Malware File Scanner:** play / pause / stop per website, toolbar Pause and Stop act on the selected websites, the Scan Monitor fills at once when you start many scans, and WordPress core files that match the official checksums are skipped whatever their size (no more *Partial coverage* for the large `vips/worker.min.js`).
+- **Scan Monitor:** a collapse button (−/+), the overall progress of the queue as a pastel blue fill behind its head and on the **Scan Monitor** button, and the scanner's purple for malware scans.
+- **Easier lists:** shift-click selects a range of rows (also hundreds at once), a search word follows you between tools (shown in red and flashing briefly), and website names are 14px in every list.
+
 ## What’s new in 2.26.0
 
 - **Cache malware remediation:** confirmed malware in verified, disposable cache files (WP Rocket, WP Super Cache, WP-Optimize, Autoptimize, Breeze minification, Joomla, Laravel) is deleted automatically (the default), quarantined, or only reported. Everything else stays for your review. See [Cache malware remediation](#cache-malware-remediation).
@@ -117,7 +127,7 @@ Stingy Scanner was built to fix that:
 
 - Dashboard with every website hosted on the server (WordPress or not): status (Infected / Suspicious / Clean / Queued / Error), detection score (e.g. `3/93` engines), IP address, domain age and danger tags (malware, phishing, …), with direct links to the site and to its VirusTotal page.
 - **Home page card** for the Plesk admin (Plesk 18.0.60 or newer): infected / suspicious / clean counts and the worst-scoring sites, styled like Plesk's own cards. It reads cached results only and never uses API calls. Show or hide it via **Home → Customize → Security → Stingy Scanner**.
-- **Scan Monitor**: a panel on the right that shows the VirusTotal lookups, file scans and Pwned? breach tests that are running, waiting and finished, each with its steps and result (blue = VirusTotal running, amber = file scan running, green = done and clean, red = failed or infected). The pause for VirusTotal's 4-requests-per-minute limit is waited out automatically instead of failing. Waiting entries have queue controls to reorder or remove them. Click the **Scan Monitor** button to open or close the panel with an animation; the monitor always opens fully. Drag the edges or corners to resize it, or use the ↘ handle (arrow keys, Shift for larger steps). Position and size are remembered in this browser and kept within the viewport. Closing stops its rendering, countdown timer and child animations. Reopening shows current task state. Live countdowns appear only below 1,000 seconds and update directly, without rebuilding every queue row. Database and access-log scans also appear here with their own progress details.
+- **Scan Monitor**: a panel on the right that shows the VirusTotal lookups, file scans and Pwned? breach tests that are running, waiting and finished, each with its steps and result (blue = VirusTotal running, amber = file scan running, green = done and clean, red = failed or infected). The pause for VirusTotal's 4-requests-per-minute limit is waited out automatically instead of failing. Waiting entries have queue controls to reorder or remove them. Click the **Scan Monitor** button to open or close the panel with an animation; the monitor always opens fully. Drag the edges or corners to resize it, or use the ↘ handle (arrow keys, Shift for larger steps). Position and size are remembered in this browser and kept within the viewport. Closing stops its rendering, countdown timer and child animations. Reopening shows current task state. Only the first 10 waiting entries show a live countdown (seconds, then minutes or hours for long waits); it updates directly, without rebuilding every queue row. A collapsed monitor can still be made wider or narrower from its left and right edge. Database and access-log scans, database cleanups, comment cleanups and bulk IP bans also appear here with their own progress details. The **−** button next to close folds the monitor down to its head. The head and the **Scan Monitor** button fill with a pastel blue bar that shows the overall progress of the queue (done of all tasks since the queue last became busy; the tooltip gives the numbers); it is also correct after a page reload. Malware scans use the Malware File Scanner's purple.
 - **Rescans keep going when you leave the page.** A rescan is also queued on the server, and a task that runs every 5 minutes finishes it if the browser was closed first.
 - **Group or Sort:** sites grouped by reseller and customer, or one flat list. Click the **Domain**, **Score** or **Last scan** header to sort (within each group in Group mode). Mode, sort column and direction are remembered. *Last scan* shows how long ago the site was checked, with the exact time on hover.
 - **Details per site:** click anywhere on a site's row (or its score) to open its details: the vendors that flag it with review links, Google Safe Browsing and AVG / Avast if switched on, and the history of the site. Opening a site closes any other open site and hides the other rows, so you see one site at a time. Click again (or close the panel) to bring the full list back; the row you clicked stays where it was.
@@ -139,6 +149,7 @@ Stingy Scanner was built to fix that:
 - **Tools → Pwned Admins:** every administrator of every WordPress, Joomla, Drupal, Wotan, Nextcloud, WHMCS and Laravel site on the server and whether their e-mail address is in a known data breach (with the year of each breach), with search, filters (Pwned / Not pwned / Not tested) and a view per address; each address is tested once. **🛠 Fix** e-mails the administrator a warning with the breaches and links to check or change the password, or (WordPress, emergency) resets the password. Add any other address by hand (see [Pwned Admins](#pwned-admins-data-breaches)).
 - **Installation statistics ("Talk to mama", off by default):** only when you switch it on in Settings, shares the host name, version and number of hosted websites with Digizaal once a week; untick it to stop (see [Installation statistics](#installation-statistics-talk-to-mama)).
 - **External sites:** watch the reputation of sites hosted elsewhere, in the same list (see [External sites](#external-sites)).
+- **One search word across the tools:** a word searched in one tool stays active when you switch to another tool or the Dashboard, shown in red and flashing briefly; typing makes it normal again.
 - **Tools → Scan log** with a colour-coded scan log, and **log rotation** so the logs stay small (see [Settings](#settings)).
 - **About tab** about the maker, with a *Buy me a coffee* button.
 
@@ -179,7 +190,12 @@ A click opens the result under the site: the scan while it runs (with a progress
 
 The built-in scanner needs no ClamAV or Maldet, uses no VirusTotal credits and never runs website code. It inspects PHP, JavaScript, HTML and template files for encoded injections and, with abuse.ch switched on, for script destinations on the URLhaus/ThreatFox lists. It runs from a site's details, after a Dashboard **Rescan** and in the nightly scan, one site at a time at low priority.
 
-**Tools → Malware File Scanner** (administrator) lists every website with its latest Stingy File scanner result. Scan the selected sites or all shown sites, filter on *Infected*, *Clean*, *Not scanned* or *Scanning*, and **Pause**, **Continue** or **Stop** the queue. You can also set the CPU and disk-read limit per scan and the number of simultaneous scans (1–4).
+**Tools → Malware File Scanner** (administrator) lists every website with its latest Stingy File scanner result. Scan the selected sites or all shown sites, filter on *Infected*, *Clean*, *Not scanned* or *Scanning*. You can also set the CPU and disk-read limit per scan and the number of simultaneous scans (1–4).
+
+- **Per website:** the ▶ / ❚❚ / ■ buttons next to the status start or resume (▶ shows the scan at once), pause (the checkpoint is kept, so ▶ continues where it stopped) or stop it (the checkpoint is dropped, the next scan starts from the beginning).
+- **Toolbar:** **Pause** and **Stop** act on the selected websites only; **Continue** resumes every paused website. Starting scans from the list also ends a global pause.
+- **Many at once:** **Scan selected** / **Scan all shown** put every website in the Scan Monitor right away; the requests to the server follow in batches.
+- **Selecting:** shift-click a checkbox to select or clear the whole range since the previous click (one redraw, also for hundreds of rows).
 
 The options are in **Settings → File scanners** (administrator only): scan depth, signature source, extra signatures, detection sensitivity, simultaneous site scans, cache malware remediation, processes during cleanup and the ignore list. Click **Save settings** to apply them; the ignore list saves each entry right away.
 
@@ -241,6 +257,8 @@ Symlinks are skipped; size, traversal, time and result limits apply. Unreadable 
 The same explicit local scans also compare WordPress core files with the official WordPress.org MD5 manifest for the statically identified release and locale. A separate **WordPress core integrity** report distinguishes matching, changed, missing and uncheckable files. Differences are not automatically malware. Scanning replaces no files. Administrators can explicitly use **Restore official core files** to preview and select changed/missing core files, then confirm a restore from the official package of the same version and locale. Original files are privately backed up before replacement; a fresh integrity job follows. Plugins, themes, uploads and wp-config.php are excluded. Plugins, themes, uploads and extra files outside the manifest are excluded.
 
 Only version and locale are sent to the fixed WordPress.org HTTPS endpoint. A private 24-hour cache is shared per release/locale; failed lookups back off for 15 minutes. Unavailable references, unknown releases, symlinks, unreadable files and reached hashing limits are explicit. This does not consume VirusTotal or other provider credits. See [core comparison scope](docs/wordpress-core-integrity.md).
+
+The **Stingy File scanner** uses the same manifest: a core file whose MD5 matches the official checksum of the installed release is skipped, whatever its size, and counted as *WordPress core files skipped after matching the official checksums*. A core file with a different checksum is always scanned, also above the normal read limit (up to 32 MB), and listed. No file is trusted on its name or location alone, and a file is never flagged only for its size or for embedded Base64. Other files above the read limit are listed by name, so *Partial coverage* says exactly what was not read.
 
 ### Cleaning and quarantine (administrator)
 
@@ -487,6 +505,8 @@ Open **Dashboard → site details → Access log security scan** to read the sit
 
 **Tools → Log file scanner** lists every website's failed logins and comment posts. Opening a website there works like the Dashboard: other open panels close, the other rows are hidden, and closing the panel brings the list back without moving the row.
 
+**BAN [number] IP's** per website, and **BAN IP's of selected websites** for the checked rows, ban the addresses with more failed logins than the threshold (see [IP blocking](#ip-blocking-and-banned-addresses)). A light blue, disabled button reads *BAN 0 IP's*: that website has no address above the threshold in the chosen period that is not banned yet. Banning runs on the server as a Plesk background task, one website after another, with an entry per website and a Stop button in the Scan Monitor; the page can be refreshed or closed. The **Spam overview** shows tiles for total, approved, trashed and spam comments (spam = the comment findings of the latest database scan).
+
 The same task appears in Scan Monitor. Progress updates replace only the small progress block; they do not rebuild the site list or findings on every poll. Polling pauses while both the scan panel and monitor are closed, or the browser tab is hidden; the scan request itself continues. Rescan logs starts a fresh read.
 
 The panel shows all-time WordPress spam-status totals, spam created in the last 24 hours, a bounded recent-comment preview and the latest native database finding summary. **Open Database scan** goes directly to that site's deep overview; **Scan database content** runs the native scan. These counts are separate from scanner findings and HTTP comment-submission attempts. A comment's recent period uses its creation date, not the date it was marked as spam.
@@ -534,6 +554,7 @@ Nobody can visit them, but VirusTotal often still has them on file, sometimes as
   - *Old tables inside a database a live site uses*: the old copy shares a database with a live site, under its own table prefix (for example `WzyRCpCbc_*`). **Delete only those tables, never the database**, or the live site goes down.
   - *A WordPress install on disk uses these tables*: check before deleting anything.
 - **Scan database content** opens the native scan for that exact disconnected database/prefix, without a VirusTotal lookup or requests to its former site address. A separate ClamAV database-dump scan remains available when installed and permitted.
+- **The cleanup analysis** in Database scan, the same as for a WordPress site: donut, estimate per category, *Cleanable* column, Dashboard chart and the hatched slices in *How the data is stored*. It shows how much of the old copy is revisions, spam or leftovers. **Clean up** and **Trash all comment findings** stay disabled, with the reason: cleaning up runs through the WordPress installation of a website, and an orphan has none. The server refuses every cleanup step except the analysis for them.
 
 Buttons (administrator only):
 
@@ -550,11 +571,30 @@ Stingy Scanner does not delete orphan databases or their tables. After you delet
 
 Click **Scan**, or choose **Rescan / Scan all** from a category dropdown. Category counts and actions follow the site search, including matching sites inside collapsed groups. Work runs serially, supports Stop and appears in Scan Monitor. No scan starts just by opening the overview, and no VirusTotal quota is used. Inventory loads independently of Dashboard startup, with the shared page-loading indicator.
 
-**Clean comments** is an explicit Trash-only action for the site's configured WordPress table prefix. It walks the entire comment table in keyset batches of 100, independently of the 200 displayed-findings limit. It selects comments marked as spam by WordPress, or spam-word matches with at least three distinct external URLs (including old BBCode links). Ordinary linked discussions, scanner-approved comments, plugin-specific record types and oversized content are retained. The existing guarded WordPress Trash helper checks current content/status and saves a private backup before changing each batch; disabled WordPress Trash refuses deletion. Each page and applied batch is logged. The scan monitor shows the database/table, checked, skipped and trashed totals, with ID-range progress. Stop takes effect between requests; keep the extension tab open to continue processing. A database rescan refreshes totals afterward. This heuristic does not guarantee every selected comment is spam: use individual review for uncertain material. WordPress publication approval and scanner approval are separate.
+**Trash all comment findings** (in the red panel *Full spam clean up*) puts every comment and forum reply with a finding in the WordPress Trash, not only the 200 listed ones. It runs on the server as a Plesk background task in keyset batches of 100: it keeps going when the page is refreshed or closed, the page picks up its progress again when the site is opened, and **Stop** stops after the current batch. Scanner-approved findings are skipped. Every batch is checked again and backed up privately before WordPress trashes it; disabled WordPress Trash refuses the action. **Clean form spam** does the same for Flamingo contact-form messages. A database rescan refreshes totals afterward. Use individual review for uncertain material: WordPress publication approval and scanner approval are separate.
+
+The list has a sortable **Total size** column (the tables of the row's prefix, data plus indexes) and a **Cleanable** column with a small chart of the share the cleanup can remove. The search box also filters on size: `>100mb`, `<1gb`, `>=500kb`, or just `2gb` for at least 2 GB.
 
 Opening a site in the list closes any other open site, hides the other rows and slides its panel open; closing it brings the list back without moving the row. Click the **Last scan** header to sort on the date of the latest database scan (newest first; click again to reverse). The status filter and framework filter are reset each time you open Database scan. When no site matches, the list names the active filters and offers **Clear filters**.
 
 See the [Database scan review guide](docs/database-scan-guide.md) for a step-by-step spam review workflow, an actual saved **Amstelglorie spam-reply screenshot**, and the related **Tools → Frameworks** hosting application overview.
+
+### Database cleanup
+
+Opening a site runs the **cleanup analysis** by itself (read-only). The chart, an estimate per category and **Clean up · about X MB** sit on top; the settings (what to clean up and what to keep, such as the newest *N* revisions and a minimum age) fold away below. The categories:
+
+| Group | Categories |
+|---|---|
+| Posts | old revisions, old auto-drafts, posts in the Trash |
+| Comments | pending, spam and trashed comments, pingbacks, trackbacks |
+| Leftovers | post, comment, user and term metadata without their item; orphaned taxonomy relationships |
+| Caches | expired site and network transients, post-bound oEmbed caches, byte-exact duplicate metadata |
+
+Each category shows its count, size and a preview of the rows. Percentages are a share of the **whole database**, as in *How the data is stored*; totals count overlapping rows once. Spam comments are the ones WordPress itself marked as spam (`comment_approved = 'spam'`), not a guess by the scanner.
+
+**Clean up** asks for a confirmation that fixes the selection. It runs as a Plesk background task in batches: every row is checked again right before WordPress deletes it, each batch is backed up privately first, a retry does not count twice, and it can be stopped and resumed. It appears in the Scan Monitor and ends with a report per category. Scanned sites without an analysis get one in the background when the list opens, one at a time.
+
+**How the data is stored** (in *Database information*) is a pie of the database by kind of content. After the analysis, the part the current selection can remove is a hatched slice of its own. The largest slices carry a callout with their name and share; hovering a slice or callout highlights its legend row, and the other way round.
 
 ### Reading findings
 
@@ -586,7 +626,7 @@ The scanner streams all eligible rows in supported options, posts, postmeta and 
 
 The scan has a 95-second overall budget, a 20-second query limit and a 64 KiB inspection bound per field. The displayed high/medium finding list is capped at 200; counts include other matches. **Long values truncated** means only the bounded beginning of those fields was inspected, not that cleanup damaged them. Timeouts and other incomplete reads remain explicit; they are not a clean result. A fresh scan after cleanup refreshes totals and can reveal findings beyond the earlier display cap.
 
-Live installations may include up to 50 multisite blogs. Disconnected scans stay within the exact authorized prefix and do not follow other multisite prefixes. They do not contact old site addresses or offer WordPress edit, approval or cleanup controls. A stored address is shown as a previous address, not proof of a current connection or of offline exposure.
+Live installations may include up to 50 multisite blogs. Disconnected scans stay within the exact authorized prefix and do not follow other multisite prefixes. They do not contact old site addresses or offer WordPress edit, approval or cleanup controls; they do get the read-only cleanup analysis. A stored address is shown as a previous address, not proof of a current connection or of offline exposure.
 
 ### Encoded email links
 
@@ -768,7 +808,7 @@ Administrators choose **Settings → IP blocking** for the method, default durat
 
 Existing managed legacy blocks migrate only after their replacements are verified. Their original start/expiry times remain unchanged; unrelated automatic bans are preserved. **Moved** counts migrations, while each jail’s count comes directly from Fail2ban. New native bans expire through Fail2ban; migrated finite bans can still be lifted by Stingy Scanner at their original expiry. The table identifies the release owner. For iptables, the five-minute worker removes expired recorded bans and restores recorded rules after a reboot; expiration is processed on a worker run rather than guaranteed at the exact second.
 
-A block affects the **whole server**, potentially including legitimate web, mail, FTP and SSH traffic. Review the evidence. In **Tools → Log file scanner**, choose the last hour, 1 day, 2 days or 1 week. **BAN [number] IP’s** selects addresses with failures **strictly greater** than the configured threshold: default **5 means at least 6**. Already recorded bans are excluded. Review and confirm the batch; keep its original browser tab open. Progress appears alongside the action and in Scan Monitor. Closing the monitor stops rendering, not the batch. Refresh uncertain results after a timeout before retrying.
+A block affects the **whole server**, potentially including legitimate web, mail, FTP and SSH traffic. Review the evidence. In **Tools → Log file scanner**, choose the last hour, 1 day, 2 days or 1 week. **BAN [number] IP’s** selects addresses with failures **strictly greater** than the configured threshold: default **5 means at least 6**. Already recorded bans are excluded; a website without such addresses shows a disabled *BAN 0 IP's*. Select websites with the checkboxes to ban the addresses of all of them at once. Banning runs on the server as a Plesk background task, one website after another; the page can be refreshed or closed. Each website has its own entry with progress and Stop in Scan Monitor, and the task also appears in Plesk's own task list. Your own address, trusted IPs and hosts and this server are never banned.
 
 **Tools → Banned IP addresses** provides IP search, sorting by IP/attempts/start/end, method/jail, expiry/release owner, duration changes and Unban. It lists Stingy Scanner’s recorded blocks, not all automatic bans across all firewall jails. Attempts reflect retained log evidence, not necessarily lifetime totals. A changed duration starts now; Unban preserves unrelated automatic bans. Available duration changes depend on the adapter.
 

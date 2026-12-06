@@ -2,6 +2,8 @@
 /** Bounded static source inspection. Never includes, evaluates or requests tenant code/URLs. */
 class VtNativeFileScan
 {
+    /** Read limit for a WordPress core file whose checksum differs from the official release: always inspected */
+    public const CORE_CHANGED_MAX=33554432;
     const VERSION=4;
     const DECODE_MAX=1048576;
     private static function literal(string $s): ?string
@@ -125,7 +127,7 @@ class VtNativeFileScan
     }
     public static function inspect(string $source,?callable $lookup=null): array
     {
-        if(strlen($source)>8388608)return [];
+        if(strlen($source)>self::CORE_CHANGED_MAX)return [];
         if(!preg_match('/base64_decode|gzinflate|gzuncompress|gzdecode|str_rot13|fromCharCode|atob|(?:raw)?urldecode/i',$source)&&(!$lookup||!preg_match('~(?:https?:)?//~i',$source)||!self::namesListedHost($source,$lookup)))return [];
         $findings=[];$tokens=[];$offset=0;
         foreach(token_get_all($source) as $t){$id=is_array($t)?$t[0]:null;$text=is_array($t)?$t[1]:$t;
@@ -225,7 +227,7 @@ class VtNativeFileScan
         if($resume&&$checkpoint&&!is_link($checkpoint)){$savedProgress=json_decode((string)@file_get_contents($checkpoint),true);if(!is_array($savedProgress)||($savedProgress['version']??0)!==self::VERSION||($savedProgress['root']??'')!==$root||($savedProgress['cache']['threat_revision']??'none')!==$limits['threat_revision'])$savedProgress=[];}
         if($savedProgress&&is_array($savedProgress['cache']??null))$cache=$savedProgress['cache'];
         $completed=[];$resumedFrom=count($savedProgress['completed']??[]);$lastCheckpoint=0.;
-        $paths=[];$stack=[[$root,0]];$entries=0;$gaps=[];$found=[];$bytes=0;$files=0;$reused=0;$newCache=$cache;if($savedProgress)$completed=$savedProgress['completed']??[];
+        $paths=[];$stack=[[$root,0]];$entries=0;$gaps=[];$tooLarge=[];$coreVerified=0;$coreChanged=[];$found=[];$bytes=0;$files=0;$reused=0;$newCache=$cache;if($savedProgress)$completed=$savedProgress['completed']??[];
         if($checkpoint)self::saveJson($checkpoint,['version'=>self::VERSION,'root'=>$root,'completed'=>$savedProgress['completed']??[],'cache'=>$cache]);
         if($progress)$progress(0,0,'Finding website source files');
         while($stack){[$dir,$depth]=array_pop($stack);$h=@opendir($dir);if(!$h){$gaps['unreadable']=true;continue;}
@@ -242,12 +244,21 @@ class VtNativeFileScan
         $cpu=max(10,min(100,(int)($limits['cpu']??100)));$workFrom=microtime(true);
         foreach($paths as $path){if($files>=$limits['files']||$bytes>=$limits['bytes']||microtime(true)-$start>$limits['seconds']){$gaps['limit_reached']=true;break;}
             if($cpu<100){$worked=microtime(true)-$workFrom;if($worked>=0.05){$rest=min(2.0,$worked*(100/$cpu-1));usleep((int)($rest*1000000));$start+=$rest;$workFrom=microtime(true);}}
-            if($progress)$progress($files,$total,'Static PHP/JavaScript inspection',['current_file'=>substr($path,strlen($root)+1),'bytes'=>$bytes,'resumed_from'=>$resumedFrom,'found'=>$found,'review_count'=>count($found),'files'=>$files,'native_state'=>'partial','resume_available'=>true]);
-            $size=@filesize($path);if($size===false||$size>$limits['file_bytes']){$gaps['file_too_large']=true;continue;}if($size+$bytes>$limits['bytes']){$gaps['limit_reached']=true;continue;}
+            if($progress)$progress($files+$coreVerified,$total,'Static PHP/JavaScript inspection',['current_file'=>substr($path,strlen($root)+1),'bytes'=>$bytes,'resumed_from'=>$resumedFrom,'found'=>$found,'review_count'=>count($found),'files'=>$files,'native_state'=>'partial','resume_available'=>true]);
+            // WordPress core files: a file that matches the official checksum of the installed release (wordpress.org) is the
+            // unmodified release file and is skipped, whatever its size. A core file with a different checksum is always scanned,
+            // also when it is larger than the normal read limit (up to CORE_CHANGED_MAX). No file is trusted on name or location alone.
+            $rel=substr($path,strlen($root)+1);$want=is_array($limits['core_md5']??null)?($limits['core_md5'][$rel]??null):null;$readMax=$limits['file_bytes'];
+            if(is_string($want)&&!is_link($path)&&is_file($path)){
+                if(hash_equals($want,(string)@md5_file($path))){$coreVerified++;continue;}
+                if(count($coreChanged)<25)$coreChanged[]=$rel;$readMax=max($readMax,self::CORE_CHANGED_MAX);
+            }
+            $size=@filesize($path);if($size===false||$size>$readMax){
+                $gaps['file_too_large']=true;if(count($tooLarge)<25)$tooLarge[]=['file'=>$rel,'size'=>$size===false?null:(int)$size];continue;}if($size+$bytes>$limits['bytes']){$gaps['limit_reached']=true;continue;}
             // Revalidate after inventory and refuse symlink/outside-root replacements.
             $relative=substr($path,strlen($root)+1);$cursor=$root;$safe=true;foreach(explode('/',$relative) as $part){$cursor.='/'.$part;if(is_link($cursor)){$safe=false;break;}}
             $real=realpath($path);if(!$safe||!$real||!str_starts_with($real,$root.'/')){$gaps['symlink_skipped']=true;continue;}
-            $source=self::read($root,$relative,$limits['file_bytes']);if(!is_string($source)||strlen($source)>$limits['file_bytes']){$gaps['unreadable']=true;continue;}
+            $source=self::read($root,$relative,$readMax);if(!is_string($source)||strlen($source)>$readMax){$gaps['unreadable']=true;continue;}
             $bytes+=strlen($source);$files++;$sha=hash('sha256',$source);$saved=$cache['files'][$relative]??null;
             if(is_array($saved)&&($saved['sha256']??'')===$sha){$hits=$saved['hits']??[];$reused++;}else{$hits=array_merge(self::disguised($relative,$source),self::inspect($source,is_callable($limits['lookup'])?$limits['lookup']:null));if(($limits['signatures']??null) instanceof VtNativeSignatures)$hits=array_merge($hits,$limits['signatures']->match($source,$sha));}
             if(!$limits['review_encoded_php'])$hits=array_values(array_filter($hits,static fn($hit)=>($hit['rule']??'')!=='encoded-php-execution'));
@@ -257,11 +268,11 @@ class VtNativeFileScan
             if($checkpoint&&microtime(true)-$lastCheckpoint>=$limits['checkpoint_seconds']){
                 self::saveJson($checkpoint,['version'=>self::VERSION,'root'=>$root,'completed'=>$completed,'cache'=>$newCache]);$lastCheckpoint=microtime(true);
             }
-            if($progress&&($files%25===0||$files===$total))$progress($files,$total,'Static PHP/JavaScript inspection',['current_file'=>$relative,'bytes'=>$bytes,'resumed_from'=>$resumedFrom,'found'=>$found,'review_count'=>count($found),'files'=>$files,'native_state'=>'partial','resume_available'=>true]);
+            if($progress&&($files%25===0||$files===$total))$progress($files+$coreVerified,$total,'Static PHP/JavaScript inspection',['current_file'=>$relative,'bytes'=>$bytes,'resumed_from'=>$resumedFrom,'found'=>$found,'review_count'=>count($found),'files'=>$files,'native_state'=>'partial','resume_available'=>true]);
 
         }
         if($cacheFile)self::saveJson($cacheFile,$newCache);
         if($checkpoint){if(isset($gaps['limit_reached']))self::saveJson($checkpoint,['version'=>self::VERSION,'root'=>$root,'completed'=>$completed,'cache'=>$newCache]);elseif(is_file($checkpoint)&&!is_link($checkpoint))unlink($checkpoint);}
-        return ['state'=>$gaps?'partial':'complete','found'=>$found,'files'=>$files,'bytes'=>$bytes,'reused'=>$reused,'coverage'=>array_keys($gaps),'secs'=>round(microtime(true)-$start,3),'source_total'=>$total,'resumed_from'=>$resumedFrom,'resume_available'=>isset($gaps['limit_reached'])&&$checkpoint!==''&&is_file($checkpoint)];
+        return ['state'=>$gaps?'partial':'complete','too_large'=>$tooLarge,'core_verified'=>$coreVerified,'core_changed'=>$coreChanged,'found'=>$found,'files'=>$files,'bytes'=>$bytes,'reused'=>$reused,'coverage'=>array_keys($gaps),'secs'=>round(microtime(true)-$start,3),'source_total'=>$total,'resumed_from'=>$resumedFrom,'resume_available'=>isset($gaps['limit_reached'])&&$checkpoint!==''&&is_file($checkpoint)];
     }
 }

@@ -124,8 +124,12 @@ class VtAdminWatch
     public static function scan(bool $force = false): array
     {
         $state = self::load();
-        $interval=(int)(new VtSettings('admin'))->get('admin_scan_interval_minutes',60)*60;
-        if (!$force && !self::due((int)($state['t']??0),time(),$interval)) return [];
+        // Settings → Queue Management & Scan Scheduling: interval and on/off of the automatic comparison (a forced scan always runs)
+        require_once __DIR__ . '/VtScanSchedule.php';
+        $adm = (new VtSettings('admin'))->all();
+        $cfg = VtScanSchedule::config($adm)['admin']; $at = (string)($adm['background_scan_time'] ?? '03:00');
+        $isDue = static fn(int $last): bool => VtScanSchedule::due($cfg, $last, time(), $at);
+        if (!$force && !$isDue((int)($state['t']??0))) return [];
         $lock = @fopen(VtDataDir::path('vt_admin_watch.lock'), 'c');
         if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return [];
         require_once __DIR__ . '/VtPwned.php';
@@ -133,7 +137,7 @@ class VtAdminWatch
         if (!$pdo) return [];
         $now = time(); $new = [];
         $state = self::load(); // again, inside the lock
-        if (!$force && !self::due((int)($state['t']??0),time(),$interval)) { flock($lock,LOCK_UN); fclose($lock); return []; }
+        if (!$force && !$isDue((int)($state['t']??0))) { flock($lock,LOCK_UN); fclose($lock); return []; }
         $seen  = [];
         $installs = VtPwned::wpInstalls();
         $total = array_sum(array_map('count', $installs)) + 1; $done = 0; // + 1: the other CMSs at the end

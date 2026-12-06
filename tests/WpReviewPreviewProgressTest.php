@@ -11,7 +11,9 @@ try{
  check(isset(VtWpPersistence::preview($dir,'../index.php',hash('sha256',$code))['error']),'Traversal refused');
  symlink($dir.'/index.php',$dir.'/linked.php');check(isset(VtWpPersistence::preview($dir,'linked.php',hash('sha256',$code))['error']),'Symlinks refused');
  $png=base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0u0AAAAASUVORK5CYII=');file_put_contents($dir.'/wp-content/uploads/image.png',$png);
- $r=VtWpPersistence::preview($dir,'wp-content/uploads/image.png',hash('sha256',$png));check($r['ok']&&str_starts_with($r['image'],'data:image/png;base64,'),'Local raster returned as data URI');
+ $r=VtWpPersistence::preview($dir,'wp-content/uploads/image.png',hash('sha256',$png));check($r['ok']&&!isset($r['image'])&&isset($r['image_error']),'Damaged raster: never sent as original bytes');
+ if(function_exists('imagecreatetruecolor')){$g=imagecreatetruecolor(3,2);ob_start();imagepng($g);$good=ob_get_clean().'<?php evil(); ?>';imagedestroy($g);file_put_contents($dir.'/wp-content/uploads/good.png',$good);
+  $r=VtWpPersistence::preview($dir,'wp-content/uploads/good.png',hash('sha256',$good));check($r['ok']&&!empty($r['reencoded'])&&str_starts_with($r['image'],'data:image/png;base64,')&&!str_contains(base64_decode(substr($r['image'],22)),'evil'),'Local raster re-encoded by the image proxy');}
  $svg='<svg onload="alert(1)"></svg>';file_put_contents($dir.'/image.svg',$svg);$r=VtWpPersistence::preview($dir,'image.svg',hash('sha256',$svg));check(isset($r['text'])&&!isset($r['image']),'SVG never rendered as an image');
  $progress=[];$manifest=['checksums'=>[]];foreach(['index.php','wp-settings.php','wp-includes/version.php'] as $f)$manifest['checksums'][$f]=md5_file($dir.'/'.$f);
  $r=VtWpCoreIntegrity::scan($dir,$dir.'/cache',fn()=>[200,json_encode($manifest)],[],function($d,$t,$b)use(&$progress){$progress[]=[$d,$t,$b];});
@@ -20,7 +22,7 @@ try{
   ini_set('memory_limit','256M');
   $broken=imagecreatetruecolor(1,2000);ob_start();imagepng($broken);$bad=substr(ob_get_clean(),0,-60).'<?=invalid';imagedestroy($broken);unset($broken);file_put_contents($dir.'/broken.png',$bad);$badPreview=VtWpPersistence::preview($dir,'broken.png',hash('sha256',$bad));check(!empty($badPreview['ok'])&&!empty($badPreview['image_error'])&&!empty($badPreview['markers']),'Damaged PNG retains marker text and explicit image warning');
   $photo=imagecreatetruecolor(4284,5712);ob_start();imagejpeg($photo,null,80);$jpg=ob_get_clean();imagedestroy($photo);unset($photo);
-  file_put_contents($dir.'/camera.jpg',$jpg);$before=hash_file('sha256',$dir.'/camera.jpg');ini_set('memory_limit','128M');check(isset(VtWpPersistence::preview($dir,'camera.jpg',$before)['image_error']),'Low memory refuses decoding safely');ini_set('memory_limit','256M');$r=VtWpPersistence::preview($dir,'camera.jpg',$before);
+  file_put_contents($dir.'/camera.jpg',$jpg);$before=hash_file('sha256',$dir.'/camera.jpg');if(!(function_exists('posix_geteuid')&&posix_geteuid()===0)){ini_set('memory_limit','128M');check(isset(VtWpPersistence::preview($dir,'camera.jpg',$before)['image_error']),'Low memory refuses decoding safely');} /* as root the isolated decoder has its own limit */ ini_set('memory_limit','256M');$r=VtWpPersistence::preview($dir,'camera.jpg',$before);
   check(!empty($r['ok'])&&!empty($r['thumbnail']),'24.5 megapixel camera photo gets a bounded thumbnail');
   $size=getimagesizefromstring(base64_decode(explode(',',$r['image'],2)[1]));check(max($size[0],$size[1])===1280,'Thumbnail dimension bounded');
   check(hash_file('sha256',$dir.'/camera.jpg')===$before,'Original image unchanged');

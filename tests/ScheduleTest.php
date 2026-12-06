@@ -23,7 +23,7 @@ $worker=new pm_Scheduler_Task();$worker->setCmd('manual_scan.php');$worker->setS
 VtSchedule::register('03:00');check(count($s->tasks)===2);
 VtSchedule::register('22:47');check(count($s->tasks)===2);
 check($worker->schedule===['minute'=>'*/5']);
-$t=array_values($s->tasks)[1];check($t->schedule===['minute'=>'47','hour'=>'22','dom'=>'*','month'=>'*','dow'=>'*']);
+$t=array_values($s->tasks)[1];check($t->schedule===['minute'=>'47','hour'=>'*','dom'=>'*','month'=>'*','dow'=>'*']); // hourly at the preferred minute; VtScanSchedule decides what is due
 try{VtSchedule::register('bad');}catch(InvalidArgumentException $expected){}
-check(count($s->tasks)===2 && $t->schedule['hour']==='22');
+check(count($s->tasks)===2 && $t->schedule['minute']==='47');
 echo "Schedule validation, midnight, updates without duplicates and independent workers passed\n";

@@ -92,6 +92,13 @@ class VtDbBackground
         $ts=(int)($report['ts']??0);
         return $now-$ts>=$interval;
     }
+    /** Settings → Queue Management & Scan Scheduling: the same due rule as the queue preview (VtScanSchedule) */
+    public static function dueScheduled(?array $report,array $target,int $now,array $cfg,string $time): bool
+    {
+        if(empty($cfg['enabled']))return false;
+        if(!$report||($report['db']??'')!==$target['db']||($report['prefix']??'')!==$target['prefix'])return true;
+        return VtScanSchedule::due($cfg,(int)($report['ts']??0),$now,$time,VtScanSchedule::SITE_GAP); // also after a failure: at most once per ~24 hours
+    }
     public static function jobs(array $allowed): array
     {
         $s=self::read('vt_db_daily.json');if(time()-(int)($s['updated']??0)>300)return [];
@@ -101,21 +108,25 @@ class VtDbBackground
     public static function run(int $budget=240): array
     {
         if(!self::available())return ['checked'=>0,'disabled'=>true];
-        foreach(['PleskDomains','VtPwned','VtSettings','VtDbScan','VtDbPublic','VtSiteLog'] as $name)require_once __DIR__.'/'.$name.'.php';
+        foreach(['PleskDomains','VtPwned','VtSettings','VtDbScan','VtDbPublic','VtSiteLog','VtScanSchedule'] as $name)require_once __DIR__.'/'.$name.'.php';
+        $adm=(new VtSettings('admin'))->all();$cfg=VtScanSchedule::config($adm)['db'];$time=(string)($adm['background_scan_time']??'03:00');
+        if(!$cfg['enabled'])return ['checked'=>0,'scheduled_off'=>true]; // automatic scans off; a scan started by hand is not affected
         $lock=fopen(VtDataDir::path('vt_db_daily_run.lock'),'c');if(!$lock||!flock($lock,LOCK_EX|LOCK_NB)){if($lock)fclose($lock);return ['checked'=>0,'busy'=>true];}
         $start=microtime(true);$checked=0;$errors=0;$recent=[];
         try{
             $sources=PleskDomains::wordPressSources();$configs=VtPwned::wpConfigs();if($sources===null||$configs===null)throw new RuntimeException('Live WordPress inventory unavailable');
             $targets=self::targets(PleskDomains::hostedAll(),$sources,$configs);$reports=self::read('vt_dbcontent.json');
-            $settings=new VtSettings('admin');$interval=max(300,min(604800,(int)$settings->get('db_scan_interval_minutes',1440)*60));$pdo=PleskDomains::pdo();if(!$pdo)throw new RuntimeException('Database unavailable');
+            // The websites this worker scans, for the Settings queue preview (saved only when the list changes)
+            $names=array_keys($targets);sort($names);if((VtScanSchedule::readJson(VtScanSchedule::SITES)['db_targets']??null)!==$names)VtScanSchedule::updateJson(VtScanSchedule::SITES,static function($s)use($names){$s['db_targets']=$names;return $s;});
+            $settings=new VtSettings('admin');$pdo=PleskDomains::pdo();if(!$pdo)throw new RuntimeException('Database unavailable');
             foreach($targets as $domain=>$wp){
-                if(microtime(true)-$start>=$budget)break;if(!self::due($reports[$domain]??null,$wp,time(),$interval))continue;
+                if(microtime(true)-$start>=$budget)break;if(!self::dueScheduled($reports[$domain]??null,$wp,time(),$cfg,$time))continue;
                 $siteLock=fopen(VtDataDir::path('vt_dbcontent_'.md5($domain).'.lock'),'c');if(!$siteLock||!flock($siteLock,LOCK_EX|LOCK_NB)){if($siteLock)fclose($siteLock);continue;}
                 $job=['domain'=>$domain,'job'=>bin2hex(random_bytes(16)),'startedAt'=>(int)(microtime(true)*1000),'background'=>true,'phase'=>'database','rows'=>0];$last=0.;$lastPhase='';
                 $publish=function(array $state,bool $force=false)use(&$job,&$recent,&$last,&$lastPhase){$job=array_replace($job,$state);$phase=$job['phase'];if(!$force&&$phase===$lastPhase&&microtime(true)-$last<0.8)return;$last=microtime(true);$lastPhase=$phase;self::update('vt_db_daily.json',static fn($unused)=>['updated'=>time(),'current'=>empty($job['endedAt'])?$job:null,'recent'=>$recent]);};
                 try{
                     // A manual scan may have completed while this worker was waiting for inventory.
-                    $current=self::read('vt_dbcontent.json')[$domain]??null;if(!self::due($current,$wp,time(),$interval))continue;
+                    $current=self::read('vt_dbcontent.json')[$domain]??null;if(!self::dueScheduled($current,$wp,time(),$cfg,$time))continue;
                     $publish([],true);
                     $r=VtDbScan::inspect($pdo,$wp['db'],$wp['prefix'],$domain,(array)$settings->get('dbscan_allow_hosts',[]),$publish,(bool)$settings->get('dbscan_allow_email_links',true));
                     $publish(['phase'=>'metadata','rows'=>array_sum($r['checked']),'findings'=>count($r['findings']??[]),'counts'=>$r['counts']]);$r=VtDbPublic::describe($pdo,$r,$domain);$r=VtDbPublic::applyApprovals($r,self::read('vt_dbcontent_approvals.json')[$domain]??[]);

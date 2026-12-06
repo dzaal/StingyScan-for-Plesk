@@ -13,6 +13,7 @@ require_once $_vtLib . '/VtLogSummary.php';
 require_once $_vtLib . '/VtLongTask.php';
 require_once $_vtLib . '/VtSchedule.php';
 require_once $_vtLib . '/VtCronForecast.php';
+require_once $_vtLib . '/VtScanSchedule.php';
 require_once $_vtLib . '/VtCache.php';
 require_once $_vtLib . '/VtRateLimiter.php';
 require_once $_vtLib . '/VtStartedBy.php';
@@ -945,6 +946,51 @@ class IndexController extends pm_Controller_Action
         }catch(Throwable $e){$this->respond(['error'=>'File cleaning unavailable']);}
     }
 
+    /** Heuristic Malware Detection (Stingy File scanner, see VtHeuristicPanel): settings, findings, preview, approve, quarantine */
+    public function heuristicAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        require_once __DIR__.'/../library/VtHeuristicPanel.php';require_once __DIR__.'/../library/VtWpReviewApprovals.php';
+        $op=(string)$this->_getParam('op','');
+        if(in_array($op,['status','save','validate','rollback'],true)){
+            if($this->role()!=='admin'){$this->respond(['error'=>'Administrator only']);return;}
+            $input=json_decode((string)$this->_getParam('settings','{}'),true);
+            $this->respond(VtHeuristicPanel::admin($op,is_array($input)?$input:[]));return;
+        }
+        if(!($p=$this->scanParams()))return;[$domain,$scanner]=$p;
+        if($scanner!=='native'){$this->respond(['error'=>'forbidden']);return;}
+        $file=(string)$this->_getParam('file','');
+        if($op==='findings'){$this->respond(VtHeuristicPanel::findings($domain,['page'=>$this->_getParam('page',1),'limit'=>$this->_getParam('limit',10),'confidence'=>$this->_getParam('confidence','all'),'category'=>$this->_getParam('category',''),'search'=>$this->_getParam('search','')]));return;}
+        if($op==='preview'){$this->respond(VtHeuristicPanel::preview($domain,$file));return;}
+        if($op==='scan-skipped'){
+            if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+            $r=VtHeuristicPanel::scanSkipped($domain);
+            if(!empty($r['ok']))$this->appendLog("[files] heuristic: skipped files of $domain scanned anyway by ".$this->resolveUserId()." (scanned ".(int)$r['scanned'].", found ".(int)$r['found'].", still skipped ".(int)$r['still'].")");
+            $this->respond($r);return;
+        }
+        if($op==='approve'){
+            $rule=(string)$this->_getParam('rule','*');$yes=(string)$this->_getParam('approved','1')==='1';
+            try{$r=VtHeuristicPanel::approve($domain,$file,$rule,$yes);}catch(Throwable $e){$r=['error'=>'Could not save'];}
+            if(!empty($r['ok']))VtSiteLog::fileAction($domain,$yes?'approve':'unapprove',$file,$this->settings->getUserId(),'Heuristic Malware Detection'.($rule!=='*'?' · '.$rule:''));
+            $this->respond($r);return;
+        }
+        if($op==='quarantine'){
+            // Never automatic: one click per file. The root helper moves the file only while it still has the scanned checksum.
+            if($this->role()!=='admin'){$this->respond(['error'=>'Only the administrator can clean or quarantine files']);return;}
+            $f=VtHeuristicPanel::finding($domain,$file);if(!$f||!preg_match('/^[a-f0-9]{64}$/D',(string)($f['sha256']??''))){$this->respond(['error'=>'File changed or preview unavailable; scan again']);return;}
+            $by=$this->resolveUserId();$r=self::faSbin(['quarantine',$domain,$file,$by,(string)$f['sha256']]);
+            if(!empty($r['ok'])){
+                VtSiteLog::fileAction($domain,'quarantine',$file,$by,'moved to quarantine (' . (int)($r['item']['size'] ?? 0) . ' bytes) · Heuristic Malware Detection');
+                $this->appendLog("[files] quarantined $domain/$file by $by (heuristic finding)");
+                $this->logCleanupProcesses($domain,$file,$by,(array)($r['processes']??[]));
+                self::faMarkResults($domain,$file,'quarantined');
+                $r['summary']=VtHeuristicPanel::markHandled($domain,$file,'quarantined');$r['handled']=self::faHandled($domain);
+            }else $this->appendLog("[files] could not quarantine $domain/$file: ".($r['error']??'unknown error')." (by $by)");
+            $this->respond($r);return;
+        }
+        $this->respond(['error'=>'Unknown action']);
+    }
+
     public function fileQueueAction(): void
     {
         if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
@@ -1161,6 +1207,7 @@ class IndexController extends pm_Controller_Action
                     VtSiteLog::fileAction($domain, 'unquarantine', $file, $by, 'put back from quarantine' . (!empty($r['note']) ? '; ' . $r['note'] : ''));
                     $this->appendLog("[files] restored $domain/$file from quarantine by $by");
                     self::faMarkResults($domain, $file, null);
+                    try { require_once __DIR__ . '/../library/VtHeuristicPanel.php'; VtHeuristicPanel::markHandled($domain, $file, null); } catch (Throwable $e) {} // a heuristic finding counts again
                     break;
                 case 'qdelete':
                     VtSiteLog::fileAction($domain, 'qdelete', $file, $by, 'deleted from quarantine for good');
@@ -1488,6 +1535,20 @@ class IndexController extends pm_Controller_Action
         } catch (Throwable $e) { $this->respond(['available'=>false]); }
     }
 
+    /**
+     * Settings → Queue Management & Scan Scheduling: the expected CRON queue for the values in the form (saved or not).
+     * Read-only: no scan, no provider request, no queue change and nothing saved.
+     */
+    public function schedulePreviewAction(): void
+    {
+        if ($this->role() !== 'admin') { $this->respond(['error'=>'Administrator only']); return; }
+        if (session_status()===PHP_SESSION_ACTIVE) session_write_close();
+        $raw = $this->getRequest()->getRawBody();
+        $input = ($raw && $raw[0] === '{') ? (json_decode($raw, true) ?? []) : $this->getRequest()->getParams();
+        try { $this->respond(VtScanSchedule::preview((new VtSettings('admin'))->all(), (array)$input, time())); }
+        catch (Throwable $e) { $this->respond(['ok'=>false,'error'=>'Queue preview unavailable']); }
+    }
+
     public function getSettingsAction(): void
     {
         if (session_status()===PHP_SESSION_ACTIVE) session_write_close();
@@ -1553,14 +1614,17 @@ class IndexController extends pm_Controller_Action
         if ($this->role() === 'admin') $s['dbscan_allow_hosts'] = (array)(new VtSettings('admin'))->get('dbscan_allow_hosts',[]);
         else unset($s['dbscan_allow_hosts']);
         if($this->role()==='admin')$s['native_abusech']=(bool)(new VtSettings('admin'))->get('native_abusech',true);else unset($s['native_abusech']);
-        $nativeSettings=new VtSettings('admin');$s['native_scanner']=VtNativeFilePolicy::describe(['native_concurrency'=>$nativeSettings->get('native_concurrency',1),'native_profile'=>$nativeSettings->get('native_profile','balanced'),'native_abusech'=>$nativeSettings->get('native_abusech',true),'native_maldet'=>$nativeSettings->get('native_maldet',false),'native_clamav'=>$nativeSettings->get('native_clamav',false),'native_review_encoded_php'=>$nativeSettings->get('native_review_encoded_php',true),'native_skip_media'=>$nativeSettings->get('native_skip_media',false)],VtThreatHosts::status());
+        $nativeSettings=new VtSettings('admin');$s['native_scanner']=VtNativeFilePolicy::describe(['native_concurrency'=>$nativeSettings->get('native_concurrency',1),'native_cpu'=>$nativeSettings->get('native_cpu',100),'native_profile'=>$nativeSettings->get('native_profile','balanced'),'native_abusech'=>$nativeSettings->get('native_abusech',true),'native_maldet'=>$nativeSettings->get('native_maldet',false),'native_clamav'=>$nativeSettings->get('native_clamav',false),'native_review_encoded_php'=>$nativeSettings->get('native_review_encoded_php',true),'native_skip_media'=>$nativeSettings->get('native_skip_media',false)],VtThreatHosts::status());
         if($this->role()==='admin'){require_once __DIR__.'/../library/VtNativeSignatures.php';$s['native_scanner']['signature_sources']=['maldet'=>VtNativeSignatures::status('maldet'),'clamav'=>VtNativeSignatures::status('clamav')];}
         if($this->role()==='admin'){require_once __DIR__.'/../library/VtCacheRemediation.php';$s['cache_malware_action']=VtCacheRemediation::mode($nativeSettings->get('cache_malware_action',VtCacheRemediation::DEFAULT_MODE));$v=$nativeSettings->get('cleanup_stop_processes','report');$s['cleanup_stop_processes']=in_array($v,['report','stop','off'],true)?$v:'report';}else unset($s['cache_malware_action'],$s['cleanup_stop_processes']);
         if($this->role()!=='admin'){unset($s['native_profile'],$s['native_review_encoded_php'],$s['native_concurrency']);}
+        // Settings → Queue Management & Scan Scheduling: intervals per operation (administrator), cache durations as selector values
+        unset($s[VtScanSchedule::SETTING]);
         if ($this->role() === 'admin') {
-            try { $s['cron_forecast']=VtCronForecast::snapshot((string)$s['background_scan_time']); }
-            catch (Throwable $e) { $s['cron_forecast']=['available'=>false]; }
+            $types=[];foreach (VtScanSchedule::types() as $id=>$t) if (VtScanSchedule::available($id)) $types[]=['id'=>$id]+array_intersect_key($t,array_flip(['label','short','title','icon','scope','external','units']));
+            $s['scan_schedule']=['types'=>$types,'config'=>VtScanSchedule::config((new VtSettings('admin'))->all())];
         }
+        $s['cache_selectors']=['clean'=>VtScanSchedule::cacheFromDays($s['clean_ttl_days']??7),'infected'=>VtScanSchedule::cacheFromDays($s['infected_ttl_days']??0.5)];
         $this->respond($s);
     }
 
@@ -1583,6 +1647,27 @@ class IndexController extends pm_Controller_Action
             if (!isset($input[$key])) continue;
             if ($this->role()!=='admin') { $this->respond(['error'=>'Only the administrator can change scan intervals']); return; }
             try { $intervalSave[$key]=VtSettings::intervalMinutes($input[$key]); }
+            catch (InvalidArgumentException $e) { $this->respond(['error'=>$e->getMessage()]); return; }
+        }
+        $scheduleSave = null;
+        if (isset($input['scan_schedule'])) {
+            if ($this->role()!=='admin') { $this->respond(['error'=>'Only the administrator can change scan intervals']); return; }
+            $adminAll=(new VtSettings('admin'))->all();
+            try { $scheduleSave=VtScanSchedule::validate($input['scan_schedule'],$adminAll); }
+            catch (InvalidArgumentException $e) { $this->respond(['error'=>$e->getMessage()]); return; }
+            // Keep the older minute settings in step with a standard interval (an older version reads them)
+            $effective=VtScanSchedule::config([VtScanSchedule::SETTING=>$scheduleSave]+$adminAll);
+            foreach (['db'=>'db_scan_interval_minutes','admin'=>'admin_scan_interval_minutes'] as $type=>$key) {
+                $m=VtScanSchedule::legacyMinutes($effective[$type]);
+                if ($m!==null && $m>=5 && $m<=10080) $intervalSave[$key]=$m;
+            }
+        }
+        // Cache duration selectors ("n:unit"); "legacy" keeps a value the selectors cannot show
+        foreach (['clean_cache'=>'clean_ttl_days','infected_cache'=>'infected_ttl_days'] as $field=>$key) {
+            if (!isset($input[$field])) continue;
+            unset($input[$key]);
+            if ((string)$input[$field]==='legacy') continue;
+            try { $input[$key]=VtScanSchedule::cacheDays((string)$input[$field]); }
             catch (InvalidArgumentException $e) { $this->respond(['error'=>$e->getMessage()]); return; }
         }
         $scanTime = null;
@@ -1762,13 +1847,17 @@ class IndexController extends pm_Controller_Action
             unset($save['check_rates']);
         }
         $nativeSave=[];
-        foreach(['native_abusech','native_maldet','native_clamav','native_review_encoded_php','native_skip_media','native_profile','native_concurrency'] as $key)if(isset($input[$key])){
+        foreach(['native_abusech','native_maldet','native_clamav','native_review_encoded_php','native_skip_media','native_profile','native_concurrency','native_cpu'] as $key)if(isset($input[$key])){
             if($this->role()!=='admin'){$this->respond(['error'=>'Administrator only']);return;}
             if($key==='native_profile'){
                 if(!is_string($input[$key])||!isset(VtNativeFilePolicy::profiles()[$input[$key]])){$this->respond(['error'=>'Invalid scan profile']);return;}
                 $nativeSave[$key]=$input[$key];
             }elseif($key==='native_concurrency'){
                 if(!is_scalar($input[$key])||!preg_match('/^[1-4]$/D',(string)$input[$key])){$this->respond(['error'=>'Choose 1 to 4 simultaneous scans']);return;}
+                $nativeSave[$key]=(int)$input[$key];
+            }elseif($key==='native_cpu'){
+                // CPU per scan, in steps of 10% of one core (the same setting as the slider in the Malware File Scanner)
+                if(!is_scalar($input[$key])||!preg_match('/^(?:[1-9]0|100)$/D',(string)$input[$key])){$this->respond(['error'=>'Choose a CPU limit from 10% to 100%']);return;}
                 $nativeSave[$key]=(int)$input[$key];
             }else $nativeSave[$key]=filter_var($input[$key],FILTER_VALIDATE_BOOLEAN);
         }
@@ -1819,6 +1908,7 @@ class IndexController extends pm_Controller_Action
             }
             if ($this->settings->getUserId() === 'admin') $save['background_scan_time'] = $scanTime;
         }
+        if ($scheduleSave !== null) $intervalSave[VtScanSchedule::SETTING]=$scheduleSave;
         if ($intervalSave) {
             if ($this->settings->getUserId()==='admin') $save=array_merge($save,$intervalSave);
             else (new VtSettings('admin'))->setAll($intervalSave);
@@ -2976,6 +3066,45 @@ class IndexController extends pm_Controller_Action
     }
 
     /** { database: { table: bytes } } from INFORMATION_SCHEMA (estimates, as MySQL reports them) */
+    private const DB_SIZE_TTL = 600;
+    /** Measured table sizes: db => ['at' => time, 't' => table => bytes] */
+    private static function dbSizeCache(): array
+    {
+        $a=json_decode((string)@file_get_contents(VtDataDir::path('vt_db_sizes.json')),true);return is_array($a)?$a:[];
+    }
+    private static function dbSizeCacheSave(array $fresh): void
+    {
+        $f=VtDataDir::path('vt_db_sizes.json');$lock=@fopen($f.'.lock','c');if(!$lock||!flock($lock,LOCK_EX)){if($lock)fclose($lock);return;}
+        try{$a=self::dbSizeCache();$now=time();foreach($fresh as $db=>$t)$a[$db]=['at'=>$now,'t'=>$t];
+            foreach($a as $db=>$e)if($now-(int)($e['at']??0)>86400*7)unset($a[$db]); // databases no longer listed
+            $tmp=$f.'.tmp';if(file_put_contents($tmp,json_encode($a))!==false&&rename($tmp,$f))@chmod($f,0600);}
+        finally{flock($lock,LOCK_UN);fclose($lock);}
+    }
+    /** size_bytes per row: the tables of its database that start with its table prefix */
+    private static function applyDbSizes(array $sites,array $sizes): array
+    {
+        foreach($sites as $i=>$s){$tables=$sizes[$s['db']??'']??null;if(!is_array($tables))continue;$p=(string)($s['prefix']??'');$n=0;foreach($tables as $t=>$b)if($p===''||str_starts_with((string)$t,$p))$n+=(int)$b;$sites[$i]['size_bytes']=$n;}
+        return $sites;
+    }
+
+    /** Fresh table sizes for the database rows on the page (read-only; only databases this account may see) */
+    public function dbContentSizesAction(): void
+    {
+        if(!$this->getRequest()->isPost()){$this->respond(['error'=>'POST required']);return;}
+        if(session_status()===PHP_SESSION_ACTIVE)session_write_close();
+        $rows=json_decode((string)$this->_getParam('rows',''),true);if(!is_array($rows)){$this->respond(['error'=>'Request failed']);return;}
+        $allowed=PleskDomains::databasesForCurrentUser();$pairs=[];
+        foreach(array_slice($rows,0,5000) as $r){
+            if(!is_array($r)||!is_string($r[0]??null)||!is_string($r[1]??null)||!isset($allowed[$r[0]])||!preg_match('/^[A-Za-z0-9_$]{0,64}$/D',$r[1]))continue;
+            $pairs[$r[0].'|'.$r[1]]=['db'=>$r[0],'prefix'=>$r[1]];
+        }
+        if(!$pairs){$this->respond(['sizes'=>[]]);return;}
+        try{$dbs=array_values(array_unique(array_column($pairs,'db')));$fresh=self::dbTableSizes($dbs)+array_fill_keys($dbs,[]);} /* a database without tables is remembered too */catch(\Throwable $e){$this->respond(['error'=>'Database sizes unavailable']);return;}
+        self::dbSizeCacheSave($fresh);
+        $out=[];foreach(self::applyDbSizes(array_values($pairs),$fresh) as $r)if(isset($r['size_bytes']))$out[$r['db'].'|'.$r['prefix']]=$r['size_bytes'];
+        $this->respond(['sizes'=>$out]);
+    }
+
     private static function dbTableSizes(array $dbs): array
     {
         $dbs=array_values(array_filter($dbs,static fn($d)=>preg_match('/^[a-zA-Z0-9_.$-]{1,64}$/D',(string)$d)));
@@ -2992,30 +3121,41 @@ class IndexController extends pm_Controller_Action
     {
         if(!class_exists('VtDbScan')||!class_exists('VtDbPublic')){$this->respond(['sites'=>[],'can_scan'=>false]);return;}
         if(session_status()===PHP_SESSION_ACTIVE)session_write_close(); // Read-only inventory must not freeze navigation while discovery runs.
-        $domains = PleskDomains::hostedForCurrentUser(true); $owners = PleskDomains::owners($domains); $saved = self::loadDbContent(); $sites = [];
-        $orphanTargets=$this->dbContentOrphanTargets();$orphanHosts=array_flip(array_column($orphanTargets,'origin'));
-        $sources=PleskDomains::wordPressSources()??[];$configs=self::wpConfigs()??[];
-        $connected=VtDbTargets::connectedHosts($sources,$configs);
-        $applications=VtFrameworkStore::databasesForCurrentUser();
+        $tm=[];$t0=microtime(true);$lap=static function(string $k)use(&$tm,&$t0){$n=microtime(true);$tm[$k]=($tm[$k]??0)+($n-$t0)*1000;$t0=$n;};
+        $domains = PleskDomains::hostedForCurrentUser(true); $owners = PleskDomains::owners($domains); $lap('domains'); $saved = self::loadDbContent(); $lap('saved'); $sites = [];
+        $orphanTargets=$this->dbContentOrphanTargets();$orphanHosts=array_flip(array_column($orphanTargets,'origin'));$lap('orphans');
+        $sources=PleskDomains::wordPressSources()??[];$lap('wpsources');$configs=self::wpConfigs()??[];$lap('wpconfigs');
+        $connected=VtDbTargets::connectedHosts($sources,$configs);$lap('connected');
+        $applications=VtFrameworkStore::databasesForCurrentUser();$lap('applications');
         foreach ($domains as $d){
             if(isset($orphanHosts[$d])&&!isset($connected[$d]))continue;
             $sites[] = VtDbTargets::siteMetadata($d,$sources,$configs)+['application_type'=>'wordpress','domain'=>$d,'owner'=>(string)($owners[$d]['c']??''),'owner_info'=>$owners[$d]??[],'result'=>self::dbContentSummary($saved[$d]??null)];
         }
+        $lap('rows');
         foreach($orphanTargets as $id=>$target)$sites[]=$target+['result'=>self::dbContentSummary($saved[$id]??null)];
         // Other unused application databases remain visible as metadata-only rows, never WP cleanup targets.
         $used=VtFrameworkStore::connectedDatabases($configs,VtPwned::cmsConfigs(),VtFrameworkStore::read()['associations']??[]);
-        $seen=array_fill_keys(array_column($sites,'db'),true);$allowed=PleskDomains::databasesForCurrentUser();
+        $lap('used');$seen=array_fill_keys(array_column($sites,'db'),true);$allowed=PleskDomains::databasesForCurrentUser();$lap('allowed');
         if($used!==null)foreach($applications as $row){
             $db=$row['database'];$meta=$allowed[$db]??null;
             if(!$meta||isset($seen[$db])||isset($used[$db])||($meta['type']??'mysql')!=='mysql'||($meta['local']??true)!==true)continue;
             $sites[]=['domain'=>'orphan-db:'.hash('sha256',$db),'orphan'=>true,'scan_supported'=>false,'db'=>$db,'prefix'=>$row['application']['prefix']??'',
                 'origin'=>$row['webspace']??'','owner'=>$row['webspace']??'','owner_info'=>['c'=>$row['webspace']??''],'application'=>$row['application'],'plesk_url'=>$row['plesk_url']??''];
         }
-        // Total size per row: the tables of that database with this row's table prefix (data + indexes), one query for all
-        try{$sizes=self::dbTableSizes(array_values(array_unique(array_filter(array_column($sites,'db')))));
-            foreach($sites as $i=>$s){$tables=$sizes[$s['db']??'']??null;if($tables===null)continue;$p=(string)($s['prefix']??'');$n=0;foreach($tables as $t=>$b)if($p===''||str_starts_with($t,$p))$n+=$b;$sites[$i]['size_bytes']=$n;}
-        }catch(\Throwable $e){}
-        $this->respond(['sites'=>$sites,'database_applications'=>$applications,'can_scan'=>true,'threathosts'=>VtThreatHosts::status()]);
+        $lap('unused');
+        // Total size per row (tables with this row's prefix, data + indexes). Asking MySQL for the sizes of hundreds of
+        // databases takes seconds, so the last measurement is used (kept 10 minutes); when it is older or missing the
+        // page fetches fresh sizes afterwards (db-content-sizes) and the list is shown at once.
+        $sizesRefresh=false;
+        try{$cache=self::dbSizeCache();$sizes=[];
+            foreach(array_unique(array_filter(array_column($sites,'db'))) as $db){
+                if(isset($cache[$db]['t'])){$sizes[$db]=$cache[$db]['t'];if(time()-(int)($cache[$db]['at']??0)>self::DB_SIZE_TTL)$sizesRefresh=true;}else $sizesRefresh=true;
+            }
+            $sites=self::applyDbSizes($sites,$sizes);
+        }catch(\Throwable $e){$sizesRefresh=true;}
+        $lap('sizes');$threat=VtThreatHosts::status();$lap('threat');
+        if(!headers_sent())header('Server-Timing: '.implode(', ',array_map(static fn($k,$v)=>$k.';dur='.round($v,1),array_keys($tm),$tm)));
+        $this->respond(['sites'=>$sites,'database_applications'=>$applications,'can_scan'=>true,'threathosts'=>$threat,'sizes_refresh'=>$sizesRefresh]);
     }
 
     public function dbContentResultAction(): void

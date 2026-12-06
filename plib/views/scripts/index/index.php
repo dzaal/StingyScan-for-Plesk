@@ -750,7 +750,7 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 #vt-n-opts.off{opacity:.45;pointer-events:none}
 
 /* Settings: primary service, experimental providers, then server scanners. */
-#vtpanel-settings{max-width:1080px}
+#vtpanel-settings{max-width:1440px}
 #vtpanel-settings>.vt-card,#vtpanel-settings>.vt-set-group{scroll-margin-top:16px}
 #vtpanel-settings>.vt-card.vt-toc{padding:16px 24px}
 #vtpanel-settings .vt-card.vt-toc>*{margin-left:0!important}
@@ -802,11 +802,6 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
 .vt-settings-title h3{margin:0}
 .vt-settings-title .hint{margin-left:auto}
 .vt-settings-main{border-left:3px solid var(--blue)}
-.vt-other-intervals{border:1px solid var(--border);border-radius:8px;padding:16px;margin-top:20px;max-width:760px}.vt-other-intervals h3{margin:0 0 14px}.vt-other-intervals .hint{margin-top:8px}
-.vt-cron-interval-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#vt-cron-card .vt-cron-heading{margin:0;padding:0;border:0}.vt-cron-heading{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--border)}.vt-cron-site.minute-alt{background:#efefef;color:#1f2937}.vt-cron-site.minute-alt time{color:#4b5563}
-.vt-cache-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start;margin-top:20px}.vt-cache-controls{display:flex;flex-direction:column;gap:20px;min-width:0}.vt-cache-settings .vt-field{margin:0;min-width:0}.vt-cache-settings .vt-cron-forecast{margin-top:0;min-width:0}.vt-cron-time-layout{display:grid;grid-template-columns:minmax(90px,0.8fr) minmax(0,1.2fr);gap:12px;align-items:start}.vt-cron-sites{margin-top:0;min-width:0}.vt-cron-sites-list{max-height:420px;overflow:auto;margin-top:8px}.vt-cron-site{display:grid;grid-template-columns:65px minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px solid var(--border);font-size:12px}.vt-cron-site time{font-variant-numeric:tabular-nums;color:var(--muted)}.vt-cron-site span{overflow-wrap:anywhere}.vt-cron-domain{display:flex;align-items:baseline;gap:6px;min-width:0}.vt-cron-status{display:inline-block;flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#9ca3af}.vt-cron-status.infected{background:#dc2626}.vt-cron-status.suspicious{background:#eab308}.vt-cron-status.clean{background:#16a34a}
-.vt-cache-controls label .vt-badge{text-transform:uppercase;vertical-align:middle;margin-bottom:3px}
-.vt-cache-slider{display:flex;align-items:center;gap:12px}.vt-cache-slider input[type=range]{width:100%;min-width:0;accent-color:var(--blue);cursor:pointer}.vt-cache-slider output{min-width:8ch;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.vt-cron-forecast{margin-top:14px;padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:6px}.vt-cron-forecast strong{font-size:16px}.vt-cron-forecast .hint{display:block;margin-top:5px}@media(max-width:700px){.vt-cache-settings{grid-template-columns:minmax(0,1fr);gap:20px}}
 .vt-settings-numbers{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;margin-top:20px}
 .vt-settings-numbers .vt-field{grid-column:span 2}
 .vt-settings-numbers .vt-field.wide{grid-column:span 6}
@@ -1450,6 +1445,67 @@ tbody input[type=checkbox]{user-select:none}
 .vt-qopen-btn.vt-qopen-alert{background-image:none}
 @property --qp{syntax:'<percentage>';inherits:false;initial-value:0%}
 .vt-dbs-categories{max-width:400px}
+/* Settings › Internal serverside file scanners: depth choice above its full-width limits table, options in two columns, roomier sources panel */
+.vt-native-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vt-nat-opt.vt-nat-depth{grid-template-columns:1fr;gap:12px}
+.vt-nat-depth-pick{display:grid;grid-template-columns:auto 240px;align-items:center;column-gap:12px}
+.vt-nat-depth-pick .vt-nat-help{grid-column:1/-1}
+.vt-nat-limits{overflow-x:auto}
+.vt-nat-opt.vt-nat-wide{grid-column:1/-1}
+.vt-nat-res{display:flex;flex-wrap:wrap;gap:8px 28px}
+/* Signature sources sit next to the signature options only */
+.vt-nat-sigrow{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+.vt-nat-sigopts{display:grid;gap:12px;min-width:0}
+.vt-nat-sigrow .vt-sig-panel{position:static;margin-top:0}
+@media(max-width:900px){.vt-nat-sigrow{grid-template-columns:1fr}}
+/* Heuristic Malware Detection: its own section, compact controls */
+.vt-heur-section{margin-top:18px;border-color:#fdba74;background:linear-gradient(180deg,#fff7ed,#fff 140px)}
+#vt-heur-settings select{width:auto;min-width:170px;max-width:300px}
+#vt-heur-settings .vt-heur-row>select{align-self:flex-start}
+/* Settings search */
+.vt-set-search{display:inline-flex;align-items:center;gap:8px;margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400}
+.vt-set-search input{width:260px;font-size:13px}
+.vt-set-search .hint{font-size:12px;white-space:nowrap}
+.vt-toc-title .vt-set-search+.vt-toc-mode{margin-left:10px}
+#vtpanel-settings.vt-set-searching>.vt-tab-off{display:block!important}
+#vtpanel-settings.vt-set-searching>.vt-search-off{display:none!important}
+#vtpanel-settings.vt-set-searching .vt-totop-row{display:none}
+.vt-set-hit{background:#fef9c3;box-shadow:0 0 0 3px #fef9c3;border-radius:4px}
+/* Indented sections only in the one-page index view; tabs use the full width */
+#vtpanel-settings.vt-set-tabs{--vt-settings-indent:0}
+/* Signature sources: information only, each source collapsed to icon, name and age */
+.vt-sig-panel details.vt-sig-src-row>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+.vt-sig-panel details.vt-sig-src-row>summary::-webkit-details-marker{display:none}
+.vt-sig-panel details.vt-sig-src-row>summary::after{content:'▸';margin-left:auto;color:#94a3b8;font-size:12px}
+.vt-sig-panel details.vt-sig-src-row[open]>summary::after{content:'▾'}
+.vt-sig-panel details.vt-sig-src-row[open]>summary{margin-bottom:6px}
+.vt-sig-ico{width:36px;height:36px;flex:0 0 36px;object-fit:contain}
+.vt-sig-ico.vt-sig-ico-wide{width:auto;height:22px;flex:0 0 auto;max-width:90px}
+.vt-sig-head{min-width:0}
+.vt-sig-head .vt-sig-src-name{margin-bottom:0}
+/* abuse.ch downloads: one readable card per feed instead of a wide table */
+.vt-feed-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:10px 0}
+.vt-feed-card{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:#fff}
+.vt-feed-card header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vt-feed-card header strong{font-size:14px}
+.vt-feed-fmt{font-size:11px;font-weight:600;color:#475569;background:#f1f5f9;border-radius:4px;padding:1px 6px}
+.vt-feed-state{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#166534}
+.vt-feed-state i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.vt-feed-card.off .vt-feed-state{color:#64748b}.vt-feed-card.off .vt-feed-state i{background:#94a3b8}
+.vt-feed-card p{margin:6px 0 8px;color:var(--muted);font-size:12px;line-height:1.45}
+.vt-feed-card dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px 14px;margin:0}
+.vt-feed-card dt{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:.03em}
+.vt-feed-card dd{margin:2px 0 0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:#0f172a}
+.vt-feed-sum{margin-top:8px;font-size:11px;color:#64748b}.vt-feed-sum code{font-size:11px}
+.vt-nat-res label{display:flex;align-items:center;gap:10px;margin:0;font-weight:500}
+.vt-nat-res label>span{white-space:nowrap}
+.vt-nat-opt .vt-nat-res select{width:auto;min-width:88px}
+.vt-sc-layout{grid-template-columns:1fr}
+.vt-sig-src-row dl{grid-template-columns:1fr;gap:0}
+.vt-sig-src-row dt{font-size:11px;text-transform:uppercase;letter-spacing:.03em;margin-top:6px}
+.vt-sig-src-row dd{color:#1f2937}
+@media(max-width:1100px){.vt-sc-layout{grid-template-columns:1fr}}
+@media(max-width:850px){.vt-native-options{grid-template-columns:1fr}.vt-nat-depth-pick{grid-template-columns:1fr}}
 #vtpanel-dashboard{font-size:calc(1em + 1px)}
 </style>
 <script>
@@ -2021,6 +2077,7 @@ tbody input[type=checkbox]{user-select:none}
     <div id="vt-settings-load-error" class="vt-card" role="alert" style="display:none"><strong><?= VtI18n::htmlText('Settings could not be loaded.', $vtLanguage) ?></strong><p id="vt-settings-load-detail"></p><p><?= VtI18n::htmlText('Saving is disabled until your saved settings have loaded.', $vtLanguage) ?></p><button type="button" class="vt-btn" onclick="vtRetrySettings()"><?= VtI18n::htmlText('Retry loading saved settings', $vtLanguage) ?></button></div>
     <nav class="vt-card vt-toc" id="vt-toc" aria-label="<?= VtI18n::htmlText('Settings sections', $vtLanguage) ?>">
       <div class="vt-toc-title"><span><?= VtI18n::htmlText('Settings', $vtLanguage) ?></span>
+        <span class="vt-set-search"><input type="search" class="vt-search" id="vt-set-search" autocomplete="off" spellcheck="false" placeholder="<?= VtI18n::htmlText('Search settings', $vtLanguage) ?>" aria-label="<?= VtI18n::htmlText('Search settings', $vtLanguage) ?>" oninput="vtSetSearch(this.value)" onkeydown="if(event.key==='Escape'){this.value='';vtSetSearch('');}"><span class="hint" id="vt-set-search-count" aria-live="polite"></span></span>
         <label class="vt-toc-mode" title="<?= VtI18n::htmlText('Show all sections on one page, with an index of every setting', $vtLanguage) ?>"><label class="vt-sw"><input type="checkbox" id="vt-toc-tabs" onchange="vtTocSetTabs(!this.checked)"><span></span></label><?= VtI18n::htmlText('Index', $vtLanguage) ?></label></div>
       <div class="vt-toc-tabbar" id="vt-toc-tabbar" role="tablist"></div>
       <div class="vt-toc-cols" id="vt-toc-cols"></div>
@@ -2190,16 +2247,28 @@ tbody input[type=checkbox]{user-select:none}
               <span class="vt-nat-help" id="vt-native-profile-info"></span></label>
             <div class="vt-nat-limits" id="vt-native-limits" aria-live="polite"></div>
           </div>
+          <div class="vt-nat-sigrow"><div class="vt-nat-sigopts">
           <label class="vt-nat-opt"><span class="vt-nat-lbl"><?= VtI18n::htmlText('Signature source', $vtLanguage) ?></span><select id="vt-native-abusech" onchange="vtNativeOptionsChanged()"><option value="fixed"><?= VtI18n::htmlText('Internal / fixed signatures', $vtLanguage) ?></option><option value="abusech"><?= VtI18n::htmlText('Internal signatures + abuse.ch', $vtLanguage) ?></option></select>
             <span class="vt-nat-help"><?= VtI18n::htmlText('Shares the existing URLhaus/ThreatFox downloads and Auth-Key with the database scanner. Checks active and decoded script destinations locally. No files are uploaded.', $vtLanguage) ?> <a href="#vt-set-dbscanner" onclick="vtTocGo(event,'vt-set-dbscanner')"><?= VtI18n::htmlText('abuse.ch downloads on this server', $vtLanguage) ?></a></span></label>
           <div class="vt-nat-opt"><span class="vt-nat-lbl"><?= VtI18n::htmlText('Extra signatures', $vtLanguage) ?></span>
             <span class="vt-sig-src"><label><input type="checkbox" id="vt-native-maldet" onchange="vtNativeOptionsChanged()"> <?= VtI18n::htmlText('Maldet signatures', $vtLanguage) ?></label> <span class="hint" id="vt-native-maldet-info"></span></span>
             <span class="vt-sig-src"><label><input type="checkbox" id="vt-native-clamav" onchange="vtNativeOptionsChanged()"> <?= VtI18n::htmlText('ClamAV hash databases', $vtLanguage) ?></label> <span class="hint" id="vt-native-clamav-info"></span></span>
             <span class="vt-nat-help"><?= VtI18n::htmlText('Uses the signature files Maldet and ClamAV already keep up to date on this server: known malware files by hash, and Maldet’s byte patterns. ClamAV’s full engine databases stay with the ClamAV scanner. Nothing is downloaded or uploaded.', $vtLanguage) ?></span></div>
+          </div>
+          <aside class="vt-sig-panel" id="vt-sig-panel" aria-live="polite"><h4><?= VtI18n::htmlText('Signature sources', $vtLanguage) ?></h4><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></aside>
+          </div>
           <label class="vt-nat-opt"><span class="vt-nat-lbl"><?= VtI18n::htmlText('Detection sensitivity', $vtLanguage) ?></span><select id="vt-native-review-php" onchange="vtNativeOptionsChanged()"><option value="strict"><?= VtI18n::htmlText('Recognised injection patterns only', $vtLanguage) ?></option><option value="review"><?= VtI18n::htmlText('Also review encoded PHP execution', $vtLanguage) ?></option></select>
             <span class="vt-nat-help"><?= VtI18n::htmlText('Deeper scans cover more source files and can find more issues, but use more CPU, disk reads and time. Broader PHP review can also flag legitimate code. Images remain excluded; incomplete coverage is reported.', $vtLanguage) ?></span></label>
-          <label class="vt-nat-opt"><span class="vt-nat-lbl"><?= VtI18n::htmlText('Simultaneous site scans', $vtLanguage) ?></span><select id="vt-native-concurrency"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
-            <span class="vt-nat-help"><?= VtI18n::htmlText('Default: 1 simultaneous scan. More scans use more CPU, memory and disk I/O. Sites sharing a webroot remain sequential. Lower limits apply after running scans finish.', $vtLanguage) ?></span></label>
+          <div class="vt-nat-opt"><span class="vt-nat-lbl"><?= VtI18n::htmlText('Media files', $vtLanguage) ?></span>
+            <label class="vt-sig-src"><input type="checkbox" id="vt-native-skip-media" onchange="vtNativeOptionsChanged()"> <?= VtI18n::htmlText('Do not search media files for hidden code', $vtLanguage) ?></label>
+            <span class="vt-nat-help"><?= VtI18n::htmlText('The WordPress startup and uploads check looks for PHP code hidden in images in wp-content/uploads (jpg, png, gif, webp, ico). Large photos can contain such byte sequences by chance. With this option on, images are skipped; PHP files in uploads are always checked.', $vtLanguage) ?> <?= VtI18n::htmlText('Heuristic Malware Detection then also leaves out images, video and audio files.', $vtLanguage) ?></span></div>
+          <div class="vt-nat-opt vt-nat-wide"><span class="vt-nat-lbl"><?= VtI18n::htmlText('Resources', $vtLanguage) ?></span>
+            <div class="vt-nat-res">
+              <label><span><?= VtI18n::htmlText('Simultaneous site scans', $vtLanguage) ?></span><select id="vt-native-concurrency"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+              <label><span><?= VtI18n::htmlText('CPU per scan', $vtLanguage) ?></span><select id="vt-native-cpu"><?php for ($vtCpu = 100; $vtCpu >= 10; $vtCpu -= 10): ?><option value="<?= $vtCpu ?>"><?= $vtCpu ?>%</option><?php endfor; ?></select></label>
+            </div>
+            <span class="vt-nat-help"><?= VtI18n::htmlText('Default: 1 simultaneous scan. More scans use more CPU, memory and disk I/O. Sites sharing a webroot remain sequential. Lower limits apply after running scans finish.', $vtLanguage) ?>
+              <?= VtI18n::htmlText('CPU per scan: how much of one CPU core each scan may use (default 100%). Scans always run at the lowest CPU and disk priority, so websites go first. Applies to scans that start next.', $vtLanguage) ?></span></div>
         </div>
         <fieldset class="vt-cache-rem" id="vt-cache-rem"><legend><?= VtI18n::htmlText('Cache Malware Remediation', $vtLanguage) ?></legend>
           <p class="vt-nat-help"><?= VtI18n::htmlText('Cache files are temporary files generated by websites and applications. StingyScan can automatically remove confirmed malicious cache files because they can normally be regenerated. Removing infected cache files does not necessarily remove the original source of the infection.', $vtLanguage) ?></p>
@@ -2232,11 +2301,19 @@ tbody input[type=checkbox]{user-select:none}
         <div class="vt-nat-foot">ⓘ <?= VtI18n::htmlText('Save settings to apply these choices to the next scan. Cached analysis is invalidated when the policy changes.', $vtLanguage) ?></div>
 <?php else: ?>
         <div class="vt-nat-foot"><?= VtI18n::htmlText('Set by the administrator', $vtLanguage) ?></div>
+        <aside class="vt-sig-panel" id="vt-sig-panel" aria-live="polite"><h4><?= VtI18n::htmlText('Signature sources', $vtLanguage) ?></h4><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></aside>
 <?php endif; ?>
       </section>
+<?php if ($this->isAdmin): ?>
+      <section class="vt-native-settings vt-heur-section" id="vt-heur-section">
+        <header class="vt-nat-head"><img src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'images/brands/heuristic.png') ?>" width="40" height="40" alt="">
+          <div class="vt-nat-title"><h4><?= VtI18n::htmlText('Heuristic Malware Detection', $vtLanguage) ?></h4>
+            <span><?= VtI18n::htmlText('Detect potentially malicious PHP code, obfuscated scripts, hidden webshells and suspicious programming patterns using YARA rules.', $vtLanguage) ?></span></div></header>
+        <div class="vt-heur-set" id="vt-heur-settings"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
+      </section>
+<?php endif; ?>
       <div id="vt-sc-list"><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></div>
       </div>
-      <aside class="vt-sig-panel" id="vt-sig-panel" aria-live="polite"><h4><?= VtI18n::htmlText('Signature sources', $vtLanguage) ?></h4><span class="hint"><?= VtI18n::htmlText('Loading…', $vtLanguage) ?></span></aside>
       </div>
       <span class="vt-smsg" id="vt-sc-msg"></span>
       <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button><span class="hint"><?= VtI18n::htmlText('Scanner switches save immediately. Save settings to apply request limits.', $vtLanguage) ?></span></div>
@@ -2501,39 +2578,7 @@ tbody input[type=checkbox]{user-select:none}
       </div>
     </div>
 
-    <div class="vt-set-group" id="vt-grp-cron" data-toc-group="<?= VtI18n::htmlText('CRON jobs', $vtLanguage) ?>"><h2><?= VtI18n::htmlText('CRON jobs', $vtLanguage) ?></h2><span><?= VtI18n::htmlText('Automatic checks and scan intervals', $vtLanguage) ?></span></div>
-    <div class="vt-card" id="vt-cron-card" data-toc="<?= VtI18n::htmlText('Automatic checks and scan intervals', $vtLanguage) ?>">
-      <h3 class="vt-cron-heading"><?= VtI18n::htmlText('Automatic check (CRON job)', $vtLanguage) ?></h3>
-      <div class="vt-cache-settings">
-        <div class="vt-cache-controls">
-      <div class="vt-cron-time-layout" id="vt-schedule-row" style="display:none">
-        <div class="vt-field"><label for="vt-s-scan-time"><?= VtI18n::htmlText('Daily automatic scan', $vtLanguage) ?></label>
-        <input type="time" id="vt-s-scan-time" value="03:00" required></div>
-        <div class="hint"><?= VtI18n::htmlText('Server time:', $vtLanguage) ?> <span id="vt-s-scan-zone"></span>. <?= VtI18n::htmlText('Queue workers run every five minutes. Only sites with expired cached results use the automatic VirusTotal budget.', $vtLanguage) ?></div>
-      </div>
-        <div class="vt-field">
-          <label for="vt-s-clean-ttl"><span class="vt-badge clean"><?= VtI18n::htmlText('Clean', $vtLanguage) ?></span> <?= VtI18n::htmlText('Cache duration', $vtLanguage) ?></label>
-          <div class="vt-cache-slider"><input type="range" id="vt-s-clean-ttl" min="0" max="1000" step="any" value="1000"><output for="vt-s-clean-ttl" id="vt-s-clean-days">7 <?= VtI18n::htmlText('days', $vtLanguage) ?></output></div>
-        </div>
-        <div class="vt-field">
-          <label for="vt-s-inf-ttl"><span class="vt-badge infected"><?= VtI18n::htmlText('Infected', $vtLanguage) ?></span> <span class="vt-badge suspicious"><?= VtI18n::htmlText('Suspicious', $vtLanguage) ?></span> <?= VtI18n::htmlText('Cache duration', $vtLanguage) ?></label>
-          <div class="vt-cache-slider"><input type="range" id="vt-s-inf-ttl" min="0" max="1000" step="any" value="608.0647832985455"><output for="vt-s-inf-ttl" id="vt-s-inf-days">12 <?= VtI18n::htmlText('hours', $vtLanguage) ?></output></div>
-        </div>
-        </div>
-      <div id="vt-cron-forecast" class="vt-cron-forecast" style="display:none" aria-live="polite"></div>
-      <div id="vt-cron-sites" class="vt-cron-sites" aria-live="polite"></div>
-      </div>
-        <section id="vt-cron-intervals" class="vt-other-intervals" style="display:none" aria-labelledby="vt-other-intervals-title">
-          <h3 id="vt-other-intervals-title"><?= VtI18n::htmlText('Intervals of other scans', $vtLanguage) ?></h3>
-          <div class="vt-cron-interval-fields">
-            <div class="vt-field"><label for="vt-s-db-interval"><?= VtI18n::htmlText('Database scan interval (minutes)', $vtLanguage) ?></label><input type="number" id="vt-s-db-interval" min="1440" max="10080" step="5" value="1440" required></div>
-            <div class="vt-field"><label for="vt-s-admin-interval"><?= VtI18n::htmlText('Admin account changes interval (minutes)', $vtLanguage) ?></label><input type="number" id="vt-s-admin-interval" min="5" max="10080" step="5" value="60" required></div>
-          </div>
-          <div class="hint"><?= VtI18n::htmlText('Workers check every 5 minutes. Database scans default to 1440 minutes (24 hours); admin changes to 60 minutes. These checks do not use VirusTotal credits.', $vtLanguage) ?></div>
-          <div class="hint" id="vt-db-interval-unavailable" style="display:none"><?= VtI18n::htmlText('Database scanner is not included in this edition.', $vtLanguage) ?></div>
-        </section>
-      <div class="vt-save-row"><button class="vt-btn primary" onclick="vtSaveSettings()"><?= VtI18n::htmlText('Save settings', $vtLanguage) ?></button><span class="vt-smsg" id="vt-cron-msg"></span></div>
-    </div>
+<?php include __DIR__ . '/queue-scheduling.php'; // Settings → Queue Management & Scan Scheduling ?>
 
     <div class="vt-set-group" id="vt-grp-maint" data-toc-group="<?= VtI18n::htmlText('Maintenance', $vtLanguage) ?>"><h2><?= VtI18n::htmlText('Maintenance', $vtLanguage) ?></h2><span><?= VtI18n::htmlText('Housekeeping', $vtLanguage) ?></span></div>
     <div class="vt-card" id="vt-stats-card" style="display:none" data-toc="<?= VtI18n::htmlText('Talk to mama (statistics)', $vtLanguage) ?>">
@@ -2665,6 +2710,7 @@ tbody input[type=checkbox]{user-select:none}
 <div class="vt-toasts" id="vt-toasts"></div>
 
 <script src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'js/cron-forecast.js?v=6') ?>"></script>
+<script src="<?= htmlspecialchars(($this->baseUrl ?: '') . 'js/scan-schedule.js?v=1') ?>"></script>
 <script>
 <?= VtI18n::runtime() ?>
 const vtI18n = StingyI18n.create(<?= json_encode($vtLanguage) ?>, <?= json_encode(VtI18n::catalog($vtLanguage), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
@@ -2682,8 +2728,9 @@ const FRAMEWORK_APPS = <?= json_encode(array_map(static fn($a)=>array_intersect_
 <?= file_get_contents(dirname(__DIR__,3).'/library/framework-browser.js') ?>
 <?= file_get_contents(dirname(__DIR__,3).'/library/finding-chart.js') ?>
 <?= file_get_contents(dirname(__DIR__,3).'/library/file-queue.js') ?>
+<?= file_get_contents(dirname(__DIR__,3).'/library/heuristic-ui.js') ?>
 
-const BRAND_ICO = {clamav:1,maldet:1,imunify:1,virustotal:1,avast:1,avg:1,google:1,drweb:'drweb.svg',sophos:'sophos.svg',146:'avast',147:'avg'};
+const BRAND_ICO = {abusech:1,clamav:1,maldet:1,imunify:1,virustotal:1,avast:1,avg:1,google:1,drweb:'drweb.svg',sophos:'sophos.svg',146:'avast',147:'avg'};
 /** Brand favicon: cls defaults to 20px settings size; pass 'vt-brand-ico-btn' for 14px button size */
 function vtBrandIco(id,cls='vt-brand-ico'){if(id==='native')return '<img class="'+cls+'" src="'+FRAMEWORK_ASSET_BASE+'images/logo-128.png" alt="" width="20" height="20">';const k=BRAND_ICO[id]; if(!k) return ''; const f=k===1?id+'.png':(k.includes('.')?k:k+'.png'); return '<img class="'+cls+'" src="'+BRAND_IMG+f+'" alt="" width="20" height="20">';}
 
@@ -3350,41 +3397,11 @@ function vtQsVals(){
   const share=Math.min(95,Math.max(10,parseInt(document.getElementById('vt-s-share').value)||80));
   return {lim,share};
 }
-let vtCronSnapshot=null, vtCronRequest=0, vtCronPending=false;
-function vtCronPreview(){
-  for(const id of ['clean','inf']){
-    const input=document.getElementById('vt-s-'+id+'-ttl'), out=document.getElementById('vt-s-'+id+'-days');
-    if(input&&out&&globalThis.VtCronForecast){const days=VtCronForecast.cacheDaysFromPosition(input.value);out.textContent=VtCronForecast.formatCacheDays(days,vtI18n.language);input.setAttribute('aria-valuetext',out.textContent);}
-  }
-  const box=document.getElementById('vt-cron-forecast');
-  if(!box||!vtCronSnapshot||!globalThis.VtCronForecast)return;
-  box.style.display='';
-  const sites=document.getElementById('vt-cron-sites');if(sites)sites.replaceChildren();
-  if(vtCronPending){box.textContent=vtI18n.text('Calculating…');return;}
-  const {lim,share}=vtQsVals();
-  const f=VtCronForecast.calculate(vtCronSnapshot,{daily:lim,share,cleanDays:VtCronForecast.cacheDaysFromPosition(document.getElementById('vt-s-clean-ttl').value),infectedDays:VtCronForecast.cacheDaysFromPosition(document.getElementById('vt-s-inf-ttl').value),wordpressOnly:document.getElementById('vt-s-scope-wp').checked});
-  if(!f){box.textContent=vtI18n.text('Estimate unavailable. Refresh the website list first.');return;}
-  box.innerHTML='<strong>'+vtEsc(vtI18n.format('Next cron: about {calls} VirusTotal calls',{calls:f.calls}))+'</strong> · '+vtEsc(vtCronSnapshot.next_label)
-    +'<div>'+vtEsc(vtI18n.format('{due} sites due · {deferred} deferred · available for this cron {available} · reserved for manual scans {manual}',{due:f.due,deferred:f.deferred,available:f.available,manual:f.manualReserved}))+'</div>'
-    +'<span class="hint">'+vtEsc(vtI18n.text('Estimate using current results and unsaved settings. Daily counters reset for a new day. Other scans, shared-key usage and retries can change the total. No API calls are made for this estimate.'))+'</span>';
-  if(sites){
-    const formatter=new Intl.DateTimeFormat(vtI18n.language||'en',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:vtCronSnapshot.timezone});
-    sites.innerHTML='<b>'+vtEsc(vtI18n.text('Expected cron queue'))+'</b>'
-      +'<div class="vt-cron-sites-list">'+(f.queue.length?f.queue.map(r=>'<div class="vt-cron-site'+(Math.floor((r.at-vtCronSnapshot.next_at)/60)%2?' minute-alt':'')+'"><time>'+vtEsc(formatter.format(new Date(r.at*1000)))+'</time><span class="vt-cron-domain"><i class="vt-cron-status '+(['infected','suspicious','clean'].includes(r.status)?r.status:'unknown')+'" role="img" aria-label="'+vtEsc(vtI18n.text(({infected:'Infected',suspicious:'Suspicious',clean:'Clean'})[r.status]||'Unknown'))+'" title="'+vtEsc(vtI18n.text(({infected:'Infected',suspicious:'Suspicious',clean:'Clean'})[r.status]||'Unknown'))+'"></i><span>'+vtEsc(r.domain)+'</span></span></div>').join(''):'<span class="hint">'+vtEsc(vtI18n.text('No sites scheduled within this budget.'))+'</span>')+'</div>'
-      +'<span class="hint">'+vtEsc(vtI18n.text('Approximate server times at 4 calls per minute. Scan duration and retries can delay the start.'))+'</span>';
-  }
-
-}
-async function vtCronRefresh(){
-  if(!vtCronSnapshot)return;
-  const time=document.getElementById('vt-s-scan-time');if(!time.checkValidity())return;
-  const request=++vtCronRequest;
-  vtCronPending=true;
-  vtCronPreview();
-  const r=await vtFetch('?action=cron-forecast&time='+encodeURIComponent(time.value)).catch(()=>({available:false}));
-  if(request!==vtCronRequest)return;
-  vtCronPending=false;vtCronSnapshot=r;vtCronPreview();
-}
+// Settings → Queue Management & Scan Scheduling (htdocs/js/scan-schedule.js): the budget fields feed its queue preview
+const vtSched=globalThis.VtScanScheduleUi?VtScanScheduleUi.init({fetch:vtFetch,i18n:vtI18n,esc:vtEsc,budget:()=>{const {lim,share}=vtQsVals();
+  return {daily_limit:String(lim),auto_scan_share:String(share/100),wordpress_only:document.getElementById('vt-s-scope-wp')?.checked?'true':'false'};}})
+  :{load(){},changed(){},payload(){return {};}};
+function vtCronPreview(){vtSched.changed();}
 function vtQsRender(){
   if(!document.getElementById('vt-sl-split')) return;
   const {lim,share}=vtQsVals(), man=100-share, clamp=v=>Math.min(100,Math.max(0,v));
@@ -3423,8 +3440,7 @@ function vtQsRender(){
   const mp=document.getElementById('vt-s-manual-pct');
   mp.addEventListener('input',()=>{const v=parseInt(mp.value); if(v>=5&&v<=90){share.value=100-v; vtQsRender();}});
   mp.addEventListener('change',()=>setManual(parseInt(mp.value)||20));
-  for(const id of ['vt-s-clean-ttl','vt-s-inf-ttl','vt-s-scope-wp','vt-s-scope-all'])document.getElementById(id)?.addEventListener('input',vtCronPreview);
-  document.getElementById('vt-s-scan-time')?.addEventListener('change',vtCronRefresh);
+  for(const id of ['vt-s-scope-wp','vt-s-scope-all'])document.getElementById(id)?.addEventListener('change',vtCronPreview);
   vtQsRender();
 })();
 
@@ -5988,17 +6004,7 @@ function loadSettingsForm(cfg){
   if(cfg.daily_limit)       document.getElementById('vt-s-daily').value    =cfg.daily_limit;
   if(cfg.auto_scan_share)   document.getElementById('vt-s-share').value    =Math.round(cfg.auto_scan_share*100);
   vtQsRender();
-  document.getElementById('vt-schedule-row').style.display=cfg.role==='admin'?'':'none';
-  document.getElementById('vt-s-scan-time').value=cfg.background_scan_time||'03:00';
-  document.getElementById('vt-s-scan-zone').textContent=cfg.schedule_timezone||'';
-  document.getElementById('vt-cron-intervals').style.display=cfg.role==='admin'?'':'none';
-  document.getElementById('vt-s-db-interval').value=cfg.db_scan_interval_minutes??1440;
-  document.getElementById('vt-s-admin-interval').value=cfg.admin_scan_interval_minutes??60;
-  document.getElementById('vt-s-db-interval').disabled=cfg.database_scanner_available===false;
-  document.getElementById('vt-db-interval-unavailable').style.display=cfg.database_scanner_available===false?'':'none';
-  if(cfg.clean_ttl_days!=null)    document.getElementById('vt-s-clean-ttl').value=VtCronForecast.cachePositionFromDays(cfg.clean_ttl_days);
-  if(cfg.infected_ttl_days!=null) document.getElementById('vt-s-inf-ttl').value=VtCronForecast.cachePositionFromDays(cfg.infected_ttl_days);
-  ++vtCronRequest;vtCronPending=false;vtCronSnapshot=cfg.cron_forecast||null;vtCronPreview();
+  vtSched.load(cfg); // scan intervals, preferred time, cache durations and the expected queue
   checkRates=cfg.check_rates||{};
   const nativeAbuse=document.getElementById('vt-native-abusech');if(nativeAbuse)nativeAbuse.value=cfg.native_scanner?.abusech!==false?'abusech':'fixed';
   const nativeProfile=document.getElementById('vt-native-profile');if(nativeProfile)nativeProfile.value=cfg.native_scanner?.profile||'balanced';
@@ -6006,10 +6012,11 @@ function loadSettingsForm(cfg){
     box.checked=!!cfg.native_scanner?.[k];box.disabled=!st?.available&&!box.checked;
     if(info)info.textContent=st?.available?vtI18n.format('{files} files, updated {date}',{files:st.files,date:fmtDT(st.updated)}):vtI18n.text('Not installed on this server');}
   const nativeReview=document.getElementById('vt-native-review-php');if(nativeReview)nativeReview.value=cfg.native_scanner?.review_encoded_php!==false?'review':'strict';
+  const nativeSkipMedia=document.getElementById('vt-native-skip-media');if(nativeSkipMedia)nativeSkipMedia.checked=!!cfg.native_scanner?.skip_media;
   if(document.getElementById('vt-ign-list'))vtIgnoreLoad();
   {const v=cfg.cleanup_stop_processes||'report';document.querySelectorAll('input[name="vt-cleanup-procs"]').forEach(x=>{x.checked=x.value===v;});}
   {const v=cfg.cache_malware_action||'delete';document.querySelectorAll('input[name="vt-cache-action"]').forEach(x=>{x.checked=x.value===v;});}
-  nativeSettingsState=cfg.native_scanner||{};const nativeConcurrency=document.getElementById('vt-native-concurrency');if(nativeConcurrency)nativeConcurrency.value=String(nativeSettingsState.concurrency||1);vtNativeOptionsChanged();
+  nativeSettingsState=cfg.native_scanner||{};const nativeConcurrency=document.getElementById('vt-native-concurrency');if(nativeConcurrency)nativeConcurrency.value=String(nativeSettingsState.concurrency||1);const nativeCpu=document.getElementById('vt-native-cpu');if(nativeCpu)nativeCpu.value=String(nativeSettingsState.cpu||100);vtNativeOptionsChanged();
   const dbEmail=document.getElementById('vt-dbs-email-links');if(dbEmail)dbEmail.checked=cfg.dbscan_allow_email_links!==false;
   const dbAllow=document.getElementById('vt-dbs-allow');if(dbAllow)dbAllow.value=(cfg.dbscan_allow_hosts||[]).join('\n');
   const ak=document.getElementById('vt-abusech-key');if(ak){ak.value='';ak.placeholder=vtI18n.text(cfg.abusech_key_set?'Key stored — leave blank to keep':'No key configured');document.getElementById('vt-threatfox-on').checked=!!cfg.threatfox_domains;document.getElementById('vt-abusech-clear').checked=false;}
@@ -6075,7 +6082,7 @@ function vtBuildToc(){
     for(const it of c.items) if(!it.querySelector(':scope>.vt-totop-row')) it.insertAdjacentHTML('beforeend','<div class="vt-totop-row">'+back+'</div>');
   }
   const visible=cols.filter(c=>c.items.length);
-  // Reputation shares the first column; CRON jobs sits below Maintenance in the last.
+  // Reputation shares the first column; Scheduling sits below Maintenance in the last.
   const first=visible.filter(c=>c.el.id==='vt-grp-rep');
   const last=['vt-grp-maint','vt-grp-cron'].map(id=>visible.find(c=>c.el.id===id)).filter(Boolean);
   const columns=(first.length?[first]:[]).concat(visible.filter(c=>!first.includes(c)&&!last.includes(c)).map(c=>[c]),last.length?[last]:[]);
@@ -6085,7 +6092,51 @@ function vtBuildToc(){
   document.getElementById('vt-toc-cols').innerHTML=columns.map(groups=>
     '<div class="vt-toc-col">'+groups.map(c=>
       '<div class="vt-toc-section"><a class="vt-toc-grp" href="#'+c.el.id+'" onclick="vtTocGo(event,\''+c.el.id+'\')">'+vtEsc(c.label)+'</a>'
-      +c.items.map(it=>'<a href="#'+it.id+'" onclick="vtTocGo(event,\''+it.id+'\')">'+it.dataset.toc+'</a>').join('')+'</div>').join('')+'</div>').join('');
+      +c.items.map(it=>'<a href="#'+it.id+'" onclick="vtTocGo(event,\''+it.id+'\')">'+(it.dataset.tocIcon&&globalThis.VtScanScheduleUi?VtScanScheduleUi.icon(it.dataset.tocIcon):'')+it.dataset.toc+'</a>').join('')+'</div>').join('')+'</div>').join('');
+}
+// ── Search in Settings: section titles, their text and options, plus aliases for words people use ──
+// Extra words per section; a section can add its own with data-keywords="…"
+const VT_SET_ALIASES={
+  'vt-set-vt':'virustotal vt api key sleutel quota credits budget daily limit rate limit requests per minute reputation',
+  'vt-set-review':'false positive review request delist vendor report whitelist request herbeoordeling',
+  'vt-set-access':'reseller resellers customer customers client klant klanten permissions access toegang menu',
+  'vt-set-scope':'sites domains which sites wordpress only subdomains hosted',
+  'vt-ext-card':'external custom domains not hosted extern',
+  'vt-set-scanners':'malware virus antivirus av clamav maldet imunify dr.web sophos yara heuristic heuristiek webshell backdoor signatures signature sources cpu concurrency simultaneous resources quarantine quarantaine cache remediation ignore ignore list exclude exclusions uitsluiten whitelist media images afbeeldingen uploads scan depth processes stingy file scanner',
+  'vt-set-dbscanner':'database db spam comments reacties abuse.ch urlhaus threatfox auth key allowlist allowed hosts links email links',
+  'vt-set-wp':'wordpress admin administrator accounts users gebruikers login new admin',
+  'vt-pwcfg-card':'pwned breach data breach have i been pwned hibp xposedornot e-mail addresses wachtwoord lek',
+  'vt-set-trusted':'trusted ip ips own ip whitelist safe ip vertrouwd ban fail2ban firewall',
+  'vt-set-notify':'email e-mail mail notifications alerts meldingen smtp report weekly',
+  'vt-set-progress':'background task progress toast plesk tasks taken voortgang',
+  'vt-stats-card':'statistics stats statistieken history',
+  'vt-lr-card':'log logs retention bewaren access log'
+};
+const vtSetNorm=v=>String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let vtSetSearchTimer=0;
+window.vtSetSearch=function(q){clearTimeout(vtSetSearchTimer);vtSetSearchTimer=setTimeout(()=>vtSetSearchApply(q),120);};
+function vtSetSearchApply(q){
+  const panel=document.getElementById('vtpanel-settings');if(!panel)return;
+  panel.querySelectorAll('.vt-set-hit').forEach(e=>e.classList.remove('vt-set-hit'));
+  const terms=vtSetNorm(q).split(/\s+/).filter(Boolean),count=document.getElementById('vt-set-search-count');
+  panel.classList.toggle('vt-set-searching',terms.length>0);
+  if(!terms.length){panel.querySelectorAll('.vt-search-off').forEach(e=>e.classList.remove('vt-search-off'));if(count)count.textContent='';return;}
+  let group=null,groupHit=false,hits=0;
+  const closeGroup=()=>{if(group)group.classList.toggle('vt-search-off',!groupHit);};
+  for(const el of panel.children){
+    if(el.id==='vt-toc')continue;
+    if(el.dataset.tocGroup){closeGroup();group=el;groupHit=false;continue;}
+    if(el.style.display==='none'){el.classList.add('vt-search-off');continue;}
+    const hay=vtSetNorm((el.dataset.toc||'')+' '+(el.dataset.keywords||'')+' '+(VT_SET_ALIASES[el.id]||'')+' '+el.textContent);
+    const hit=terms.every(t=>hay.includes(t));
+    el.classList.toggle('vt-search-off',!hit);
+    if(hit){groupHit=true;hits++;
+      // Mark the smallest blocks inside that mention a search word
+      const blocks=[...el.querySelectorAll('.vt-field,.vt-nat-opt,fieldset,.vt-radio,.vt-heur-row,.vt-sig-src-row,label,h3,h4')].filter(b=>terms.some(t=>vtSetNorm(b.textContent).includes(t)));
+      blocks.filter(b=>!blocks.some(o=>o!==b&&b.contains(o))).slice(0,40).forEach(b=>b.classList.add('vt-set-hit'));}
+  }
+  closeGroup();
+  if(count)count.textContent=hits?vtI18n.format(hits===1?'{count} section':'{count} sections',{count:hits}):vtI18n.text('No settings found');
 }
 // ── Settings as tabs (switch at the top of the index; remembered in this browser) ──
 let tocTabs=localStorage.getItem('vt_set_view')!=='index', tocTab=localStorage.getItem('vt_set_tab')||'';
@@ -6248,11 +6299,12 @@ window.vtNativeProfilePick=function(k){const sel=document.getElementById('vt-nat
 // ── Settings → File scanners: far-right column with the age of every signature source ──
 // good/warn: hours after which the age turns orange / red, from each provider's publication rhythm
 const SIG_SOURCES=[
-  {id:'abusech',name:'abuse.ch URLhaus / ThreatFox',ico:'',publishes:'Some exports every 5 minutes',check:'15–60 minutes',good:2,warn:24,fix:'StingyScan downloads it at most once an hour, with scans; check the Auth-Key in the database scanner settings'},
+  {id:'abusech',name:'abuse.ch URLhaus / ThreatFox',ico:'abusech',publishes:'Some exports every 5 minutes',check:'15–60 minutes',good:2,warn:24,fix:'StingyScan downloads it at most once an hour, with scans; check the Auth-Key in the database scanner settings'},
   {id:'maldet',name:'Maldet',ico:'maldet',publishes:'As new signatures become available',check:'6 hours',good:36,warn:168,fix:'run <code>maldet -u</code> on the server'},
   {id:'clamav',name:'ClamAV',ico:'clamav',publishes:'Generally daily, sometimes more frequently',check:'1 hour',good:36,warn:72,fix:'check that <code>freshclam</code> runs (<code>systemctl status clamav-freshclam</code>)'},
 ];
 let sigScanners=null;
+const sigOpen=new Set();window.vtSigToggle=function(el){if(el.open)sigOpen.add(el.dataset.sig);else sigOpen.delete(el.dataset.sig);};
 function vtSigPanel(){
   const el=document.getElementById('vt-sig-panel');if(!el)return;
   const t=x=>vtEsc(vtI18n.text(x)),st=nativeSettingsState||{},eng=sigScanners?.engines||{};
@@ -6269,13 +6321,15 @@ function vtSigPanel(){
   let h='<h4>'+t('Signature sources')+'</h4>';
   for(const s of SIG_SOURCES){
     const d=info[s.id],age=d.ts?(Date.now()/1000-d.ts)/3600:Infinity,cls=!d.installed?'off':!d.ts?'warn':age<=s.good?'ok':age<=s.warn?'warn':'bad';
-    h+='<div class="vt-sig-src-row '+cls+'"><div class="vt-sig-src-name">'+(s.ico?vtBrandIco(s.ico):'')+vtEsc(s.name)+'</div>'
-      +(d.installed
+    // Collapsed: large icon, name and age only. Open: what the source publishes, the advised check, who uses it and a fix when it is old
+    const ico=s.ico?vtBrandIco(s.ico,'vt-sig-ico'+(s.ico==='abusech'?' vt-sig-ico-wide':'')):'';
+    const ageHTML=d.installed
         ?'<div class="vt-sig-age"><i></i>'+(d.ts?'<strong title="'+vtEsc(fmtDT(d.ts))+'">'+vtEsc(vtAgo(d.ts))+'</strong> <span class="hint">'+vtEsc(fmtDT(d.ts))+'</span>':'<strong>'+t('Update date unknown')+'</strong>')+'</div>'
-          +(d.extra?'<div class="hint">'+vtEsc(d.extra)+'</div>':'')
-        :'<div class="vt-sig-age"><i></i><strong>'+t(s.id==='abusech'?'No data downloaded':'Not installed on this server')+'</strong></div>')
+        :'<div class="vt-sig-age"><i></i><strong>'+t(s.id==='abusech'?'No data downloaded':'Not installed on this server')+'</strong></div>';
+    h+='<details class="vt-sig-src-row '+cls+'" data-sig="'+s.id+'"'+(sigOpen.has(s.id)?' open':'')+' ontoggle="vtSigToggle(this)"><summary>'+ico+'<div class="vt-sig-head"><div class="vt-sig-src-name">'+vtEsc(s.name)+'</div>'+ageHTML+'</div></summary>'
+      +(d.installed&&d.extra?'<div class="hint">'+vtEsc(d.extra)+'</div>':'')
       +'<dl><dt>'+t('Publishes')+'</dt><dd>'+t(s.publishes)+'</dd><dt>'+t('Recommended update check')+'</dt><dd>'+t(s.check)+'</dd><dt>'+t('Used by')+'</dt><dd>'+(d.used.length?d.used.map(t).join(', '):t('Not used'))+'</dd></dl>'
-      +(d.installed&&(cls==='warn'||cls==='bad')?'<div class="vt-sig-fix">'+vtI18n.literal(s.fix)+'</div>':'')+'</div>';
+      +(d.installed&&(cls==='warn'||cls==='bad')?'<div class="vt-sig-fix">'+vtI18n.literal(s.fix)+'</div>':'')+'</details>';
   }
   el.innerHTML=h+'<p class="hint">'+t('Green: as fresh as the provider publishes. Orange: older than expected. Red: out of date.')+'</p>';
 }
@@ -6389,8 +6443,7 @@ window.vtSaveSettings=async function(){
   const key  =document.getElementById('vt-s-apikey').value.trim();
   const daily=parseInt(document.getElementById('vt-s-daily').value)||500;
   const share=(parseInt(document.getElementById('vt-s-share').value)||80)/100;
-  const cttl =VtCronForecast.cacheDaysFromPosition(document.getElementById('vt-s-clean-ttl').value);
-  const ittl =VtCronForecast.cacheDaysFromPosition(document.getElementById('vt-s-inf-ttl').value);
+  const sched=vtSched.payload(); if(!sched) return; // intervals, preferred time and cache durations
   const wpOnly=document.getElementById('vt-s-scope-wp').checked;
   const rogueScan=document.getElementById('vt-s-rogue-scan').checked;
   const checked=n=>[...document.querySelectorAll('input[name='+n+']:checked')].map(c=>c.value).join(',');
@@ -6404,16 +6457,8 @@ window.vtSaveSettings=async function(){
       panel_style:[...document.querySelectorAll('.vt-pn-style')].map(x=>x.dataset.k+':'+x.value).join(',')}:{}),
     ...(document.getElementById('vt-set-access').style.display!=='none'?{show_resellers:document.getElementById('vt-acc-res').checked?'true':'false',show_clients:document.getElementById('vt-acc-cl').checked?'true':'false',
       share_api_key:document.getElementById('vt-share-key').checked?'true':'false'}:{}),
-    review_name:document.getElementById('vt-rv-name').value.trim(),review_company:document.getElementById('vt-rv-company').value.trim(),review_email:document.getElementById('vt-rv-email').value.trim(),daily_limit:daily,auto_scan_share:share,clean_ttl_days:cttl,infected_ttl_days:ittl};
+    review_name:document.getElementById('vt-rv-name').value.trim(),review_company:document.getElementById('vt-rv-company').value.trim(),review_email:document.getElementById('vt-rv-email').value.trim(),daily_limit:daily,auto_scan_share:share,...sched};
   if(scIsAdmin){
-    const scanTimeInput=document.getElementById('vt-s-scan-time');
-    if(!scanTimeInput.checkValidity()){scanTimeInput.reportValidity();return;}
-    payload.background_scan_time=scanTimeInput.value;
-    for(const [id,key] of [['vt-s-db-interval','db_scan_interval_minutes'],['vt-s-admin-interval','admin_scan_interval_minutes']]){
-      const input=document.getElementById(id);if(input.disabled)continue;
-      if(!input.checkValidity()){input.reportValidity();return;}
-      payload[key]=Number(input.value);
-    }
     const rates={};
     for(const input of document.querySelectorAll('[data-check-rate]')){
       const n=Number(input.value);
@@ -6458,7 +6503,7 @@ window.vtSaveSettings=async function(){
 
   {const ca=document.querySelector('input[name="vt-cache-action"]:checked');if(scIsAdmin&&ca)payload.cache_malware_action=ca.value;}
   {const cp=document.querySelector('input[name="vt-cleanup-procs"]:checked');if(scIsAdmin&&cp)payload.cleanup_stop_processes=cp.value;}
-  const nativeAbuse=document.getElementById('vt-native-abusech');if(scIsAdmin&&nativeAbuse){payload.native_abusech=nativeAbuse.value==='abusech'?'true':'false';payload.native_maldet=document.getElementById('vt-native-maldet')?.checked?'true':'false';payload.native_clamav=document.getElementById('vt-native-clamav')?.checked?'true':'false';payload.native_profile=document.getElementById('vt-native-profile').value;payload.native_concurrency=document.getElementById('vt-native-concurrency').value;payload.native_review_encoded_php=document.getElementById('vt-native-review-php').value==='review'?'true':'false';}
+  const nativeAbuse=document.getElementById('vt-native-abusech');if(scIsAdmin&&nativeAbuse){payload.native_abusech=nativeAbuse.value==='abusech'?'true':'false';payload.native_maldet=document.getElementById('vt-native-maldet')?.checked?'true':'false';payload.native_clamav=document.getElementById('vt-native-clamav')?.checked?'true':'false';payload.native_profile=document.getElementById('vt-native-profile').value;payload.native_concurrency=document.getElementById('vt-native-concurrency').value;payload.native_review_encoded_php=document.getElementById('vt-native-review-php').value==='review'?'true':'false';const skipMedia=document.getElementById('vt-native-skip-media');if(skipMedia)payload.native_skip_media=skipMedia.checked?'true':'false';const cpuSel=document.getElementById('vt-native-cpu');if(cpuSel)payload.native_cpu=cpuSel.value;}
   const dbAllow=document.getElementById('vt-dbs-allow');if(scIsAdmin&&dbAllow){payload.dbscan_allow_email_links=document.getElementById('vt-dbs-email-links').checked?'true':'false';payload.dbscan_allow_hosts=dbAllow.value;payload.abusech_auth_key=document.getElementById('vt-abusech-key').value.trim();payload.threatfox_domains=document.getElementById('vt-threatfox-on').checked?'true':'false';payload.abusech_clear_key=document.getElementById('vt-abusech-clear').checked?'true':'false';}
   if(!vtOwnBudgetUi()){delete payload.daily_limit;delete payload.auto_scan_share;}
   const body=new URLSearchParams(payload);
@@ -7051,7 +7096,17 @@ function dbsScrollRestore(a){
   const delta=row.getBoundingClientRect().top-a.top;if(Math.abs(delta)<1)return;
   const sc=dbsScrollParent(box);if(sc)sc.scrollTop+=delta;else window.scrollBy(0,delta);
 }
-let dbsListPromise=null,dbsListLoadedAt=0;
+let dbsListPromise=null,dbsListLoadedAt=0,dbsSizesRefresh=false,dbsSizesBusy=false;
+// Sizes come from the last measurement (kept 10 minutes on the server); newer ones are fetched after the list is shown
+async function dbsLoadSizes(){
+  if(dbsSizesBusy)return;dbsSizesBusy=true;
+  try{
+    const rows=[...new Map(dbsSites.filter(s=>s.db).map(s=>[s.db+'|'+(s.prefix||''),[s.db,String(s.prefix||'')]])).values()];
+    const r=await vtPostAct('db-content-sizes',{rows:JSON.stringify(rows)});if(!r||r.error||!r.sizes)return;
+    let changed=false;for(const s of dbsSites){const v=r.sizes[s.db+'|'+(s.prefix||'')];if(typeof v==='number'&&v!==s.size_bytes){s.size_bytes=v;changed=true;}}
+    if(changed)dbsRender();
+  }finally{dbsSizesBusy=false;}
+}
 window.vtDbsLoad=function(){
   if(dbsListPromise)return dbsListPromise;
   if(dbsListLoadedAt&&Date.now()-dbsListLoadedAt<30000){dbsRender();return Promise.resolve();}
@@ -7059,9 +7114,9 @@ window.vtDbsLoad=function(){
   dbsListError='';
   const rows=document.getElementById('vt-dbs-rows');if(rows&&!dbsSites.length)rows.innerHTML='<tr><td colspan="7"><span class="vt-spin"></span> '+vtEsc(vtI18n.text('Loading…'))+'</td></tr>';
   dbsListPromise=(async()=>{
-    try{const data=await vtFetch('?action=db-content-scans');if(data.error||!Array.isArray(data.sites))throw new Error(data.error||vtI18n.text('Request failed'));if(data.database_applications)databaseApplications=data.database_applications;dbsThreatStatus=data.threathosts||null;dbsThreatStatusRender();dbsSites=data.sites;dbsWpSites=new Set(data.sites.map(s=>s.domain));dbsSummary={};for(const s of dbsSites)if(s.result)dbsSummary[s.domain]=s.result;dbsListLoadedAt=Date.now();}
+    try{const data=await vtFetch('?action=db-content-scans');if(data.error||!Array.isArray(data.sites))throw new Error(data.error||vtI18n.text('Request failed'));dbsSizesRefresh=!!data.sizes_refresh;if(data.database_applications)databaseApplications=data.database_applications;dbsThreatStatus=data.threathosts||null;dbsThreatStatusRender();dbsSites=data.sites;dbsWpSites=new Set(data.sites.map(s=>s.domain));dbsSummary={};for(const s of dbsSites)if(s.result)dbsSummary[s.domain]=s.result;dbsListLoadedAt=Date.now();}
     catch(e){dbsListError=e.message||vtI18n.text('Request failed');}
-    finally{dbsListPromise=null;dbsUpdateBadges();dbsRender();complete();if(!dbsListError&&typeof dbsTidyFill==='function')dbsTidyFill();}
+    finally{dbsListPromise=null;dbsUpdateBadges();dbsRender();complete();if(!dbsListError&&typeof dbsTidyFill==='function')dbsTidyFill();if(!dbsListError&&dbsSizesRefresh)dbsLoadSizes();}
   })();
   return dbsListPromise;
 };
@@ -7862,8 +7917,14 @@ function vtThreatDownloadsHTML(s){
   return '<h4>'+vtEsc(vtI18n.text('abuse.ch downloads on this server'))+'</h4><p class="hint">'+vtEsc(vtI18n.text('The key enables URLhaus access and optional ThreatFox access. These downloads contain threat indicators, not malware files or antivirus signatures.'))+'</p>'
     +'<div class="vt-dbs-hosts">'+field('Last successful download',date(s.updated))+field('Last attempt',date(s.attempted))+field('Next eligible update',date(s.next_attempt>3600?s.next_attempt:0))+field('Domains used for matching',count(s.count))+field('Local cache size',bytes(s.cache_bytes))+'</div>'
     +'<p class="hint">'+vtEsc(vtI18n.text('Version / snapshot ID (SHA-256)'))+': <code title="'+vtEsc(s.snapshot||'')+'">'+vtEsc(s.snapshot?s.snapshot.slice(0,16):'—')+'</code> · '+vtEsc(vtI18n.text('Live feeds, identified here by download time and content checksum.'))+'</p>'
-    +'<div class="vt-tbl-wrap"><table class="vt-fs-tbl"><thead><tr>'+['Feed','Status','Downloaded records','Retained records','Unique domains','IP indicators','Download size'].map(x=>'<th>'+vtEsc(vtI18n.text(x))+'</th>').join('')+'</tr></thead><tbody>'
-    +['urlhaus','threatfox'].map(key=>{const f=s.feeds?.[key]||{};return '<tr><td><strong>'+(key==='urlhaus'?'URLhaus':'ThreatFox')+'</strong> · '+vtEsc(f.format||'')+'<br><small>'+vtEsc(vtI18n.text(f.scope||''))+'</small>'+(f.sha256?'<br><code title="'+vtEsc(f.sha256)+'">'+vtEsc(f.sha256.slice(0,16))+'</code>':'')+'</td><td>'+vtEsc(vtI18n.text(f.enabled?'Enabled':'Disabled'))+'</td><td>'+count(f.records)+'</td><td>'+count(f.selected_records)+'</td><td>'+count(f.domains)+'</td><td>'+count(f.ips)+'</td><td>'+bytes(f.download_bytes)+'</td></tr>';}).join('')+'</tbody></table></div>'
+    // One card per feed: name and status on top, its scope as plain text, the numbers as labelled values
+    +'<div class="vt-feed-cards">'+['urlhaus','threatfox'].map(key=>{const f=s.feeds?.[key]||{};
+      const stat=(label,value,cls)=>'<div><dt>'+vtEsc(vtI18n.text(label))+'</dt><dd'+(cls?' class="'+cls+'"':'')+'>'+value+'</dd></div>';
+      return '<section class="vt-feed-card'+(f.enabled?'':' off')+'"><header><strong>'+(key==='urlhaus'?'URLhaus':'ThreatFox')+'</strong>'+(f.format?'<span class="vt-feed-fmt">'+vtEsc(f.format)+'</span>':'')
+        +'<span class="vt-feed-state"><i></i>'+vtEsc(vtI18n.text(f.enabled?'Enabled':'Disabled'))+'</span></header>'
+        +(f.scope?'<p>'+vtEsc(vtI18n.text(f.scope))+'</p>':'')
+        +'<dl>'+stat('Downloaded records',count(f.records))+stat('Retained records',count(f.selected_records))+stat('Unique domains',count(f.domains))+stat('IP indicators',count(f.ips))+stat('Download size',bytes(f.download_bytes))+'</dl>'
+        +(f.sha256?'<div class="vt-feed-sum">SHA-256 <code title="'+vtEsc(f.sha256)+'">'+vtEsc(f.sha256.slice(0,16))+'…</code></div>':'')+'</section>';}).join('')+'</div>'
     +'<p class="hint">'+vtEsc(vtI18n.text('Downloads are checked hourly. Missing size and record details appear after the next successful download. Feed counts can overlap; only domains are used for matching.'))+'</p>'
     +(s.error?'<p class="bad">'+vtEsc(s.error)+' · '+vtEsc(vtI18n.text('Previous successful download kept.'))+'</p>':'');
 }
@@ -8020,12 +8081,12 @@ function fsScannerWidgetHTML(domain,sc){
   let control=sc.disabled?'<span class="hint">'+vtEsc(sc.message||'')+'</span>'+(sc.can_enable&&scIsAdmin?' <button type="button" class="vt-btn sm" onclick="vtEnableSiteScanner(\''+e+'\',\''+id+'\')">'+vtEsc(vtI18n.text('Enable scanner'))+'</button>':''):scanActionHTML('vtFsScan(\''+e+'\',\''+id+'\')',fsBusy(domain,id),sc.instant?'Refresh findings':r?'Scan again':'Start scan');
   if(id==='native'&&r?.resume_available&&!fsBusy(domain,id))control+=scanActionHTML('vtFsScan(\''+e+'\',\'native\',false,true)',false,'Resume');
   if(!sc.instant&&fsBusy(domain,id))control+='<button type="button" class="vt-btn ghost" onclick="vtFsStop(\''+e+'\',\''+id+'\',this)">'+vtEsc(vtI18n.text('Stop'))+'</button>';
-  return '<section class="vt-sc-widget" data-scanner="'+vtEsc(id)+'"><header class="vt-sc-panel-head"><h4>'+vtBrandIco(id)+vtEsc(vtI18n.text(sc.label||sc.name||'File scanner'))+(id==='native'?wpReviewPill(r?.review_count||0):'')+'</h4><div class="vt-sc-widget-controls">'+control+'</div></header><div data-scanner-result class="vt-sc-result'+(r&&['running','queued'].includes(r.status)?' busy':'')+'">'+(sc.disabled?'':fsResultHTML(domain,id,true))+'</div></section>';
+  return '<section class="vt-sc-widget" data-scanner="'+vtEsc(id)+'"><header class="vt-sc-panel-head"><h4>'+vtBrandIco(id)+vtEsc(vtI18n.text(sc.label||sc.name||'File scanner'))+(id==='native'?wpReviewPill((r?.review_count||0)+VtHeur.count(r)):'')+'</h4><div class="vt-sc-widget-controls">'+control+'</div></header><div data-scanner-result class="vt-sc-result'+(r&&['running','queued'].includes(r.status)?' busy':'')+'">'+(sc.disabled?'':fsResultHTML(domain,id,true))+'</div></section>';
 }
 function fsScanCollHTML(domain){
   if(relSet.has(domain)||extSet.has(domain))return '';
   const e=vtEsca(domain),isOpen=!!fsScanCollOpen[domain],native=scanners.find(sc=>sc.id==='native');
-  return '<details class="vt-collapsible"'+(isOpen?' open':'')+' ontoggle="vtFsScanCollToggle(this,\''+e+'\')"><summary>'+vtEsc(vtI18n.text('File Scanner'))+vtReviewCount(scanners.reduce((n,sc)=>n+Number(fsGet(domain,sc.id)?.infected||0)+(sc.id==='native'?Number(fsGet(domain,sc.id)?.review_count||0):0),0)+(wpReviewSummary[domain]?.count||wpReviewCount(wpReviewResults[domain])))+'</summary><div class="vt-sc-widgets"><div class="vt-sc-native-column">'+wpReviewHTML(domain)+(native?fsScannerWidgetHTML(domain,native):'')+'</div>'+scanners.filter(sc=>sc.id!=='native').map(sc=>fsScannerWidgetHTML(domain,sc)).join('')+'</div></details>';
+  return '<details class="vt-collapsible"'+(isOpen?' open':'')+' ontoggle="vtFsScanCollToggle(this,\''+e+'\')"><summary>'+vtEsc(vtI18n.text('File Scanner'))+vtReviewCount(scanners.reduce((n,sc)=>n+Number(fsGet(domain,sc.id)?.infected||0)+(sc.id==='native'?Number(fsGet(domain,sc.id)?.review_count||0)+VtHeur.count(fsGet(domain,sc.id)):0),0)+(wpReviewSummary[domain]?.count||wpReviewCount(wpReviewResults[domain])))+'</summary><div class="vt-sc-widgets"><div class="vt-sc-native-column">'+wpReviewHTML(domain)+(native?fsScannerWidgetHTML(domain,native):'')+'</div>'+scanners.filter(sc=>sc.id!=='native').map(sc=>fsScannerWidgetHTML(domain,sc)).join('')+'</div></details>';
 }
 
 function fsBarHTML(domain){
@@ -8368,6 +8429,7 @@ function wpReviewHTML(domain){
   const busy=wpReviewBusy.has(domain),r=wpReviewResults[domain],n=wpReviewCount(r)||wpReviewSummary[domain]?.count||0;
   let h='<section class="vt-wp-panel"><header><img src="'+vtEsc(FRAMEWORK_ASSET_BASE)+'/images/wordpress-shield.svg" width="32" height="36" alt=""><strong>'+vtEsc(vtI18n.text('WordPress file review'))+'</strong>'+wpReviewPill(n)+scanActionHTML('vtWpReview(\''+vtEsca(domain)+'\')',busy,r||wpReviewSummary[domain]?'Scan again':'Scan')+'</header><div data-wp-progress="'+vtEsc(domain)+'">'+(busy?wpReviewProgressHTML(domain):'')+'</div>';
   if(r?.audit?.state==='not_applicable')h+='<p>'+vtEsc(vtI18n.text('No conventional WordPress installation was found at this document root.'))+'</p>';
+  if(typeof VtHeur!=='undefined')h+=VtHeur.wpReviewHTML(domain); // WordPress.org plugin checksums (from the heuristic scan)
   return h+(r?wpPersistenceHTML(r.audit,domain)+wpCoreIntegrityHTML(r.core,domain):'<div class="vt-wp-audit"><strong>'+vtEsc(vtI18n.text('WordPress startup and uploads check'))+'</strong><p class="hint">'+vtEsc(vtI18n.text(busy?'Scanning…':'Not scanned'))+'</p></div><div class="vt-wp-audit"><strong>'+vtEsc(vtI18n.text('WordPress core integrity'))+'</strong><p class="hint">'+vtEsc(vtI18n.text(busy?'Scanning…':'Not scanned'))+'</p></div>')+'</section>';
 }
 async function wpReviewLoad(domain){
@@ -8608,15 +8670,16 @@ window.vtWpPreview=async function(code){
   modal.addEventListener('close',()=>document.removeEventListener('keydown',escape),{once:true});
   document.body.append(modal);modal.show();wpPreviewPosition(modal,code);
   try{
-    const r=await vtPostAct(code.dataset.scanner==='native'?'file-preview':'wordpress-review',{domain:code.dataset.domain,scanner:code.dataset.scanner,op:'preview',file:code.dataset.file});
+    const r=await vtPostAct(code.dataset.heuristic?'heuristic':code.dataset.scanner==='native'?'file-preview':'wordpress-review',{domain:code.dataset.domain,scanner:code.dataset.scanner,op:'preview',file:code.dataset.file});
     if(generation!==wpPreviewGeneration)return;
     if(!r?.ok)throw new Error(vtI18n.text(r?.error||'Preview unavailable'));
     body.textContent='';
+    if(code.dataset.heuristic&&Array.isArray(r.segments)){VtHeur.renderPreview(body,{file:code.dataset.file,...r},()=>wpPreviewPosition(modal,code),code.dataset.domain);return;} // Heuristic Malware Detection: rules, highlighted matches, navigation
     if(r.decoded){const heading=document.createElement('strong');heading.textContent=vtI18n.text('Decoded payload');const decoded=document.createElement('pre');decoded.textContent=r.decoded;body.append(heading,decoded);}
     const markers=Array.isArray(r.markers)?r.markers:[];
     const picture=r.image&&/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(r.image);
     const imageView=document.createElement('div'),textView=document.createElement('div');imageView.id='wp-preview-image-'+generation;textView.id='wp-preview-text-'+generation;imageView.setAttribute('role','tabpanel');textView.setAttribute('role','tabpanel');
-    if(picture){const img=document.createElement('img');img.src=r.image;img.alt=r.file;img.onload=()=>{if(generation===wpPreviewGeneration)wpPreviewPosition(modal,code);};imageView.append(img);}
+    if(picture){const img=document.createElement('img');img.src=r.image;img.alt=r.file;img.onload=()=>{if(generation===wpPreviewGeneration)wpPreviewPosition(modal,code);};imageView.append(img);if(r.reencoded){const safe=document.createElement('p');safe.className='hint';safe.textContent=r.svg?vtI18n.text('SVG drawing, shown as a picture drawn on the server in an isolated process: scripts, links and outside content in the file are not run or loaded.'):vtI18n.format('{type} image, {width} × {height} pixels. Shown as a copy re-encoded on the server: no code in the file can run.',{type:r.image_type||'',width:Number(r.image_width)||0,height:Number(r.image_height)||0});imageView.append(safe);}}
     if(r.image_error){const warning=document.createElement('p');warning.textContent=vtI18n.text(r.image_error);imageView.append(warning);}
     if(r.configuration_preview){const info=document.createElement('p');info.textContent=vtI18n.text('Configuration preview: only startup directives and script filenames are shown. Other values and directories are hidden.');textView.append(info);}
     if(markers.length){
@@ -10042,14 +10105,16 @@ function nativeResultHTML(domain,r){
   let h='<p><span class="vt-badge '+(n?'suspicious':cacheOnly?'suspicious':partial?'unchecked':'clean')+'">'+vtEsc(vtI18n.text(n?'Suspicious':cacheOnly?(r.cache_recurring?'Recurring cache malware':'Cache cleaned; source not verified'):r.status==='running'?'Scanning…':partial?'Partial coverage':'Clean'))+'</span> '+vtEsc(vtI18n.format('Review observations: {count}',{count:n}))+'</p><p class="hint vt-native-scan-summary">'+vtEsc(nativeScanSummary(r))+'</p>';
   if(r.coverage?.length)h+='<p class="hint">'+vtEsc(vtI18n.text('Partial coverage'))+': '+r.coverage.map(x=>vtEsc(vtI18n.text({limit_reached:'The scan budget was reached',file_too_large:'Some files exceed the read limit',unreadable:'Some files or folders were unreadable',symlink_skipped:'Symbolic links were skipped',depth_limited:'Some folders exceed the depth limit',findings_limited:'The observation list was limited'}[x]||'Partial coverage'))).join(' · ')+'</p>';
   if(r.too_large?.length)h+='<details class="vt-nat-large"><summary class="hint">'+vtEsc(vtI18n.format('Files over the read limit: {count}',{count:r.too_large.length}))+'</summary><ul>'+r.too_large.map(f=>'<li><code>'+vtEsc(f.file)+'</code>'+(f.size!=null?' <span class="hint">'+vtEsc(vtFileSize(f.size))+'</span>':'')+'</li>').join('')+'</ul></details>';
-  if(Number(r.core_verified)>0)h+='<p class="hint">'+vtEsc(vtI18n.format('WordPress core files skipped after matching the official checksums: {count}',{count:Number(r.core_verified)}))+'</p>';
+  // Official WordPress core and WordPress.org plugin checksums: unchanged release files are skipped (same overview as Heuristic Malware Detection)
+  if(r.checksums&&typeof VtHeur!=='undefined')h+=VtHeur.checksumsHTML({core_verified:r.core_verified,plugin_verified:r.plugin_verified,checksums:r.checksums});
+  else if(Number(r.core_verified)>0)h+='<p class="hint">'+vtEsc(vtI18n.format('WordPress core files skipped after matching the official checksums: {count}',{count:Number(r.core_verified)}))+'</p>';
   if(r.core_changed?.length)h+='<details class="vt-nat-large"><summary class="hint">'+vtEsc(vtI18n.format('WordPress core files that differ from the official release (scanned): {count}',{count:r.core_changed.length}))+'</summary><ul>'+r.core_changed.map(f=>'<li><code>'+vtEsc(f)+'</code></li>').join('')+'</ul></details>';
   if(r.found?.length)h+='<div class="vt-wp-audit-table vt-nat-find-wrap"><table class="vt-fs-tbl vt-nat-find"><thead><tr><th>'+vtEsc(vtI18n.text('File'))+'</th><th>'+vtEsc(vtI18n.text('Review'))+'</th></tr></thead><tbody>'+r.found.map(f=>{f={...f,native:true};
     const what=NATIVE_RULE_LABEL[f.rule]||'Encoded hidden iframe',sev=f.severity==='medium'?'warn':'bad';
     const meta=[f.size!=null?'<span class="vt-nat-size">'+vtEsc(vtFileSize(f.size))+'</span>':'',f.signature?'<span class="vt-nat-sig">'+vtEsc(f.signature)+'</span>':'',(f.decode_chain||[]).length?'<span class="hint">'+vtEsc(f.decode_chain.join(' → '))+'</span>':'',f.host?'<span class="vt-nat-sig">'+vtEsc(f.host)+(f.listed?' · abuse.ch / '+vtEsc(f.listed.source||'URLhaus'):'')+'</span>':''].filter(Boolean).join(' ');
     return '<tr'+wpPreviewRowAttrs(domain,f)+(f.approved?' class="vt-wp-approved"':'')+'><td>'+wpPreviewButton(domain,f,f.file)+'<div class="vt-nat-what '+sev+'">'+vtEsc(vtI18n.text(what))+'</div>'+(meta?'<div class="vt-nat-meta">'+meta+'</div>':'')+'</td><td class="vt-nat-acts">'+wpApprovalButton(domain,f)+nativeCleanButton(domain,f)+nativeQuarantineButton(domain,f)+'</td></tr>';}).join('')+'</tbody></table></div>';
   if(n&&!r.found)h+='<p class="hint">'+vtEsc(vtI18n.text('Loading…'))+'</p>';
-  return cacheRemediationHTML(domain,r)+h+vtIgnoredNote(r);
+  return cacheRemediationHTML(domain,r)+h+vtIgnoredNote(r)+VtHeur.sectionHTML(domain,r);
 }
 function fsResultHTML(domain,id,inline=false){
   const r=fsGet(domain,id), full=fsFull[domain+'|'+id], name=vtEsc(fsGet(domain,id)?.name||fsName(id)), e=vtEsca(domain);
@@ -10101,6 +10166,7 @@ function fsResultHTML(domain,id,inline=false){
   }
   if(r?.images_excluded)h+='<p class="hint">'+vtEsc(vtI18n.text('PNG, JPEG and GIF images are excluded from this scan.'))+'</p>';
   if(id==='native'&&r?.status==='running'&&r.found?.length)h+=nativeResultHTML(domain,{...r,files:r.done});
+  if(id==='native'&&r&&r.status!=='done'&&!(r.status==='running'&&r.found?.length))h+=VtHeur.sectionHTML(domain,r); // Heuristic Malware Detection while scanning or after a stop
   if(r?.current_file)h+='<p class="hint vt-native-current-file"><code>'+vtEsc(r.current_file)+'</code></p>';
   return h;
 }

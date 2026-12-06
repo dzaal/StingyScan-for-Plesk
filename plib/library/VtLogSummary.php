@@ -77,9 +77,13 @@ class VtLogSummary
     /** 5-minute task: refresh when the result is older than an hour; returns the log line, or '' */
     public static function refreshIfOld(): string
     {
+        // Settings → Queue Management & Scan Scheduling: interval (default every hour, MAX_AGE) and on/off; Scan now is not affected
+        require_once __DIR__ . '/VtScanSchedule.php';
+        $adm = (new VtSettings('admin'))->all();
+        $cfg = VtScanSchedule::config($adm)['logs'];
         $d = self::cached();
-        if ($d && time() - (int)($d['at'] ?? 0) < self::MAX_AGE) return '';
+        if (!VtScanSchedule::due($cfg, $d ? (int)($d['at'] ?? 0) : 0, time(), (string)($adm['background_scan_time'] ?? '03:00'))) return '';
         $new = self::refresh();
-        return $new ? self::logLine($new, 'hourly') : '';
+        return $new ? self::logLine($new, 'scheduled') : '';
     }
 }

@@ -5,6 +5,7 @@ require_once __DIR__ . '/VtNotifier.php';
 require_once __DIR__ . '/VtPanelNotify.php';
 require_once __DIR__ . '/VtEvents.php';
 require_once __DIR__ . '/VtSiteLog.php';
+require_once __DIR__ . '/VtScanSchedule.php';
 
 /**
  * VtCache — persistent cache for VirusTotal scan results.
@@ -104,17 +105,9 @@ class VtCache
 
     public function isStale(string $domain): bool
     {
-        $entry = $this->results[$domain] ?? null;
-        if (!$entry) return true;
-        $status = $entry['status'] ?? '';
-        if (in_array($status, ['error', 'ratelimit'])) return true; // always retry errors
-        // "pending" is a transient state (VT still analysing) — re-check after 10 min
-        if ($status === 'pending') return (time() - ($entry['cached_at'] ?? 0)) > 600;
-        $ttl = in_array($status, ['infected', 'suspicious'])
-            ? $this->settings->get('infected_ttl_days', 0.5)  * 86400
-            : $this->settings->get('clean_ttl_days',    30) * 86400;
-        // Automatic scans: each site at most once per 24 hours (a manual rescan is never held back)
-        return (time() - ($entry['cached_at'] ?? 0)) > max(self::AUTO_MIN_INTERVAL, $ttl);
+        // Same rule as the Settings queue preview (VtScanSchedule::vtStale)
+        return VtScanSchedule::vtStale($this->results[$domain] ?? null, time(),
+            (float)$this->settings->get('clean_ttl_days', 30), (float)$this->settings->get('infected_ttl_days', 0.5));
     }
 
     /** Remove all cached error/ratelimit entries and reset today's auto counter */
@@ -141,34 +134,11 @@ class VtCache
         $limit  = min($limit, $budget);
         if ($limit <= 0) return [];
 
-        // Always re-check infected/suspicious first (regardless of queue position)
-        $urgent = [];
-        $normal = [];
-        foreach ($allDomains as $d) {
-            if (!$this->isStale($d)) continue;
-            $status = $this->results[$d]['status'] ?? 'unseen';
-            if (in_array($status, ['infected', 'suspicious'])) {
-                $urgent[] = $d;
-            } else {
-                $normal[] = $d;
-            }
-        }
-
-        // For normal domains: resume from saved position (round-robin through all domains)
-        $pos = $this->state['queue_pos'] ?? 0;
-        $n   = count($normal);
-        if ($n > 0) {
-            $pos = $pos % $n;
-            // Rotate list so we start at saved position
-            $normal = array_merge(array_slice($normal, $pos), array_slice($normal, 0, $pos));
-        }
-
-        $queue = array_merge($urgent, $normal);
-        $batch = array_slice($queue, 0, $limit);
-
-        // Save new queue position (after urgent, advance normal position)
-        $newPos = $pos + max(0, $limit - count($urgent));
-        $queuePos = $n > 0 ? ($newPos % $n) : 0;
+        // Infected/suspicious first, then round-robin from the saved position: the same selection the Settings
+        // queue preview shows (VtScanSchedule::vtSelect)
+        [$batch, $queuePos] = VtScanSchedule::vtSelect($allDomains, $this->results, time(),
+            (float)$this->settings->get('clean_ttl_days', 30), (float)$this->settings->get('infected_ttl_days', 0.5),
+            (int)($this->state['queue_pos'] ?? 0), $limit);
         $this->mutateState(function (array $s) use ($queuePos) { $s['queue_pos'] = $queuePos; return $s; });
 
         return $batch;

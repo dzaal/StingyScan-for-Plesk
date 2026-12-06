@@ -547,8 +547,76 @@ function native_limit_prefix(string $domain): string
 }
 function native_scan(array $scanner,string $root): array
 {
-    native_library();$r=VtNativeFileScan::scan($root,root_dir().'/native-cache-'.hash('sha256',$root).'.json',static function($d,$t,$phase,$meta=[]){$GLOBALS['native_meta']=$meta;progress($d,$t,$phase);},native_policy()+['core_md5'=>native_core_md5($root)],!empty($GLOBALS['native_resume']));
+    native_library();$policy=native_policy();$r=VtNativeFileScan::scan($root,root_dir().'/native-cache-'.hash('sha256',$root).'.json',static function($d,$t,$phase,$meta=[]){$GLOBALS['native_meta']=$meta;progress($d,$t,$phase);},$policy+(function($k){return ['core_md5'=>$k[0],'plugin_md5'=>$k[1]];})(wp_known_files($root)),!empty($GLOBALS['native_resume']));
+    $r['checksums']=wp_known_files($root)[2];
+    $r['heuristic']=heuristic_run((string)($GLOBALS['host']??''),$root,$r,$policy);
     return $r+['infected'=>0,'errors'=>0,'timeout'=>false,'review_count'=>count($r['found']),'native_state'=>$r['state']];
+}
+// ── Heuristic Malware Detection (optional, YARA with the PHP Malware Finder rules) ──
+// One more pass of the Stingy File scan of the same website. YARA only gets private copies of file contents;
+// nothing is executed. The full report goes to the data folder, the result carries the summary.
+const HEUR_RESOURCES='/usr/local/psa/admin/plib/modules/stingyscan/resources/yara';
+function heuristic_library(): bool{foreach(['VtSettings','VtFileIgnore','VtWpReviewApprovals','VtHeuristicRules','VtHeuristicEngine','VtHeuristicFindings','VtHeuristicScan'] as $l)if(!class_exists($l)&&!cache_library($l))return false;return true;}
+/** Known-safe files for Heuristic Malware Detection: official WordPress core and WordPress.org plugin checksums (relative path => md5 list) */
+function heuristic_known_md5(string $root,?array &$sums=null): array
+{
+    [$core,$plugins,$sums]=wp_known_files($root);
+    $out=[];foreach($core as $f=>$md5)$out[$f]=[$md5];
+    return $out+$plugins;
+}
+/**
+ * Known-safe WordPress files of a site, fetched once per scan and shared by the Stingy File scanner and Heuristic
+ * Malware Detection: [core rel => md5, plugin rel => [md5, …], status ['core'=>…, 'plugins'=>slug => version/state]].
+ */
+function wp_known_files(string $root): array
+{
+    static $memo=[];if(isset($memo[$root]))return $memo[$root];
+    $core=native_core_md5($root);$plugins=[];
+    $sums=['core'=>is_file($root.'/wp-includes/version.php')?($core?'ok':'unavailable'):'none','plugins'=>[]];
+    if(is_dir($root.'/wp-content/plugins')&&(class_exists('VtWpPluginChecksums')||cache_library('VtWpPluginChecksums'))){
+        try{$plugins=VtWpPluginChecksums::map($root,root_dir().'/wordpress-checksums',null,[],$status);$sums['plugins']=$status;}catch(Throwable $e){}
+    }
+    return $memo[$root]=[$core,$plugins,$sums];
+}
+/** Private copy of a rule set folder (for the variant without the 5 MB limit) */
+function heuristic_copy_dir(string $from,string $to): void
+{
+    if(is_link($from)||!is_dir($from))throw new RuntimeException('Rule set unavailable');
+    @mkdir($to,0700,true);
+    foreach(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($from,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::SELF_FIRST) as $item){
+        $dest=$to.'/'.substr($item->getPathname(),strlen($from)+1);
+        if($item->isLink())continue;
+        if($item->isDir())@mkdir($dest,0700,true);else{copy($item->getPathname(),$dest);@chmod($dest,0600);}
+    }
+}
+function heuristic_settings(): array{$s=new VtSettings('admin');$v=[];foreach(VtHeuristicRules::DEFAULTS as $k=>$d)$v[$k]=$s->get($k,$d);return VtHeuristicRules::settings($v);}
+/** [engine or null, rule set state]; prepares (compiles and test-scans) the rule set when needed */
+function heuristic_engine(bool $force=false): array
+{
+    $bin=VtHeuristicEngine::binary();$state=root_dir().'/heuristic';
+    // Work folders of runs that ended without cleaning up (older than an hour)
+    foreach((array)@glob($state.'/{stage,nolimit}-*',GLOB_BRACE|GLOB_ONLYDIR) as $old)if(is_string($old)&&!is_link($old)&&preg_match('~/(?:stage|nolimit)-\d+$~',$old)&&@filemtime($old)<time()-3600)VtHeuristicEngine::remove($old);
+    $a=VtHeuristicEngine::prepare(HEUR_RESOURCES,$state,$bin!==''?[$bin]:[],true,$force);
+    return [($a['state']??'')==='ready'&&$bin!==''?new VtHeuristicEngine([$bin],$state.'/r-'.$a['revision'],$state.'/stage-'.getmypid()):null,$a];
+}
+function heuristic_approvals(string $host): array{$f=DATA.'/vt_wp_approvals_'.hash('sha256',$host).'.json';$a=is_link($f)?null:json_decode((string)@file_get_contents($f),true);return is_array($a)?$a:[];}
+function heuristic_run(string $host,string $root,array $native,array $policy): array
+{
+    if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host)||!heuristic_library())return ['state'=>'failed','message'=>'Heuristic detection unavailable'];
+    $s=heuristic_settings();if(!$s['heur_enabled'])return ['state'=>'disabled'];
+    $sums=null;$skipMedia=false;try{$skipMedia=(bool)(new VtSettings('admin'))->get('native_skip_media',false);}catch(Throwable $e){}
+    $stage=root_dir().'/heuristic/stage-'.getmypid();$ignore=VtFileIgnore::entries((new VtSettings('admin'))->get(VtFileIgnore::SETTING,[]));
+    $also=[];foreach((array)($native['found']??[]) as $f)$also[(string)($f['file']??'')]=['Stingy File scanner'];
+    $meta=['found'=>$native['found']??[],'review_count'=>count($native['found']??[]),'files'=>(int)($native['files']??0),'bytes'=>(int)($native['bytes']??0),'native_state'=>'partial'];
+    try{
+        [$engine,$state]=heuristic_engine();
+        $report=VtHeuristicScan::scan($root,$s,$policy,['engine'=>$engine,'engine_state'=>$state,'stage'=>$stage,'cache'=>root_dir().'/heuristic-cache-'.hash('sha256',$root).'.json','ignore'=>$ignore,'also'=>$also,'core_md5'=>$s['heur_checksum_whitelist']?heuristic_known_md5($root,$sums):[],'skip_media'=>$skipMedia,
+            'progress'=>static function($d,$t,$m)use($meta){$GLOBALS['native_meta']=$m+$meta;progress($d,$t,'Heuristic malware detection');}]);
+    }catch(Throwable $e){$report=['state'=>'failed','message'=>'Heuristic scan failed','findings'=>[]];}
+    finally{VtHeuristicEngine::remove($stage);}
+    $report['domain']=$host;$report['finished']=time();if($sums!==null)$report['checksums']=$sums;$file=DATA.'/'.VtHeuristicFindings::fileName($host);
+    if(!is_link($file))save($file,$report);
+    return VtHeuristicFindings::summary(VtHeuristicFindings::decorate((array)($report['findings']??[]),$s,heuristic_approvals($host),$s['heur_respect_exclusions']?$ignore:null,$root),$report);
 }
 function native_queue(): VtWpReviewQueue
 {
@@ -651,7 +719,8 @@ function auto_gate(string $kind, string $host, string $source): bool
     try {
         $all = !is_link($file) ? json_decode((string)@file_get_contents($file), true) : null; $all = is_array($all) ? $all : [];
         $now = time(); $key = $kind . '|' . $host;
-        if ($source === 'cron' && $now - (int)($all[$key] ?? 0) < AUTO_MIN_INTERVAL) return false;
+        // Less a quarter hour (VtScanSchedule::SITE_GAP), so a daily schedule does not drift by the five-minute worker step
+        if ($source === 'cron' && $now - (int)($all[$key] ?? 0) < AUTO_MIN_INTERVAL - 900) return false;
         $all[$key] = $now;
         foreach ($all as $k => $t) if ($now - (int)$t > 2 * AUTO_MIN_INTERVAL) unset($all[$k]);
         save($file, $all);
@@ -779,11 +848,14 @@ function finish(array $base, string $id, array $scanner, string $root, int $star
         'coverage' => $r['coverage']??[],
         'too_large' => array_slice((array)($r['too_large']??[]),0,25),
         'core_verified' => (int)($r['core_verified']??0),
+        'plugin_verified' => (int)($r['plugin_verified']??0),
+        'checksums' => is_array($r['checksums']??null) ? $r['checksums'] : null,
         'core_changed' => array_slice((array)($r['core_changed']??[]),0,25),
         'bytes' => (int)($r['bytes']??0),
         'reused' => (int)($r['reused']??0),
         'wordpress_audit' => $audit,
         'wordpress_core' => $core,
+        'heuristic' => $r['heuristic'] ?? null, // Heuristic Malware Detection summary (Stingy File scanner only)
         'status'   => $status,
         'started'  => $started,
         'finished' => $r['scanned_at'] ?? time(),
@@ -1076,6 +1148,42 @@ if($mode==='native-preview'){
     $host=strtolower((string)($argv[2]??''));if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host))out(['error'=>'Invalid site name']);
     $root=docroot($host);if(!$root)out(['error'=>'Website folder not found']);native_library();
     $policy=native_policy();out(VtNativeFileScan::preview($root,(string)($argv[3]??''),(string)($argv[4]??''),$policy['lookup'],$policy['signatures']??null));
+}
+// Heuristic Malware Detection: engine state (read-only), validate / roll back the rule set, preview one finding
+if(in_array($mode,['heuristic-status','heuristic-validate','heuristic-rollback','heuristic-preview','heuristic-force'],true)){
+    if(!heuristic_library())out(['error'=>'Heuristic detection unavailable']);
+    if($mode==='heuristic-force'){
+        // "Scan anyway": the files the last heuristic scan skipped, with a private copy of the rules without the 5 MB limit
+        $host=strtolower((string)($argv[2]??''));if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host))out(['error'=>'Invalid site name']);
+        $root=docroot($host);if(!$root)out(['error'=>'Website folder not found']);
+        $file=DATA.'/'.VtHeuristicFindings::fileName($host);$report=is_link($file)?null:json_decode((string)@file_get_contents($file),true);
+        if(!is_array($report)||($report['domain']??'')!==$host)out(['error'=>'Scan this website first']);
+        $lock=fopen(root_dir().'/heuristic-force.lock','c');if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))out(['error'=>'Skipped files of another website are being scanned; try again shortly']);
+        [$engine,$state]=heuristic_engine();if(!$engine)out(['error'=>'YARA is not available']);
+        $copy=root_dir().'/heuristic/nolimit-'.getmypid();$stage=root_dir().'/heuristic/stage-'.getmypid();
+        try{
+            heuristic_copy_dir(root_dir().'/heuristic/r-'.$state['revision'],$copy);
+            foreach(['wl/php.yar','nowl/php.yar'] as $f)if(is_file("$copy/$f"))file_put_contents("$copy/$f",str_replace('filesize < 5MB','filesize < 64MB',(string)file_get_contents("$copy/$f")));
+            $bin=VtHeuristicEngine::binary();
+            $new=VtHeuristicScan::scanSkipped($root,$report,heuristic_settings(),new VtHeuristicEngine([$bin],$copy,$stage),$stage,VtHeuristicScan::FORCED_MAX,120,240,root_dir().'/heuristic-cache-'.hash('sha256',$root).'.json');
+            if(!isset($new['error'])&&!is_link($file))save($file,$new);
+        }catch(Throwable $e){$new=['error'=>'Heuristic scan failed'];}
+        finally{VtHeuristicEngine::remove($copy);VtHeuristicEngine::remove($stage);}
+        out(isset($new['error'])?$new:['ok'=>true]+$new['forced']);
+    }
+    if($mode==='heuristic-preview'){
+        $host=strtolower((string)($argv[2]??''));if(!preg_match('/^[a-z0-9][a-z0-9.\-]*\.[a-z0-9\-]{2,}$/D',$host))out(['error'=>'Invalid site name']);
+        $root=docroot($host);if(!$root)out(['error'=>'Website folder not found']);
+        [$engine]=heuristic_engine();if(!$engine)out(['error'=>'YARA is not available']);
+        $stage=root_dir().'/heuristic/stage-'.getmypid();
+        // out() ends the script, so the work folder is removed before answering (a finally block would not run)
+        try{$res=VtHeuristicScan::preview($root,(string)($argv[3]??''),(string)($argv[4]??''),$engine,heuristic_settings(),$stage);}finally{VtHeuristicEngine::remove($stage);}
+        out($res);
+    }
+    if($mode==='heuristic-rollback')VtHeuristicEngine::rollback(root_dir().'/heuristic');
+    $bin=VtHeuristicEngine::binary();
+    $state=$mode==='heuristic-validate'||($bin!==''&&heuristic_settings()['heur_enabled'])?heuristic_engine($mode==='heuristic-validate')[1]:VtHeuristicEngine::status(root_dir().'/heuristic');
+    out(['ok'=>true,'installed'=>$bin!=='','yara'=>$bin!==''?VtHeuristicEngine::version([$bin]):'','engine'=>$state,'ruleset'=>VtHeuristicEngine::manifest(HEUR_RESOURCES),'package'=>is_file('/etc/redhat-release')?'dnf install yara':(is_file('/etc/debian_version')?'apt install yara':'yara')]);
 }
 if ($mode === 'list') {
     // Every known scanner, installed or not, so the settings can show what was found

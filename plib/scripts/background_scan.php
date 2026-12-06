@@ -1,9 +1,11 @@
 <?php
 /**
- * background_scan.php — nightly VirusTotal background scan.
+ * background_scan.php — housekeeping and the automatic VirusTotal reputation scan.
  *
- * Scheduled automatically by post-install.php through Plesk's scheduler
- * (runs as psaadm with Plesk's PHP, daily at the time selected in Settings (default 03:00)). No manual cron needed.
+ * Scheduled automatically by post-install.php through Plesk's scheduler (runs as psaadm with Plesk's PHP), every hour
+ * at the minute of the preferred execution time (Settings → Queue Management & Scan Scheduling, default 03:00).
+ * Housekeeping runs once a day at the preferred time; the VirusTotal scan runs when its interval is due
+ * (VtScanSchedule). Nothing else happens in the other hourly runs. No manual cron needed.
  *
  * Manual run (e.g. to test), as the panel user and with Plesk's PHP 8:
  *   sudo -u psaadm /usr/local/psa/admin/bin/php  *     /usr/local/psa/admin/plib/modules/stingyscan/scripts/background_scan.php
@@ -30,39 +32,58 @@ require_once $plibDir . '/VtLogRotate.php';
 require_once $plibDir . '/VtSafeBrowsing.php';
 require_once $plibDir . '/VtExternal.php';
 require_once $plibDir . '/VtPwned.php';
+require_once $plibDir . '/VtScanSchedule.php';
 
-// Keep the scan logs small (log rotation settings in Settings)
-try { VtLogRotate::run(); } catch (\Throwable $e) {}
+// What is due now: the daily housekeeping at the preferred time, and the VirusTotal scan at its own interval.
+// Before the first run of this version, both count as done at the last preferred time (the old daily schedule).
+$scheduleSettings = new VtSettings('admin');
+$scanTime = (string)$scheduleSettings->get('background_scan_time', '03:00');
+$startedAt = time();
+$vtSchedule = VtScanSchedule::config($scheduleSettings->all())['vt'];
+$dailyDue = VtScanSchedule::due(['n' => 1, 'unit' => 'day', 'enabled' => true, 'anchor' => VtScanSchedule::EPOCH],
+    VtScanSchedule::lastRun('housekeeping', $scanTime, $startedAt, true), $startedAt, $scanTime);
+$vtDue = VtScanSchedule::due($vtSchedule, VtScanSchedule::lastRun('vt', $scanTime, $startedAt, true), $startedAt, $scanTime);
+if (!$dailyDue && !$vtDue) exit(0);
+// One run at a time: a VirusTotal scan can take longer than the hour between two runs (the next one tries again)
+$runLock = @fopen(VtDataDir::path('vt_background_run.lock'), 'c');
+if (!$runLock || !flock($runLock, LOCK_EX | LOCK_NB)) exit(0);
+if ($dailyDue) VtScanSchedule::markRun('housekeeping', $startedAt);
+if ($vtDue) VtScanSchedule::markRun('vt', $startedAt);
 
-// Quarantined files older than the set number of days are deleted for good (Settings → Quarantine; 0 = keep)
-try {
-    require_once $plibDir . '/VtSiteLog.php';
-    $qdays = (int)(new VtSettings('admin'))->get('quarantine_days', 30);
-    if ($qdays > 0) {
-        $res  = pm_ApiCli::callSbin('site-scan', ['fileact', 'qpurge', (string)$qdays], pm_ApiCli::RESULT_FULL);
-        $gone = json_decode(trim((string)($res['stdout'] ?? '')), true)['deleted'] ?? [];
-        foreach ($gone as $q) {
-            VtSiteLog::fileAction($q['domain'], 'qdelete', $q['rel'], 'automatic', "deleted from quarantine after $qdays days");
+if ($dailyDue) {
+    // Keep the scan logs small (log rotation settings in Settings)
+    try { VtLogRotate::run(); } catch (\Throwable $e) {}
+
+    // Quarantined files older than the set number of days are deleted for good (Settings → Quarantine; 0 = keep)
+    try {
+        require_once $plibDir . '/VtSiteLog.php';
+        $qdays = (int)(new VtSettings('admin'))->get('quarantine_days', 30);
+        if ($qdays > 0) {
+            $res  = pm_ApiCli::callSbin('site-scan', ['fileact', 'qpurge', (string)$qdays], pm_ApiCli::RESULT_FULL);
+            $gone = json_decode(trim((string)($res['stdout'] ?? '')), true)['deleted'] ?? [];
+            foreach ($gone as $q) {
+                VtSiteLog::fileAction($q['domain'], 'qdelete', $q['rel'], 'automatic', "deleted from quarantine after $qdays days");
+            }
+            if ($gone) log_msg('[quarantine] ' . count($gone) . " file(s) older than $qdays days deleted");
         }
-        if ($gone) log_msg('[quarantine] ' . count($gone) . " file(s) older than $qdays days deleted");
+    } catch (\Throwable $e) {
+        log_msg('[quarantine] cleanup failed: ' . $e->getMessage());
     }
-} catch (\Throwable $e) {
-    log_msg('[quarantine] cleanup failed: ' . $e->getMessage());
-}
 
-// Pwned: addresses that were never checked (a checked address is never checked again), at most 10 minutes
-try {
-    if (VtPwned::source() !== '') {
-        VtPwned::accounts(true);
-        [$n, $bad] = VtPwned::checkPending(600);
-        if ($n) log_msg("[pwned] $n address(es) checked, $bad in a known data breach");
+    // Pwned: addresses that were never checked (a checked address is never checked again), at most 10 minutes
+    try {
+        if (VtPwned::source() !== '') {
+            VtPwned::accounts(true);
+            [$n, $bad] = VtPwned::checkPending(600);
+            if ($n) log_msg("[pwned] $n address(es) checked, $bad in a known data breach");
+        }
+    } catch (\Throwable $e) {
+        log_msg('[pwned] check failed: ' . $e->getMessage());
     }
-} catch (\Throwable $e) {
-    log_msg('[pwned] check failed: ' . $e->getMessage());
-}
 
-require_once $plibDir . '/VtFrameworkStore.php';
-try { VtFrameworkStore::run(); } catch(Throwable $e) { log_msg('[framework] Detection pass unavailable'); }
+    require_once $plibDir . '/VtFrameworkStore.php';
+    try { VtFrameworkStore::run(); } catch(Throwable $e) { log_msg('[framework] Detection pass unavailable'); }
+}
 
 $settings = new VtSettings();
 $apiKey   = $settings->get('api_key');
@@ -77,7 +98,7 @@ $cache  = new VtCache();
 $budget = $cache->budgetInfo();
 
 $vtRemaining = $api->remainingToday();
-log_msg("Start — VT quota remaining: {$vtRemaining}/500 | budget: auto {$budget['auto_used']}/{$budget['auto_max']}, manual {$budget['manual_used']}/{$budget['manual_max']}");
+if ($vtDue) log_msg("Start — VT quota remaining: {$vtRemaining}/500 | budget: auto {$budget['auto_used']}/{$budget['auto_max']}, manual {$budget['manual_used']}/{$budget['manual_max']}");
 
 $domains = PleskDomains::allDomains((bool)(new VtSettings('admin'))->get('wordpress_only', false));
 if (empty($domains)) {
@@ -87,8 +108,8 @@ if (empty($domains)) {
 
 log_msg(count($domains) . " domains loaded, queue_pos=" . $budget['queue_pos']);
 
-// Google Safe Browsing (optional): every site, up to 250 per request, independent of the VirusTotal budget
-if (VtSafeBrowsing::enabled()) {
+// Google Safe Browsing (optional): once a day, every site, up to 250 per request, independent of the VirusTotal budget
+if ($dailyDue && VtSafeBrowsing::enabled()) {
     try {
         $listed = VtSafeBrowsing::checkAll($domains);
         log_msg('[Google Safe Browsing] ' . count($domains) . ' sites checked, ' . $listed . ' listed');
@@ -97,14 +118,11 @@ if (VtSafeBrowsing::enabled()) {
     }
 }
 
-$toScan = $cache->nextToScan($domains, $budget['auto_max']);
+// The VirusTotal interval (hours: the day's remaining automatic budget is spread over the day's remaining runs)
+$toScan = $vtDue ? $cache->nextToScan($domains, VtScanSchedule::vtRunLimit($vtSchedule, (int)$budget['auto_left'], $startedAt, $scanTime)) : [];
 
-if (empty($toScan)) {
-    log_msg("Nothing to scan (budget exhausted or all results fresh). Stopping.");
-    exit(0);
-}
-
-log_msg(count($toScan) . " domains queued.");
+if ($vtDue && empty($toScan)) log_msg("Nothing to scan (budget exhausted or all results fresh).");
+elseif ($toScan) log_msg(count($toScan) . " domains queued.");
 
 // VT free tier: max 4 req/min → 15s tussen calls
 $delay = (int)ceil(60 / VtSettings::VT_FREE_PER_MIN);
@@ -115,7 +133,7 @@ foreach ($toScan as $i => $domain) {
     if ($i > 0) sleep($delay);
 
     VtWpReviewJobs::enqueue($domain,'cron');
-    VtNativeFileJobs::enqueue($domain,'cron');
+    // The Stingy File scanner has its own interval now (manual_scan.php, VtScanSchedule::dispatchMalware)
     $result = $api->getReport($domain);
 
     if ($result['status'] === 'quota_exceeded') {

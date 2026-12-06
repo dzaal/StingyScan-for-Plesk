@@ -49,6 +49,7 @@ class VtSettings
         'db_scan_interval_minutes' => 1440, // rolling per-site interval, five-minute worker
         'admin_scan_interval_minutes' => 60, // server-wide admin change comparison interval
         'background_scan_time' => '03:00', // server-wide Plesk scheduler time
+        'scan_schedule' => [], // Settings → Queue Management & Scan Scheduling: per operation {n, unit, enabled, anchor} (VtScanSchedule; admin only)
         'clean_ttl_days'     => 7,
         'infected_ttl_days'  => 0.5,
         'tier'               => 'free', // 'free' | 'premium' | 'custom'

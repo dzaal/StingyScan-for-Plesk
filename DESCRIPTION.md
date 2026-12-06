@@ -4,11 +4,13 @@ Stingy Reputation Scanner keeps an eye on the reputation of every website on you
 
 - Checks every hosted site (and external sites you add) with **VirusTotal**, and optionally **Google Safe Browsing** and **AVG / Avast**, for malware, phishing and spam.
 - Spreads the checks over the day so your free VirusTotal API quota is never used up.
+- **Queue Management & Scan Scheduling**: every automatic scan with its own switch and interval, and a live preview of the expected queue and API use.
 - Shows which vendors flag a site, why, and how to **ask each of them for a review**, with the full history of the site.
 
 **When a site is flagged**
 
 - Scan its files with **ClamAV, Maldet or Imunify**, or with the built-in **Stingy File scanner** (no extra software needed; it can also use the Maldet and ClamAV signatures already on the server). Clean or quarantine infected files, and keep an ignore list for files you trust.
+- Optional **Heuristic Malware Detection** with YARA and the PHP Malware Finder rules finds obfuscated PHP that has no signature yet. Unmodified WordPress core and WordPress.org plugin files are skipped on their official checksums, and plugin files that differ from the official release are counted and always checked. Previews of images are made safely on the server, in an isolated process.
 - **Cache malware remediation**: confirmed malware in verified, disposable cache files (WP Rocket, WP Super Cache, WP-Optimize, Autoptimize, Breeze, Joomla, Laravel) is deleted by default, or quarantined, or only reported. You choose in Settings.
 - Find **rogue admin accounts**: every hour it compares who has admin rights on each WordPress site (and Joomla, Drupal, Nextcloud, WHMCS, Laravel) and reports new admins, promoted accounts and changed e-mail addresses, with the access-log requests that explain them.
 - **Native Database scan**: daily checks for live WordPress sites, a separate status beside each Dashboard score, and manual review of WordPress content and disconnected database copies for suspicious scripts and spam links, check public exposure, and approve or use guarded Trash/Delete actions with private backups. No ClamAV installation is needed for this scan.

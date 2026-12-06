@@ -87,6 +87,20 @@ try {
     VtAdminWatch::scan();
 } catch (\Throwable $e) {}
 
+// Stingy File scanner: websites whose automatic interval is due go to its own bounded queue (Settings → Queue
+// Management & Scan Scheduling). The root helper still refuses a CRON start within 24 hours of any start of that site.
+try {
+    require_once $plibDir . '/VtScanSchedule.php';
+    $fileSchedule = VtScanSchedule::dispatchMalware((new VtSettings('admin'))->all(), PleskDomains::hostedAll(), time(),
+        static fn(string $domain): array => VtNativeFileJobs::enqueue($domain, 'cron'),
+        static function (): array {
+            $r = pm_ApiCli::callSbin('site-scan', ['native-list'], pm_ApiCli::RESULT_FULL);
+            $a = json_decode((string)($r['stdout'] ?? ''), true);
+            return is_array($a) ? $a : ['paused' => true]; // queue unreadable: wait for the next run
+        });
+    if (!empty($fileSchedule['enqueued'])) log_msg('[files] ' . $fileSchedule['enqueued'] . ' automatic Stingy File scanner scan(s) requested (' . $fileSchedule['due'] . ' website(s) due)');
+} catch (\Throwable $e) {}
+
 // Local abuse.ch exports: hourly at most, including failures; independent of queued scans and VT keys.
 try { require_once $plibDir . '/VtThreatHosts.php'; VtThreatHosts::refresh(); } catch (\Throwable $e) {}
 

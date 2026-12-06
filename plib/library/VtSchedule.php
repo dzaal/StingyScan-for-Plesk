@@ -1,5 +1,9 @@
 <?php
-/** Server-wide daily reputation scan; queue workers retain their independent cadence. */
+/**
+ * The background task (background_scan.php): hourly at the minute of the preferred execution time. It runs the daily
+ * housekeeping at the preferred time and the VirusTotal reputation scan whenever its interval is due
+ * (VtScanSchedule), so the crontab never changes when an interval changes. Queue workers keep their own cadence.
+ */
 class VtSchedule
 {
     public static function validate(string $time): string
@@ -13,7 +17,7 @@ class VtSchedule
     public static function register(string $time): void
     {
         self::validate($time);
-        [$hour, $minute] = array_map('intval', explode(':', $time));
+        [, $minute] = array_map('intval', explode(':', $time));
         $scheduler = pm_Scheduler::getInstance();
         $task = null;
         foreach ($scheduler->listTasks() as $existing) {
@@ -23,7 +27,7 @@ class VtSchedule
             }
         }
         if (!$task) $task = new pm_Scheduler_Task();
-        $task->setSchedule(['minute'=>(string)$minute, 'hour'=>(string)$hour, 'dom'=>'*', 'month'=>'*', 'dow'=>'*']);
+        $task->setSchedule(['minute'=>(string)$minute, 'hour'=>'*', 'dom'=>'*', 'month'=>'*', 'dow'=>'*']);
         $task->setCmd('background_scan.php');
         $scheduler->putTask($task);
     }

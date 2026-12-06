@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "rulesets": {
+    "upstream": {
+      "name": "PHP Malware Finder",
+      "path": "upstream/php-malware-finder",
+      "entry": "php.yar",
+      "source": "https://github.com/jvoisin/php-malware-finder",
+      "files_from": "https://github.com/jvoisin/php-malware-finder/tree/master/data",
+      "version": "aca14bfc3b2fa40a470a4f0fd8dcc1e0856f9c1c",
+      "version_date": "2023-02-28",
+      "licence": "LGPL-3.0",
+      "licence_file": "upstream/php-malware-finder/LICENSE",
+      "copyright": "PHP Malware Finder contributors (NBS System, Julien Voisin and others)",
+      "modified": false,
+      "note": "Rule files are kept exactly as published. StingyScan loads them with YARA; it does not include the PHP Malware Finder application. With the checksum whitelist switched off, StingyScan loads php.yar next to a one-rule stand-in for whitelist.yar (IsWhitelisted is always false) and leaves the original files unchanged.",
+      "files": {
+        "php.yar": "ec0f90f51f66ce198696ff5b19982a8e1b86d34e0e9ecf30c6ac8c6b9024332a",
+        "whitelist.yar": "5ff3982fdfcbbd6165fe188c6b0d6456878a87400a30aa9941398c2073142f85",
+        "LICENSE": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+        "whitelists/custom.yar": "8159e2f50082811fae31f2eec88a4e91696fb1e62bfdd8bf9fd67ab56e88e379",
+        "whitelists/drupal.yar": "a8e6cb2afa8e5f2ba15f7dd52c6d500bd354d7dd1c4ab7209616f8f970b1ff06",
+        "whitelists/magento1ce.yar": "335d05d82c764cb4ef19c7c8d0fdc604b8f7d6645bc48ed9fef1bb6540db3f11",
+        "whitelists/magento2.yar": "3206df0d8af2c522314ec6c4521303bc8e1075dba80ff22f63c05a0aaa2d4fff",
+        "whitelists/phpmyadmin.yar": "f80450da2e2d005717431d9889f487a26c76df7a599f0139eea0334c57aa6380",
+        "whitelists/prestashop.yar": "62c0c0818395a31a3eaba2365ee0a2a32dfaf0ab11cf71a7c19970c46cb6e1a8",
+        "whitelists/symfony.yar": "718d622ec49c74a6f8f135358f8d23a1c607437fde33e5f70b51b69dde78623c",
+        "whitelists/wordpress.yar": "95db80bdc353e1567d5361a527d5f0c451e6cfbca9b14fd4757035ed2c6e9889"
+      }
+    },
+    "custom": {
+      "name": "StingyScan rules",
+      "path": "stingyscan",
+      "entry": "stingyscan.yar",
+      "source": "StingyScan",
+      "licence": "Same as StingyScan",
+      "note": "Own YARA rules, kept apart from the upstream set. Loaded in their own namespace when the file contains rules."
+    }
+  }
+}

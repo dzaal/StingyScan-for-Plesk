@@ -73,5 +73,5 @@ if(is_file(dirname(__DIR__).'/library/VtDbBackground.php')){
     VtDbBackground::registerTask();
 }
 
-echo "Stingy Scanner: nightly background scan scheduled ($scanTime), manual queue processor and daily database catch-up scheduled (every 5 min).\n";
+echo "Stingy Scanner: background task scheduled hourly (housekeeping daily at $scanTime, scans at their own intervals), queue processor and database catch-up scheduled (every 5 min).\n";
 exit(0);

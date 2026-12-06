@@ -28,7 +28,7 @@ phish) are skipped. With Maldet on, ClamAV's `rfxn.hdb` (Maldet's own copy) is s
   (about 0.5 s for ~121,000 hashes and 2,200 byte patterns).
 - Hashes are grouped by file size, so most files need no hashing beyond the SHA-256 the scanner already computes.
 - Byte patterns are compiled into prefix-tree regular expressions (a few dozen), so the cost hardly grows with the
-  number of patterns. Measured on juno: 75 MB of WordPress core in 5.3 s, 0 hits.
+  number of patterns. Measured on a production Plesk server: 75 MB of WordPress core in 5.3 s, 0 hits.
 - The index revision is part of the scanner's `threat_revision`, so a signature update re-inspects cached files.
 - Only files the scanner already reads are matched (PHP, JavaScript, HTML, templates, SVG).
 

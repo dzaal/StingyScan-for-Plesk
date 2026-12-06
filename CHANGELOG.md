@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Documentation: `WORKFLOW.md` is now a short contributor guide (layout, build, tests, releases, updates). Internal deployment notes, preview checkpoints and examples with real site names were removed from the repository; tests and examples use example domains.
 - Documentation: README (what's new, Heuristic Malware Detection, official WordPress.org plugin checksums, safe previews of files and images, Queue Management & Scan Scheduling replacing *Automatic scan time*, settings search, requirements for YARA and librsvg2-tools, third-party rule licence), a new guide `docs/heuristic-malware-detection.md`, PRIVACY (plugin checksum requests, local heuristic scan, isolated image previews) and DESCRIPTION.
 - Heuristic Malware Detection counts per plugin how many files differ from the official WordPress.org release (shown as "N files differ from the release: checked" in the checksum overview); the result is remembered with the scan cache. WordPress file review shows the plugin checksum totals of the last scan (plugins that match the release, plugins with changed files and how many files, plugins not on WordPress.org) with a link that opens the overview per plugin. The checksum overview keeps the version column and the status on one line; long explanations moved to a tooltip.
 - Safer image previews: images are decoded in a separate short-lived process as the unprivileged user nobody, without network, extra groups, capabilities or file writing, and with time and memory limits; a crafted image that abuses a flaw in the image libraries can no longer reach the root helper. Without the server tools for that isolation no picture is shown. SVG files are shown as a picture too, when rsvg-convert (librsvg2-tools) is installed: drawn in the same isolated process from standard input (no files or addresses it refers to are loaded, no scripts run) and re-encoded like other images; the code stays available in its own tab.
@@ -29,7 +30,7 @@
 - Performance: the Malware File Scanner overview refreshes every 5 s while a scan runs and every 15 s while scans only wait (was 3 s), and opening the page no longer polls every waiting site once.
 - Performance: a waiting Stingy File scan is no longer polled per site (one `file-result` request per waiting site every few seconds: about 18 requests per second for 160 waiting sites, keeping Plesk's panel workers busy). The queue status, one request for all sites, starts polling a site only once its scan runs.
 - Scan Monitor: an invisible, wider grab zone for resizing (8 px outside to 10 px inside each edge).
-- Dashboard: a site found by its customer or reseller name (for example "tarek" finding zaal.cc) now opens its panel; the panel row was filtered out because only the site row carries those names.
+- Dashboard: a site found by its customer or reseller name (for example a reseller's name finding that reseller's site) now opens its panel; the panel row was filtered out because only the site row carries those names.
 - Scan Monitor: only the first 10 waiting entries count down (the 1,000-second limit is gone; long waits read as minutes or hours), the rest show no countdown and cost no updates. A collapsed monitor can be resized in width from its left and right edge; its open height is kept.
 - Scan Monitor: server scans started by a reseller or customer (Stingy File scanner, WordPress file review, VirusTotal rescans on the server) show "Started by reseller <login> (<name>)" or "Started by customer …" to the administrator, and to a reseller for their customers' scans. Your own starts and nightly CRON scans show no line.
 - Scan Monitor and site panel: a Stingy File scan waiting on the server shows its place in the whole server queue, how many scans are running and an estimated start time (from the average duration of the last 40 finished scans and the number of simultaneous scans), also for resellers and customers; other customers' scans are counted but not named. A globally paused queue says so.
@@ -77,7 +78,7 @@
 - Database scan: the storage chart sweeps open clockwise, slice after slice; hovering a slice or its legend line moves that slice 4 px out of the ring with a small shadow.
 - Database scan: in the findings list the first column is 74 px and the actions column 120 px wide (buttons stacked); Excerpt takes the remaining width.
 - Database scan: the storage chart splits out Forum posts online and offline (bbPress replies, topics, forums; trash, spam and pending count as offline), Plugin data (binary tables included) and Logs & statistics (plugin log, hit and statistics tables); hovering a slice lists its largest tables or post types. The chart animates in once when a site is opened.
-- Frameworks: a homepage rewrite in .htaccess (`RewriteRule ^$ /webpages/index.php`) is followed before the DirectoryIndex order, so a site whose `/` goes to its application is no longer reported as HTML because an old `index.html` is present (northernbayboats.com, hansvanbrakel.com, djpolyesta.nl: Wotan).
+- Frameworks: a homepage rewrite in .htaccess (`RewriteRule ^$ /webpages/index.php`) is followed before the DirectoryIndex order, so a site whose `/` goes to its application is no longer reported as HTML because an old `index.html` is present (three Wotan sites).
 - Database scan: the opened website is kept in the address (`#/tools/dbscan/<site>`), so a page refresh or the browser's back button returns to it instead of the full list.
 - Database scan: "Limited scan" only for real gaps (time limit reached, a table that could not be read), with those notes inside the warning. Values over 64 KB (checked in their first 64 KB), the 200-finding cap and allowlist overrides are listed under Notes instead and no longer make a scan limited or "review".
 - Database scan: Trash all comment findings also covers bbPress forum replies (stored as posts of type reply, not as comments), up to 100 per step with backup, unchanged-check and WordPress Trash; the button now also appears on forum sites. Findings of that type are labelled "Forum reply (bbPress)".
@@ -178,7 +179,7 @@
 - Blocking methods explained: per method (Imunify360, Fail2ban, CSF, firewalld, Plesk Firewall, iptables) whether this server has it and why not, how it blocks, how long a ban lasts, and whether it survives a reboot (iptables does not: its rules are put back within 5 minutes).
 - Banned addresses: every ban made with the Ban button, with method, jail, when and by whom, when it ends, and Unban.
 - Wider method and length selectors.
-- Includes the scan intervals, cache and cron forecast settings deployed to juno on 3 December.
+- Includes the scan intervals, cache and cron forecast settings deployed to the test server on 3 December.
 
 ## 2.25.0 — 2026-12-02
 
@@ -192,7 +193,7 @@
 
 ## 2.24.76 — 2026-12-02
 
-Publishes the Juno-tested database scanner, framework detection and interface improvements through the normal GitHub updater. This includes the preview work since the previous public release, 2.24.75.
+Publishes the server-tested database scanner, framework detection and interface improvements through the normal GitHub updater. This includes the preview work since the previous public release, 2.24.75.
 
 - Add native WordPress database review for injected content, suspicious links, spam comments and supported forum replies. Show record/table/field, timestamps, publication/moderation state and bounded public exposure evidence; filter findings, select individual/all matching records, approve exact findings and use guarded Trash with private backups. Settings use a separate protected DELETE action. Clearly label incomplete scans and disconnected, read-only orphan targets.
 - Schedule live WordPress database checks daily and show their independent status beside VirusTotal. Display scan stages in Scan Monitor; suspend closed-monitor rendering and avoid rebuilding site rows during progress updates.
@@ -277,7 +278,7 @@ Install or update: see the [latest release](https://github.com/dzaal/StingyScan-
 
 ## Preview 2.24.128 — 2026-12-02
 
-- Update README, privacy notes and the daily Juno preview/validation documentation for the current database review, cleanup, progress, Statistics and gauge behaviour. Remove obsolete confirmation instructions.
+- Update README, privacy notes and the daily preview/validation documentation for the current database review, cleanup, progress, Statistics and gauge behaviour. Remove obsolete confirmation instructions.
 - Complete German, French and Spanish translations for 222 existing database-related messages and add five missing interface/status messages across all supported languages. Validate catalog keys, placeholders and packaged resources.
 
 ## Preview 2.24.127 — 2026-12-02
@@ -417,7 +418,7 @@ Install or update: see the [latest release](https://github.com/dzaal/StingyScan-
 
 ## Preview 2.24.99 — 2026-12-01
 - Identify finding sources by WordPress content type, title, database/table, record ID and field. Add direct same-site view links for published primary-install content alongside WordPress edit links.
-- Display decoded email addresses from complete numeric character lists without executing stored code or guessing truncated excerpts. Recognise the legacy encoded email-link suffix used on inlivin.com.
+- Display decoded email addresses from complete numeric character lists without executing stored code or guessing truncated excerpts. Recognise the legacy encoded email-link suffix used by some themes.
 
 ## Preview 2.24.98 — 2026-12-01
 - Add an individual Trash action beside Approve for comment findings, with a one-comment preview, backup and confirmation. Already trashed comments cannot be trashed again; permanent wipe stays separate.
@@ -581,8 +582,8 @@ Install or update: see the [latest release](https://github.com/dzaal/StingyScan-
 ## 2.24.54 — 2026-11-30
 - Scan Monitor: the move and remove buttons of a waiting item sit beside its countdown, centred in the item, not on a line of their own below it. Each item is about a third less high, so more of the queue fits.
 
-## Juno source snapshot — 2.24.53 (not published as a release)
-- Preserve the newer Juno vendor/domain search, country-flag images, WordPress activity timestamps and text-encoding fixes, and support for database names containing dots.
+## Test-server source snapshot — 2.24.53 (not published as a release)
+- Preserve the newer test-server vendor/domain search, country-flag images, WordPress activity timestamps and text-encoding fixes, and support for database names containing dots.
 - Automatically display each hosted site's known Imunify infected-file count, in red above zero. Read existing detections through the CLI; exclude handled or deleted files and refresh every minute without starting a scan.
 - Keep Scan Monitor open when the queue empties. Remember explicit close/minimize choices and always show its reopen button.
 - Apply the updated API budget immediately after Settings are saved and refresh it before category rescans. Do not reserve manual allowance twice for already-submitted jobs.
@@ -689,7 +690,7 @@ Install or update: see the [latest release](https://github.com/dzaal/StingyScan-
 
 ## 2.24.21 — 2026-11-29
 - Preserve valid JSON responses when stored accounts or log text contains malformed UTF-8. Replace invalid bytes instead of returning an empty response.
-- Show HTTP, timeout, network or invalid-response details for log and admin scans instead of hiding every failure behind Request failed. Live Juno error diagnosis remains pending.
+- Show HTTP, timeout, network or invalid-response details for log and admin scans instead of hiding every failure behind Request failed. Live error diagnosis remains pending.
 
 ## 2.24.20 — 2026-11-29
 - Move estimated visitors directly below suspected failed login requests, beside the gauge. Put the all-time comment total directly below the 24-hour comment figure in the same large number style; retain moderation totals below.
@@ -706,7 +707,7 @@ Install or update: see the [latest release](https://github.com/dzaal/StingyScan-
 ## 2.24.17 — 2026-11-29
 - Speed up gauge endpoint animations to 0.65 seconds, including the rebound at zero and 100%.
 - Update only the active scanner result during progress polling instead of rebuilding the entire site panel. Reserve a fixed-height scrollable result area while scans run or queue.
-- Recognize Wotan memberlogin/chklogin POST requests in access-log security checks. Redirects remain separate from suspected failures; access logs cannot confirm password rejection. Live lambiek.net counts still require server verification.
+- Recognize Wotan memberlogin/chklogin POST requests in access-log security checks. Redirects remain separate from suspected failures; access logs cannot confirm password rejection. Live counts still require server verification.
 
 ## 2.24.16 — 2026-11-29
 - Start the access-log security section collapsed when site details open. Rebuild cached log widgets on reopening the section so both CSS pointer animations restart without another scan request.
@@ -748,7 +749,7 @@ Install or update: see the [latest release](https://github.com/dzaal/StingyScan-
 - Keep accounts visible on deletion errors and verify server-side that WordPress no longer lists the removed administrator before reporting success.
 
 ## 2.24.4 — 2026-11-29
-- Fix site details that could not be opened while reputation data was loading or unavailable, confirmed for dermadonna.projekt.nl. Always provide Details independently of scan status.
+- Fix site details that could not be opened while reputation data was loading or unavailable. Always provide Details independently of scan status.
 - Slide site panels open and closed, with a narrow shadow. Animate only user-triggered opening, not every background result refresh; respect reduced-motion preferences.
 - Give expandable subsections a grey surface and larger, clearer arrows.
 
@@ -760,7 +761,7 @@ Install or update: see the [latest release](https://github.com/dzaal/StingyScan-
 - Inline the trusted language runtime from the PHP library directory to avoid script-loading races when Plesk injects the view. Package the runtime beside its loader and retain an English fallback so translation problems cannot block the dashboard or updates.
 
 ## 2.24.1 — 2026-11-29
-- Load the local language runtime through the extension web URL, matching Plesk’s separate deployment directories for PHP views and web assets. Fix the startup error found during the live Juno check.
+- Load the local language runtime through the extension web URL, matching Plesk’s separate deployment directories for PHP views and web assets. Fix the startup error found during the live server check.
 
 ## 2.24.0 — 2026-11-29
 - Group Google Safe Browsing with the external reputation services.
@@ -795,7 +796,7 @@ Install or update: see the [latest release](https://github.com/dzaal/StingyScan-
 - Shrink the gauges' center color sectors to less than half their previous area and add a fine light edge to the pointer, making the needle easier to distinguish.
 
 ## 2.23.17 — 2026-11-29
-- Fix stale update notices confirmed on Juno: add a visible Check for updates button and request a fresh release check when the administrator opens the extension. Manual checks bypass cached results older than 10 seconds.
+- Fix stale update notices confirmed on the test server: add a visible Check for updates button and request a fresh release check when the administrator opens the extension. Manual checks bypass cached results older than 10 seconds.
 - Check again every minute while the page is visible, with a five-minute normal server cache. Show GitHub/network errors beside the button instead of silently hiding them.
 - Preserve the update progress banner while an installation is running, and only show Install controls to administrators.
 - Includes all admin activity/IP, login-redirect wording and compact widget fixes from 2.23.16.
@@ -817,7 +818,7 @@ Install or update: see the [latest release](https://github.com/dzaal/StingyScan-
 - Includes the trusted-host settings crash and independent update-discovery fix from 2.23.13, plus the requested visitor/comment ratios and reference-style needles.
 
 ## 2.23.13 — 2026-11-29
-- Fix Juno's observed `ips.forEach is not a function` settings error: normalize resolved trusted-host IP lists before displaying or using them, including arrays, individual IP strings and indexed objects.
+- Fix the observed `ips.forEach is not a function` settings error: normalize resolved trusted-host IP lists before displaying or using them, including arrays, individual IP strings and indexed objects.
 - Start the GitHub update check independently of dashboard initialization. A slow or broken settings load can no longer prevent an available release from being announced.
 - Includes the round white gauges and tapered counterweight pointers from 2.23.12, with failed logins / estimated visitors and new comments / total comments ratios.
 

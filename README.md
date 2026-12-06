@@ -57,7 +57,7 @@ For details and protections, see the [2.25.5 release notes](CHANGELOG.md#2255--2
 
 ## What’s new in 2.25.0
 
-This release publishes the latest corrections tested on Juno.
+This release publishes the latest corrections tested on a production server.
 
 - **Orphan databases:** one full-width, searchable operational list with sizes, table counts and existing scan/backup/Plesk controls. Connected databases and old prefixes inside connected databases are excluded; unverified usage is not labelled unused.
 - **WordPress details:** show installation prefixes and search the website title and home URL stored in WordPress, including databases containing multiple installations.
@@ -1092,7 +1092,7 @@ The collector itself (the service at stats.digizaal.nl) is in [`collector/`](col
 
 The interface supports **English, Dutch, German, French, Spanish, Italian and Turkish**, using the supported Plesk language or browser preference with English fallback. UI labels and developer-authored messages are translated locally; domains, account names, table/field identifiers and finding excerpts stay unchanged. No translation service receives site data.
 
-Reviewed translations live in `plib/locales/messages.tsv`. After edits, run `python3 tools/build-locales.py`; keep all seven catalogs and `{placeholder}` names consistent. See [today’s preview notes](docs/juno-preview-2026-12-02.md) for the current documentation and language coverage, and [validation](docs/database-scan-validation.md) for checks.
+Reviewed translations live in `plib/locales/messages.tsv`. Add new strings to all seven JSON catalogs and to `messages.tsv` by hand (do not regenerate the catalogs from the TSV); keep `{placeholder}` names consistent.
 
 ## Development
 

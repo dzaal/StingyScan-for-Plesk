@@ -72,11 +72,11 @@ t.scanners.push({id:'drweb',name:'Dr.Web',disabled:true,can_enable:true,message:
 assert.match(t.fsScanCollHTML('widgets.example'),/Enable scanner/);
 if(process.env.STINGY_PREVIEW){
  t.logSecData['preview.example']={failed_logins:166,unique_ips:150,login_ips:155,visitors_24h:900,comment_attempts:24,login_redirects:0,comments_added_24h:7,comments_total:112,botnet_possible:true,top_ips:[{ip:'2001:db8::1',count:30},{ip:'198.51.100.7',count:16}],comment_spam:{marked_spam_24h:3,suspected:2,checked:7,findings:[]}};
- fs.writeFileSync('/private/tmp/stingy-final-preview.html','<!doctype html><html><meta charset="utf-8"><title>Security overview preview</title><style>'+source.match(/<style>([\s\S]*?)<\/style>/)[1]+'</style><body><div id="vt-wrap" style="padding:24px"><h2>Access log security scan</h2>'+t.vtLogSecHTML('preview.example')+'</div></body></html>');
+ fs.writeFileSync(require('path').join(require('os').tmpdir(),'stingy-final-preview.html'),'<!doctype html><html><meta charset="utf-8"><title>Security overview preview</title><style>'+source.match(/<style>([\s\S]*?)<\/style>/)[1]+'</style><body><div id="vt-wrap" style="padding:24px"><h2>Access log security scan</h2>'+t.vtLogSecHTML('preview.example')+'</div></body></html>');
 }
 
 for(const data of [null,{status:'loading'},{status:'error'},{status:'pending'},{status:'clean',total:0}]){
- h=t.rowHTML('dermadonna.projekt.nl',data);assert.match(h,/vt-why-btn/);assert.match(h,/vtWhyClick\('dermadonna.projekt.nl'\)/);
+ h=t.rowHTML('portfolio.example',data);assert.match(h,/vt-why-btn/);assert.match(h,/vtWhyClick\('portfolio.example'\)/);
 }
 
 t.logSecData['list.example']={failed_logins:1,top_ips:[{ip:'198.51.100.9',count:1}],comment_spam:{checked:1,suspected:0,marked_spam_24h:0,recent_comments:[{id:9,date:'2026-11-29',status:'spam',author:'<img src=x>',excerpt:'<script>unsafe</script>'}]}};
@@ -126,7 +126,7 @@ ctx.vtLogSecToggle({open:true},'zero.example');let zeroMeters=nodes['vtls-zero_e
 ctx.vtLogSecToggle({open:true},'zero.example');assert.equal((nodes['vtls-zero_example'].innerHTML.match(/animation:none;/g)||[]).length,2);
 ctx.vtLogSecToggle({open:false},'zero.example');ctx.vtLogSecToggle({open:true},'zero.example');assert.equal((nodes['vtls-zero_example'].innerHTML.match(/data-gauge-ready="0"/g)||[]).length,2);console.log('Both cached zero meters sweep100→0 on deliberate opening, never on refresh');
 
-assert.deepEqual(Array.from(t.dashboardOrphanSet(['voordeeldeco.nl','wadoesters.nl','wasplein.nl','vldbedden.nl','old.example'],['voordeeldeco.nl','wadoesters.nl','wasplein.nl','vldbedden.nl'])),['old.example']);console.log('Live sites sharing a hostname with orphan databases retain their normal site panels');
+assert.deepEqual(Array.from(t.dashboardOrphanSet(['deco.example','oysters.example','laundry.example','beds.example','old.example'],['deco.example','oysters.example','laundry.example','beds.example'])),['old.example']);console.log('Live sites sharing a hostname with orphan databases retain their normal site panels');
 
 let scoreBadge=t.vtScoreBadge('score.example',{status:'infected',malicious:2,suspicious:3,total:92});assert.match(scoreBadge,/VT-Score:<\/b>/);assert.match(scoreBadge,/Infected/);assert.match(scoreBadge,/vt-review-circle">5<\/span>/);assert(!scoreBadge.includes('vt-sbar'));assert.match(scoreBadge,/vtWhyClick\('score.example'\)/);
 scoreBadge=t.vtScoreBadge('score.example',{status:'clean',malicious:0,suspicious:0,total:92});assert.match(scoreBadge,/Clean/);assert(!scoreBadge.includes('vt-review-circle'));

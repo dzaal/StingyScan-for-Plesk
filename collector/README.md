@@ -93,33 +93,29 @@ To delete one sooner (on request), as the database user:
 
 1. **Subscription:** create `stats.digizaal.nl` (Websites & Domains → Add Domain), with a Let's Encrypt
    certificate and *Permanent SEO-safe 301 redirect from HTTP to HTTPS* on. PHP 8.1 or newer, FPM.
-2. **Files:** upload the whole `collector/` folder to `/var/www/vhosts/stats.digizaal.nl/collector`
+2. **Files:** upload the whole `collector/` folder to `/var/www/vhosts/<stats-domain>/collector`
    (not into `httpdocs`). Then *Hosting Settings → Document root*: `collector/public`.
 3. **Database:** *Databases → Add Database* `stats_collector` with user `stats_collector` (a strong password),
    then import `schema.sql` (phpMyAdmin → Import, or `mysql stats_collector < schema.sql`). The user needs
    only `SELECT, INSERT, UPDATE, DELETE` on this database.
 4. **Config, outside the web root:**
    ```
-   mkdir -p /var/www/vhosts/stats.digizaal.nl/private/ratelimit
-   cp collector/config.example.php /var/www/vhosts/stats.digizaal.nl/private/stats-config.php
-   chown -R <system user>:psacln /var/www/vhosts/stats.digizaal.nl/private
-   chmod 600 /var/www/vhosts/stats.digizaal.nl/private/stats-config.php
+   mkdir -p /var/www/vhosts/<stats-domain>/private/ratelimit
+   cp collector/config.example.php /var/www/vhosts/<stats-domain>/private/stats-config.php
+   chown -R <system user>:psacln /var/www/vhosts/<stats-domain>/private
+   chmod 600 /var/www/vhosts/<stats-domain>/private/stats-config.php
    ```
    Fill in the database password and a random `secret` (`php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`).
    Set the dashboard password with `php collector/bin/set-password.php [user]` as the site's system user: it asks
    twice without showing it and stores only the hash.
    The code finds the file at `private/stats-config.php` next to the `collector/` folder, or wherever the
    environment variable `STATS_CONFIG` points.
-
-   *On juno* the collector lives in the digizaal.nl subscription: `/var/www/vhosts/digizaal.nl/stats.digizaal.nl/collector`
-   (document root `stats.digizaal.nl/collector/public`), the config in `…/stats.digizaal.nl/private/stats-config.php`,
-   database `stats_collector`, and the daily job in `/etc/cron.d/stats-digizaal` (as user `digiadm`, log in `private/daily.log`).
    The files in `public/` must be readable by Apache (644), the rest only by the site user.
 5. **Daily job:** *Scheduled Tasks → Add Task*, daily (for example 00:05), run a PHP script:
-   `/var/www/vhosts/stats.digizaal.nl/collector/bin/daily.php` (trend figures, retention, old rate counters).
+   `/var/www/vhosts/<stats-domain>/collector/bin/daily.php` (trend figures, retention, old rate counters).
 6. **Check:**
    ```
-   php /var/www/vhosts/stats.digizaal.nl/collector/bin/selftest.php      # ok: config, upsert, daily figures
+   php /var/www/vhosts/<stats-domain>/collector/bin/selftest.php      # ok: config, upsert, daily figures
    curl -s -X POST https://stats.digizaal.nl/check-in -H 'Content-Type: application/json' \
         -d '{"installation_id":"00000000000000000000000000000000","hostname":"test.example","version":"0.0.0","hosted_sites":0}'
    # {"ok":true}; then delete the test row:

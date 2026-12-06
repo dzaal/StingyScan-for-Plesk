@@ -12,4 +12,4 @@ function parts(s){const a=[];if(!s.includes('<')){if(natural(s))a.push(s.trim())
 const candidates=literals.map(l=>({...l,parts:parts(l.value)})).filter(l=>l.parts.length);
 const staticHTML=source.slice(0,match.index).replace(/<style>[\s\S]*?<\/style>/,'').replace(/<\?[\s\S]*?\?>/g,'');
 const keys=[...new Set([...candidates.flatMap(l=>l.parts),...parts(staticHTML)])].filter(x=>x.length>1).sort();
-fs.writeFileSync('/private/tmp/stingy-i18n-candidates.json',JSON.stringify(candidates));fs.writeFileSync('plib/locales/source.json',JSON.stringify(Object.fromEntries(keys.map(k=>[k,k])),null,2)+'\n');console.log(keys.length+' translation entries');
+fs.writeFileSync(require('path').join(require('os').tmpdir(),'stingy-i18n-candidates.json'),JSON.stringify(candidates));fs.writeFileSync('plib/locales/source.json',JSON.stringify(Object.fromEntries(keys.map(k=>[k,k])),null,2)+'\n');console.log(keys.length+' translation entries');

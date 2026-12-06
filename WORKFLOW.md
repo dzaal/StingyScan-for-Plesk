@@ -1,601 +1,98 @@
-# StingyScan for Plesk: project workflow
+# StingyScan for Plesk: contributor workflow
 
-StingyScan (formerly VT Site Scanner) is a Plesk extension that checks every website on a Plesk server: reputation
-(VirusTotal and other lookups), files (the Stingy File scanner plus ClamAV, Maldet and Imunify when present),
-databases (spam, injected scripts, hidden links), WordPress persistence and admin changes, logs, frameworks and
-leaked passwords. Live installation: **juno.digizaal.net** (about 450 websites). Owner: Digizaal, Amsterdam.
+StingyScan (formerly VT Site Scanner) is a Plesk extension that checks the websites on a Plesk server. This file
+explains how the repository is organised, how to build and test it, and how releases and updates work. The user
+manual is [README.md](README.md); changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-## Repositories
-
-| Remote | URL | Use |
-|---|---|---|
-| `stingyscan` | https://github.com/dzaal/StingyScan-for-Plesk | the real repository: push here |
-| `origin` | https://github.com/dzaal/VT-Scanner-for-Plesk | old name, kept as a bridge for 1.x installations; do not remove |
-
-Work happens on `main`. Commit and push only when asked; no `Co-Authored-By` lines for Claude.
-A version bump in `META_INF/meta.xml` that is pushed makes the GitHub Action publish a release
-(`stingyscan-<version>.zip` and the legacy `virustotal-extension-<version>.zip`). Bump only when a release is wanted.
+The code is source-available under the terms in [LICENSE](LICENSE): you may install and use it unmodified;
+modification and redistribution need written permission. Bug reports and suggestions are welcome as GitHub issues.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `META_INF/meta.xml` | extension id, version, Plesk requirements |
-| `plib/controllers/IndexController.php` | every panel request (`?action=...`): JSON endpoints, permissions, scans started from the UI |
-| `plib/views/scripts/index/index.php` | the whole UI: one page with inline CSS and one `(function(){…})()` script. Inline `on*` handlers need `window.*` exports |
-| `plib/library/Vt*.php` | logic, one class per subject: `VtDbScan` (database scan, storage chart), `VtDbCleanup` (comment and reply cleanup), `VtFramework` (framework detection), `VtNativeFileScan` / `VtNativeSignatures` (Stingy File scanner), `VtWpPersistence` (WordPress file review), `VtSettings`, `VtI18n`, … |
-| `plib/resources/frameworks.json` | central framework registry (version 2): signatures, versions, logo sources and per-application knowledge (database, admins, audit, logs, comments). See `docs/framework-detection.md` |
-| `plib/locales/*.json`, `plib/locales/messages.tsv` | translations in 7 languages (en, nl, de, fr, es, it, tr); the TSV is pipe-separated in that order |
-| `sbin/site-scan` | root helper: everything that needs root (file scans, quarantine, WordPress actions through WP-CLI-like PHP, framework detection) |
+| `META_INF/meta.xml` | extension id (`stingyscan`), version, Plesk requirements |
+| `plib/controllers/IndexController.php` | every panel request (`?action=...`): JSON endpoints, permissions |
+| `plib/views/scripts/index/index.php` | the user interface: one page with inline CSS and script |
+| `plib/library/Vt*.php` | logic, one class per subject |
+| `plib/library/*.js`, `htdocs/js/` | larger UI parts and translations for the browser |
+| `plib/resources/` | framework registry, WordPress library data, YARA rules and other data files |
+| `plib/locales/*.json`, `plib/locales/messages.tsv` | translations in 7 languages (en, nl, de, fr, es, it, tr) |
+| `plib/scripts/` | Plesk scheduled tasks, post-install and pre-uninstall |
+| `plib/hooks/`, `plib/library/Hook`, `plib/library/Task` | Plesk home card, buttons, notifications, background tasks |
+| `sbin/site-scan` | root helper for everything that needs root; every argument is validated |
 | `sbin/extension-update` | self-updater for GitHub installations |
-| `htdocs/` | images (framework logos in `htdocs/images/frameworks`), `js/i18n.js` |
-| `tests/` | PHP tests (`*Test.php`), browser-logic tests (`test_*.cjs`, run with Node), Python asset tests |
-| `tools/` | helpers, e.g. `make-test-samples.php` (harmless test files for the scanners) |
-| `docs/` | design notes per subject |
-| `CHANGELOG.md` | every change goes under `## Unreleased` until a release |
+| `tests/` | PHP tests (`*Test.php`), browser-logic tests (`test_*.cjs`, Node), Python tests |
+| `tools/` | development helpers |
+| `docs/` | guides per subject |
+| `collector/` | the separate installation-statistics collector (not part of the extension package) |
 
-### Data on the server
+### Data on a server
 
 | Path | What |
 |---|---|
-| `/usr/local/psa/var/modules/stingyscan/data/` | panel data: settings, scan results (`vt_dbcontent*.json`, …), caches, approvals |
-| `/var/lib/stingyscan/` | root data: quarantine, native scan caches and checkpoints (purged after 2 days), backups before CLEAN (`native-clean-<id>/`), comment and reply backups |
+| `/usr/local/psa/var/modules/stingyscan/data/` | panel data: settings, scan results, caches, approvals |
+| `/var/lib/stingyscan/` | root data: quarantine, scan caches, backups made before cleaning |
 | `/usr/local/psa/admin/plib/modules/stingyscan/` | installed code |
-| `/usr/local/psa/admin/sbin/modules/stingyscan/site-scan` | installed root helper |
 
-## Daily loop
-
-1. Change code locally (Windows, Git Bash).
-2. Check the page script after UI changes: strip PHP from `index.php`, extract the inline scripts and run
-   `node --check` on the result.
-3. Run the tests that touch the change, e.g. `php tests/DbScanTest.php`, `node tests/test_dbscan_integration.cjs`,
-   `php tests/*I18n*.php` after adding strings. A few tests fail on Windows only (FrameworkTest, WordPress
-   persistence tests): copy `plib/library`, `plib/resources`, `tests` to `/tmp` on juno and run them there.
-4. Add a line to `CHANGELOG.md` under `## Unreleased`.
-5. Install on juno (allowed without asking; see below) and check.
-
-### Installing on juno from Windows
-
-`deploy.sh` needs rsync, which is missing on Windows. Use `build.sh` and `plesk bin extension --upgrade`.
-Do not rebuild the locales. Juno is busy (load around 15) and sometimes drops SSH, so the upgrade runs detached:
+## Building and testing
 
 ```bash
-Z=$(bash build.sh) && scp -q "$Z" root@juno.digizaal.net:/tmp/stingyscan.zip && ssh root@juno.digizaal.net \
- 'nohup setsid sh -c "plesk bin extension --upgrade /tmp/stingyscan.zip > /tmp/stingy-upg.log 2>&1; rm -f /tmp/stingyscan.zip" >/dev/null 2>&1 </dev/null & echo started'
-ssh root@juno.digizaal.net 'until [ ! -e /tmp/stingyscan.zip ]; do sleep 3; done; cat /tmp/stingy-upg.log; rm -f /tmp/stingy-upg.log'
+bash build.sh            # dist/stingyscan-<version>.zip
+bash build.sh legacy     # dist/virustotal-extension-<version>.zip (for old VT Site Scanner installations)
+bash build.sh catalog    # dist/stingyscan-catalog-<version>.zip (Plesk Extensions Catalog edition)
 ```
 
-Expected: `The extension was successfully upgraded.`
+- PHP tests: `php tests/<Name>Test.php`. JavaScript logic: `node tests/test_<name>.cjs`. Some tests need Linux
+  (GD, POSIX permissions); run them on a Linux machine with Plesk's PHP.
+- After UI changes, check the page script: extract the inline scripts of `index.php` and run `node --check`.
+- Every visible text goes through the translation functions and needs all 7 languages, in the JSON files and in
+  `messages.tsv`. Do not regenerate the JSON catalogs from the TSV; add strings to both by hand.
+- Add a line to `CHANGELOG.md` under `## Unreleased` for each user-visible change.
 
-### Checking on juno
+Install a build on a test server with `plesk bin extension --upgrade dist/stingyscan-<version>.zip`.
 
-- Prefer SSH checks over browser logins: a Plesk login from a test browser replaces the owner's session and
-  expires their open Plesk tabs.
-- Run the root helper directly, e.g. `php /usr/local/psa/admin/sbin/modules/stingyscan/site-scan framework <domain>`.
-- Read-only database checks: `plesk db -Ne "…"`.
+## Releases
 
-## Rules for working on live sites
+A pushed change of `<version>` in `META_INF/meta.xml` makes `.github/workflows/release.yml` publish release
+`v<version>` with four assets:
 
-- Never trash, change or restore content of a live website without the owner's action. Cleanup buttons
-  (Trash all, CLEAN, Unapprove) are built and tested, not run on customer data.
-- Restoring a quarantined or cleaned file into a live site needs an explicit yes.
-- digizaal.nl pages are not changed without approval.
-- Do not add sources VirusTotal already covers (Spamhaus, PhishTank and the like).
+| Release asset | Module id | Purpose |
+|---|---|---|
+| `stingyscan-<version>.zip` | `stingyscan` | versioned package |
+| `stingyscan.zip` | `stingyscan` | stable name used by the updater |
+| `virustotal-extension.zip` | `virustotal-extension` | in-place upgrade of the original VT Site Scanner |
+| `stingyscan-catalog-<version>.zip` | `stingyscan` | Plesk Extensions Catalog edition |
 
-## Conventions
+If the release already exists the action does nothing; a corrected package needs a new version. Before
+announcing, check that `releases/latest` shows the version and that each zip has the right module id and version.
+`build.sh` refuses a package whose folder and metadata id differ.
 
-- Every visible text goes through `VtI18n` / `vtI18n.text()` and gets all 7 translations, in the JSON files and in
-  `messages.tsv`.
-- Plain language in the UI; results distinguish real gaps ("Limited scan") from informational notes.
-- Large tables: indexed counts and samples instead of full scans (the storage chart takes about 0.1 s on a 300 MB
-  database); long tasks run in batches with progress.
-- The database scan keeps the opened site in the address (`#/tools/dbscan/<site>`); other tools use `#/tools/<tool>`.
+## How updates work
 
----
-
-# Release and update workflow
-
-Repository: https://github.com/dzaal/StingyScan-for-Plesk
-
-Stingy Scanner has two distribution paths: GitHub and the Plesk Extensions Catalog. They share source code and a version number, but their packages and update mechanisms differ. Keep both paths in mind when changing the updater, build script, metadata, privacy text or release instructions.
-
-## How a GitHub installation finds an update
-
-1. Opening or reloading the extension starts `vtCheckUpdate()` and the dashboard's `init()` independently. `vtCheckUpdate()` requests `?action=check-update`; a dashboard or settings error does not block it (since 2.23.13). Earlier releases waited for `init()` to complete, so an initialization error could hide the update notice even when the backend detected a new release.
-2. `IndexController::checkUpdateAction()` reads the installed version fresh from the module's `meta.xml`. It asks `https://api.github.com/repos/dzaal/StingyScan-for-Plesk/releases/latest` for GitHub's latest release.
-3. The GitHub result is cached in `vt_update_check.json` in the extension's data directory for **300 seconds (5 minutes)**. Since 2.23.17, opening the page as administrator or pressing **Check for updates** requests `fresh=1`, bypassing cached results older than 10 seconds. The small 10-second window coalesces duplicate requests. While the dashboard is visible, it also checks every minute using the normal server cache. Errors appear next to the check button instead of being silently hidden. Earlier versions used a 15-minute cache and had no periodic or manual refresh.
-4. If GitHub's version is greater than the installed version, the dashboard shows an update banner with release notes and an Install button. Finding an update does not download or install it automatically.
-5. Clicking Install sends a POST to `?action=install-update` with the target version. The controller checks administrator access and calls the privileged `sbin/extension-update` helper through Plesk.
-6. The helper starts a detached worker. It downloads the **version-specific** release asset, for example `https://github.com/dzaal/StingyScan-for-Plesk/releases/download/v2.23.11/stingyscan.zip`, and runs `plesk bin extension --upgrade <downloaded-file>`.
-7. The dashboard polls `?action=update-status`, verifies the installed version, and reloads after a successful upgrade. Opening the dashboard or seeing a banner alone does not start the download.
-
-The update-check response advertises the stable link `https://github.com/dzaal/StingyScan-for-Plesk/releases/latest/download/stingyscan.zip`. The privileged worker uses the selected version's asset so a later release cannot change the download during an upgrade. The legacy build rewrites these asset names and module paths to `virustotal-extension`.
-
-## How a new release becomes downloadable
-
-The GitHub Action is `.github/workflows/release.yml`.
-
-1. Update the source and tests. Set the new `<version>` in `META_INF/meta.xml` and add that version's changes to `CHANGELOG.md`.
-2. Commit and push to `main`. A change to `META_INF/meta.xml` or `CHANGELOG.md` triggers the Release action. It can also be started with `workflow_dispatch`.
-3. The action reads the metadata version. If release `v<version>` already exists, it skips the package build and publication. Re-running the same version does **not** replace its ZIPs; use a new version for a corrected package.
-4. It runs `bash build.sh`, `bash build.sh legacy` and `bash build.sh catalog`. It copies the standard and legacy ZIPs to their stable filenames.
-5. It creates release `v<version>` with `--latest` and uploads these four assets:
-
-| Release asset | Internal module ID | Purpose |
-| --- | --- | --- |
-| `stingyscan-<version>.zip` | `stingyscan` | Versioned GitHub package |
-| `stingyscan.zip` | `stingyscan` | Stable asset name used by the normal updater |
-| `virustotal-extension.zip` | `virustotal-extension` | In-place upgrades of the original VT Site Scanner installation |
-| `stingyscan-catalog-<version>.zip` | `stingyscan` | Separate edition for Plesk Catalog submission |
-
-`build.sh legacy` also produces a local `dist/virustotal-extension-<version>.zip`; the action publishes its stable-name copy.
-
-Release notes are generated by `.github/release-notes.sh` from the selected version in `CHANGELOG.md`, with a link to the complete history rather than embedding it (GitHub limits release bodies to125,000characters). After publication, the action refreshes older releases' notes too. The new ZIPs can already be available while that final notes step is still running. A source commit, tag, GitHub source-code archive or successful local build alone is not an installable release asset.
-
-## Package identity: check this before publishing
-
-Canonical `META_INF/meta.xml` must declare `<id>stingyscan</id>`. The legacy build changes the copied metadata to `virustotal-extension`. The catalog build retains `stingyscan`.
-
-The package's top-level folder, metadata ID, module paths, hook class names and updater asset must agree. `build.sh` rejects a folder/metadata ID mismatch. Verify the built ZIPs as well as the source version; a correct version with the wrong ID can target a different installation.
-
-In 2.23.10, the standard ZIP had a `stingyscan/` folder and code but declared `virustotal-extension` in metadata. Version 2.23.11 corrects the canonical metadata and adds the build guard. Do not copy legacy metadata back into the canonical source.
-
-Before announcing an update, confirm that GitHub's `releases/latest` returns the intended version, that all four assets are uploaded, and that each package has the intended internal ID and version.
-
-## Plesk Extensions Catalog path
-
-`bash build.sh catalog` creates a distinct package from the same source version:
-
-- Module ID stays `stingyscan`; filename is `stingyscan-catalog-<version>.zip`.
-- `VtEdition::CATALOG` is set to `true` in the packaged copy.
-- `sbin/extension-update` and `plib/library/VtStats.php` are removed.
-- Catalog description, changes, license and privacy files are included. The packaged description is adjusted to reflect the absence of installation statistics.
-- The extension does not check GitHub for updates or offer its own installer. `checkUpdateAction()` reports that updates come from the Catalog, and `installUpdateAction()` rejects in-app upgrades for this edition.
-- Plesk handles offering and installing Catalog updates. The Catalog edition sends no installation statistics to Digizaal.
-
-The repository's current Release action **builds and uploads the catalog ZIP to GitHub**. It contains no automatic submission, review or publication step for the Plesk Catalog. Submit the catalog artifact through the separate Catalog process and follow its review/publication status. GitHub publication does not establish Catalog availability; the two channels may offer different versions while review is pending.
-
-Preserve these edition differences when working on either path. Use the standard GitHub package for GitHub installations and the catalog artifact for Catalog submission; installing the standard package on a Catalog installation switches it to the GitHub edition's behavior.
-
-## SSH installation and verification
-
-For a normal `stingyscan` installation, run as root (replace the example version for later releases):
+- **GitHub edition**: the extension asks the GitHub API for the latest release (cached for 5 minutes), shows a
+  banner, and the administrator's Install button downloads that version's asset and runs
+  `plesk bin extension --upgrade`. Nothing is installed automatically.
+- **Plesk Catalog edition**: no own updater and no installation statistics; Plesk offers the updates.
+- Manual update as root:
 
 ```bash
-plesk bin extension --upgrade-url https://github.com/dzaal/StingyScan-for-Plesk/releases/download/v2.23.11/stingyscan.zip
-grep '<version>' /usr/local/psa/admin/plib/modules/stingyscan/meta.xml
+plesk bin extension --upgrade-url https://github.com/dzaal/StingyScan-for-Plesk/releases/latest/download/stingyscan.zip
+# original VT Site Scanner installations (module id virustotal-extension):
+plesk bin extension --upgrade-url https://github.com/dzaal/StingyScan-for-Plesk/releases/latest/download/virustotal-extension.zip
 ```
 
-For an installation using the original `virustotal-extension` ID:
-
-```bash
-plesk bin extension --upgrade-url https://github.com/dzaal/StingyScan-for-Plesk/releases/download/v2.23.11/virustotal-extension.zip
-grep '<version>' /usr/local/psa/admin/plib/modules/virustotal-extension/meta.xml
-```
-
-Match the package to the module ID in the panel URL (`/modules/stingyscan/` or `/modules/virustotal-extension/`). If both modules exist, check both versions and which panel page is open before installing again. Reload the extension page after verifying the version on disk. These GitHub commands are for the GitHub distribution path; Catalog installations normally update through Plesk.
-
-## Scanner deep links (Juno preview)
-
-Append these hash routes to the installed module URL, for example `https://juno.digizaal.net:8443/modules/stingyscan/`:
-
-| Route | Opens |
-| --- | --- |
-| `#/dashboard` | All sites on the Dashboard |
-| `#/dashboard/infected` | Infected sites |
-| `#/dashboard/suspicious` | Suspicious sites |
-| `#/dashboard/clean` | Clean sites |
-| `#/dashboard/queued` | Queued sites |
-| `#/site/example.org` | That site's details, with its customer group expanded |
-| `#/statistics` | Statistics |
-| `#/tools` | Tools overview |
-| `#/tools/vendors` | Vendor requests |
-| `#/tools/pwned` | Pwned Admins |
-| `#/tools/adminwatch` | Administrator changes |
-| `#/tools/orphan` | Orphan databases |
-| `#/tools/dbscan` | Native Database scan for live sites and disconnected WordPress databases |
-| `#/tools/dbscan/example.org` | That live site’s detailed database findings |
-| `#/tools/dbscan/orphan%3A<target-id>` | An account-authorized disconnected database/prefix target |
-| `#/tools/log` | Scan log |
-| `#/settings` | Settings |
-| `#/settings/file-scanners` | File scanner settings |
-| `#/settings/virustotal` | VirusTotal settings |
-| `#/about` | About |
-| `#/scan-monitor` | Dashboard with Scan Monitor open |
-
-Encode the domain as one URL segment for site links. Main navigation and tool links update the URL, and browser back/forward navigation restores the corresponding view. Deep links use the current account's existing site list and permissions. They navigate the interface; they do not request a manual scan. These changes are currently deployed as a Juno-only preview, without a release or version bump.
-
-## Checkpoint 2026-12-01 — combined database/online scan 2.24.79
-
-Canonical source: `/private/tmp/stingyscan-publish-20261130`, branch `feature/database-content-scan`; follow-up source is still uncommitted. Juno preview deployed and file hashes verified; backup `/root/stingyscan-before-dbpublic-20261201-193155`. Single Scan POST now runs database inspection, publication metadata and public HTML checks under one site lock. Account-scoped, job-ID-bound progress snapshots feed inline two-stage panels beneath the site; only multi-site batches retain a central overview. Grouped mode always follows reseller → client; dropdown and separate online buttons are gone. Dashboard header colors/padding applied. Settings now has its own admin-only Native database malware scanner card below file scanners, with explanation, trusted hosts, abuse.ch key/Test, ThreatFox, Save and tool link; deep link `#/settings/database-scanner`.
-
-URLhaus/optional ThreatFox support is installed, using per-server admin settings, hourly locked authenticated refreshes, active-only CSV filtering, previous-list preservation, atomic writes and bundled PSL boundaries. No key is configured on Juno; verified no-key refresh makes no transport call or state write as psaadm under Plesk PHP. Root's generic `sudo -u psaadm php` selects an old PHP; use `/usr/local/psa/admin/bin/php`. No live authenticated feed has been tested. New public matching only confirms the listed malicious host, not a benign URL elsewhere in the same field. All 20 PHP and 12 JavaScript test scripts pass; 11 Python tests passed; all three 2.24.79 builds succeed. No main push/release made.
-
-### Compact header and collapse controls — Juno preview
-
-Grouped/Sort controls now align right beside a persistent Collapsed checkbox. Grouped mode collapses clients by default when checked; manual group overrides remain until the checkbox changes, matching Dashboard behavior. Brand logo reduced from 96 to 48 pixels, header padding/gaps tightened, and unused budget column removed outside Dashboard. Database scan help is collapsed under About this scan. Relevant group/progress tests, five-language rendering and all three builds pass; headless Chrome checks at 390/768/1280 verified 48px logo, right-aligned controls and no page overflow. Deployed with hash guards to Juno 2.24.79; backup `/root/stingyscan-before-dbpublic-20261201-194718`.
-
-## Checkpoint 2026-12-01 — Juno 2.24.81
-
-Deployed with verified hashes and backup `/root/stingyscan-before-dbpublic-20261201-203721`. Source remains uncommitted on `feature/database-content-scan` in `/private/tmp/stingyscan-publish-20261130`. Includes URLhaus metadata validation/deduplication (no enumeration of empty arrays), two-second progress cleanup, colored sliding details with reduced-motion support, Last scan dates like 12 dec 26, main-table Dashboard typography/pills/status dots/row tints, prominent online-comment alerts and urgent counts in collapsed reseller/client headers. Known non-public/spam comments no longer retain stale online evidence.
-
-User pasted old HTML after the 2.24.80 renderer fix: installed source had the new helper and no old Object.values(f.listed) code, confirming an older loaded browser script. Full page reload required. Verified the installed 2.24.81 renderer against sanitized saved netwerkbedwants.nl findings, simulating 36 legacy enumerable array helpers; old enumeration reproduces 36 undefined lines, new renderer emits none and retains actual findings. Temporary metadata fixture `/private/tmp/stingy-juno-render-case.json` is private and must not be committed. All 20 PHP/13 JavaScript scripts passed before final small group-badge change; related group/progress/details tests then passed, PHP syntax and all three 2.24.81 builds pass. No WordPress data was changed.
-
-## Checkpoint 2026-12-01 — row toggle and gray detail trays 2.24.82
-
-Database scan rows now toggle details on click/Enter/Space; nested buttons/links do not double-toggle. Detail trays are light gray with inset shadow; open rows have a raised edge and downward shadow. All JavaScript regression scripts, PHP view lint, five-language rendering and standard/legacy/Catalog builds pass. Preview deployment uses `/private/tmp/stingy-row-details-preview.zip` and guarded script `/private/tmp/stingy-row-details-deploy.py`.
-
-User asks for native cleanup. Current scanner still changes no WordPress data. An async preference question is pending: recommended remove detected snippet from posts and trash spam comments (preview + undo backup), versus trash whole post/comment, versus manual WordPress editor. Do not execute or implement dependent destructive behavior until the choice arrives. The earlier cleanup preference question was unanswered too; no approval to actually delete/modify any particular site's content has been given.
-
-## Juno preview checkpoint — 2026-12-01, 2.24.83
-Cloudflare proxy IPs now receive a Cloudflare provider badge in login/activity details, including IPv6/mapped IPv4. Visitor trust remains separate. Tested range boundaries and existing trust behavior, site-details regression, PHP lint and all three package builds. Guarded deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-210434`. Canonical changes remain in `/private/tmp/stingyscan-publish-20261130`, feature/database-content-scan. Cleanup preference still pending; no WordPress content changed.
-
-## Juno preview checkpoint — 2.24.84
-Non-Dashboard header logo reduced to 28px and tagline hidden. Five-language view/JS checks, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-210624`. User asked whether spam-comment deletion exists: no cleanup action implemented; no WordPress data changed.
-
-## Juno preview checkpoint — 2026-12-01, 2.24.85
-Implemented user-requested spam-comment Trash and optional permanent wipe in Database scan details. Selectable preview, at most 100 scan-flagged ordinary comments, exclusions for approved findings/corrected content/non-comment records. Per-account/site/config token expires after 10 minutes, consumed once; owned-host/POST/per-site lock guards. WP-CLI runs as site owner; verifies content/status/type and database/prefix before changes. Root-only comment+metadata backup, refusal of Trash with EMPTY_TRASH_DAYS=0, typed site-name wipe confirmation, partial result reporting and saved report updates. No live comments changed.
-Validation: existing 37 test commands and all PHP lint passed, added cleanup UI test passed, controller rechecked after final payload minimization, disabled-Trash case passed; all five language views parse and all three packages build. Read-only installed preview test as psaadm on netwerkbedwants.nl returned 100 eligible comments (batch-limited) for both operations, changed=0.
-Guarded 11-file Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-211257`. Runtime package `/private/tmp/stingy-comment-cleanup-preview.zip`; canonical source `/private/tmp/stingyscan-publish-20261130`, feature/database-content-scan, still uncommitted. No GitHub publication. Cleanup backups retained until administrator removes them; wipe has no WordPress undo. Cache purge/rescan still required after actual cleanup. Posts and multisite subsite cleanup remain outside this flow.
-
-## Juno preview checkpoint — 2.24.86
-Approved findings no longer show the Not checked public-status label (including missing public metadata). Undo restores it; observed public evidence remains visible. Targeted rendering checks, XSS regression, five-language parse, PHP lint and all three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-212511`. Latest baseline package `/private/tmp/stingy-approved-label-preview.zip`. No WordPress data changed.
-
-## Juno preview checkpoint — 2.24.87
-Added Delete spam comments… beside Scan/Details for sites with checked comments. Shortcut expands details and opens selectable Trash preview; renamed inner primary cleanup button and keep section visible for approved comments with exclusion explanation. No changes to backend cleanup scope or confirmation safeguards. Render/group regression checks include shortcut and approved-case visibility; cleanup/XSS/details tests, five-language parse, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-212623`. Latest baseline `/private/tmp/stingy-cleanup-visible-preview.zip`; no WordPress changes.
-
-## Juno preview checkpoint — 2.24.88
-Added named WordPress status for each comment finding (Online, Waiting for approval, Spam, Trashed, post-trashed), separate from public HTML evidence and Finding approved. Primary-install comment findings have Wipe comment…; opens a one-comment preview including approved/non-spam findings only when specifically selected. Existing owned-site/config/POST/one-use token/current-content checks and typed wipe confirmation/root-only backup remain. Bulk exclusions unchanged; arbitrary unscanned IDs, plugin notes and other tables refused. Helper accepts standard post-trashed status too.
-Validation: all 38 test commands and all PHP lint passed; new tests cover four named states/individual button visibility, explicit corrected/approved single-comment selection, unknown-ID/note refusal and exact selected preview requests. Five-language JS/view parse and three package builds passed. Guarded Juno deployment verified; rollback backup created by the guarded deployment (see deployment output). Latest baseline `/private/tmp/stingy-comment-status-preview.zip`. No live comments deleted. Still uncommitted canonical feature checkout, no publication.
-
-## Juno preview checkpoint — 2.24.89
-Per user preference, removed Delete spam comments shortcut from site/URL row. Bulk and per-comment cleanup remain inside details panel. Group/render and cleanup tests, five-language parse, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-214943`. Latest baseline `/private/tmp/stingy-panel-cleanup-preview.zip`. No comment changes.
-
-## Juno preview checkpoint — 2.24.90
-Completed three user requests: Allow encoded email links administrator setting (default on), abuse.ch download inventory in scanner settings, and scanner heading logos (Settings 32px; Tools Database scan 20px). Email exception validates decimal character calls resolving to email addresses inside plain hrefs, or a single simple document.write mailto anchor. Stored JavaScript is never executed; mixed scripts keep their independent signals. Strict-off setting forwarded through inspect; rescan required for old saved findings.
-Feed status now includes scopes, raw/retained/unique domain/IP counts, transfer bytes, cache bytes, last success/attempt/eligible update, per-feed content checksums and cache snapshot ID. Unknown metrics on old caches remain absent until next successful hourly refresh; original source counts provide fallback. Admin-only settings/status endpoint; keys never exposed. Installed read-only check as psaadm: 2967 matching domains, 447000-byte cache, snapshot `4768ea6698b40bef`, both URLhaus and ThreatFox enabled. New transfer/record metrics await next successful automatic download.
-Validation: all 40 test commands and PHP lint passed; new template/malicious mixed payload, strict-mode, setting permission, count/size/checksum and XSS tests. Five-language view parses, computed logo sizes verified, all three package builds pass. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-215445`. Latest baseline `/private/tmp/stingy-scanner-settings-preview.zip`. Canonical feature checkout remains uncommitted; no publication and no live WordPress cleanup.
-
-## Juno preview checkpoint — 2.24.91
-Fixed hidden-link false positives: old classifier borrowed display:none/other styles from a 300-character neighborhood. New bounded markup walk attributes hiding only to anchor/ancestor inline styles, ignores comments/style/script content and does not treat fractional fonts as zero. Truly hidden internal links still trigger; no blanket same-domain exemption.
-Validation: all 41 test commands, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-215705`. Read-only installed reclassification of staging.smokersguide.com saved posts 9779, 9494, 9491, 9490, 9481 changed signatures from [hidden-links] to [] for all five; zero rows changed. User must rescan to replace saved historical findings. Latest baseline `/private/tmp/stingy-hidden-links-preview.zip`. Canonical feature checkout remains uncommitted; no publication.
-
-## Juno preview checkpoint — 2.24.92
-Screenshot clarified large icon is the auto-injected `.vt-tool-hero`, not header/shield logo. Database tool hero/SVG halved: desktop 8em→4em; mobile 4em→2em. All Database scan filter pills now include site counts, scoped by text search and independent of selected verdict. Counts recompute as scan/approval results render. Group/search/count tests, progress/details regressions, actual jsdom pill rendering (All2/Approved1/Not-scanned1), computed hero size, five-language parse, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-220455`. Latest baseline `/private/tmp/stingy-dbscan-counts-preview.zip`. No WordPress content changed.
-
-## Juno preview checkpoint — 2.24.93
-All permanent-wipe controls now solid red/white with an inline trash SVG icon: bulk option, per-comment and final selected-comments action. No action/confirmation logic changed. Cleanup and group/render tests, five-language parse, PHP lint and all three builds passed. Guarded Juno deployment verified; latest baseline `/private/tmp/stingy-red-wipe-preview.zip`. No comments changed.
-
-## Juno preview checkpoint — 2.24.94
-Fixed screenshot layout regression by replacing Database tool float layout with scoped grid: reduced database hero and title share first row, help/status/controls/table span full width below. Removed small shield immediately beside Database scan title per user steering; Settings shield remains. Updated private visual fixture to include actual auto-injected hero (previous fixture omitted it). Local headless Chrome screenshot verified help no longer wraps around icon; group test, five-language parse, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-220939`. Latest baseline `/private/tmp/stingy-dbscan-header-preview.zip`. No comment/content changes.
-
-## Juno preview checkpoint — 2.24.95
-Database scan reseller/customer group headings now show red N flagged text like Dashboard, counting effective infected/suspicious sites and retaining separate urgent online-comment count. Visible in collapsed groups. Group tests including collapsed flags, five-language parse, PHP lint and three builds passed. Guarded Juno deployment verified; latest baseline `/private/tmp/stingy-group-flags-preview.zip`. No content changes.
-
-## Juno preview checkpoint — 2.24.96
-Approved comment findings now default to a single green-tinted line with ID, WordPress status, ellipsized excerpt and Details affordance. Native details expands original six-column finding row, preserving undo approval and red wipe action. Other findings unchanged. Group/render, cleanup and XSS tests passed; actual jsdom fixture verifies closed-by-default green container and retained actions. Five-language parse, PHP lint and three builds passed. Guarded Juno deployment verified; latest baseline `/private/tmp/stingy-approved-comments-preview.zip`. No comment changes.
-
-## Juno preview checkpoint — 2.24.97
-User did not see collapsed green rows: read-only Juno approval-kind check found approved posts33/options2/other1 and no approved comments. Expanded collapse condition to every approved finding, summary shows source ref rather than only comment ID. Actual approved-post jsdom renderer verifies closed-by-default and retained undo; group/cleanup tests, five-language parse, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-221944`. Latest baseline `/private/tmp/stingy-approved-all-preview.zip`; no content changes.
-
-## Juno preview checkpoint — 2.24.98
-Added icon Trash button immediately beside Approve/Undo approval for primary-install comment findings. Single-comment Trash preview uses existing owner/config/token/content checks, root backup and confirmation, with already-trashed button disabled; permanent wipe stays separate. Explicit comment selection can include approved findings; bulk exclusions unchanged. All 41 test commands passed, five-language parse, actual DOM adjacency/icon check, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-222241`. Latest baseline `/private/tmp/stingy-comment-trash-preview.zip`; no live comment changes.
-PENDING USER CHOICE: for post/page findings, should Trash remove only flagged snippet or trash the whole post/page? Asked via async text question because existing approved findings are posts/options, and a whole-post action could remove legitimate page content. Implemented comment Trash independently; no post/page cleanup enabled yet.
-
-## Juno preview checkpoint — 2.24.99
-Traced exact user sequences read-only: info@inlivin.com is published page Sitemap ID2222, wp_inlivin.il_posts.post_content, parent11; info@downunder.nl is published post Celebrate Easter Down Under ID1896, same table/field, plus wp_inlivin_stg copy at staging.inlivin.com. Down Under full call ends 46,110,108); excerpt truncated at 11. No records changed.
-Finding source column now names WordPress type, title, database/table, record ID and field, with existing edit plus same-site published-content view links. VtDbPublic metadata adds bounded post_title and validated decoded_emails (complete decimal calls only; no JS execution/no guessing). UI displays decoded emails below excerpt. Email whitelist now handles observed legacy href suffix +apos;?apos;) without accepting arbitrary statement text.
-All 41 test commands, PHP lint and three builds passed; five-language parse and focused source link/type/title/ID verification passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-223311`. Latest baseline `/private/tmp/stingy-source-locations-preview.zip`. Canonical feature checkout still uncommitted; no publication or live cleanup. Pending preference for post/page Trash vs snippet removal remains unanswered; only comment Trash is enabled.
-
-## Juno preview checkpoint — 2.24.100 / 2.24.101
-User explicitly requested missing post Trash action and URL-row progress, resolving prior post-action preference. 2.24.100 moves full database progress/stage detail inside the URL row in Dashboard and Database scan, transparent on the row background; findings remain below. Shared cell renderer preserves status/site/date/actions. Added Trash whole post/page next to approval on primary post/page records. Preview binds one saved ID/current content/title/status/type/config; typed site confirmation required. WP-CLI as site owner uses wp_trash_post only, saves full post/meta/comment snapshot in root-only backup, rechecks before changing, rejects disabled Trash, homepage/posts-index, published child pages, internal types/unscanned IDs. No permanent post deletion. Report updates post and related public evidence after Trash. No live cleanup executed.
-Validation: all 43 test commands and all PHP lint passed; new plan/helper/controller tests cover ownership/token selection, homepage/children/type exclusions, current-content race, private pre-change backup, disabled Trash, helper routing and typed confirmation. Actual DOM verifies whole-post preview warning and progress inside URL row; local headless screenshot confirms same-background layout. All five language views parse and all three packages built. Guarded Juno deployment verified; 100 backup `/root/stingyscan-before-dbpublic-20261201-231524`.
-2.24.101 moves keyword search immediately left of category pills, using Dashboard vt-search class (190px desktop / shared responsive rule). Search/group tests, DOM position/computed-width parity, five-language parse, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-231601`. Latest baseline `/private/tmp/stingy-search-toolbar-preview.zip` layered over `/private/tmp/stingy-post-trash-progress-preview.zip`. Canonical feature checkout remains uncommitted; no publication or live WordPress changes.
-
-## Juno preview checkpoint — 2.24.102
-Database category pills now have right-side dropdown arrows: Rescan for normal categories, Scan all for Not scanned. Actions take a keyword-filtered category snapshot including collapsed groups (same count scope as pills), use existing serial queue/dedup/Stop; main Scan all shown button removed.
-Database scans now register task records in Scan Monitor, update its activity/counts/active/completed sections, and show detailed DB/public stages, table/row/page counters, findings, severity counts, errors, limits and elapsed time. Batch monitor summary shows completed/total/error counters. Per-site completed task stays in monitor independently after URL-row progress hides in 2s; done records use 30s retention/last8 display. Manual single-site/batch starts open the monitor once; normal updates respect dismiss state. Site list and Dashboard URL rows now show only a full-width 3px progress line; detailed panels and central batch panel removed from list, findings untouched.
-Validation: all 44 test commands passed, including new monitor lifecycle/counter/completion-retention test and updated slim-list/live detail tests. Actual DOM verifies eight working dropdowns, removed main button, slim-only row and detailed monitor rendering. Five-language JS/view parse, PHP lint and all three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-232331`. Latest baseline `/private/tmp/stingy-database-monitor-preview.zip`, layered over 100/101 packages. Canonical feature checkout remains uncommitted; no publication and no live content changes.
-
-## Juno preview checkpoint — 2.24.103
-Domain display names in Dashboard (including related-site rows) and Database scan use safe escaped HTML with wbr after each dot. Shared domain-name class allows normal wrapping, caps width at240px and falls back to anywhere only for exceptionally long labels. URL/data attributes remain unchanged and DOM textContent preserves exact copied domain. Relevant groups/progress/monitor/site-details tests, DOM escaping/text/wrap verification, five-language parse, PHP lint and three builds passed. Guarded Juno deployment verified; latest baseline `/private/tmp/stingy-domain-wrap-preview.zip`. No content changes.
-
-## Juno preview checkpoint — 2.24.104 / 2.24.105
-User requested stronger finding contrast and more/all rows; also asked approval re-flagging and About placement. 104 removes SQL candidate keyword prefilter and LIMIT1000, scans every eligible content row in streamed 250-row keyset pages (no total-row cap). Keeps95s overall/20s query limits,64KiB per-field bound,200 displayed findings with all-match counts, existing revisions/transient/multisite exclusions. Fast-path ordinary scalar fields has explicit signature-family regressions; model_version3 marks full-row path. Findings now dark text/stronger borders/pale severity tints/white excerpt blocks; approved rows retain green. About this scan is in right-hand header column (narrow screens use title-column second row). Confirmed approval binds exact content/signatures; new high/medium findings re-flag previously approved sites after a scan.
-Validation: all44 test commands passed; pagination tests read beyond1000 and retain old high-risk records, include plain rows, restore PDO/query limits. Local benchmark scanned100000 eligible rows without row cap (0.09s synthetic). DOM confirms right header column/contrast. Five-language parse and all three104 builds passed. Guarded104 Juno deploy backup `/root/stingyscan-before-dbpublic-20261201-233445`.
-Read-only real MySQL check on inlivin.com read options374/posts2579/postmeta14920/comments1=17874 eligible rows in0.13s; existing long-field note only, no row-cap warning. It exposed pre-existing PHP warnings on empty regex capture groups, fixed in105 for href/src/style/action with empty-attribute regression tests. Targeted parser/classifier tests/lint and all three105 builds passed. Guarded105 Juno deploy backup `/root/stingyscan-before-dbpublic-20261201-233535`. Repeated real read-only check:17874 rows in0.125s, zero PHP warnings, notes only `il_posts: long values truncated`; no saved report/content changed. Latest baseline `/private/tmp/stingy-empty-attrs-preview.zip` layered over `/private/tmp/stingy-fullrows-contrast-preview.zip`. Canonical feature checkout remains uncommitted; no publication.
-
-## Juno preview checkpoint — 2.24.106
-Compact TRASH labels for comment/post/page and parent post/page of primary postmeta findings; parent ID displayed separately from metadata ID. Direct actions no scrolling confirmation, selected comment checkboxes/Select all and serial bulk chunks100. Permanent wipe rejected in UI/controller/helper; existing single-use/config/ownership checks and root backups retained. Display fingerprints reject changed content; postmeta parent relation and value guarded before planning and again before helper Trash. Homepage/posts-index/published-child/disabled-Trash safeguards retained.
-Wider source column, preview width342–836px (1.9×), excerpts228chars, display-only style filtering and safely escaped inverse red actual keyword/signature/feed-host highlights. No added generic-word detections. Approved summaries remain collapsed green; stale selections pruned after refresh.
-Validation: all51 test commands passed, including metadata parent selection/changed relation, direct expected-fingerprint endpoint, 205 selected comments chunk100/100/5, serial plans and no prompt/scroll. PHP lint49files, five-language rendered JS parse, actual DOM compact11px TRASH/metadata parent/highlight checks and all three packages passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-234821`. Latest baseline `/private/tmp/stingy-trash106-preview.zip`. No live WordPress cleanup, no GitHub publication; canonical changes remain uncommitted.
-
-## Juno preview checkpoint — 2.24.107
-Approved summaries now cap title60/preview100 Unicode characters including ellipsis, whitespace normalized and display CSS filtered; full finding retained under Details. Actual DOM verifies100/228 summary/detail boundary; group regression, five-language parse, PHP lint and three builds passed. Guarded Juno deploy verified, backup `/root/stingyscan-before-dbpublic-20261201-235051`; baseline `/private/tmp/stingy-summary107-preview.zip` over106. No content changes/publication.
-
-## Juno preview checkpoint — 2.24.108
-Added DELETE for primary options-table finding IDs including user example easypost_homepage_placements ID1795323. Name alone does not establish spam; tooltip/docs explain deletion of entire plugin/theme setting may change behaviour, no WordPress Trash. No live setting deleted. POST/ownership/config/per-site-lock/single-use plans retained; option-specific operation and displayed fingerprint checked; core URLs/plugins/themes/roles/widgets/cron/etc protected in planner and helper. Helper verifies current ID/name/raw value/autoload, saves root-only full option JSON, rechecks before delete_option API call; partial/error and backup logged. Deleted setting findings removed only on reported changed ID. Fixed post helper payload projection to retain meta_guards added106.
-Expanded Dashboard and Database findings panels now neutral light gray #eef0f3 independent of site severity/hover, with inset separator; nested severity/approved finding colours retained.
-Validation: all53 test commands passed (new option planner/helper and endpoint route, private pre-delete snapshot, changed-value/core/foreign guards). Five-language parse, PHP lint, actual setting DELETE ID renderer and computed panel-gray checks, focused group/site-details regressions and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-235600`; baseline `/private/tmp/stingy-option108-preview.zip` over106/107. No live cleanup or GitHub publication. Canonical feature checkout remains uncommitted.
-
-## Juno preview checkpoint — 2.24.109
-User clarified finding rows themselves retained severity tints. Set finding cells including nested expanded approved details to exact #efefef, along with expanded panel surfaces; site row colours and approved collapsed green summaries remain. Actual computed-style checks across high/medium/low verify rgb239/239/239; five-language render/parse, group/site details regressions, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261201-235949`; baseline `/private/tmp/stingy-gray109-preview.zip` over108. No content changes/publication.
-
-## Juno preview checkpoint — 2.24.110
-Startup user reported waiting/freeze on Database scan route. Confirmed startup applied tool only after full Dashboard quick+all/settings initialization; now #/tools/dbscan boots directly without Dashboard initialization, shows list loading state, lazily initializes Dashboard once on navigating elsewhere. Inventory promise deduplicates concurrent calls/reuses30s list; expired failures retry. Remote update check can wait10s for GitHub while holding PHP session; release session in readonly check-update and db-content-scans endpoints. Startup tests cover route priority, lazy once, list spinner/single-flight/TTL/retry, update discovery still runs independently.
-Read-only Juno query confirmed amstelglorie.nl `amstelglorie_wp.DGUgl4N_posts` ID60390 is published `reply`, parent5690,2069bytes. Saved finding spam-words, source reply. Added reply-specific label and Trash support to planner/UI/helper whitelist. Uses wp_trash_post so bbPress hooks run; verified official bbpress/bbPress trunk replies/functions.php defines bbp_trash_reply as a hook callback, not a deletion API. No live Trash executed. Select-all/checkmarks now include reply findings with namespaced reply IDs (distinct from colliding ordinary comment IDs); serial per-reply plans retain existing backups/hashes/guards, normal posts/pages excluded from bulk comment selection. Mixed selection regression covers ID collision and request routing.
-Approve/Trash/Delete share72×24px dimensions,11px font; Revert compact label with full Undo approval tooltip. Source metadata adds post creation/modification and comment creation dates in same bounded query, GMT browser-local display with ISO time markup/UTC hover, zero-GMT fallback labels original Site time; no option timestamps invented. Actual DOM verifies reply60390 Trash/check-all, identical action dimensions and dates; DbPublicTest verifies timestamp enrichment.
-Validation: all54 commands passed; PHP lint49files, five-language render/parse, actual DOM/selection/route checks and three package builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261202-001251`; baseline `/private/tmp/stingy-startup110-preview.zip` over108/109. No live content changes or GitHub publication. Canonical feature checkout still uncommitted.
-
-## Juno preview checkpoint — 2.24.111
-User trashed53 fcsamsterdam.nl comments but old findings remained with no selection. Read-only live check: saved report200 displayed findings, all source.comment_approved=trash; actual WordPress comments table trash200, spam7, approved194150. Scanner previously included Trash on rescan; cleanup kept status-updated findings as evidence instead of removing from active panel.
-VtDbScan excludes comment trash/post-trashed, post trash and postmeta belonging to trashed posts at SQL stage. VtDbPublic withoutTrashed/pruneFindings removes resolved saved rows before approval/summary calculation, subtracts only shown resolved findings from total/category/host counts, retaining unshown counts beyond200 cap and idempotence. Successful cleanup immediately prunes resolved rows; option cleanup uses same count-preserving logic. No automatic permanent deletion. Full SQL exclusion/prune/uncapped/clean-only/endpoint removal regressions pass.
-Validation: all54 tests, changed PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261202-001543`; baseline `/private/tmp/stingy-trash111-preview.zip` over110. Live read-only installed filter verifies saved200 → active0 displayed rows, totalmedium10334 preserved from older capped report, WordPress changed_rows0. A new scan is needed to refresh remaining totals/findings under new Trash exclusions. Raw saved evidence not rewritten by read-only verification. No live cleanup or GitHub publication.
-
-## Juno preview checkpoint — 2.24.112
-User requested individual checkmarks in addition to Select all. Existing checks were inside severity text; moved to dedicated36px sticky leading column with18px checkboxes, header Select all, approved collapsed rows independently selectable. Selection remains comment/reply scoped as previously authorized, record identities distinct, bulk Trash unchanged. Adjusted source/preview/severity column selectors for new seventh column. Actual DOM verifies every comment/reply leading checkbox, approved collapsed accessibility, header indeterminate/full/individual deselection synchronization and18px size. Cleanup/selection collision, groups/startup/details/XSS tests, five-language parse, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261202-001920`; baseline `/private/tmp/stingy-checkbox112-preview.zip` over110/111. No live cleanup or GitHub publication.
-
-## Juno preview checkpoint — 2.24.113
-User requested Select all approval. Added compact Approve beside bulk Trash; Select all findings/individual boxes now include approvable settings/posts/metadata in addition to comment/reply Trash selections. Generic finding:key identity distinct from comment/reply keys. Approve skips already-approved/ineligible entries, posts exact key/fingerprint map once (max200 displayed findings), clears captured selection on success and retains selection on error. Trash count/action ignores generic approval-only selections; settings never become bulk-deleted. Backend existing db-content-approve accepts bounded batch map, re-describes once, validates every selected current fingerprint/ownership/config under existing locks before one atomic approval write. Single approve/revert contract preserved. Approvals remain content-specific, not site-wide; changed/new findings reflag normally.
-Validation: all55 test commands passed including new bulk approval selection/all-types/Trash scope/error retention test, endpoint two-item persistence and atomic stale-batch rejection without WordPress content mutation. Actual DOM verifies selected setting enables Approve but leaves Trash disabled, same72×24px size. Five-language parse, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261202-002549`; baseline `/private/tmp/stingy-approve113-preview.zip` over110–112. No live approvals/content changes or GitHub publication.
-
-## Juno preview checkpoint — 2.24.114
-User supplied Undefined array key2 VtDbPublic.php historical line65 at00:15:26 (now URL-capture parser line85 after pruning additions). Reproduced with empty double-quoted src/action attributes; missing trailing PREG_SET_ORDER captures accessed with ?: rather than guarded. Added null-coalescing guards for URL captures1/2, existing3 guard retained. Regression first failed with same warning twice, then passed all empty/double/single/unquoted URL cases while preserving valid URL needles. DbPublicTest/DbContentControllerTest/DbScanTest, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261202-004209`; baseline `/private/tmp/stingy-warning114-preview.zip` over113/111. No site content changes or GitHub publication.
-
-## Juno preview checkpoint — 2.24.115
-Combined user scope implemented:
-- Native scan command in Orphan Databases, account-scoped disconnected database/prefix targets added to Database scan with explicit Not connected labels and previous address. Targets are opaque sha256(db|prefix) identities resolved only through existing role/subscription-filtered orphanInfo; inuse/unknown pairs excluded. Native read-only scans re-use serial queue/progress/Scan Monitor, exact prefix only (new optional inspect includeMultisite=false), no live wp-config requirement/public fetch/WordPress edit or approval/cleanup actions. Reports stored separately by target key in existing report map; live site results/history remain distinct. Foreign target/forged DB/prefix input rejected/ignored; mutations still require live-domain gate.
-- Access-log panel's old500-row recent-comment content heuristic removed. WordPress all-time/recent spam-status totals plus bounded recent-comments preview, cached deep native verdict/count, direct site deep-link and Scan database content command. 24h uses comment creation time, not moderation timestamp; classification remains in full native scanner.
-- Deep routes tools/dbscan/<domain-or-opaque-target>, authorized reveal of correct findings. Keyword search above findings reports matching displayed rows, preserves typing focus, and clears hidden selections; Select all/bulk Approve/Trash target only visible rows. Synchronized bulk controls at top and bottom; Where min230px/title70char ellipsis/full hover title/code cap230px.
-- Statistics Hide added and removed sites defaults hide both first appearances and to=gone; prior user checkbox preference retained, toggle restores both.
-- Plesk panel notifications show previous→new verdict and improved/worsened/new-result direction; mixed grouped batches preserve each site's transition. Configured kinds/categories retained; no live test notification sent.
-Validation: all57 commands passed, including orphan endpoint inventory/foreign target/no-public/no-mutation guards, exact-prefix scanner scope, shared spam totals, filtered approval/hidden-selection exclusion/footer controls, Statistics toggle and notification better/worse/mixed/unknown cases. Actual DOM verifies search focus/count/footer sync, narrower source truncation/full tooltip, and rendered Statistics label. Existing XSS tests permit only exact new trusted search handlers/deep links. Five-language JS parse, PHP lint49files, targeted monitor check and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261202-010915`; baseline `/private/tmp/stingy-integrated115-preview.zip` over114/all previous packages. No live WordPress content changes, no GitHub publication.
-Read-only follow-up on notification: retained vt_events.json records plukbos.nl infected→suspicious at2026-12-02 00:59:53 CET (ts1796169593): improvement, still flagged. Existing notifications not edited; future sends use explicit transitions.
-
-## Juno preview checkpoint — 2.24.116
-User requested Dashboard loading animation when app opens on Statistics/other pages to address perceived startup freeze. Moved single vt-load-bar outside Dashboard to shared position below main tabs, with initial striped animation and status live region. Shared page-load counter tracks initial app load and active Statistics/Database inventory/tool requests; completion timers check pending work and cannot hide newer loads. Statistics waits for history/events/usage together; success/failure releases loader. Pwned/Admin changes/Log page entry tracked; static pages show shared bootstrap loading. Database direct boot no longer prematurely hides loader and retains lazy Dashboard/no-extra-scan behavior.
-Validation: all58 test commands passed. New service tests cover overlapping loads, stale hide timers, failures and Statistics usage completion; startup/update regressions preserved. Five-language rendered DOM confirms one shared loader outside every panel, visible when Statistics/Settings/Tools/About active and initially animated. Five-language script parse, PHP lint and three builds passed. Guarded Juno deployment verified; backup `/root/stingyscan-before-dbpublic-20261202-011638`; baseline `/private/tmp/stingy-loading116-preview.zip` over115. No live site content changes or GitHub publication.
-
-## Juno preview checkpoint — 2.24.117
-Daily Statistics adds signed site-health snapshot score: clean +1; infected/suspicious or confirmed exposed medium/high comment/reply finding -1, unique sites, exact current approvals suppressed, stale approvals reflag, private/spam/trash excluded. Scoped reports only; orphans excluded. Current-day snapshots replace factors rather than accumulating, historical days without measurements stay absent; demo data excluded. Existing transition chart unchanged. Optional DATABASE_SCANNER capability plus file checks; controller conditionally loads optional libraries, missing module returns empty cached summary/unavailable endpoints, score UI hidden. Latest stored evidence/coverage explicit.
-Unicode letter/mark/number boundaries in scanner, public verification and preview highlighting prevent spécialisée/astral-letter substrings matching cialis; standalone cialis still detected.
-Page58218 was91KB: full-value approval fingerprint supports up to1MiB; later edits beyond64KB invalidate approval. Bounded detector excerpt/public needles retained. Cleanup expected fingerprint shares full-value calculation. Action column sticky at right; record checkbox wrapped in36px clickable label. ActualDOM verifies draft page Approve/TRASH, label click selection, sticky actions.
-Scan Monitor toolbar button toggles visible panel closed with180ms CSS fade/slide; reopen cancels pending timer, programmatic open remains idempotent, updates cannot interrupt closing; reduced motion supported.
-Validation:61 test commands passed, including daily factors/scope/approvals/moderation/repeated snapshots/historical gaps/optional flag, Unicode and large-page fingerprints, monitor animation race, frontend score. Five-language JS parse, allPHP lint, three builds and diff check passed. Guarded Juno deployment verified; backup /root/stingyscan-before-dbpublic-20261202-012907; baseline /private/tmp/stingy-health117-preview.zip over116. Read-only installed probe: ikibana.com page58218 draft can_approve=true, full fingerprint present, postPlan one eligible item; applied=false. No live approvals, Trash, notifications or GitHub publication.
-
-## Juno preview checkpoint — 2.24.118
-Read-only source probe for con-anima.nl metadata119962 proved meta_key original_message, parent7231 post_type postman_sent_mail/private,51,619bytes: archived PostSMTP email containing Wordfence activity report. Scanner now excludes exact sent-mail archive type from posts and parent postmeta queries. Cached source-backed findings prune through applyApprovals; describe enriches meta_key and removes newly identified archives before public requests. No title/plugin-name/blanket private-post exemptions. Dedicated WAF/plugin log tables already outside exact options/posts/postmeta/comments allowlist; security settings and ordinary pages with same report title/meta_key still scanned. File scanner unchanged. Existing capped counts cannot be fully recomputed without rescan.
-Validation: DbLogExclusionsTest proves posts+metadata exclusion, dedicated wfHits/wfIssues/itsec_logs/aiowps_audit_log/cerber_log/activity_log tables ignored, same-title page/security setting retained, cached prune/read-only. DbScan/DbPublic/controller/cleanup/postcleanup/history regressions and3builds passed; diff check clean. Guarded Juno2.24.118 deployment verified; backup /root/stingyscan-before-dbpublic-20261202-013635; baseline /private/tmp/stingy-logs118-preview.zip over117. Installed read-only filter conanima report10saved displayed findings→0filtered,119962absent,content_changed=false. No cleanup/approval/content changes or GitHub publication.
-
-## Juno preview checkpoint — 2.24.119
-User requested removal of unclear newly introduced Statistics graph pending future design. Removed experimental daily site-health section, styles, render/data functions and frontend capability state; existing trend/change charts unchanged. Backend measured history retained for future work. Updated graph-removal check; Statistics changes/global loading tests, five-language view/JS parse, PHP lint, three builds and diff check passed. Guarded Juno deployment verified; backup /root/stingyscan-before-dbpublic-20261202-014703; baseline /private/tmp/stingy-stats119-preview.zip over118/117. No content or GitHub changes.
-
-## Juno preview checkpoint — 2.24.120
-Closed Scan Monitor now stops qTicker immediately, refuses ticker restarts while dismissed, early-returns before monitor DOM lookup/pruning/sorting/template generation, and defensively guards item reconciliation. Child animations paused during180ms close/remainder hidden; reopening removes suspension and renders current state/restarts clock. Hidden browser tabs suspend timer/rendering and resume on visibility. Lightweight toolbar task counts remain updated; scan work/queue heartbeat continues.
-Found main database-progress churn: each900ms poll rebuilt entire Database site list and expanded findings and Dashboard details. Replaced with scoped visible slim-line attribute/width patch; state and monitor tasks still update, final completion still refreshes results. Hidden progress lines/tabs skipped. Tests prove closed monitor100updates touch no panel DOM or timer; interval close-race/background suspension; progress patch only visible slim width; actual lifecycle asserts full site list HTML unchanged per poll. All26JS tests passed, five-language parse, PHP lint, three builds and diff check passed. Guarded Juno2.24.120 deployment verified; backup /root/stingyscan-before-dbpublic-20261202-015538; baseline /private/tmp/stingy-idle120-preview.zip over119. No content/approval changes or GitHub publication.
-
-## Juno preview checkpoint — 2.24.121
-User requested countdown only below1000seconds to reduce large monitor cost. Shared vtQueueCountdown across manual/auto/server/vendor waits now hides numeric countdown at>=1000, stores deadline and autoappears at999. One-second qTicker no longer regenerates/reconciles all queue HTML: directly updates short countdown text/title/aria and small pause bar only; long waits noDOMwrites. Full queue render only on state changes or completed-task expiry. Closed/hidden-tab guards preserved; DB/geo active jobs included clock lifetime. Queue labels/controls remain available for long waits. Elapsed labels refresh with task events rather than whole-list second redraws.
-Validation:27JS tests passed including threshold999/1000/5000, automatic threshold crossing, no redundant writes same second, closed guard and100clock ticks with zero queue rebuilds; existing monitor lifecycle/suspension tests passed. Five-language parse, PHP lint,3builds/diff check passed. Guarded Juno2.24.121 deployment verified; backup /root/stingyscan-before-dbpublic-20261202-015753; baseline /private/tmp/stingy-count121-preview.zip over120. No content/approval changes or GitHub publication.
-
-## Juno preview checkpoint — 2.24.122
-User expected today's green bar2 for infected→suspicious. Read-only retained VtEvents confirms camilledolibeau.com Dec2 00:46:48CET (Dec1 23:46:48UTC) and plukbos.nl Dec2 00:59:53CET (Dec1 23:59:53UTC). Root cause health chart grouped events via toISOString UTC date while VtHistory uses server-local date. historyAction now includes server timezone; frontend Intl formatToParts groups bothVT andAV transitions by that timezone. Rank logic already correctly counts infected→suspicious improvement; retained events now appear on correct day with no mutation/backfill.
-Validation: actual chart aggregation regression with bothreal timestamps today better2/worse0 and yesterday0; midnight/summer/DST boundaries, Statistics hide-new/global loading tests, five-language parse, PHP lint,3builds/diff check passed. Guarded Juno2.24.122 deployment verified; backup /root/stingyscan-before-dbpublic-20261202-021101; baseline /private/tmp/stingy-dates122-preview.zip over121/117controller. No content/approval changes or GitHub publication.
-
-## Juno preview checkpoint — 2.24.123
-User requested detail/progressbar for Access log security scan. Real root helper logsec optional validated jobtoken emits atomic progress via existing safe exclusive-temp+rename save(): discovery, reading file/bytes/lines/recent request/failed-signal counters (throttled0.8s/every2048lines), firewall/mail and handoff. Uses fixed md5(domain) file; no request URLs/usernames/IPs in progress. Existing result parser/counts unchanged. Controller closes session so polling works; post-helper stages Wordfence/comments/WHMCS/complete/error, current counters retained. New site-log-sec-progress action validates domain/token, existing own-site/admin scope, exact jobmatch,600s freshness; no privileged data path args.
-Frontend displays stage-weighted progress (log portion measured bybytes), currentfilename/files/MB/lines and last24h requests/failed signals in site panel and running Scan Monitor entry. One-second polling patches only matching progress blocks; no site-list/findings/whole-monitor render per progress. Pauses polling when panel+monitorclosed or browserhidden; finaltaskrequest continues, timers stop and late responses cannot overwrite completion/newjob. Rescan resets progress.13messages translatedfive languages.
-Validation:67test commands exercised (66passed first suite; CommentCounts isolated-body fixture updated for new injected progress callback then passed). New real-helper fixture checks total20lines/bytes/filecount/phase/job and noIPleak; progress endpoint ownership/job/token/stale guards; UI stages/counts/escaping/scopedupdates/closedguard/latecompletion. Five-language JS/view parse, PHP/helperlint,3builds/diffcheck passed. Guarded Juno2.24.123 deployment verified; backup /root/stingyscan-before-dbpublic-20261202-023146; baseline /private/tmp/stingy-logprogress123-preview.zip over122/previouspackages. No live cleanup/approvals/content changes or GitHub publication.
-
-## Juno preview checkpoint — 2.24.124
-User specified needle-only mechanical hover for both access-log gauges, after existing initialanimation; then requested1pxthicker eachside. Replaced document whole-gauge instant mouse-follow with delegated front/rear transparent stroke20SVGunit hit paths, SVG screenCTM coordinate conversion, opening-animation gate, geometry-based retention/hysteresis, opposite rear angle, [-45,225] physical stops. Shared per-needle WeakMap spring: low-latency900/52tracking and150/17dampedreturn withboundedsubsteps; rest taken read-only from--needle-end. RAFonlywhilemoving, stops atsettle/detach/hidden; reduced-motion directvisualfollow/return. Pointeronlymouse, noclick/drag, facehoverdoesnothing, wrappercursor default. Visiblepolygon/counterweight sameblack2pxnon-scalingstroke expands1CSSpxeachside; invisiblehitareaslarger.
-Validation:29JScommands passed including rewritten gauge interaction regression for initialgate/front/rear/limits/return/idle/reducedmotion/noinputactions. Real headlessChrome CDP mouse events independently verify front rest90→97 and rear rest77.727→89.727, release bothrestored; aria measured labelsunchanged,2pxstroke. Screenshot /private/tmp/gauge124.png visuallyinspected. Five-language parse, PHP lint,3builds/diffcheckpassed. Guarded Juno2.24.124 deployment verified; backup /root/stingyscan-before-dbpublic-20261202-024148; baseline /private/tmp/stingy-needle124-preview.zip over123. No sitecontent/approval/GitHubchanges.
-
-## Juno preview checkpoint — 2.24.125
-User requested accelerating return at0/100% with clearlyvisible bounce, then identical effect onsecondgauge. Endpoint hover-release now quadratic accelerate0.42s tostop then3inwardparabolicrebounds0.24/0.18/0.14s amplitude4–12deg scaled1/.32/.09, strictlywithin[-45,225]; activehover can retakecontrol. Interior spring damping17→9 producesclearovershoot; settles/idles asbefore. Openingendpoints bothusemirroredvtLsNeedleEndStop accelerate56%thenthree9/3/.8degreboundsinward. Removed exact100%-onlyeasingdifference; bothgauges haveidenticalopeningmotionstylesfor0/50/100%. Valuesunchanged.
-Validation:29JScommands passed before final easing unification; targetedgauge/site-details regressions passed afterunification. Numericchecksendpointacceleration,firstrebound>5deg,bounds/settle,interiorovershoot>4deg; paritymotionstyleassertionsbothgaugevariants. RealChromecomputedkeyframes at70% showzero-45→-36 andfull225→216, equal9deginwardrebounds. Five-languageparse,PHP lint,3builds/diffcheckpassed. GuardedJuno2.24.125deploymentverified; backup /root/stingyscan-before-dbpublic-20261202-025202; baseline /private/tmp/stingy-bounce125-preview.zip over124. No sitecontent/approval/GitHubchanges.
-
-## Juno preview checkpoint — 2.24.126
-User requested centered site-panel disclosure pivot and same animatedarrow inTools Database scan, then reported11srefreshreplaysanimations. Replacedfontglyphchevron withfixed16×16SVGbackground, geometricpivot8px8px, right→down90degreeCSStransition, sharedDashboard/nativeDBhelp/approveddetails andDBreseller/customer/siteheaders. DBgroup/sitearrow animations onlyuser-toggle via bounded200ms pendingturnmap; survivesasyncresultrerenderbyresumingremainingturn; reducedmotion skips. No continuousanimationloop.
-Refreshfix: WeakSet perscanresult marksfirstgaugemeter render; subsequentvtLogSecHTML refreshes retainbothmotionclasses/hoverreadybutinlineanimationnone, directmeasuredrotation. Actualnewscanresponseobject enablesoneopeningsweepagain. Removed unconditionalvtSlideDown fromsectionbodychildren soDOMreplacementdoesnotreplayentrymotion. Datarefreshcontinues.
-Validation:29JScommands passed, site-detailsregression twoinitialready0→two refreshedready1+animationnone→newresultready0. Existinggroups/details/XSS/selection/monitorpassed. Chromeactualcomputedwidthheight16px/pivots8px8pxandopen90/closed0checked (finishanimationsduringheadlessvirtualtimegeometrysampling). Five-languageparse,PHP lint,3builds/diffcheckpassed. GuardedJuno2.24.126deploymentverified; backup /root/stingyscan-before-dbpublic-20261202-025809; baseline /private/tmp/stingy-arrows126-preview.zip over125. No content/approval/GitHubchanges.
-
-## Juno preview checkpoint — 2.24.127
-User explicitly requested opening0%meters sweepfrom100%→0% with samebounceas100%, bothmeters. Existing sharedendstopCSS alreadymirrors9/3/.8deg inwardrebounds, but126cachedreportseenWeakSet suppresseddeliberatereopen asifbackgroundrefresh. siteLogSecToggle now distinguishes previousopenstate: onlyclosed→open cachedobject resetsseenflag, enablingbothopeningsweeps;remountedalreadyopendetailsdonotreset. Freshscanbehaviorunchanged.
-Validation:site-details regressionbothzero gauges start225deg/end-45deg/sameEndStop animation onopen,animationnone onrepeatedopen(refresh),thenbothready0onclose/reopen. Gaugephysics/parityandlogprogressregressionspassed;five-languageparse,PHP lint,3builds/diffcheckpassed. GuardedJuno2.24.127deploymentverified;backup /root/stingyscan-before-dbpublic-20261202-025927;baseline /private/tmp/stingy-zero127-preview.zip over126. No content/approval/GitHubchanges.
-
-## Juno preview checkpoint — 2.24.128
-User requested documentation/languages for today's work. README reorganized currentDatabase instructions, removed obsolete whole-post confirmation text/duplicated appendices, clarified directTrash/settingDelete/backups/parentmetadata/limits/exclusions/approvals/orphans. Added access-log progress/gauge/monitor/localization guidance; Statistics eventbars/serverday documented. Privacy adds local progress metadata/aggregate history. DESCRIPTION and datedchangelog updated; docs/juno-preview-2026-12-02.md summarizesfinalcurrentbehavior; validationheader separateshistorical76notesfromcurrentpreview.
-222existingdatabase-relatedEnglishfallbackentries translated inDE/FR/ES; five missingReady/Testing/accountavailability/scanner/logmessages addedallfive.953reviewedkeys withidenticalcatalogkeys/interpolationplaceholders, developerdataunchanged. All67testcommands, five-languageparse,3builds/packagecatalog+docschecksandlocaldoclinks/diffcheckpassed. GuardedJuno128installed;backup /root/stingyscan-before-dbpublic-20261202-031557;baseline /private/tmp/stingy-docs128-preview.zip over127/123. No cleanup/approval actions.
-
-## Juno preview checkpoint — 2.24.129
-User requested database status nearDashboard score, at-least-daily native scans, then consistentreviewbadges andcommit/push. SeparatelabelledDatabase status buttonbesidescore nowlinksdeepreport andshowslastcheckedtooltip/count; ambiguousDBcountinsideWhyremoved. Database/file/adminsectionheadersuseonesharedredcircle+redsingular/pluralreviewtext; countsusependingfindings.
-VtDbBackground + separatePleskscripts/database_scan.php jobevery5mincatchup: livehostedWordPress source+realconfigmatching, oneper-serverday/24h duepolicy, freshmanualscanfulfillsday, failedretryafter1h,240s perbatchbudgetwithcontinuation, globalworkerlockandmanualperdomainlocks. Nativecontent/publicHTMLpipeline/settings/approvals reused, WordPressnevermodified, noVTkey/quota dependency. Disconnectedtargetsmanual. Atomicfullreports/compactsidecars; queue-statusfiltersbysameaccountdomainmap, providesrecent/currentbackgroundjobs. FrontendupdatesonlychangedDBbadge nodes andreflectstasksinScanMonitor,closed/hiddenrenderguardspreserved. Optionalmodulecapabilitycheck. registerTask/listTasks idempotent APIverifiedinPlesk; previewregisteredtaskID0xb4b7c00c6b6dc9f0ac731414c51fff38 at*/5schedule; secondregistrationreusessameID, existingtasksnotremoved. post-installregistersautomatically;pre-uninstallalreadyremovesmoduletasks. Fournewmessagestranslatedallfive(957keys).
-Validation:all69tests passed includingrealworkerorchestrationwithnon-networkadapters,scope/due/failure/sharedlocks/sidecar/jobprivacy andidempotentscheduler;Dashboardbadge/review/unchangedDOMwrites/progress/optionalmodule tests. ActualChrome screenshot /private/tmp/dashboard129.png inspected:independentDatabaseInfectedbadge andmatchingcircle/text headers. Five-languageparse,placeholder/catalogparity,PHP lint,3builds/packageinclusions/diffcheckpassed. Firstdeploymenthashguardcaughtanoldercontrollerbaselinebeforeanywrites;correctedpackageincludes123baseline. GuardedJuno129installed;backup /root/stingyscan-before-dbpublic-20261202-033359;baseline /private/tmp/stingy-daily129-preview.zip over128/127/123. DailytaskregistrationverifiedviaPleskCLI. Userauthorizedcommit/pushtofeaturebranch; no mainmerge/release requested. No livecleanup/approval actions.
-
-## Juno preview checkpoint — 2.24.130
-Framework/schema detection, local SVG registry, independent typed metadata recognition, counted filters/manual refresh, account-scoped pie chart, DNS/HTTP hosting labels and temporary static-file Cloudflare origin verification. See docs/framework-detection.md. Guarded Juno preview deployed; backup /root/stingyscan-before-dbpublic-20261202-091407, layout follow-ups 091801/091859. Seeded386sites/481databases. Dashboard logo now36px/noFRAMEWORK label leftofscore; Database scan20px/noFRAMEWORK label afterarrow/beforewebsite. No release/commit requested for these changes. Original canonicalcheckout /private/tmp/stingyscan-publish-20261130.
-
-130 startup follow-up: quick endpoint cachedframeworks/hosting consumedbeforefirstrowrender; allAction preserves/providesmetadata; no DBenumerationinquick; independentDBinventoryincludesapplicationcache. Forcedsitescan refreshessidecar. Juno guardedbackup /root/stingyscan-before-dbpublic-20261202-092656. RealCFbladmuziekpeterschoute.nl nonceprobe inconclusive, cleanupcompleted, noconfirmedlabelinvented.
-
-## Frameworks tool — 2.24.133 (2026-12-02)
-Added independent cached/account-scoped framework-sites endpoint and lazy Tools Frameworks page, responsive compact grouped domain lists, search/count filter/one-minute cache/refresh-list. Statistics SVG names and count buttons now route to tools/frameworks/<ids>, including grouped Other. Chart placed below other graphs/aboveHistory (132 work included). No classification rules or per-domain exceptions added by this UI change.77testcommands passed before final route assertions; five-language render/JSparse and Chrome desktoppreview verified. Juno133deployed with hash guards; backup /root/stingyscan-before-dbpublic-20261202-101402. canonical /private/tmp/stingyscan-publish-20261130.
-
-
-## Follow-up preview checkpoint — 2026-12-02
-Canonical tree remains /private/tmp/stingyscan-publish-20261130. Uncommitted feature work; no release/push requested. Source is 2.24.135; Juno still has its 2.24.134 metadata plus guarded follow-up patches. Backups: compact buttons /root/stingyscan-compact-buttons-20261202-103449; favicons /root/stingyscan-framework-favicons-20261202-103633; inline status/orphan inventory /root/stingyscan-before-dbpublic-20261202-111438; passive public CMS/database metrics/search /root/stingyscan-before-dbpublic-20261202-120501; live-panel overlap/external CMS scope /root/stingyscan-before-dbpublic-20261202-120906. Corresponding local ZIP/deploy manifests: /private/tmp/stingy-status-orphans*, stingy-followup*, stingy-panels*. Do not derive current installed hashes solely from the older 130–134 manifests; overlay these follow-ups and the compact/favicons transforms too.
-82 automated test commands passed; production view JS rendered/parsed in five languages. Standard, legacy and catalog 2.24.135 builds validated, not published. New VtPublicFramework detects legacy/modern WordPress, Joomla and Craft from existing homepage/selected headers, retains only result/evidence, preserves local classification, and gives a separate public-logo marker. Includes explicitly added external websites; no external-origin file probes. Juno Zwaansails public check confirmed elsewhere + HTTP200 + WordPress95%. Endv root is custom PHP; a separate WordPress installation exists in /weblog/ (not the active homepage).
-Database metadata sidebar uses one bound INFORMATION_SCHEMA.TABLES aggregate, rows estimated and actual scanned rows separately, no content counts. Live read-only query on kajvenhuizen_wp verified37tables/estimated17391rows/5603328bytes. Live metadata confirms all four reported panel domains are real configured websites also naming an orphan database; exclusive relSet fixes panel blocking. Subscription search aliases verified kajvenhuizen.com + staging.kajvenhuizen.com; the .nl spelling is absent. No database cleanup or content changes performed.
-Pending Wotan detector/registry changes deliberately NOT deployed. All16 owner-listed examples nowmatch in read-only comparison; only2 further sites change (ecb.nl,mdesign.amsterdam). Async approval requested under owner’s explicit prior relabel-impact rule. Do not silently deploy generic Wotan changes until resolved. Earlier unfinished orphan-ribbon135 controller/view helpers also remain source-only and are deliberately excluded from targeted deployed view/controller patches. Public CMS and panel changes are deployed independently.
-
-Live follow-up verification confirmed website=true/orphan-db=true/blocked-as-orphan=false for voordeeldeco.nl,wadoesters.nl,wasplein.nl,vldbedden.nl. Vldbedden public DNS23.227.38.65,elsewhere,HTTP200. Its response exposed an empty-HTML-attribute parser warning; fixed optional capture handling with PREG_UNMATCHED_AS_NULL/null coalescing, tested warnings-as-errors for empty attribute cases, guarded deployment backup /root/stingyscan-before-dbpublic-20261202-121200; artifacts /private/tmp/stingy-public-parser*. No Wotan deployment occurred.
-
-## Approved Wotan rollout — 2026-12-02
-Owner explicitly approved the generic rule including the two extra known-site reclassifications and asked for Wotan in Tools → Frameworks. Deployed only VtFramework.php (model3) and frameworks.json with exact installed-hash guards, PHP/JSON validation and backup /root/stingyscan-before-dbpublic-20261202-123540. Artifacts /private/tmp/stingy-wotan-preview.zip and stingy-wotan-deploy.py. Cache refresh runs through existing framework_detection.php as psaadm; the Frameworks tool groups cached primary IDs dynamically and already has the local Wotan SVG. No domain/hosting-ID exceptions. This approval supersedes the earlier Wotan-pending notes; unrelated source-only orphan ribbons remain undeployed. Framework filesystem/store/browser and77SVG validations passed.
-
-Approved Wotan refresh completed17active sites. The18th previously listed hostname cannabis-stemwijzer.projekt.nl no longer exists as an active Plesk hosting record (live SQL checked); its stale cache entry caused the first serial refresh to stop. Retried every actual active approved site independently; all17matched/saved, no failures. Registry still generic, no domain exceptions. Busy-worker retries in framework_detection.php corrected and guarded deployment backed up at /root/stingyscan-before-dbpublic-20261202-123726; artifact /private/tmp/stingy-wotan-cache.zip.
-User’s diagram screenshot fixed: frameworkPie leaders route radially to an outer elbow, then through an external fan lane with monotonic label order. Geometry tests guarantee no ring intrusion/crossings for dense/equal/single cases; /private/tmp/framework-label-preview.png visually inspected. Juno guarded chart deployment backup /root/stingyscan-before-dbpublic-20261202-124508, artifacts /private/tmp/stingy-framework-chart*. Deployed JS was constructed from installed snapshot plus chart-only changes, preserving separate source-only orphan helpers.
-User asked about reguleren.com: installed root helper and UI cache both report WordPress7.1.5,95%, active wp-settings/version/wp-admin/index bootstrap; active root legalize.net/reguleren.com. No identity override performed.
-
-## Chart label branding and Craft correction — 2026-12-02
-Chart every label now has local appSVG + slice-colour border + count/percentage, clickable to ToolsFrameworks; removed bottomlinklist. Extended SVGviewBox(-25,0,650,330),32pxlane spacing and28pxcards avoidoverlap; longnamestruncatewithfulltooltip. Geometry+componenttests pass, /private/tmp/framework-label-box-preview.png visually inspected. Juno deployed guardedJS-onlypatch /private/tmp/stingy-framework-logo-labels*, backup /root/stingyscan-before-dbpublic-20261202-125930. Latest installed frameworks.js snapshot /private/tmp/stingy-framework-logo-labels.js; use its hash for nextJSdeployment.
-Hetvaarbedrijf.nl active root /var/www/vhosts/dutchbargecruises.com/hetvaarbedrijf-craft5/web had genericPHP fallback because CRAFT_BASE_PATH/CRAFT_VENDOR_PATH define expressions were skipped. Added bounded static native define-path resolution (noeval/tenantcode; ignorecomments/objectcalls/dynamicexpressions), VtFramework MODEL4. All82tests pass includingCraft5.11.5.1 fixture. Read-only impactcheck381currentactivePlesksites changedonlytheowner-requestedHetvaarbedrijf. Deployed classonly /private/tmp/stingy-craft-constants.zip/deploy.py, backup /root/stingyscan-before-dbpublic-20261202-130256; explicit PleskCLIcache refresh requested. Registry remains approvedWotan version, no new domainexceptions.
-Wotan artwork pending: user says suppliedSVGearlier. Searched canonical/oldrepo, Downloads/Desktop, temporaryattachments and neighboringprojects; no originalWotanSVG found. Found /Users/dirkzaal/Downloads/wotan.png(1178592bytes,Dec2 08:49), visually inspected—blue/gold Odin/raven artwork. Existing local wotan.svg is stillgenericcodeglyph; do not pretend PNG isoriginalSVG or invent/tracesubstitute. Askuser toreattachtheSVG; independentchart/Craftworkcompleted.
-
-## SVG references and Endv investigation — 2026-12-02
-Owner supplied JoomlaPNG, LaravelPNG and newWotanaxePNG. Joomla existingCC0SimpleIconsgeometry split into4paths, matching reference colours #5090CD/#F44321/#F9A542/#7AC043. Laravel existingvectoralreadymatchesreference #FF2D20; addedaccessible title. Wotan genericcodeglyph replacedby original compactvectoradaptation of supplieddoubleaxe/woodhandle/Nordiccompass mark, transparentbackground, localgradients only, nora sterembedding. Assetvalidationnowpermits onlyboundedurl(#id)gradientpaints resolvingtoactualgradientIDs, stillexcludesexternal/data/script/rasterreferences.77assetsvalidation/component tests passed; visualfull/20/30/36pxpreview /private/tmp/framework-brand-preview.png inspected. Guardeddeployment4filesinclSOURCES.json backup /root/stingyscan-before-dbpublic-20261202-131040, artifact /private/tmp/stingy-framework-brand-assets.zip/deploy.py. Download bundle /private/tmp/framework-logo-svgs.zip. PreviousWotanSVGmissingrequestresolvedby suppliedPNGreference adaptation.
-Endv mainroot /var/www/vhosts/endv.nl/httpdocs: cms/inc/header.php explicitlytitleWebstonesCMS; frontendindex→inc/head.inc.php→inc/basicfunctions.inc.php→cms/inc/functions.php. Older customprocedural PHP CMS, noversionfound. Do notconflateWebstones with Websteen fromsearchresults. MainCMSclassificationremainsPHP; noWebstonesregistryIDadded. Separate /weblog/ core identifies WordPress2.9.2/dbrevision12329, standardWordPressbootstrap+readme. Owner says ifnotconfirmedWordPressfork, keepmainunderPHP; investigateprovenancewithoutrelabeling. Official2.9.2released2010-02-15,firstWP0.7released2003-05-27. Referencearchive /private/tmp/wordpress-2.9.2-reference.zip; /private/tmp/wp292-reference-hashes.json. Checksumcomparison and PHP/b2markercheck running. Never includeCMSconnectionstrings/credentials in futureoutputs; readversion/title/provenanceonly.
-
-Endv provenance complete: all5selectedblogcorechecksums matchofficialWP2.9.2 exactly;21mainCMSfiles checked yieldednoWordPress/b2bootstrap/API/originmarkers. This doesnotproveabsenceofallhistoricalborrowedcode, but thereisnoevidenceWebstonesCMSisWordPressfork. MainclassremainsPHP perownerinstruction; separateblogisstandardoldWP2.9.2(2010),notfirstrelease2003. NoCMScontentorconfigurationchanges.
-
-Dashboard compact follow-up: vt-dbs-dashboard margin-top changed6px→1px; removed hostingIndicator vt-hosting-verify button markup and obsoletebuttonCSS. Database badge remains text/status-only (no database image/SVG in its renderer). Existing framework/site-details tests and exact-deployment PHP/JS syntax checks pass. Artifacts /private/tmp/stingy-dashboard-spacing.zip, stingy-dashboard-spacing-deploy.py, stingy-dashboard-spacing-view.php, stingy-dashboard-spacing-frameworks.js. First deployment interrupted before localpackagecreation/upload; resumed with guarded2filedeployment. Use these latest installed view/JS snapshots for subsequent hashes.
-
-## Matching VT/database Dashboard verdict badges — 2026-12-02
-Owner requested vt-why-btn lookexactlylike vt-dbs-dashboard with VT-Score:verdict andmatchingredattentionpill. Replaced Dashboard scorebar/percent/Whylabel with vtScoreBadge renderer. SharedCSSselector nowcoversboth controls,badge,pill,margin1px,hover; uses existingvtReviewCount circle. Attention count=malicious+suspiciousVirusTotalvendors (fallbackdeduplicatedvendorlabels ifnostats), zeroomitsredpill; panelaccesspreservedforallloading/error/uncheckedstates,openariaexpandedtracked. NoexternalAV/Googlecounts foldedintoVT-specificcounter. AddedtooltiptranslationVendorsToResolve across5languages(1012reviewedmessages). All82tests passed, exactdeploymentviewJSparsed5languages, /private/tmp/vt-score-preview.png visuallyinspectedsidebysideClean/Suspicious/Infected. GuardedJuno6filedeployment backup /root/stingyscan-before-dbpublic-20261202-133049. Artifacts /private/tmp/stingy-vt-score.zip/deploy.py and stingy-vt-score-view.php; latestinstalledviewhashfromthatmanifest andnewlocalehashes supersedepriorspacing/followup snapshots. No commit/push/release requested.
-
-
-### Documentation follow-up — Database scan and hosting platforms
-
-Added docs/database-scan-guide.md and linked it from README. Screenshot docs/screenshots/database-scan-amstelglorie-spam.png renders three actual saved bbPress spam replies (60443, 60440, 60439) from the Amstelglorie report of 2026-12-02 using the current findings renderer. It is explicitly labelled a selected saved-report capture, not a live full scan. Read-only report retrieval; no WordPress changes. Explained comments versus forum replies, public exposure versus publication status, exact-finding approvals, immediate Trash, setting deletion, scope and limits. Current source calls the requested hosting-platform inventory Tools → Frameworks; documented its relationship to independent hosting/DNS/HTTP evidence. Guide links/image verified and screenshot visually inspected. Italian/Turkish support assigned separately to translation agent at user request.
-
-### Seven-language commit and Juno deployment — 2026-12-02
-
-User requested Italian/Turkish through a dedicated agent, then commit/push and Juno deployment without a new version. All seven catalogs contain 1,020 strings, with complete keys/placeholders/HTML checks and regional locale selection. All 82 regression commands pass (the isolated XSS fixture gained the new databaseApplications dependency); standard, legacy and Catalog builds pass at existing source version2.24.135. No additional version increment or release publication. Removed obsolete unshipped orphan-ribbon presentation experiments from source so live sites sharing disconnected databases retain ordinary site rows. Broader hosted-elsewhere primary-framework relabelling remains excluded pending approval.
-
-Juno guarded deployment /private/tmp/stingy-docs-languages.zip installed13 files for languages, framework hover/selectbox and Open in Plesk, preserving installed metadata2.24.134. Backup /root/stingyscan-before-dbpublic-20261202-142339. Verified all13 installed hashes and all7 catalogs; also backed up and synchronized the packaged library/i18n.js inline runtime (which takes precedence over the public asset). No tenant content changed. Documentation screenshot is an explicitly labelled selected rendering of saved real findings; no fresh scan or cleanup was run.
-
-
-### Version2.24.136 — 2026-12-02
-
-User requested a version bump, commit and push. Metadata now2.24.136; the former unreleased follow-up notes become its changelog entry. Includes both-key startup guidance and installation steps, translated into all seven languages (1,027 strings each). Startup tests cover missing keys, invalid VT, customer/admin scope, failed settings reads and visibility outside tabs. Prior Juno preview deployment retained2.24.134 with guarded view/catalog updates (backup /root/stingyscan-before-dbpublic-20261202-143048); this source bump does not itself change installed Juno metadata or publish a release from the feature branch.
-
-### Framework chart hover correction — 2026-12-02
-
-User reported missing framework hover. Replaced nested SVG CSS/:has linking with global styles and single delegated pointer/focus handlers on the chart container. Both labels and slices activate the same group; stationary hit paths retain pointer stability. Unchanged statistics preserve the live SVG and hover state. Reduced motion now uses an immediate lifted/shadow highlight rather than suppressing it entirely. No timers or idle rendering loops. Real Chrome pointer tests passed for labels, slices, release, unchanged refresh and reduced motion; automated shared-component tests cover event delegation and refresh identity. Deployed two files with hash guards; backup /root/stingyscan-before-dbpublic-20261202-151628. No metadata change.
-
-### Native CMS activity and canonical HTTP status — 2026-12-02
-
-Added VtCmsAudit with bounded metadata-verified read-only adapters for Wotan system_log/systemlog, Joomla prefixed action_logs, Drupal prefixed watchdog and Craft revisions/elements (sourceId/canonicalId). Per-account actions retain actor attribution; failed names are targets, never authenticated actors. Wotan request fields are SQL-projected to only the username line within8KiB; raw request/session payloads and unknown message details never reach results. Joomla messages are normalized from recognized keys and safe JSON fields; Drupal serialized variables are not read. Missing/denied/unsupported logs report unavailable. Latest2,000 source records are bounded and explicitly marked when sampled. CMS account panels show source/record IDs; the access-log security panel separates last24h failures from expandable older retained attempts. Seven-language catalogs now1,048 strings. Craft email-only logins also work for already-cached accounts without a global inventory reread; lastLoginAttemptIp is no longer mislabelled a successful login IP. Removed obsolete unshipped orphan-map calls from the source startup path, keeping installed quick inventory behaviour unchanged.
-
-Read-only live validation: Wotan sample130 records includes101 failed events with101 extracted usernames; Joomla sample98 records covers login/logout/actions/failure; older Joomla lacks action_logs; Craft has3 revisions and1currentadministrator, with no revision attributed to that current admin. Drupal verified against schema fixtures/official watchdog schema; no live Drupal configuration in Juno's current sample. Tests cover real SQL with SQLite compatibility functions, account scoping, unknown failed targets, privacy, arbitrary prefixes, missing/denied tables, version variants, bounded sampling and old-vs-current counters. UI tests cover source/status notes and escaping attempted names.
-
-Zwaansails cached an earlier redirect-limit error. Exact live trace now follows HTTPS apex301 to www200. Forced only this host's observation: stateelsewhere,http_status200,noerror. The existing final-status behaviour stays intact; transient failures/server errors now retry after5minutes instead of1hour, while successes remain hourly. Guards against private DNS/cross-site redirects remain unchanged.
-
-Guarded Juno preview deployment backups: /root/stingyscan-before-dbpublic-20261202-161944 (13files), /root/stingyscan-before-dbpublic-20261202-162358 (Craft identity), /root/stingyscan-before-dbpublic-20261202-162703 (retained-history UI/catalog follow-up). No tenant data changed and no version metadata changed. GitHub latest was verified as2.24.75; source2.24.137 remains on feature/database-content-scan. These follow-ups are not yet committed or published as a new release. User was told publishing requires validated source reconciliation, README/CHANGELOG/version update, main merge/release workflow and verification of release assets/latest.
-
-### Plesk routing labels / shared-root correction — 2026-12-02
-
-User clarified griffioengrafiek.nl is a real hosted site sharing the main site's web root, with a301 to www.griffioen-grafiek.nl. Verified in psa: both domain records are vrt_hst and use /var/www/vhosts/griffioengrafiek.nl/2026; no domain_aliases/forwarding record for this hostname. Added VtDomainRouting for formal Plesk aliases/SEO redirects/standard and frame forwarding, scoped to active account/reseller domain ownership. Only already-listed rows receive labels; shared roots do not imply aliases and the website inventory is unchanged. Public cross-domain redirects now retain sanitized destination/code metadata without fetching the other site. Same-site apex/www requests continue using their final HTTP status. Query strings, userinfo, unsupported schemes and unsafe targets are excluded from labels.
-
-Dashboard hydration receives scoped routing metadata before initial rows and during refresh; compact translated labels distinguish configured Plesk relationships from observed HTTP redirects. Seven-language catalogs now1054 strings. Dedicated SQL fixtures cover ownership, mail-only/disabled aliases, SEO redirects, standard/frame forwarding, absence of schemas and unsafe URLs; browser-renderer tests cover labels and URL safety. Existing hosted-only query behaviour stays the default; only the separate routing ownership scope includes forwarding domains.
-
-Guarded14-file Juno preview deployment backup /root/stingyscan-before-dbpublic-20261202-164608. Forced only griffioengrafiek.nl's observation and verified: hostinglocal,http_status301,no configuredrelationship, observedredirecthttps://www.griffioen-grafiek.nl/, frameworkwotan. No Plesk hosting configuration or tenant content changed; no version bump/release publication.
-
-
-### GitHub release2.24.138 preparation — 2026-12-02
-
-User explicitly requested publishing the tested Juno version as a new GitHub release after updating README. Candidate2.24.138 consolidates the Juno preview work since public2.24.75. Compared all168 source runtime paths with installed Juno hashes:165 initially exact; WHMCS differs only in CRLF/LF, source.json is a generated development literal inventory, and VtDbTargets contained an unused, unshipped cachedForDomains helper. Removed that unused helper to match deployed Juno and regenerated the diagnostic inventory. Remaining executable source is equivalent to Juno's tested runtime; installed metadata2.24.134 is deliberately replaced by release metadata2.24.138 in packages. The unapproved hosted-elsewhere primary-framework relabelling remains excluded.
-
-README now has a2.24.138 feature/update summary and current database/CMS/routing/setup/language guidance, including the saved Amstelglorie capture guide. CHANGELOG2.24.138 is a public roll-up rather than only the last preview delta; DESCRIPTION/PRIVACY and the historical Juno notes are reconciled. All85 regression commands pass; release will be committed on feature/database-content-scan, fast-forwarded to main, and published by the existing release workflow. Publication requires all four expected assets and releases/latest verification before reporting completion. No Plesk Catalog submission is implied by building its separate package.
-
-
-### Public release number corrected to2.24.76 — 2026-12-02
-
-Before publication completed, user explicitly required GitHub version2.24.76 (next after published2.24.75), overriding the provisional2.24.138 number. Runtime content remains the reconciled Juno build. Metadata, README, top public changelog and current release coverage notes now use2.24.76. Higher2.24.1xx preview commits are historical internal checkpoint numbers, not public release numbers. The provisional release workflow must not publish2.24.138; verify/delete only any publication created by this release attempt if it appears, then publish/verify2.24.76 and its four assets as latest.
-
-
-Release automation diagnosis: both provisional2.24.138 runs failed only at publication because the generated body exceeded GitHub's125,000-character limit; no2.24.138 release was published. Fixed .github/release-notes.sh to include the selected version plus full-history link, preserving CHANGELOG in the repository. Renamed old76–137 changelog checkpoints as Preview entries so the new public2.24.76 has one unambiguous heading and correct notes. Rebuilt all editions with metadata2.24.76.
-
-
-### GitHub2.24.76 publication verified — 2026-12-02
-
-Corrected release commit506e773e85a155e7677e9fd12815955cb35f764a was pushed to feature/database-content-scan and main. GitHub release v2.24.76 (id466636320) is public, non-draft/non-prerelease and returned by releases/latest; tag points to506e773. Release job46931436513 successfully built and published all four assets and then continued the separate older-notes refresh. No2.24.138 release or tag exists from the failed provisional attempt. All86 regression commands pass, including the new release-note length/version-selection tests.
-
-Downloaded and verified the versioned standard ZIP, stable latest/download/stingyscan.zip, legacy ZIP and Catalog ZIP: all GitHub SHA256 digests match, all ZIP integrity checks pass, metadata is2.24.76 with the correct module/edition IDs, and all seven catalogs contain1,054 strings. Standard published runtime matches all168 committed Git blobs exactly (two local working-copy text files differ only by CRLF/LF). Stable and versioned standard assets are byte-identical with SHA256 e4e1489dc25861c7c2d3aa4fa040538ff2b86641ab612c7d17994575bbbf0d7f. Legacy SHA25695d4b7106cc5fed2978fa0d56193f75f85efbe2618819980ac888bdf65d2dce0; Catalog SHA2569a6083b7bcdda23264d93a96b2b58d97bf5892b2deb1469027601a153c2f2dd6. The stable public updater now serves2.24.76 to standard GitHub installations on2.24.75. Catalog submission remains separate; Juno's preview metadata was not changed by publication.
-
-### Saved API-key startup prompt correction — 2026-12-02
-
-After updating a client server, user reported being asked to obtain API keys although both were saved. Requested the affected server hostname asynchronously; no credentials requested. Found a reproducible UI condition: vtApiSetupNeeded treated api_key_invalid as missing configuration, so a rejected saved VT key restarted both-key onboarding. Setup now depends only on missing key presence. Validation remains a separate specific API key not accepted warning, including the row label. Unavailable settings responses clear stale setup/validation banners while the existing settings-load error remains. Corrected README semantics and added transition tests for saved/rejected keys, fully valid keys and failed reloads. No key storage or provider requests changed.
-
-One-file guarded Juno preview deployment backup /root/stingyscan-before-dbpublic-20261202-181509; metadata unchanged. Client deployment/verification awaits its hostname. The published v2.24.76 assets remain unchanged; this follow-up is not yet a new public release. The prior verification-only commit initially included an unnecessary workflow comment that GitHub refused under the OAuth token's missing workflow scope. Removed that comment from the unpublished commit; verification-document-only commit8510901 successfully pushed to main and the feature branch. Release run46931436513 completed successfully.
-
-### Orphan Databases panel layout correction
-
-Restored the operational orphan database table as the first full-width card in Tools → Orphan Databases. Database application recognition remains below it, so its detection refresh action no longer displaces the table counts, sizes, content scan, backup and Plesk controls. The 600px generic card limit is overridden only for this tool. PHP lint and the existing site-details UI checks passed. Local change; not deployed.
-
-Deployed the Orphan Databases layout/title and seven-language unused-database safety note to Juno on 2026-12-02. Guarded nine-file deployment verified all before/after hashes, staged PHP lint and JSON parsing. Backup: `/root/stingyscan-before-dbpublic-20261202-185918`. Version unchanged; not published to GitHub.
-
-### Orphan-only database inventory
-
-Tools → Orphan Databases now filters both tables to databases positively unused by the server-wide WordPress/CMS configuration inventory and framework associations, rather than listing all recognized applications or old prefixes in connected databases. Failed usage inventories are excluded rather than presented as unused. Counters count distinct unused databases. Existing backup/content scan authorization paths are preserved. FrameworkStore, site-details and shared framework UI tests passed.
-
-Deployed orphan-only filtering and the wider Database name column (260px minimum, 28% preferred) to Juno. Four before/after hashes and staged PHP lint passed. Backup: `/root/stingyscan-before-dbpublic-20261202-190212`. No version change or GitHub publication.
-
-Orphan database domain column widened to 300px minimum / 30% preferred. WordPress source discovery now reads only bounded siteurl/home/blogname option values and upgrades old cached source records. Site titles and home URLs participate in keyword search; every installation row shows its prefix, including multiple installations in one database. Domain inventory, DB controller, UI rendering and PHP lint checks passed. Deployed three guarded files to Juno; backup `/root/stingyscan-before-dbpublic-20261202-192515`. Version unchanged.
-
-### Release 2.25.0
-
-User requested all current Juno changes committed and published under 2.25.0. Includes API prompt correction and incremental orphan database/menu/status alignment changes deployed through `/root/stingyscan-before-dbpublic-20261202-193148`. Updated metadata, README, changelog and orphan database guide; no website credentials or runtime caches are packaged.
-
-2.25.0 validation: all 86 test commands passed; release-note tests also cover 2.25.0. All three edition ZIPs pass integrity/module-ID/version and seven 1,056-message catalog checks. Compared 168 installed runtime paths with Juno: 166 byte-identical; WHMCS differs only in line endings (normalized content identical), and locales/source.json is historical extraction inventory rather than an active translation catalog. No missing deployed code.
-
-Post-2.25.0 Juno correction: orphan table uses bounded percentage columns rather than large minimum widths; action labels can wrap, and the scoped table wrapper scrolls horizontally on narrow screens instead of clipping the action column. PHP lint and site-details checks passed. Not yet committed/published.
-
-Website documentation updated directly on Juno: English manual shortened/reviewed for 2.25.0, Tools/Database screenshots and Frameworks/native database review sections added, with complete NL/DE/ES/FR equivalents and a manual-only switcher. Full coverage, URLs, page IDs, scoped language metadata helper, live desktop/mobile checks and recovery archive are recorded in `docs/website-manual-2026-12-02.md`. Website work does not change the extension version or published release.
-
-User additionally requested the existing digizaal.nl news post be rewritten as a Dutch Stingy Scanner update. Published post 2853 with the current 2.25 title, safe/accurate feature scope, Tools screenshot, and closing Dutch manual link. Existing permalink/date preserved; backup and verification recorded in `docs/website-manual-2026-12-02.md`.
-
-Follow-up website work: restored eight omitted user cartoons in all five manuals, moved the page-only language selector above the sticky chapter menu, added Statistics imagery to manuals and both requested meter/statistics screenshots to the Dutch news post. Clarified older screenshots/demo data and access-log meters versus native database scanning. All rendered desktop/mobile checks and six public response checks passed. Backup `/root/digizaal-stingy-illustrations-20261202-214718`; details in `docs/website-manual-2026-12-02.md`.
-
-Website follow-up: corrected Dutch news title/duplicate Tools image/meter placement; created and published native Matchoice (2958) and Stingy Scanner (2960) portfolio cases with Dutch texts and three unique images each, visible on homepage. Added a scroll-triggered, local-only statistics demonstration to news2853, with bars/lines/counts/framework donut/API rings, reduced-motion handling and static fallback. Fixed real-theme `data-animate` collision through namespaced attributes and purged the article's stale WP-Optimize cache. Full source paths, backups and browser checks are recorded in `docs/website-manual-2026-12-02.md`. Website-only work; no extension version/release change.
-
-At user request, the article statistics demo is now interactive and replays after full viewport exit/re-entry (website asset1.1.0). Added legend filters, mouse/keyboard day readings with pinning, persistent framework count/percentage selection, and cancellation of offscreen work. Local and public interaction/replay tests passed; reduced-motion test targets the widget rather than unrelated theme animation. Three-file guarded Juno deployment and article-only cache purge completed; details in website-manual journal.
-
-2026-12-03: Daily reputation cron time added next to clean/infected cache lifetimes in Settings (administrator only). Server-wide background_scan_time defaults03:00, strict HH:MM validation, Plesk scheduler updates existing background task without duplicate jobs or changes to five-minute workers; post-install preserves chosen time. Seven locale catalogs updated; README explains cache eligibility/budget ceiling. ScheduleTest, I18nTest, site-details JS tests and deployed PHP syntax pass. Juno guarded deployment backup /root/stingyscan-schedule-20261203-111732. Real psaadm SDK registration verified idempotent and all three existing schedules unchanged; timezone Europe/Amsterdam. No API scans triggered. Night Dec3 actual cron03:00–03:03:23 selected12 due sites; stored auto12/manual45 at inspection; configured clean30d/infected1d, daily500/auto28%=140. Statistics zero discrepancy remains separate investigation. No version bump/commit/push requested.
-2026-12-03: Cache day controls are horizontal sliders, next to cron time. Administrator live forecast uses cached inventory/results only (no discovery/provider calls): projects strict VtCache eligibility at next server-local cron, unsaved TTL/scope/daily allowance/share, same-day auto/global-key consumption, next-day counter reset and actual500-call local limiter. Shows due/deferred/estimated counts; key missing yields0; missing inventory/WP cache reports unavailable. Pure JS recalculates on slider/budget events without requests; time changes refresh a read-only snapshot, version guards ignore stale responses. No background timer. Seven locales/docs updated. Forecast JS tests cover strict boundaries, pending/error/new sites, same/new day, key quota/scope and3000sites; PHP tests cover timezone/DST/midnight; existing site-details/Schedule/I18n checks pass. Browser harness verified slider events update values/count, daily10/auto28% caps at2, 390px mobile stacks without overflow. Juno guarded deployment /root/stingyscan-cron-forecast-20261203-112234. Real cached snapshot nextDec4 03:00CET has382sites,6due/6calls with existing30/1day TTL and140auto allowance; snapshot script made no API calls. Changes remain uncommitted; no version bump requested.
-2026-12-03: Third cron-settings column now includes expected website queue with domain and approximate server time (15sec spacing at actual4rpm). Snapshot exposes names only in admin-only settings/forecast; never keys. Queue reproduces urgent infected/suspicious first and normal queue_pos rotation, sliced to forecast budget. Timezone formatting explicit; pending/failed snapshots clear stale lists. List scrolls at250px and escapes domain strings. Seven catalogs updated. Queue ordering/time/budget tests and existing JS/PHP checks passed; browser verified3column positions,6rows at current snapshot, reduction to2 at10daily/28%auto and mobile stacking. Guarded Juno backup /root/stingyscan-cron-sites-20261203-112812. No API scans triggered; no commit/version bump.
-2026-12-03: Both cache sliders now0–7days, step0.5. Zero survives form loading/saving (removed truthiness defaults and parseInt); backend strictly validates half-day values, preserving floats. Legacy/default clean30d now normalized/capped7d in VtSettings for both UI and realcron; other legacy fractions rounded tohalf-days. Forecast already uses floating durations; tests added strict43200s boundary and zero. CacheDaysTest, forecast and existing site-details tests pass; deployed3PHP syntax checks pass. Juno guarded backup /root/stingyscan-cache-half-20261203-113316. No API scans, commit or version bump.
-2026-12-03: Cron time and explanation moved to top of first column in a nested two-column layout, above stackedcache sliders. Middle forecast unchanged. Third column now exclusively expectedqueue, aligned to top; maximum visiblelistheight250→420px before scroll. PHP/JS regression and forecast checks passed. Guarded Juno deployment backup /root/stingyscan-cron-space timestamped. No commit/version bump.
-2026-12-03: Removed misleading overallkey APIroom500 from forecast presentation. Displays available for this cron=min(remaining automatic allocation,remaining actual shared-key quota), zero without key; shows configured manual reserve separately. Reservation was already respected in actual calls/queue estimate; presentation now matches. Regression tests cover budget500/share28=>140available/360manual,share10=>50/450, auto consumption vs globalkey limits and missingkey. Seven locales and cache-bustedcalculatorv3 deployed with guard/backups /root/stingyscan-cron-room-20261203-113849. No API scans/commit/version bump.
-2026-12-03: Cache controls now logarithmic12minutes(0.2h)–7days, using exponential sliderposition0–1000 and integer-minute duration precision. Unit output and aria-valuetext use Intl localized hours below24h, days at/above24h; output width increased. Loading inversely maps stored fractional days, saving/forecast decode slider positions. Backend permits finite fractional days within1/120–7; legacy zero normalizes12min, no half-day rounding. Existing7/1 defaults preserved. Calc tests cover exact endpoints, geometric midpoint, monotonicity, minute round-trips and NL/EN unit formatting; CacheDays validation/I18n/site-details/schedule/time tests pass. Seven catalogs/docs updated; assetv4. Juno guarded deployment /root/stingyscan-cache-log-20261203-114428. No API scans/commit/version bump.
-2026-12-03: Cache controls titled Automatic check(CRON job), translated7languages. Expectedqueue alternates #efefef every second relativeminute, grouping4calls/minute; shadedrows use explicit readabletext/timecolors. Guarded Juno /root/stingyscan-cron-header-20261203-115144; PHP/site-details/I18n checks pass. Previous followup minutes formatter uses roundedminutes below3h, hours3–24h, days>=24h, calculatorv5; guardedbackup /root/stingyscan-cache-minutes-20261203-114728. No commit/version bump.
-2026-12-03: Dedicated Settings CRONjobs group/card, included automatically in Settings index. Moved VTstarttime/cache/forecast/queue fromVTcard; firstcolumn nowalso includes database interval andadmin-account change interval, both5–10080min step5; defaults1440/60. Othereditions disable DBcontrol with explanation. Controlleradmin-only validation and globaladmin settingspersistence; getsettings returns true server-widevalues. DbBackground run passes selectedelapsedinterval to both eligibilitychecks (no calendarmidnight bypass), failure retriesmin(selected,60min). AdminWatch uses configuredinterval with recheckinsideexistinglock; manualforce preserved. Five-minutetasks unchanged, no providercredits. Tests:CronIntervals validation/default/persistence/exactDB/Admin boundaries/midnight/retries; DbBackground actualworker+lockchecks; CmsAudit, PHP/JS I18n, packagedI18n, site-details, Schedule/Forecast pass. All7 renderedviews JSparsed and DOM ancestry proves independentindexedcard containsallcontrols. Also integrated authorizedItalian/Turkishagent:269newkeys, static/JS wrappers, languagewhitelist IT/TRfixed, previousAboutcachedefaults corrected. Catalog1350keys7languages(newkeysfromagent retainEnglish fallbackforotherlanguages); some longAbout/vendorprose remainsEnglish. GuardedJuno deployment /root/stingyscan-cron-section-20261203-121506, no scans triggered/commit/versionbump. Earlier infected/suspiciousdefault12h deployment /root/stingyscan-cache-default-20261203-120048 preservesexistingprefs; queuestatusdots earlier /root/stingyscan-cron-dots-20261203-115257.
-
-2026-12-03 commit preparation: CRON interval controls moved into bordered Intervals of other scans block below main3columns and above save (Juno /root/stingyscan-cron-interval-box-20261203-122203); indexCRON groupedbelowMaintenance lastcolumn (Juno /root/stingyscan-cron-toc-20261203-122351). Full91tests passed after fixtures load productiontranslationhelper and stripPHP before extractingexternal-scriptmarkup; rawDatabase scan failed prefix keptuntranslated beforelocalizedmessageformatting, regressiontestsItalian. Commit includes pendingmanualwebsitejournal and extensionwork, metadata2.25.0 unchanged; no releaseasset/tagrewrite.
-
-2026-12-03 push reconciliation: remote main advanced concurrently fromd8eec1e to03c9217(release2.25.3), which already included JunoCRON runtime plusnewIPblocking/Logfilescanner/Activitylog changes. Merged mainwithout overwriting; preserved2.25.3metadata,newtools,quarantinemove andintentionalImunifyURLbuttonremoval. Unifiedpipe/tab registryrows and regeneratedall1437catalogkeys withoutlosingremoteentries. Existing CommentCounts andlogroute fixtures adapted forActivitylog hook/sharedlogsec_is_login matcher. All91tests passedaftermerge. No tag/releaseassetrewrite.
-2026-12-03 followups after4976873: trashless.earth framework cache correctlyWordPress; logscan misleadingly reportedWHMCS forallsites and couldtriggerglobalconfigdiscovery. Interactivelogscan now usescached WP/CMSinventories (stale permitted, missingunavailable), skipsnonWPlookupsafterverifiedWPconfig, reusesCMSinventoryonce, WHMCSphase onlyaftermatch. WHMCSrootassociationnowin/aboveactivewebroot, ignoresnestedbackups. GuardedJuno /root/stingyscan-logscan-routing-20261203-230317,92tests atthatstage.
-Startup87%wasfictionaltimerwaitingforall/settings; nowresponse-basedprogress, sessionsreleased forparallelread, bootsettingsskipquarantinehelper, scannerinventoryreuseduntilmanualredetect, VTkeytestonlyexplicitverify_key=1 viaRetry. Bootstraporphansusecachedconfigsonly. Quarantineinfo loadsindependentlyonSettingstab. DBscanliveentriesnowincludedb/prefix/site_name/home_url fromactualconfigforsite/db/titlesearch; matchinggroupsautoexpand; optionalInclude orphaneddatabasescheckbox defaultsOff. GenericunusedlocalDBs(e.g.Joomla) areauthorizedmetadataonlyrows withdisablednativescan andscopedPlesklink; WPdisconnectedtargetsretainreadonlynativechecks. Used/foreign/remoteDBsexcluded. FrameworkindicatorusesexactprefixandWPinstall; Matomopriority90keepsWPprimarywithanalyticssecondary; signaturehashinvalidatescache. Deployment /root/stingyscan-startup-db-search-20261203-232647;94tests.
-Newkeyswitchbug: save responsecouldreturnoldkeyquota capturedatrequeststart. Resolvescurrentkeyafterpersist, reloadsUIonanysavedkeytoclearoldquota/ratewaitstate, never resetsproviderquota. Temporaryfakekeyfixtureproves17newkeycallsinsteadof490oldwhilebothcountersunchanged. GuardedJuno /root/stingyscan-key-switch-20261203-233004. Full95tests pass. No APIkeyvaluesoutput/providerrequests/websitewrites, commit/versionbumpnotrequestedforthesefollowups.
-
-### Banned-address list (2026-12-04)
-
-Tools → Banned IP addresses shows the known failed-login total in column two. Totals combine the website counts from retained access logs and preserve the largest recorded total after rotation; unavailable counts show a dash. IP address, attempts, start date and end date are sortable. The duration selector changes expiry from now and preserves the original start date. Supported choices are one day, one week and permanent (existing 30-day bans remain selectable). Fail2ban uses verified native StingyScan duration jails after Settings → IP blocking → Check and create Fail2ban jails; legacy fallback expiry remains supported. Without that jail, changes cannot exceed the existing jail expiry; unsupported permanent/longer changes are rejected. No global Fail2ban jail settings are changed.
-
-Tools → Log file scanner registers overview reads and individual website scans in Scan Monitor. Job-scoped progress reports the current website, locally cached framework, log filename, completed websites/files, bytes/lines read and failed-login signals. Plain logs use byte progress; compressed logs use completed-file progress. Progress endpoints enforce ownership, job tokens and freshness; no framework redetection or provider API call is made for progress. Closed monitors do not render progress.
-
-Bulk IP blocking registers its own Scan Monitor task with processed/total, percentage, current IP and banned/failed counts. UI updates only its status container and visible monitor item, throttled to 300ms; closed/hidden monitors do not render. New bulk requests return only the changed ban, avoiding retransmission of the entire growing ban list per address. Explicit firewall methods probe only that method; the status/settings view still discovers all available methods. IP blocking releases the PHP session before slow firewall calls so scan progress can be polled concurrently. The browser-driven batch requires its tab to stay open.
-
-Bulk requests time out after 90 seconds and pause on a network/JSON-response error instead of waiting indefinitely or sending the remaining thousands of requests blindly. A timeout does not prove that the server failed to ban that address. Restarting uses server-selected candidates and excludes recorded bans. The statistics changes subtitle shows exact +improved/−worsened counts for the last three real dates, including zeros; first appearances and removals are not health-status transitions.
-
-The access-log bulk button reads `BAN <eligible count> IP's`; its tooltip explains the strict `failed logins > threshold` condition for the selected period. Administrators set `ipban_min_failures` under Settings → IP blocking, default 5 (therefore at least six failures), integer range 0–100000. Threshold changes reuse retained scan counts without rescanning. Candidate selection reads the administrator's saved threshold on the server and returns it with the confirmation snapshot. Existing bans and in-progress confirmed batches are unaffected.
-
-Bulk-ban feedback stays outside the disabled primary action button, at full text contrast; it includes processed/total, percentage and outcomes.
-
-The managed ban list is an administrator-only tool at `#/tools/bannedips`, available from the Tools launcher and submenu. Settings retains blocking-method, default-duration and bulk-threshold configuration. Search filters cached records immediately: full IPv4/IPv6 addresses match exactly (IPv6 spelling is normalized), partial addresses match substrings. Sorting runs across all matches; only 200 rows render initially, with Show more for the rest. The hidden tool does not render the ban table. Existing duration and Unban actions continue through the administrator-only API.
-
-Fail2ban one-day bans may reside in `plesk-one-week-ban`; their shorter expiry is enforced by Stingy Scanner, not the jail name. The five-minute worker batches expired Fail2ban bans in groups of up to 200, with read-back verification and a nonblocking expiry-worker lock. Only the requested addresses in `plesk-one-week-ban`/`plesk-permanent-ban` are removed; automatic SSH/mail/WAF jails remain untouched. Unverified/failed removals remain recorded for retry. A 90-second scheduling budget prevents an unbounded pass; other methods retain their existing bounded individual expiry path. Future/permanent bans are not selected.
-
-Native jail management creates a root-owned `jail.d/stingyscan-manual.local` containing `StingyScan-1day`, `StingyScan-1week`, `StingyScan-30days`, and `StingyScan-permanent`. It validates config before a non-restarting reload, enables the names through Plesk’s supported `ip_ban --enable-jails` CLI, and verifies running bantimes. Existing managed legacy bans migrate only after their replacements are verified; their original start/end times are preserved. Fail2ban command wrappers must retain output newlines for batch read-back. The setup controls and Fail2ban-specific comparison row are hidden when another effective blocking method is selected; the shared duration selector stays visible. iptables durations are scheduled by the five-minute expiry worker.
-
-Database information panels now show application, installed version and WordPress database schema version. Static, bounded PHP tokenization reads active configuration/version literals, excluding comments and never executing tenant code. The credential-free configuration cache stores version metadata by exact database and table prefix; schema versions come from a single indexed `db_version` lookup. Exact release versions are not guessed from a database schema number. Conflicting file versions remain unknown. Opening panels reads cached metadata only; background discovery and metadata scans refresh it. Orphan database rows show a known matching WordPress version as well.
-
-Opening Settings refreshes firewall-method availability, and IP blocking includes a Recheck blocking methods action. Concurrent checks share a single request; failures show an explicit status while retaining the previous successful inventory. The read-only status check does not change firewall rules or the selected method. This prevents a long-open page from retaining an obsolete Plesk Firewall availability result.
-
-IP blocking documentation updated for 2.25.4: README plus seven language chapters under docs/ip-blocking; five existing website manuals published with a dedicated chapter/menu anchor and root-only backups. Live verification passed for all five. Publication details are in docs/website-manual-2026-12-02.md.
-
-## WordPress startup/upload observations (night branch)
-
-Explicit successful non-Imunify file scans append VtWpPersistence observations to their existing result. They are separate from scanner infections and have no file action controls. Dashboard bootstrap strips the observation payload; file-result loads it for the scanner detail. Root helper loads only the installed protected checker library, then performs bounded static reads within the selected conventional WP root. No site code, HTTP requests, database actions or auto-cleanup. All public labels go through messages.tsv and build-locales.py. See docs/wordpress-startup-audit.md and NACHT.md for limits and remaining live checks.
-
-Core-integrity companion: VtWpCoreIntegrity uses the bounded static reader to identify literal release/locale and compare only official core-manifest paths. Private root cache is per release/locale (24h success, 15min failure), HTTPS-only fixed endpoint, no redirects/site addresses/content sent. Result key wordpress_core is stripped alongside wordpress_audit from bootstrap and loaded with file details. See docs/wordpress-core-integrity.md. Later user explicitly requested a Juno preview, overriding the earlier night no-deploy constraint for this preview only; guard hashes and backup location are recorded in NACHT.md. No version bump or GitHub push.
+## Deep links
+
+Append these routes to the extension URL (`https://<server>:8443/modules/stingyscan/`): `#/dashboard`
+(also `/infected`, `/suspicious`, `/clean`, `/queued`), `#/site/<domain>`, `#/statistics`, `#/tools`,
+`#/tools/<tool>` (for example `vendors`, `pwned`, `adminwatch`, `orphan`, `dbscan`, `log`),
+`#/tools/dbscan/<domain>`, `#/settings`, `#/settings/<section>`, `#/about`, `#/scan-monitor`.
+Deep links respect the current account's permissions and never start a scan.
+
+## Ground rules
+
+- Never change, trash or restore content of a live website without the site owner's action; cleanup functions
+  always show a preview and make a backup.
+- Reputation sources that VirusTotal already includes are not added separately.
+- Screenshots and examples use example domains, never real customer sites.

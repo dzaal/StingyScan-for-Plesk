@@ -27,7 +27,7 @@ class VtAvast
     const FP_FORMS = [146 => 'https://www.avast.com/report-false-positive', 147 => 'https://www.avg.com/en-ww/report-false-positive'];
     const MIN_GAP_MS = 1000;
 
-    /** "voorelkdier.nl" -> "https://voorelkdier.nl/"; a full URL keeps its path */
+    /** "example.org" -> "https://example.org/"; a full URL keeps its path */
     public static function normalizeUrl(string $in): string
     {
         $in = trim($in);

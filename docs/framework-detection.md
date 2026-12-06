@@ -1,6 +1,6 @@
 # Framework, database application and public-hosting detection
 
-Published in the Juno-tested 2.24.76 release, 2 December 2026. Source and installable packages are available from the main branch and GitHub Releases. Historical preview checkpoints below describe the validation that led to this release.
+Published in the server-tested 2.24.76 release, 2 December 2026. Source and installable packages are available from the main branch and GitHub Releases. Historical preview checkpoints below describe the validation that led to this release.
 
 ## Architecture and storage
 
@@ -38,9 +38,7 @@ A Cloudflare address alone does not establish that the local copy is inactive. A
 
 Tests cover all filesystem rules, both WooCommerce/Ghost schema models, custom prefixes, multiple installations, unrelated dependencies, nested active bootstraps, default/custom index order, static/Unknown/PHP fallbacks, missing boundaries, symlink isolation, content-cache invalidation and 400-site performance. Store tests cover metadata-only queries, additive migration, credential-free exact-root associations and account scope. UI tests cover tooltips/escaping, filters/counts, PHP logos, score placement, pie labels/logos and hosting warnings. Hosting tests cover IPv4/IPv6/mixed/proxy states, HTTP 200/500, canonical redirects, SSRF refusal, nonce verification, cleanup on success/failure and cleanup-pending reporting. The actual probe file program is tested for exclusive creation and replacement/symlink refusal. All 77 SVGs are parsed and checked for active/external/raster content and licensing records.
 
-Juno initial guarded deployment backup: `/root/stingyscan-before-dbpublic-20261202-091407`; follow-up UI backups `091801` and `091859`. Initial cache seeding returned 386 websites and 481 databases. The first hosting batch returned 12 HTTP 200 responses and one 403, with no pending temporary probe files. No live CMS content was approved, trashed or deleted. Feature work has not been committed or published as a release.
-
-Startup follow-up: cached website identities/hosting are included in domains-quick and assigned before the first skeleton row render; full data cannot clear them. Database metadata is excluded from that fast endpoint and comes with the independent Database inventory response. A forced site rescan refreshes the framework sidecar. Juno follow-up backup: /root/stingyscan-before-dbpublic-20261202-092656. A real Cloudflare static-challenge test returned inconclusive and completed cleanup; the site was not falsely marked elsewhere or verified.
+Startup follow-up: cached website identities/hosting are included in domains-quick and assigned before the first skeleton row render; full data cannot clear them. Database metadata is excluded from that fast endpoint and comes with the independent Database inventory response. A forced site rescan refreshes the framework sidecar. A real Cloudflare static-challenge test returned inconclusive and completed cleanup; the site was not falsely marked elsewhere or verified.
 
 ## Tools → Frameworks (2.24.133 preview)
 
@@ -68,17 +66,17 @@ Database findings have a responsive right-hand summary. A single bound INFORMATI
 
 ## Wotan recognition (approved rollout)
 
-The generic detector now follows Wotan 3/4 bootstrap files, literal DOCUMENT_ROOT expressions, bounded recognizable ancestor-search entry controllers, matching local virtual-page rewrites and minimal one-link HTML splash pages. It still requires independent Wotan core files and an active bootstrap graph; inactive copies and ordinary HTML links do not qualify. No hostname or hosting-ID exceptions are stored. A read-only comparison across 386 configured sites recognized all 16 owner-provided Wotan examples, including Daniel Bragin’s HTML splash. Two additional existing Custom PHP classifications change: ecb.nl and mdesign.amsterdam. The owner approved these additional matches on 2026-12-02. The generic rule is deployed on Juno; cached identities feed the Wotan group and counted filter in Tools → Frameworks.
+The generic detector now follows Wotan 3/4 bootstrap files, literal DOCUMENT_ROOT expressions, bounded recognizable ancestor-search entry controllers, matching local virtual-page rewrites and minimal one-link HTML splash pages. It still requires independent Wotan core files and an active bootstrap graph; inactive copies and ordinary HTML links do not qualify. No hostname or hosting-ID exceptions are stored. A read-only comparison across 386 configured sites recognized all 16 owner-provided Wotan examples, including an HTML splash page. Two additional existing Custom PHP classifications changed after owner approval on 2026-12-02. Cached identities feed the Wotan group and counted filter in Tools → Frameworks.
 
-The Kaj Venhuizen staging hostname on this server is `staging.kajvenhuizen.com`, not `.nl`. It and the main domain share a configured WordPress document root and active database. An older separate database is disconnected; subscription aliases make it searchable without reclassifying the live site as orphaned. Dashboard’s orphan-only set subtracts actual website domains, preventing orphan database origins from disabling real website panels.
+A staging hostname and the main domain can share a configured WordPress document root and active database. An older separate database is disconnected; subscription aliases make it searchable without reclassifying the live site as orphaned. Dashboard’s orphan-only set subtracts actual website domains, preventing orphan database origins from disabling real website panels.
 
-The approved rollout refreshed 17 currently active Wotan websites. The previously listed cannabis-stemwijzer.projekt.nl no longer has an active Plesk hosting row and is excluded under the real-websites-only policy. An obsolete cached hostname must not stop refreshing the remaining sites. The manual batch command now counts a busy-worker response as a retry rather than consuming its completed-batch limit.
+The approved rollout refreshed 17 currently active Wotan websites. A previously listed hostname that no longer has an active Plesk hosting row and is excluded under the real-websites-only policy. An obsolete cached hostname must not stop refreshing the remaining sites. The manual batch command now counts a busy-worker response as a retry rather than consuming its completed-batch limit.
 
 Chart leaders exit radially, then fan out beyond the donut’s bounding box. Their source and label order is monotonic on each side, preventing crossings; anchor dots also have a visible gap from the ring. Geometry tests cover dense tiny slices, equal splits and a single application; the reported 384-site distribution was visually rendered and checked.
 
 ## Craft constant bootstraps
 
-Static include resolution also recognizes bounded literal `define()` path expressions and chained local path constants, without evaluating PHP or tenant functions. Native dirname/magic-directory expressions are resolved by trusted detector code. Dynamic values, object methods and commented-out definitions do not activate an application; subscription path boundaries and file/depth limits remain enforced. The model4 cache invalidation refreshes older fallback identities. Across381currently configured sites, this change only corrected hetvaarbedrijf.nl from CustomPHP to CraftCMS5.11.5.1; other identities were unchanged.
+Static include resolution also recognizes bounded literal `define()` path expressions and chained local path constants, without evaluating PHP or tenant functions. Native dirname/magic-directory expressions are resolved by trusted detector code. Dynamic values, object methods and commented-out definitions do not activate an application; subscription path boundaries and file/depth limits remain enforced. The model4 cache invalidation refreshes older fallback identities. Across381currently configured sites, this change only corrected one site from Custom PHP to Craft CMS 5; other identities were unchanged.
 
 ## Central registry (version 2)
 

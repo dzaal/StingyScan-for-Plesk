@@ -2,7 +2,7 @@
 require __DIR__.'/../plib/library/VtDbScan.php';
 function check($v,$m){if(!$v)throw new RuntimeException($m);}
 function chars($s){return 'String.fromCharCode('.implode(',',array_map('ord',str_split($s))).')';}
-$email=chars('events@iamexpat.nl');$mailto=chars('mailto:events@iamexpat.nl');
+$email=chars('events@example.org');$mailto=chars('mailto:events@example.org');
 $examples=[
  '<a href="&apos;+'.$email.'+&apos;">contact us</a>',
  '<a href="&apos;+'.$email.'+&apos;?&apos;)">contact us</a>',
@@ -22,5 +22,5 @@ foreach([
 ] as $text=>$sig){$r=VtDbScan::classify($text,'site.test');check(in_array($sig,$r['sigs'],true),'Suppressed unrelated signal '.$sig.' '.json_encode($r));}
 echo "Encoded email links/templates, strict setting and malicious/mixed payload regressions passed\n";
 
-check(VtDbScan::decodedEmails(chars('info@downunder.nl'))===['info@downunder.nl'],'Decoded email annotation');
+check(VtDbScan::decodedEmails(chars('info@example.net'))===['info@example.net'],'Decoded email annotation');
 check(VtDbScan::decodedEmails('String.fromCharCode(105,110,102,111,64,100,111,119,110,117,110,100,101,114,46,11')===[],'Incomplete excerpt must not be guessed');

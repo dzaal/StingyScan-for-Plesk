@@ -1,5 +1,5 @@
 <?php
-// Copy to /var/www/vhosts/stats.digizaal.nl/private/stats-config.php (outside the web root), chmod 600,
+// Copy to /var/www/vhosts/<stats-domain>/private/stats-config.php (outside the web root), chmod 600,
 // owned by the subscription's system user. Never commit the real file.
 return [
     // MariaDB: a user with SELECT, INSERT, UPDATE, DELETE on this database only
@@ -42,7 +42,7 @@ return [
     ],
     // Folder for rate-limit counters (outside the web root). Keys are HMACs of the address with an hourly
     // window, so the addresses themselves are never written down. bin/daily.php removes old counters.
-    'rate_dir' => '/var/www/vhosts/stats.digizaal.nl/private/ratelimit',
+    'rate_dir' => '/var/www/vhosts/<stats-domain>/private/ratelimit',
     // Random secret for those HMACs: php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
     'secret' => 'CHANGE-ME-64-HEX',
 

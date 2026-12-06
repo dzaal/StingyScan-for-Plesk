@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parents[1]
 p=root/'plib/views/scripts/index/index.php'
 data=p.read_text().encode('utf-16-le')
 catalog=json.loads((root/'plib/locales/en.json').read_text())
-items=json.loads(Path('/private/tmp/stingy-i18n-candidates.json').read_text())
+items=json.loads(Path(__import__('tempfile').gettempdir())/'stingy-i18n-candidates.json'.read_text())
 for item in sorted(items,key=lambda i:i['start'],reverse=True):
     if any(' '.join(html.unescape(k).split()) in catalog for k in item['parts']):
         start,end=item['start']*2,item['end']*2

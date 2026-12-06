@@ -4,7 +4,7 @@ require_once __DIR__ . '/VtDataDir.php';
 /**
  * VtServerName: the name of this server as people know it.
  *
- * The machine's own host name (gethostname(), for example vps42.example.net) is often not the
+ * The machine's own host name (gethostname(), for example host42.example.net) is often not the
  * name the administrator uses to open Plesk (for example server22.example.com). Stingy Scanner
  * remembers the name the administrator last used in the browser, and uses it in e-mails and links,
  * with the internal name in brackets when it differs.
@@ -45,7 +45,7 @@ class VtServerName
         return (string)(self::load()['host'] ?? '') ?: self::internal();
     }
 
-    /** "server22.example.com (vps42.example.net)", or just the name when both are the same */
+    /** "server22.example.com (host42.example.net)", or just the name when both are the same */
     public static function label(): string
     {
         $u = self::used(); $i = self::internal();

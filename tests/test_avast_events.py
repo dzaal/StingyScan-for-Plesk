@@ -31,7 +31,7 @@ class VtAvast {
             test.write_text('''<?php
 require __DIR__ . '/lib/VtAvastStore.php';
 function check($condition, $message) { if (!$condition) throw new Exception($message); }
-$domain='bmsprocesfinanciering.nl'; $ts=time()-100;
+$domain='finance.example'; $ts=time()-100;
 function response($ts,$findings=[],$state='ok') {
     return ['state'=>$state,'checked_at'=>$ts,'findings'=>$findings,'http'=>$state==='ok'?200:503];
 }

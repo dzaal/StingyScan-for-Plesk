@@ -1450,7 +1450,24 @@ tbody input[type=checkbox]{user-select:none}
 .vt-qopen-btn.vt-qopen-alert{background-image:none}
 @property --qp{syntax:'<percentage>';inherits:false;initial-value:0%}
 .vt-dbs-categories{max-width:400px}
+#vtpanel-dashboard{font-size:calc(1em + 1px)}
 </style>
+<script>
+// Dashboard: every text size 1px larger. Each px font-size rule above gets a copy that only applies inside the
+// dashboard panel, so the other tabs keep their sizes and the proportions between texts stay the same.
+(function(){
+  const own=document.currentScript.previousElementSibling?.sheet;if(!own)return;
+  const P='#vtpanel-dashboard',out=[];
+  const scope=sel=>sel.split(/,(?![^()]*\))/).map(x=>x.trim()).filter(x=>x&&!/^(html|body|:root)\b/.test(x)&&!/#vtpanel-(?!dashboard)/.test(x)).map(x=>x.includes(P)?x:P+' '+x).join(',');
+  const walk=(rules,acc)=>{for(const r of rules){
+    if(r.type===1){const m=/^(\d+(?:\.\d+)?)px$/.exec(r.style.getPropertyValue('font-size'));if(!m)continue;const sel=scope(r.selectorText);
+      if(sel)acc.push(sel+'{font-size:'+(parseFloat(m[1])+1)+'px'+(r.style.getPropertyPriority('font-size')?' !important':'')+'}');}
+    else if(r.type===4){const inner=[];walk(r.cssRules,inner);if(inner.length)acc.push('@media '+r.conditionText+'{'+inner.join('')+'}');}
+  }};
+  try{walk(own.cssRules,out);}catch(e){return;}
+  const st=document.createElement('style');st.id='vt-dash-font-plus';st.textContent=out.join('\n');document.head.appendChild(st);
+})();
+</script>
 
 <div id="vt-wrap" lang="<?= htmlspecialchars($vtLanguage) ?>" data-tab="dashboard">
 
@@ -5641,11 +5658,11 @@ function fsJobHTML(j){
   let right=j.reviewCount?wpReviewPill(j.reviewCount):'';
   if(j.state==='done'&&j.result){
     const dur=(j.endedAt&&j.startedAt)?'<div>'+fmtSecs(j.endedAt-j.startedAt)+'</div>':'';
-    right=dur+(j.scanner==='native'&&j.reviewCount?'<span class="vt-badge infected">'+j.reviewCount+' '+vtEsc(vtI18n.text('Infected files'))+'</span>':j.result.infected
+    right=dur+(j.live?(j.result.infected?'<span class="vt-badge infected"><span class="vt-dot dot-r"></span>'+vtEsc(vtI18n.text('Listed'))+'</span>':'<span class="vt-badge clean"><span class="vt-dot dot-g"></span>'+vtEsc(vtI18n.text('Clean'))+'</span>'):j.scanner==='native'&&j.reviewCount?'<span class="vt-badge infected">'+j.reviewCount+' '+vtEsc(vtI18n.text('Infected files'))+'</span>':j.result.infected
       ?'<span class="vt-badge infected"><span class="vt-dot dot-r"></span>'+j.result.infected+(j.label?' found':' infected')+'</span>'
       :vtI18n.literal('<span class="vt-badge clean"><span class="vt-dot dot-g"></span>Clean</span>'));
   }else if(['running','queued'].includes(j.state)){
-    right=fileCountdownHTML(j)+vtQueueControlsHTML('file',j.id,j.scanner==='native'&&j.state==='queued',!['wordpress-review','imunify'].includes(j.scanner));
+    right=j.live?vtQueueBusyHTML():fileCountdownHTML(j)+vtQueueControlsHTML('file',j.id,j.scanner==='native'&&j.state==='queued',!['wordpress-review','imunify'].includes(j.scanner));
   }
   return '<div'+vtQueueMoveAttrs('file',j.id)+' class="vt-q-item vt-q-fs'+(j.scanner==='native'?' vt-q-native':'')+' '+j.state+'">'+icon
     +'<div class="vt-q-main"><div class="vt-q-dom">'+vtEsc(j.domain)
@@ -9652,19 +9669,21 @@ function vtGsbRow(domain){
 window.vtGsbLive=async function(domain,force){
   if(!gsb.enabled||gsbChecking[domain]) return;
   gsbChecking[domain]=true; if(fsOpen[domain]==='vt') vtFsRefresh(domain);
+  const started=Date.now(),job=vtLiveJobStart(domain,'live-gsb','Google Safe Browsing');
   let r;
   for(;;){
     r=await vtFetch('?action=gsb-live&domain='+encodeURIComponent(domain)+(force?'&force=1':'')).catch(()=>null);
     if(r?.result?.state!=='rate_limited') break;
-    gsbChecking[domain]='waiting'; if(fsOpen[domain]==='vt') vtFsRefresh(domain);
+    gsbChecking[domain]='waiting'; if(fsOpen[domain]==='vt') vtFsRefresh(domain); vtLiveJobWait(job);
     await delay(Math.max(1,r.result.retry_after||60)*1000);
-    if(fsOpen[domain]!=='vt'){delete gsbChecking[domain];return;}
+    if(fsOpen[domain]!=='vt'){delete gsbChecking[domain];fsJobs=fsJobs.filter(x=>x!==job);renderQueue();return;}
     gsbChecking[domain]=true;
   }
   delete gsbChecking[domain];
   gsb.results=gsb.results||{};
   if(r?.result) gsb.results[domain]=r.result;
   else gsb.results[domain]={checked_at:Math.floor(Date.now()/1000),state:'failed',threats:[],error:r?.error||vtI18n.literal('Network error')};
+  vtLiveJobEnd(job,gsb.results[domain],started,(gsb.results[domain].threats||[]).length);
   vtFsRefresh(domain); if(typeof updateRow==='function'&&results[domain]) updateRow(domain,results[domain]);
   if(fsOpen[domain]==='vt') vtLoadSiteHist(domain);
 };
@@ -9700,25 +9719,40 @@ function vtAvastRow1(domain,pr){
   }
   return '<tr class="vt-av-row'+(reviews[domain]?.[pr.name]?' asked':'')+'"><td>'+vtBrandIco(pr.id)+' '+n+' <span class="hint" title="Asked directly from '+n+'\'s URL reputation service, not via VirusTotal. Unofficial, may stop working.">(direct)</span></td><td>'+verdict+'</td><td>'+action+'</td></tr>';
 }
+/**
+ * Live reputation checks (Avast, AVG, Google) as lines in the Scan Monitor. A result reused from the last 5 minutes
+ * (checked before this request started) is not a new check: its line is removed again.
+ */
+function vtLiveJobStart(domain,id,label){const j=addFsJob(domain,id);j.label=label;j.live=true;j.msg=vtI18n.text('Checking…');renderQueue();return j;}
+function vtLiveJobWait(j){if(j&&!j.endedAt){j.msg=vtI18n.text('Waiting for the request limit');renderQueue();}}
+function vtLiveJobEnd(j,res,started,found){
+  if(!j)return;
+  if(res&&res.state!=='failed'&&Number(res.checked_at||0)*1000<started-2000){fsJobs=fsJobs.filter(x=>x!==j);renderQueue();return;}
+  const failed=!res||res.state==='failed';
+  j.msg=failed?(res?.error?vtI18n.text(String(res.error)):vtI18n.text('Check failed')):found?vtI18n.format('Listed: {count}',{count:found}):vtI18n.text('Not listed');
+  j.state=failed?'failed':'done';j.result=failed?null:{infected:found||0};j.endedAt=Date.now();renderQueue();
+}
 /** Ask Avast and/or AVG now, one after the other (force = also when a result of the last 5 minutes exists) */
 window.vtAvastLive=async function(domain,force){
   for(const pr of (avast.products||[])){
     const k=domain+'|'+pr.id;
     if(avChecking[k]) continue;
     avChecking[k]=true; if(fsOpen[domain]==='vt') vtFsRefresh(domain);
+    const started=Date.now(),job=vtLiveJobStart(domain,'live-'+pr.id,pr.name+' '+vtI18n.text('check'));
     let r;
     for(;;){
       r=await vtFetch('?action=avast-live&domain='+encodeURIComponent(domain)+'&product='+pr.id+(force?'&force=1':'')).catch(()=>null);
       if(r?.result?.state!=='rate_limited') break;
-      avChecking[k]='waiting'; if(fsOpen[domain]==='vt') vtFsRefresh(domain);
+      avChecking[k]='waiting'; if(fsOpen[domain]==='vt') vtFsRefresh(domain); vtLiveJobWait(job);
       await delay(Math.max(1,r.result.retry_after||60)*1000);
-      if(fsOpen[domain]!=='vt'){delete avChecking[k];return;}
+      if(fsOpen[domain]!=='vt'){delete avChecking[k];fsJobs=fsJobs.filter(x=>x!==job);renderQueue();return;}
       avChecking[k]=true;
     }
     delete avChecking[k];
     const res=avast.results=avast.results||{}; res[domain]=res[domain]||{};
     if(r?.result){res[domain][pr.id]=r.result; if(r.result.state==='ok') histSites.add(domain);}
     else res[domain][pr.id]={url:'https://'+domain+'/',checked_at:Math.floor(Date.now()/1000),http:0,state:'failed',findings:[],error:r?.error||vtI18n.literal('Network error')};
+    vtLiveJobEnd(job,res[domain][pr.id],started,(res[domain][pr.id].findings||[]).length);
     vtFsRefresh(domain);
   }
   if(fsOpen[domain]==='vt') vtLoadSiteHist(domain);

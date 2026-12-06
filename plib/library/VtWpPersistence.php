@@ -12,6 +12,7 @@ class VtWpPersistence
     private array $seen=[];
     private array $findings=[];
     private array $gaps=[];
+    private bool $skipMedia=false; // Settings: media files are not searched for hidden PHP code
     private array $recognised=[];
     private ?array $knownLibraries=null;
     private bool $stopped=false;
@@ -54,6 +55,7 @@ class VtWpPersistence
         $defaults=self::profileLimits('balanced');
         $max=['entries'=>300000,'bytes'=>8589934592,'file_bytes'=>67108864,'findings'=>300,'depth'=>30,'seconds'=>150];
         foreach($max as $key=>$cap)$scan->limits[$key]=max(1,min($cap,(int)($limits[$key]??$defaults[$key])));
+        $scan->skipMedia=!empty($limits['skip_media']);
         // Two independent conventional installation markers; never load wp-config.php.
         if(!$scan->plain('wp-settings.php')||!$scan->directory('wp-includes')){
             return ['state'=>$scan->gaps?'partial':'not_applicable','findings'=>[],'coverage'=>array_keys($scan->gaps),'files'=>0,'bytes'=>0,'entries'=>0];
@@ -126,8 +128,10 @@ class VtWpPersistence
     {
         if(!preg_match('/^[a-f0-9]{64}$/D',$expected)||preg_match('~(?:^|/)(?:wp-config[^/]*|\.env[^/]*|php\.ini|[^/]*config[^/]*\.php)$~i',$file))return ['error'=>'Preview unavailable'];
         if(!preg_match('~^[A-Za-z0-9_. /@+(),-]+$~D',$file))return ['error'=>'Preview unavailable'];
-        $reader=self::reader($root,['entries'=>10,'bytes'=>8388608,'file_bytes'=>8388608,'findings'=>1,'depth'=>16,'seconds'=>5]);
+        // Up to 32 MB (large photos in uploads); bigger images are shown as a re-encoded thumbnail, bounded by memory below
+        $reader=self::reader($root,['entries'=>10,'bytes'=>33554432,'file_bytes'=>33554432,'findings'=>1,'depth'=>16,'seconds'=>10]);
         $r=$reader?$reader->read($file):null;
+        if(!$r&&$reader&&isset($reader->gaps['file_too_large']))return ['error'=>'File is too large to preview (more than 32 MB)'];
         if(!$r||!hash_equals($expected,$r['sha256']))return ['error'=>'File changed or preview unavailable; scan again'];
         $data=$r['text'];
         if(strtolower(basename($file))==='.htaccess'){
@@ -370,7 +374,7 @@ class VtWpPersistence
                 if($kind==='mu'){
                     if(strtolower(pathinfo($name,PATHINFO_EXTENSION))==='php')$this->inspect($file,'mu');
                 }elseif(in_array(strtolower($name),['.user.ini','php.ini','.htaccess'],true))$this->inspect($file,'config');
-                elseif(preg_match('/\.(?:php[0-9]?|phtml|phar)(?:\.|$)/i',$name)||preg_match('/\.(?:jpe?g|png|gif|webp|ico)$/i',$name))$this->inspect($file,'uploads');
+                elseif(preg_match('/\.(?:php[0-9]?|phtml|phar)(?:\.|$)/i',$name)||(!$this->skipMedia&&preg_match('/\.(?:jpe?g|png|gif|webp|ico)$/i',$name)))$this->inspect($file,'uploads');
             }
         }finally{closedir($dir);}
     }

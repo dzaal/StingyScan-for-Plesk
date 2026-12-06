@@ -58,6 +58,7 @@ class VtSettings
         'native_io'         => 0,   // Tools → Virus scanner: disk read limit of one native scan in MB/s; 0 = unlimited
         'native_profile' => 'balanced',
         'native_review_encoded_php' => true,
+        'native_skip_media' => false, // WordPress uploads check: do not search images for hidden PHP code
         'file_ignore' => [], // Settings → Ignore list: [{path, added, by, note}] files or folders under /var/www/vhosts (VtFileIgnore)
         'cleanup_stop_processes' => 'report', // report | stop | off: owner processes that run or hold a file being cleaned, quarantined or deleted
         'cache_malware_action' => 'delete', // delete | quarantine | off: confirmed malware in verified disposable cache files (VtCacheRemediation)

@@ -2093,5 +2093,10 @@
   "Show full content": "Tüm içeriği göster",
   "Hide full content": "Tüm içeriği gizle",
   "Shown: the first 256 KB of {size}": "Gösterilen: {size} içinden ilk 256 KB",
-  "{count} approved findings": "{count} onaylı bulgu"
+  "{count} approved findings": "{count} onaylı bulgu",
+  "Waiting for the request limit": "İstek sınırı bekleniyor",
+  "Listed: {count}": "Listede: {count}",
+  "Listed": "Listede",
+  "check": "kontrolü",
+  "File is too large to preview (more than 32 MB)": "Dosya önizleme için çok büyük (32 MB’den fazla)"
 }

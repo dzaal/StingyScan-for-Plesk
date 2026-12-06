@@ -2093,5 +2093,10 @@
   "Show full content": "Show full content",
   "Hide full content": "Hide full content",
   "Shown: the first 256 KB of {size}": "Shown: the first 256 KB of {size}",
-  "{count} approved findings": "{count} approved findings"
+  "{count} approved findings": "{count} approved findings",
+  "Waiting for the request limit": "Waiting for the request limit",
+  "Listed: {count}": "Listed: {count}",
+  "Listed": "Listed",
+  "check": "check",
+  "File is too large to preview (more than 32 MB)": "File is too large to preview (more than 32 MB)"
 }

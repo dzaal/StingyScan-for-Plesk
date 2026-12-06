@@ -21,7 +21,7 @@ class VtNativeFilePolicy
     {
         $profile=self::profile($settings['native_profile']??'balanced');
         return ['enabled'=>true,'concurrency'=>self::concurrency($settings['native_concurrency']??1),'cpu'=>self::cpu($settings['native_cpu']??100),'io'=>self::io($settings['native_io']??0),'profile'=>$profile,'limits'=>self::profiles()[$profile],
-            'abusech'=>(bool)($settings['native_abusech']??true),'maldet'=>(bool)($settings['native_maldet']??false),'clamav'=>(bool)($settings['native_clamav']??false),'review_encoded_php'=>(bool)($settings['native_review_encoded_php']??true),
+            'abusech'=>(bool)($settings['native_abusech']??true),'maldet'=>(bool)($settings['native_maldet']??false),'clamav'=>(bool)($settings['native_clamav']??false),'review_encoded_php'=>(bool)($settings['native_review_encoded_php']??true),'skip_media'=>(bool)($settings['native_skip_media']??false),
             'feed_available'=>!empty($feed['enabled'])&&!empty($feed['count']),'feed_count'=>(int)($feed['count']??0),'feed_updated'=>(int)($feed['updated']??0),'profiles'=>self::profiles()];
     }
     /** $signatures: the Maldet/ClamAV index (VtNativeSignatures) when one of those sources is on */

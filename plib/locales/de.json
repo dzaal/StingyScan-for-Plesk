@@ -2093,5 +2093,10 @@
   "Show full content": "Vollständigen Inhalt anzeigen",
   "Hide full content": "Vollständigen Inhalt ausblenden",
   "Shown: the first 256 KB of {size}": "Angezeigt: die ersten 256 KB von {size}",
-  "{count} approved findings": "{count} genehmigte Funde"
+  "{count} approved findings": "{count} genehmigte Funde",
+  "Waiting for the request limit": "Warten auf das Anfragelimit",
+  "Listed: {count}": "Gelistet: {count}",
+  "Listed": "Gelistet",
+  "check": "Prüfung",
+  "File is too large to preview (more than 32 MB)": "Datei ist zu groß für eine Vorschau (mehr als 32 MB)"
 }

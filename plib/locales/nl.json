@@ -2093,5 +2093,10 @@
   "Show full content": "Volledige inhoud tonen",
   "Hide full content": "Volledige inhoud verbergen",
   "Shown: the first 256 KB of {size}": "Getoond: de eerste 256 KB van {size}",
-  "{count} approved findings": "{count} goedgekeurde bevindingen"
+  "{count} approved findings": "{count} goedgekeurde bevindingen",
+  "Waiting for the request limit": "Wachten op de aanvraaglimiet",
+  "Listed: {count}": "Op de lijst: {count}",
+  "Listed": "Op de lijst",
+  "check": "controle",
+  "File is too large to preview (more than 32 MB)": "Bestand is te groot voor een preview (meer dan 32 MB)"
 }

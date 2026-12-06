@@ -2031,3 +2031,8 @@ Show full content|Volledige inhoud tonen|Vollständigen Inhalt anzeigen|Afficher
 Hide full content|Volledige inhoud verbergen|Vollständigen Inhalt ausblenden|Masquer le contenu complet|Ocultar contenido completo|Nascondi contenuto completo|Tüm içeriği gizle
 Shown: the first 256 KB of {size}|Getoond: de eerste 256 KB van {size}|Angezeigt: die ersten 256 KB von {size}|Affiché : les 256 premiers Ko sur {size}|Mostrado: los primeros 256 KB de {size}|Mostrati: i primi 256 KB di {size}|Gösterilen: {size} içinden ilk 256 KB
 {count} approved findings|{count} goedgekeurde bevindingen|{count} genehmigte Funde|{count} détections approuvées|{count} hallazgos aprobados|{count} rilevamenti approvati|{count} onaylı bulgu
+Waiting for the request limit|Wachten op de aanvraaglimiet|Warten auf das Anfragelimit|En attente de la limite de requêtes|Esperando el límite de solicitudes|In attesa del limite di richieste|İstek sınırı bekleniyor
+Listed: {count}|Op de lijst: {count}|Gelistet: {count}|Listé : {count}|En la lista: {count}|In elenco: {count}|Listede: {count}
+Listed|Op de lijst|Gelistet|Listé|En la lista|In elenco|Listede
+check|controle|Prüfung|vérification|comprobación|controllo|kontrolü
+File is too large to preview (more than 32 MB)|Bestand is te groot voor een preview (meer dan 32 MB)|Datei ist zu groß für eine Vorschau (mehr als 32 MB)|Fichier trop volumineux pour un aperçu (plus de 32 Mo)|El archivo es demasiado grande para la vista previa (más de 32 MB)|File troppo grande per l’anteprima (oltre 32 MB)|Dosya önizleme için çok büyük (32 MB’den fazla)

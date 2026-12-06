@@ -1553,7 +1553,7 @@ class IndexController extends pm_Controller_Action
         if ($this->role() === 'admin') $s['dbscan_allow_hosts'] = (array)(new VtSettings('admin'))->get('dbscan_allow_hosts',[]);
         else unset($s['dbscan_allow_hosts']);
         if($this->role()==='admin')$s['native_abusech']=(bool)(new VtSettings('admin'))->get('native_abusech',true);else unset($s['native_abusech']);
-        $nativeSettings=new VtSettings('admin');$s['native_scanner']=VtNativeFilePolicy::describe(['native_concurrency'=>$nativeSettings->get('native_concurrency',1),'native_profile'=>$nativeSettings->get('native_profile','balanced'),'native_abusech'=>$nativeSettings->get('native_abusech',true),'native_maldet'=>$nativeSettings->get('native_maldet',false),'native_clamav'=>$nativeSettings->get('native_clamav',false),'native_review_encoded_php'=>$nativeSettings->get('native_review_encoded_php',true)],VtThreatHosts::status());
+        $nativeSettings=new VtSettings('admin');$s['native_scanner']=VtNativeFilePolicy::describe(['native_concurrency'=>$nativeSettings->get('native_concurrency',1),'native_profile'=>$nativeSettings->get('native_profile','balanced'),'native_abusech'=>$nativeSettings->get('native_abusech',true),'native_maldet'=>$nativeSettings->get('native_maldet',false),'native_clamav'=>$nativeSettings->get('native_clamav',false),'native_review_encoded_php'=>$nativeSettings->get('native_review_encoded_php',true),'native_skip_media'=>$nativeSettings->get('native_skip_media',false)],VtThreatHosts::status());
         if($this->role()==='admin'){require_once __DIR__.'/../library/VtNativeSignatures.php';$s['native_scanner']['signature_sources']=['maldet'=>VtNativeSignatures::status('maldet'),'clamav'=>VtNativeSignatures::status('clamav')];}
         if($this->role()==='admin'){require_once __DIR__.'/../library/VtCacheRemediation.php';$s['cache_malware_action']=VtCacheRemediation::mode($nativeSettings->get('cache_malware_action',VtCacheRemediation::DEFAULT_MODE));$v=$nativeSettings->get('cleanup_stop_processes','report');$s['cleanup_stop_processes']=in_array($v,['report','stop','off'],true)?$v:'report';}else unset($s['cache_malware_action'],$s['cleanup_stop_processes']);
         if($this->role()!=='admin'){unset($s['native_profile'],$s['native_review_encoded_php'],$s['native_concurrency']);}
@@ -1762,7 +1762,7 @@ class IndexController extends pm_Controller_Action
             unset($save['check_rates']);
         }
         $nativeSave=[];
-        foreach(['native_abusech','native_maldet','native_clamav','native_review_encoded_php','native_profile','native_concurrency'] as $key)if(isset($input[$key])){
+        foreach(['native_abusech','native_maldet','native_clamav','native_review_encoded_php','native_skip_media','native_profile','native_concurrency'] as $key)if(isset($input[$key])){
             if($this->role()!=='admin'){$this->respond(['error'=>'Administrator only']);return;}
             if($key==='native_profile'){
                 if(!is_string($input[$key])||!isset(VtNativeFilePolicy::profiles()[$input[$key]])){$this->respond(['error'=>'Invalid scan profile']);return;}

@@ -686,8 +686,8 @@ function wp_persistence_audit(string $root,?callable $progress=null): array
         require_once $library;
     }
     // Scan depth (Settings → Stingy File scanner): Quick, Balanced or Thorough also sets these limits
-    $profile='balanced';if(cache_library('VtSettings')){try{$profile=(string)(new VtSettings('admin'))->get('native_profile','balanced');}catch(Throwable $e){}}
-    try{return drop_empty_findings($root,VtWpPersistence::scan($root,VtWpPersistence::profileLimits($profile),$progress));}
+    $profile='balanced';$skipMedia=false;if(cache_library('VtSettings')){try{$set=new VtSettings('admin');$profile=(string)$set->get('native_profile','balanced');$skipMedia=(bool)$set->get('native_skip_media',false);}catch(Throwable $e){}}
+    try{return drop_empty_findings($root,VtWpPersistence::scan($root,VtWpPersistence::profileLimits($profile)+['skip_media'=>$skipMedia],$progress));}
     catch(Throwable $e){return ['state'=>'partial','findings'=>[],'coverage'=>['checker_unavailable']];}
 }
 

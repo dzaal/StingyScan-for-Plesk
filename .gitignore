@@ -10,3 +10,5 @@ dist/
 
 # Local overnight test/build scratch (kept inside this project)
 .night-tmp/
+__pycache__/
+*.pyc

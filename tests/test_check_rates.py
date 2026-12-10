@@ -33,24 +33,26 @@ foreach (range(1,5) as $limit) {
     check(VtCheckRateLimiter::reserve('avg',1000+60/$limit)===0,'next slot opens');
 }
 check(VtCheckRateLimiter::reserve('avast',1000)===0,'separate provider quota');
-check(VtCheckRateLimiter::reserve('clamav',1000)===0,'internal scanner quota');
-foreach (['drweb','sophos'] as $id) {
+check(VtCheckRateLimiter::reserve('google',1000)===0,'separate Google quota');
+foreach (['google'] as $id) {
     $s->set('check_rates',[$id=>5]);
-    check(VtCheckRateLimiter::rates()[$id]===5,'configured scanner rate retained');
-    check(VtCheckRateLimiter::reserve($id,1000)===0,'additional scanner accepted');
-    check(VtCheckRateLimiter::reserve($id,1000)===12,'additional scanner spacing');
+    check(VtCheckRateLimiter::rates()[$id]===5,'configured provider rate retained');
+    check(VtCheckRateLimiter::reserve($id,2000)===0,'provider accepted');
+    check(VtCheckRateLimiter::reserve($id,2000)===12,'provider spacing');
 }
 $s->set('check_rates',['avg'=>1]);
 check(VtCheckRateLimiter::reserve('avg',1015)>0,'lower limit applies to existing reservations');
 check(VtCheckRateLimiter::reserve('avg',1100)===0,'old reservations expire');
+try { VtCheckRateLimiter::reserve('clamav',1000); throw new Exception('removed scanner accepted'); }
+catch (InvalidArgumentException $e) {}
 try { VtCheckRateLimiter::reserve('../bad',1000); throw new Exception('invalid source accepted'); }
 catch (InvalidArgumentException $e) {}
-$s->set('check_rates',['maldet'=>1]);
-echo "Limit boundaries and independent scanner/provider settings passed\\n";
+$s->set('check_rates',['avast'=>1]);
+echo "Limit boundaries and independent provider settings passed\\n";
 ''')
             subprocess.run(['php', str(test)], check=True)
             worker = base / 'worker.php'
-            worker.write_text("<?php require __DIR__ . '/lib/VtCheckRateLimiter.php'; echo VtCheckRateLimiter::reserve('maldet',2000);")
+            worker.write_text("<?php require __DIR__ . '/lib/VtCheckRateLimiter.php'; echo VtCheckRateLimiter::reserve('avast',2000);")
             workers = [subprocess.Popen(['php', str(worker)], stdout=subprocess.PIPE, text=True) for _ in range(5)]
             results = [w.communicate(timeout=10)[0] for w in workers]
             self.assertEqual(1, results.count('0'), results)

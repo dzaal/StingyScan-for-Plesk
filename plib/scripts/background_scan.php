@@ -17,8 +17,6 @@
 define('VT_CRON', true);
 
 $plibDir = dirname(__DIR__) . '/library';
-require_once $plibDir.'/VtWpReviewJobs.php';
-require_once $plibDir.'/VtNativeFileJobs.php';
 require_once $plibDir . '/VtDataDir.php';
 require_once $plibDir . '/VtSettings.php';
 require_once $plibDir . '/VtCache.php';
@@ -31,7 +29,6 @@ require_once $plibDir . '/VtHistory.php';
 require_once $plibDir . '/VtLogRotate.php';
 require_once $plibDir . '/VtSafeBrowsing.php';
 require_once $plibDir . '/VtExternal.php';
-require_once $plibDir . '/VtPwned.php';
 require_once $plibDir . '/VtScanSchedule.php';
 
 // What is due now: the daily housekeeping at the preferred time, and the VirusTotal scan at its own interval.
@@ -53,36 +50,6 @@ if ($vtDue) VtScanSchedule::markRun('vt', $startedAt);
 if ($dailyDue) {
     // Keep the scan logs small (log rotation settings in Settings)
     try { VtLogRotate::run(); } catch (\Throwable $e) {}
-
-    // Quarantined files older than the set number of days are deleted for good (Settings → Quarantine; 0 = keep)
-    try {
-        require_once $plibDir . '/VtSiteLog.php';
-        $qdays = (int)(new VtSettings('admin'))->get('quarantine_days', 30);
-        if ($qdays > 0) {
-            $res  = pm_ApiCli::callSbin('site-scan', ['fileact', 'qpurge', (string)$qdays], pm_ApiCli::RESULT_FULL);
-            $gone = json_decode(trim((string)($res['stdout'] ?? '')), true)['deleted'] ?? [];
-            foreach ($gone as $q) {
-                VtSiteLog::fileAction($q['domain'], 'qdelete', $q['rel'], 'automatic', "deleted from quarantine after $qdays days");
-            }
-            if ($gone) log_msg('[quarantine] ' . count($gone) . " file(s) older than $qdays days deleted");
-        }
-    } catch (\Throwable $e) {
-        log_msg('[quarantine] cleanup failed: ' . $e->getMessage());
-    }
-
-    // Pwned: addresses that were never checked (a checked address is never checked again), at most 10 minutes
-    try {
-        if (VtPwned::source() !== '') {
-            VtPwned::accounts(true);
-            [$n, $bad] = VtPwned::checkPending(600);
-            if ($n) log_msg("[pwned] $n address(es) checked, $bad in a known data breach");
-        }
-    } catch (\Throwable $e) {
-        log_msg('[pwned] check failed: ' . $e->getMessage());
-    }
-
-    require_once $plibDir . '/VtFrameworkStore.php';
-    try { VtFrameworkStore::run(); } catch(Throwable $e) { log_msg('[framework] Detection pass unavailable'); }
 }
 
 $settings = new VtSettings();
@@ -132,8 +99,6 @@ $counts = ['infected' => 0, 'suspicious' => 0, 'clean' => 0, 'error' => 0, 'othe
 foreach ($toScan as $i => $domain) {
     if ($i > 0) sleep($delay);
 
-    VtWpReviewJobs::enqueue($domain,'cron');
-    // The Stingy File scanner has its own interval now (manual_scan.php, VtScanSchedule::dispatchMalware)
     $result = $api->getReport($domain);
 
     if ($result['status'] === 'quota_exceeded') {

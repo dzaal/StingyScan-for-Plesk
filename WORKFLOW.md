@@ -16,15 +16,14 @@ modification and redistribution need written permission. Bug reports and suggest
 | `plib/views/scripts/index/index.php` | the user interface: one page with inline CSS and script |
 | `plib/library/Vt*.php` | logic, one class per subject |
 | `plib/library/*.js`, `htdocs/js/` | larger UI parts and translations for the browser |
-| `plib/resources/` | framework registry, WordPress library data, YARA rules and other data files |
 | `plib/locales/*.json`, `plib/locales/messages.tsv` | translations in 7 languages (en, nl, de, fr, es, it, tr) |
 | `plib/scripts/` | Plesk scheduled tasks, post-install and pre-uninstall |
 | `plib/hooks/`, `plib/library/Hook`, `plib/library/Task` | Plesk home card, buttons, notifications, background tasks |
-| `sbin/site-scan` | root helper for everything that needs root; every argument is validated |
+| `sbin/mail-check` | root helper that checks the local mail setup for notifications |
 | `sbin/extension-update` | self-updater for GitHub installations |
 | `tests/` | PHP tests (`*Test.php`), browser-logic tests (`test_*.cjs`, Node), Python tests |
 | `tools/` | development helpers |
-| `docs/` | guides per subject |
+| `docs/` | logo and screenshots |
 | `collector/` | the separate installation-statistics collector (not part of the extension package) |
 
 ### Data on a server
@@ -32,7 +31,6 @@ modification and redistribution need written permission. Bug reports and suggest
 | Path | What |
 |---|---|
 | `/usr/local/psa/var/modules/stingyscan/data/` | panel data: settings, scan results, caches, approvals |
-| `/var/lib/stingyscan/` | root data: quarantine, scan caches, backups made before cleaning |
 | `/usr/local/psa/admin/plib/modules/stingyscan/` | installed code |
 
 ## Building and testing
@@ -86,8 +84,7 @@ plesk bin extension --upgrade-url https://github.com/dzaal/StingyScan-for-Plesk/
 
 Append these routes to the extension URL (`https://<server>:8443/modules/stingyscan/`): `#/dashboard`
 (also `/infected`, `/suspicious`, `/clean`, `/queued`), `#/site/<domain>`, `#/statistics`, `#/tools`,
-`#/tools/<tool>` (for example `vendors`, `pwned`, `adminwatch`, `orphan`, `dbscan`, `log`),
-`#/tools/dbscan/<domain>`, `#/settings`, `#/settings/<section>`, `#/about`, `#/scan-monitor`.
+`#/tools/<tool>` (`vendors`, `log`), `#/settings`, `#/settings/<section>`, `#/about`, `#/scan-monitor`.
 Deep links respect the current account's permissions and never start a scan.
 
 ## Ground rules

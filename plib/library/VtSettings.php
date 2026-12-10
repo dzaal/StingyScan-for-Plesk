@@ -46,61 +46,27 @@ class VtSettings
         'login'              => '',
         'daily_limit'        => 500,   // set to 0 for auto-detect via VT quota endpoint
         'auto_scan_share'    => 0.8,   // 80% for background, 20% for manual
-        'db_scan_interval_minutes' => 1440, // rolling per-site interval, five-minute worker
-        'admin_scan_interval_minutes' => 60, // server-wide admin change comparison interval
         'background_scan_time' => '03:00', // server-wide Plesk scheduler time
         'scan_schedule' => [], // Settings → Queue Management & Scan Scheduling: per operation {n, unit, enabled, anchor} (VtScanSchedule; admin only)
         'clean_ttl_days'     => 7,
         'infected_ttl_days'  => 0.5,
         'tier'               => 'free', // 'free' | 'premium' | 'custom'
-        'check_rates'        => [],     // per optional provider/scanner, 1–5 requests per minute
-        'native_concurrency' => 1,
-        'native_cpu'        => 100, // Tools → Virus scanner: CPU budget of one native scan, percent of a core
-        'native_io'         => 0,   // Tools → Virus scanner: disk read limit of one native scan in MB/s; 0 = unlimited
-        'native_profile' => 'balanced',
-        'native_review_encoded_php' => true,
-        'native_skip_media' => false, // WordPress uploads check: do not search images for hidden PHP code
-        'file_ignore' => [], // Settings → Ignore list: [{path, added, by, note}] files or folders under /var/www/vhosts (VtFileIgnore)
-        'cleanup_stop_processes' => 'report', // report | stop | off: owner processes that run or hold a file being cleaned, quarantined or deleted
-        'cache_malware_action' => 'delete', // delete | quarantine | off: confirmed malware in verified disposable cache files (VtCacheRemediation)
-        'plesk_task_progress' => true, // show background scans in Plesk's own task list (see VtLongTask)
-        'native_maldet'     => false, // also match Maldet (LMD) hash and hex signatures already on this server
-        'native_clamav'     => false, // also match ClamAV hash databases (*.hdb, *.hsb) already on this server
-        'native_abusech'    => true, // reuse the existing local URLhaus/ThreatFox downloads for native file inspection
-        'abusech_auth_key'   => '', // administrator, this server only; never returned to the browser
-        'threatfox_domains'  => false, // optional abuse.ch domain feed
-        'dbscan_allow_email_links' => true, // narrowly recognise encoded mailto links
-        'dbscan_allow_hosts' => [], // administrator's extra trusted script/iframe hosts
-        'scanners_disabled'  => [],     // Imunify results switched off (admin settings only, server-wide)
-        'maldet_enabled'     => false,  // use Maldet as scan engine; only when ClamAV is not installed (see VtScanEngine)
+        'check_rates'        => [],     // per optional reputation provider (AVG, Avast, Google), 1–5 requests per minute
+        'plesk_task_progress' => true, // show queued rescans in Plesk's own task list (see VtLongTask)
         'avast_product'      => 0,      // old single choice (before 1.29.0), read once for avast_products
         'log_max_mb'         => 5,      // log rotation (admin only, server-wide): rotate a log larger than this
         'log_keep'           => 5,      // old copies kept (gzipped)
         'log_max_days'       => 90,     // old copies deleted after this many days
         'mail_from'          => '',     // sender address of every e-mail Stingy Scanner sends ('' = the administrator's Plesk address) (admin only)
         'mail_from_name'     => '',     // sender name ('' = the company name in Plesk, or "Stingy Scanner")
-        'quarantine_days'    => 30,     // quarantined files are deleted after this many days (0 = keep until deleted by hand)
-        'pwned_source'       => 'xon',  // breach check of e-mail addresses: '' = off, xon = XposedOrNot (free), hibp = Have I Been Pwned (key) (admin only)
-        'pwned_hibp_key'     => '',     // the administrator's Have I Been Pwned key; never sent to the browser
-        'pwned_hibp_rpm'     => 10,     // requests per minute of that key's subscription
         'gsb_enabled'        => false,  // Google Safe Browsing (admin only, server-wide)
         'gsb_api_key'        => '',     // the administrator's Google API key; never sent to the browser
         'avast_products'     => null,   // Avast / AVG classification: [] = off, [146] Avast, [147] AVG, or both (admin only, server-wide)
-        'admin_trusted'      => [],     // trusted admin addresses and @domains: their admin changes are approved, they are left out of Pwned Admins (admin only)
-        'trusted_ips'        => '',     // trusted admin IP addresses, one per line (IPv4 and IPv6)
-        'trusted_hosts'      => '',     // DNS hostnames whose resolved IPs are trusted, one per line
-        'ipban_period'       => 'week',   // Settings → IP blocking: day | week | month | permanent (admin only)
-        'ipban_min_failures' => 5,        // Bulk ban selects strictly more failures than this threshold
-        'ipban_method'       => 'auto',   // auto | imunify | fail2ban | csf | firewalld | pleskfw | iptables (admin only)
-        'ip_geo_lookup'      => false,  // show country flag next to admin IP addresses (all users)
-        'admin_watch_mail'   => true,   // e-mail the administrator when admin rights change (admin only)
-        'wp_rogue_scan'      => true,   // list and score the WordPress admin accounts of a site (Settings → WordPress admin accounts)
-        'wp_user_delete'     => false,  // show a Delete button for WordPress admin accounts (off by default)
         'show_resellers'     => true,   // resellers see Stingy Scanner (menu entry, page, e-mails) (admin only, server-wide)
         'show_clients'       => true,   // customers see Stingy Scanner (admin only, server-wide)
-        'panel_notify'       => null,
-        'panel_style'        => [],
-        'share_api_key'      => true,   // admin only: resellers and customers without their own key may use the administrator's VirusTotal key     // style per kind in the bell: kind => Alert | Warning | Information (admin only)   // kinds sent to the Plesk notifications (bell): null = infected, suspicious, admin_change (admin only)
+        'panel_notify'       => null,   // kinds sent to the Plesk notifications (bell): null = infected, suspicious (admin only)
+        'panel_style'        => [],     // style per kind in the bell: kind => Alert | Warning | Information | None (admin only)
+        'share_api_key'      => true,   // admin only: resellers and customers without their own key may use the administrator's VirusTotal key
         'review_name'        => '',     // review requests to vendors: your name, company and e-mail address, filled in on
         'review_company'     => '',     //   the forms that allow it (AVG, Fortinet) and used in the ready-made texts
         'review_email'       => '',     //   ('' = the notification address, or your Plesk address)
@@ -128,14 +94,6 @@ class VtSettings
     {
         $this->data[$key] = $value;
         $this->save();
-    }
-
-    public static function intervalMinutes($value): int
-    {
-        if (!is_numeric($value) || (float)$value!==(float)(int)$value || (int)$value<5 || (int)$value>10080 || (int)$value%5!==0) {
-            throw new InvalidArgumentException('Scan intervals must be 5–10080 minutes in steps of 5.');
-        }
-        return (int)$value;
     }
 
     public static function cacheDays($value): float

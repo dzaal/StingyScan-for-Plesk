@@ -15,7 +15,7 @@ class Modules_Stingyscan_Notifications extends pm_Hook_Notifications
         foreach (VtPanelNotify::KINDS as $kind => $k) {
             // Keep legacy definitions for notifications already in the bell. New sends use fixed-category IDs.
             $out[VtPanelNotify::CODE_PREFIX . $kind] = new Modules_Stingyscan_PanelNotification($kind);
-            foreach (VtPanelNotify::STYLES as $category) {
+            foreach (VtPanelNotify::CATEGORIES as $category) {
                 $out[VtPanelNotify::CODE_PREFIX . $kind . '_' . strtolower($category)] = new Modules_Stingyscan_PanelNotification($kind, $category);
             }
         }

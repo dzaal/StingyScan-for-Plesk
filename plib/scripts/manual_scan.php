@@ -14,8 +14,6 @@
 define('VT_CRON', true);
 
 $plibDir = dirname(__DIR__) . '/library';
-require_once $plibDir.'/VtWpReviewJobs.php';
-require_once $plibDir.'/VtNativeFileJobs.php';
 require_once $plibDir . '/VtDataDir.php';
 require_once $plibDir . '/VtSettings.php';
 require_once $plibDir . '/VtCache.php';
@@ -40,70 +38,6 @@ register_shutdown_function(function () use ($plibDir) {
 // Keep the scan logs small (log rotation settings in Settings)
 try { VtLogRotate::run(); } catch (\Throwable $e) {}
 
-// Bans made with iptables (Settings → IP blocking): iptables keeps no rules after a reboot, and a Plesk Firewall
-// rebuild removes them, so the root helper puts missing rules back. Only when such bans exist.
-try {
-    require_once $plibDir . '/VtIpBans.php';
-    $bans = VtIpBans::all();
-    if (in_array('iptables', array_column($bans, 'tool'), true)) {
-        pm_ApiCli::callSbin('site-scan', ['ipban', 'restore'], pm_ApiCli::RESULT_FULL);
-    }
-    // Bans with a length (Settings → IP blocking) that the tool does not end itself: lift them when the time is up
-    $ipbanLog = VtIpBans::expire(function (string $ip, string $tool): bool {
-        $res = pm_ApiCli::callSbin('site-scan', ['ipban', 'unban', $ip, $tool], pm_ApiCli::RESULT_FULL);
-        $o = json_decode(trim((string)($res['stdout'] ?? '')), true);
-        return is_array($o) && !empty($o['ok']) && empty($o['banned']);
-    }, null, function(array $ips): array {
-        $res=pm_ApiCli::callSbin('site-scan',['ipban','expire-batch',implode(',',$ips)],pm_ApiCli::RESULT_FULL);
-        $o=json_decode(trim((string)($res['stdout']??'')),true);
-        return is_array($o)&&!empty($o['ok'])&&is_array($o['unbanned']??null)?$o['unbanned']:[];
-    });
-    // Settings → Banned addresses: the websites each banned address tried to log in on
-    VtIpBans::fillSites(function (array $ips): ?array {
-        $res = pm_ApiCli::callSbin('site-scan', ['ipban', 'sites', implode(',', $ips)], pm_ApiCli::RESULT_FULL);
-        $o = json_decode(trim((string)($res['stdout'] ?? '')), true);
-        return is_array($o) && !empty($o['ok']) && is_array($o['sites'] ?? null) ? $o['sites'] : null;
-    });
-    foreach ($ipbanLog as $line) @file_put_contents(VtDataDir::path('cron_admin.log'), '[' . date('Y-m-d H:i:s') . '] ' . $line . PHP_EOL, FILE_APPEND);
-} catch (\Throwable $e) {}
-
-// Tools → Log file scanner: read all access logs again once an hour
-try {
-    require_once $plibDir . '/VtLogSummary.php';
-    $line = VtLogSummary::refreshIfOld();
-    if ($line !== '') @file_put_contents(VtDataDir::path('cron_admin.log'), '[' . date('Y-m-d H:i:s') . '] ' . $line . PHP_EOL, FILE_APPEND);
-} catch (\Throwable $e) {}
-
-// Pwned?: test one or two addresses that were never tested (a minute at most; the breach
-// service allows only a few requests per hour, so they are spread over the day)
-try {
-    require_once $plibDir . '/VtPwned.php';
-    if (VtPwned::source() !== '') VtPwned::checkPending(60);
-} catch (\Throwable $e) {}
-
-// Admin rights on the WordPress sites: compared with the last scan once an hour (VtAdminWatch)
-try {
-    require_once $plibDir . '/VtAdminWatch.php';
-    VtAdminWatch::scan();
-} catch (\Throwable $e) {}
-
-// Stingy File scanner: websites whose automatic interval is due go to its own bounded queue (Settings → Queue
-// Management & Scan Scheduling). The root helper still refuses a CRON start within 24 hours of any start of that site.
-try {
-    require_once $plibDir . '/VtScanSchedule.php';
-    $fileSchedule = VtScanSchedule::dispatchMalware((new VtSettings('admin'))->all(), PleskDomains::hostedAll(), time(),
-        static fn(string $domain): array => VtNativeFileJobs::enqueue($domain, 'cron'),
-        static function (): array {
-            $r = pm_ApiCli::callSbin('site-scan', ['native-list'], pm_ApiCli::RESULT_FULL);
-            $a = json_decode((string)($r['stdout'] ?? ''), true);
-            return is_array($a) ? $a : ['paused' => true]; // queue unreadable: wait for the next run
-        });
-    if (!empty($fileSchedule['enqueued'])) log_msg('[files] ' . $fileSchedule['enqueued'] . ' automatic Stingy File scanner scan(s) requested (' . $fileSchedule['due'] . ' website(s) due)');
-} catch (\Throwable $e) {}
-
-// Local abuse.ch exports: hourly at most, including failures; independent of queued scans and VT keys.
-try { require_once $plibDir . '/VtThreatHosts.php'; VtThreatHosts::refresh(); } catch (\Throwable $e) {}
-
 // One run at a time: a run can take longer than the 5 minutes between runs
 $runLock = @fopen(VtDataDir::path('vt_manual_scan.lock'), 'c');
 if (!$runLock || !flock($runLock, LOCK_EX | LOCK_NB)) exit(0);
@@ -116,18 +50,6 @@ $pending = VtManualQueue::takeable();
 if (empty($pending)) {
     exit(0);
 }
-// Orphan databases are never checked by VirusTotal: take their hostnames out of the queue
-try {
-    $orphan = array_values(array_intersect($pending, PleskDomains::orphanHosts()));
-} catch (\Throwable $e) {
-    $orphan = [];
-}
-if ($orphan) {
-    VtManualQueue::complete($orphan);
-    $pending = array_values(array_diff($pending, $orphan));
-    if (empty($pending)) exit(0);
-}
-
 // Each rescan runs on the key and the manual budget of whoever started it: their own key, or the administrator's
 // when the administrator shares it (VtSettings::keyFor). Without a key it is taken off the queue.
 $ctx = [];
@@ -160,7 +82,7 @@ $attempted = [];
 for ($i = 0; $i < $maxDomains; $i++) {
     if ($i > 0) sleep($delay);
     // Re-read priority and removals before every new domain; never interrupt the active scan.
-    $available = array_values(array_diff(VtManualQueue::takeable(), $attempted, $orphan));
+    $available = array_values(array_diff(VtManualQueue::takeable(), $attempted));
     if (empty($available)) break;
     $domain = $available[0];
     $attempted[] = $domain;
@@ -207,8 +129,6 @@ for ($i = 0; $i < $maxDomains; $i++) {
         continue;
     }
 
-    VtWpReviewJobs::enqueue($domain,'manual');
-    VtNativeFileJobs::enqueue($domain,'manual');
     $cache->charge(true); // counts as a manual call
     $ctx[$owner]['left'] -= 2;
 

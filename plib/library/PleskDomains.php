@@ -15,9 +15,8 @@ require_once __DIR__ . '/VtDomainRouting.php';
  *   - Reseller: their own + their clients' hosted domains
  *   - Client  : their own hosted domains
  *
- * WordPress sites on a hostname under a hosted domain that is not a Plesk
- * subdomain of its own (e.g. 2025.example.com served by example.com) are added
- * too, found through the `siteurl` option of WordPress databases.
+ * "WordPress sites only" (Settings → Sites to scan) keeps the hostnames named in the
+ * `siteurl` option of a WordPress database on this server.
  *
  * External sites (not hosted here, added by hand; see VtExternal) are added to every list:
  * the user's own ones, or all of them for the administrator and the nightly scan. They are
@@ -129,7 +128,6 @@ class PleskDomains
 
         $domains = self::queryDomains(null, false);
         if ($domains) {
-            $domains = self::withWordPressSubsites($domains);
             // Never cache an empty list: that would hide every site for a day
             file_put_contents($file, json_encode($domains));
         }
@@ -142,8 +140,6 @@ class PleskDomains
         @unlink(self::domainCacheFile());
         @unlink(self::wpCacheFile());
         @unlink(VtDataDir::path('vt_wp_sources.json'));
-        @unlink(VtDataDir::path('vt_wp_dns.json'));
-        @unlink(VtDataDir::path('vt_wpconfigs.json'));
     }
 
     // ── Private ─────────────────────────────────────────────────
@@ -159,7 +155,7 @@ class PleskDomains
 
         // null = DB unavailable or login unknown: show nothing rather than everything
         $own = self::queryDomains($client->getLogin(), $client->isReseller());
-        return $own ? self::withWordPressSubsites($own) : [];
+        return $own ?: [];
     }
 
     /**
@@ -207,93 +203,6 @@ class PleskDomains
         $domains = array_keys($domains);
         sort($domains);
         return $domains;
-    }
-
-    /**
-     * Add WordPress hostnames that fall under one of $hosted but are not in it.
-     * WordPress databases of forwarded or unhosted domains are ignored.
-     */
-    private static function withWordPressSubsites(array $hosted): array
-    {
-        $set  = array_flip($hosted);
-        $skip = self::inactiveDomains();
-        $add  = [];
-        foreach (self::wordPressHosts() as $host) {
-            if (isset($set[$host]) || isset($skip[$host])) continue; // disabled/suspended/no hosting in Plesk
-            $parts = explode('.', $host);
-            for ($i = 1; $i < count($parts) - 1; $i++) {
-                if (isset($set[implode('.', array_slice($parts, $i))])) { $add[] = $host; break; }
-            }
-        }
-        // A database URL and DNS record do not prove an installed website exists.
-        // Only add inferred subsites backed by a discovered on-disk WordPress configuration.
-        $configs=json_decode((string)@file_get_contents(VtDataDir::path('vt_wpconfigs.json')),true);
-        require_once __DIR__.'/VtDbTargets.php';
-        $connected=VtDbTargets::connectedHosts(self::wordPressSources()??[],is_array($configs)?$configs:null);
-        foreach (self::resolving(array_values(array_filter($add,static fn($host)=>isset($connected[$host])))) as $host) $set[$host] = true;
-        $all = array_keys($set);
-        sort($all);
-        return $all;
-    }
-
-    /**
-     * Related hostnames for the current user: named in a WordPress database under one of
-     * the user's domains, but not in DNS (old copies, test or staging sites). VirusTotal
-     * often still lists them, so they are shown separately and only checked on request.
-     */
-    public static function relatedForCurrentUser(): array
-    {
-        require_once __DIR__.'/VtDbTargets.php';
-        $configs=json_decode((string)@file_get_contents(VtDataDir::path('vt_wpconfigs.json')),true);
-        $targets=VtDbTargets::disconnected(self::wordPressSources()??[],is_array($configs)?$configs:null,self::databasesForCurrentUser());
-        $out=array_values(array_unique(array_column($targets,'origin')));
-        sort($out);
-        return $out;
-    }
-
-    /** The hostnames that have an A, AAAA or CNAME record (results cached for a day) */
-    private static function resolving(array $hosts): array
-    {
-        if (!$hosts) return [];
-        $file  = VtDataDir::path('vt_wp_dns.json');
-        $cache = is_file($file) ? (json_decode((string)file_get_contents($file), true) ?: []) : [];
-        $now   = time();
-        $out   = [];
-        $dirty = false;
-        foreach ($hosts as $h) {
-            if (!isset($cache[$h]) || $now - (int)($cache[$h]['t'] ?? 0) > self::DOMAIN_CACHE_TTL) {
-                $r = @dns_get_record($h, DNS_A | DNS_AAAA | DNS_CNAME);
-                $cache[$h] = ['ok' => !empty($r), 't' => $now];
-                $dirty = true;
-            }
-            if ($cache[$h]['ok']) $out[] = $h;
-        }
-        if ($dirty) @file_put_contents($file, json_encode($cache));
-        return $out;
-    }
-
-    /** Domains Plesk knows but that are disabled, suspended or have no hosting (as a set) */
-    private static function inactiveDomains(): array
-    {
-        $pdo = self::pleskPdo();
-        if (!$pdo) return [];
-        try {
-            $rows = $pdo->query("SELECT LOWER(name) FROM domains WHERE NOT (htype = 'vrt_hst' AND status = 0)")
-                        ->fetchAll(\PDO::FETCH_COLUMN) ?: [];
-        } catch (\PDOException $e) {
-            return [];
-        }
-        return array_flip(array_map('trim', $rows));
-    }
-
-    /** Hostnames from the siteurl option of every WordPress database, cached for a day */
-    /**
-     * Hostnames of orphan databases on the whole server (WordPress databases for a hostname that is
-     * not a hosted site). VirusTotal never checks these: they do not exist in DNS.
-     */
-    public static function orphanHosts(): array
-    {
-        return array_values(array_diff(self::wordPressHosts(), self::allDomains(false)));
     }
 
     private static function wordPressHosts(): array
@@ -430,43 +339,12 @@ class PleskDomains
         return $out;
     }
 
-    /** Database id and the subscription (webspace) it belongs to, from Plesk: [db name => [id, webspace]] */
-    public static function pleskDatabases(): array
-    {
-        $pdo = self::pleskPdo();
-        if (!$pdo) return [];
-        try {
-            $rows = $pdo->query("SELECT b.name, b.id, COALESCE(NULLIF(d.webspace_id,0), d.id), LOWER(w.name), b.type, s.host
-                                 FROM data_bases b JOIN domains d ON d.id = b.dom_id JOIN DatabaseServers s ON s.id=b.db_server_id
-                                 JOIN domains w ON w.id = COALESCE(NULLIF(d.webspace_id,0), d.id)")->fetchAll(\PDO::FETCH_NUM);
-        } catch (\PDOException $e) {
-            return [];
-        }
-        $out = [];
-        foreach ($rows as [$name, $id, $ws, $wsName, $type, $server]) $out[$name] = ['id' => (int)$id, 'webspace' => (int)$ws, 'webspace_name' => $wsName, 'type'=>$type, 'local'=>in_array($server,['localhost','127.0.0.1','::1',''],true)];
-        return $out;
-    }
-
-    /** Database ownership is independent of whether the subscription currently hosts a website. */
-    public static function databasesForCurrentUser(): array
-    {
-        $all=self::pleskDatabases();
-        try{
-            $client=pm_Session::getClient();if(!$client)return [];if($client->isAdmin())return $all;
-            $pdo=self::pleskPdo();if(!$pdo)return [];$login=$client->getLogin();
-            $sql='SELECT b.id FROM data_bases b JOIN domains d ON d.id=b.dom_id JOIN clients c ON c.id=d.cl_id WHERE c.login=?';$args=[$login];
-            if($client->isReseller()){$sql.=' OR c.parent_id IN (SELECT id FROM clients WHERE login=?)';$args[]=$login;}
-            $q=$pdo->prepare($sql);$q->execute($args);$ids=array_flip(array_map('strval',$q->fetchAll(PDO::FETCH_COLUMN)));
-            return array_filter($all,static fn($meta)=>isset($ids[(string)$meta['id']]));
-        }catch(\Throwable $e){return [];}
-    }
-
     /** Hosted domains (plus WordPress subsites) owned by a login; null if unknown */
     public static function forLogin(string $login, bool $isReseller): ?array
     {
         $own = self::queryDomains($login, $isReseller);
         if ($own === null) return null;
-        return self::withExternal($own ? self::withWordPressSubsites($own) : [], VtExternal::forUser($login, $isReseller ? 'reseller' : 'client'));
+        return self::withExternal($own ?: [], VtExternal::forUser($login, $isReseller ? 'reseller' : 'client'));
     }
 
     /** Configured routing only, filtered to this account's active-domain ownership. */

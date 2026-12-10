@@ -33,7 +33,7 @@ for(const lang of ['it','tr']){
 }
 for(const lang of ['it','tr']){
  const catalog=JSON.parse(fs.readFileSync('plib/locales/'+lang+'.json'));
- for(const key of ['Daily API budget','Reserved for manual scans','Cache duration','Automatic check (CRON job)','Expected cron queue','Calculating…','Settings could not be loaded.','Only the administrator can change the scan schedule']){
+ for(const key of ['Daily API budget','Reserved for manual scans','Cache duration','Settings could not be loaded.','Only the administrator can change the scan schedule']){
   assert(catalog[key] && catalog[key]!==key,lang+' current screen untranslated: '+key);
  }
 }

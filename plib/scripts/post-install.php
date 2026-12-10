@@ -67,11 +67,5 @@ $task2->setSchedule([
 $task2->setCmd('manual_scan.php');
 $scheduler->putTask($task2);
 
-// Independent of VirusTotal keys and budgets; each live site is eligible once per server day.
-if(is_file(dirname(__DIR__).'/library/VtDbBackground.php')){
-    require_once dirname(__DIR__).'/library/VtDbBackground.php';
-    VtDbBackground::registerTask();
-}
-
-echo "Stingy Scanner: background task scheduled hourly (housekeeping daily at $scanTime, scans at their own intervals), queue processor and database catch-up scheduled (every 5 min).\n";
+echo "Stingy Scanner: background task scheduled hourly (housekeeping daily at $scanTime, VirusTotal scan at its own interval), rescan queue processor scheduled (every 5 min).\n";
 exit(0);

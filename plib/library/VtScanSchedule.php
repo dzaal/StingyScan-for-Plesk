@@ -2,10 +2,10 @@
 require_once __DIR__ . '/VtDataDir.php';
 
 /**
- * Queue Management & Scan Scheduling (Settings): the interval maths of every automatic operation.
+ * Queue Management & Scan Scheduling (Settings): the interval maths of the automatic VirusTotal reputation scan.
  *
- * The CRON workers (background_scan.php hourly, manual_scan.php and database_scan.php every five minutes) and the
- * Settings preview call the same functions, so the expected queue shows what the workers will do. The OS crontab
+ * The CRON worker (background_scan.php, hourly) and the Settings preview call the same functions, so the expected
+ * queue shows what the worker will do. The OS crontab
  * never changes when an interval changes: each worker keeps its fixed frequency and asks due() whether an
  * operation is due.
  *
@@ -22,10 +22,8 @@ class VtScanSchedule
     public const SETTING = 'scan_schedule';
     public const UNITS = ['hour', 'day', 'week', 'month'];
     public const STATE = 'vt_schedule_state.json';   // server-wide last runs the workers recorded (vt, housekeeping)
-    public const SITES = 'vt_schedule_sites.json';   // per site: last automatic start a worker requested (malware)
     public const EPOCH = '2026-01-05';               // grid reference when an interval was never saved (a Monday)
     public const TICK = 300;                         // five-minute workers
-    public const SITE_GAP = 85500;                   // per-site local scans: at most once per 24 hours, less a quarter hour against drift
     public const VT_DELAY = 15;                      // background VirusTotal scan: one request every 15 s (4 per minute)
     public const RANGES = ['next' => 0, '24h' => 86400, '7d' => 604800, '30d' => 2592000];
     public const MAX_ROWS = 20000;                   // never build more preview rows than this
@@ -33,38 +31,19 @@ class VtScanSchedule
 
     /**
      * Operation types, in display order. Adding a scheduled operation = one entry here and a due() check in its worker.
-     * Heuristic Malware Detection is part of the Stingy File scanner run and has no entry of its own.
      */
     public static function types(): array
     {
         return [
             'vt' => ['label' => 'VirusTotal reputation', 'short' => 'VT', 'title' => 'VirusTotal reputation checks', 'icon' => 'globe',
                 'scope' => 'site', 'external' => true, 'units' => self::UNITS, 'default' => ['n' => 1, 'unit' => 'day'], 'legacy' => null, 'gap' => 0],
-            'malware' => ['label' => 'Stingy File scanner', 'short' => 'Malware', 'title' => 'Stingy File scanner (malware scan of website files)', 'icon' => 'shield',
-                'scope' => 'site', 'external' => false, 'units' => ['day', 'week', 'month'], 'default' => ['n' => 1, 'unit' => 'day'], 'legacy' => null, 'gap' => self::SITE_GAP],
-            'db' => ['label' => 'Database scanner', 'short' => 'DB', 'title' => 'Database scanner (WordPress content)', 'icon' => 'database',
-                'scope' => 'site', 'external' => false, 'units' => ['day', 'week', 'month'], 'default' => ['n' => 1, 'unit' => 'day'], 'legacy' => 'db_scan_interval_minutes', 'gap' => self::SITE_GAP],
-            'admin' => ['label' => 'Admin account changes', 'short' => 'Admin', 'title' => 'Admin account change detection', 'icon' => 'users',
-                'scope' => 'server', 'external' => false, 'units' => self::UNITS, 'default' => ['n' => 1, 'unit' => 'hour'], 'legacy' => 'admin_scan_interval_minutes', 'gap' => 0],
-            'logs' => ['label' => 'Log file scanner', 'short' => 'Logs', 'title' => 'Log file scanner (access logs of every website)', 'icon' => 'file-text',
-                'scope' => 'server', 'external' => false, 'units' => self::UNITS, 'default' => ['n' => 1, 'unit' => 'hour'], 'legacy' => null, 'gap' => 0],
         ];
     }
 
-    /** Whether this installation has the operation (an edition without the database scanner shows no DB entry) */
+    /** Whether this installation has the operation */
     public static function available(string $type): bool
     {
-        switch ($type) {
-            case 'vt': return true;
-            case 'malware': return is_file(__DIR__ . '/VtNativeFileScan.php');
-            case 'db':
-                if (!is_file(__DIR__ . '/VtDbBackground.php')) return false;
-                require_once __DIR__ . '/VtDbBackground.php';
-                return VtDbBackground::available();
-            case 'admin': return is_file(__DIR__ . '/VtAdminWatch.php');
-            case 'logs': return is_file(__DIR__ . '/VtLogSummary.php');
-        }
-        return false;
+        return isset(self::types()[$type]);
     }
 
     // ── Configuration ───────────────────────────────────────────
@@ -142,14 +121,6 @@ class VtScanSchedule
             $stored[$type] = $entry;
         }
         return $stored;
-    }
-
-    /** The old minute setting that matches a standard interval (kept in step for older code), or null */
-    public static function legacyMinutes(array $cfg): ?int
-    {
-        if (!isset($cfg['n'], $cfg['unit'])) return null;
-        $m = ['hour' => 60, 'day' => 1440, 'week' => 10080][$cfg['unit']] ?? null;
-        return $m === null ? null : $m * (int)$cfg['n'];
     }
 
     // ── Time maths ──────────────────────────────────────────────
@@ -376,60 +347,6 @@ class VtScanSchedule
         self::updateJson(self::STATE, static function ($s) use ($key, $t) { $s[$key] = $t; return $s; });
     }
 
-    /** Last automatic start of each site for the file scanner: what the worker requested, else the last result file */
-    public static function malwareLast(array $domains, ?array $recorded = null): array
-    {
-        $recorded = $recorded ?? (self::readJson(self::SITES)['malware'] ?? []);
-        $out = [];
-        foreach ($domains as $d) {
-            $t = (int)($recorded[$d] ?? 0);
-            if ($t <= 0) { $f = VtDataDir::path('vt_scan_native_' . hash('sha256', $d) . '.json'); $t = is_file($f) ? (int)@filemtime($f) : 0; }
-            $out[$d] = $t;
-        }
-        return $out;
-    }
-
-    /**
-     * Five-minute worker: hand due websites to the Stingy File scanner's own queue (one at a time per site, bounded
-     * by its concurrency). Never more than two waiting automatic scans per worker slot, so manual scans are not
-     * stuck behind a long automatic backlog, and a long downtime causes one run per site, not one per missed day.
-     * $enqueue(domain): array from site-scan start native; $queue(): native-list result.
-     */
-    public static function dispatchMalware(array $settings, array $domains, int $now, callable $enqueue, callable $queue): array
-    {
-        $cfg = self::config($settings)['malware'];
-        if (!$cfg['enabled'] || !self::available('malware') || !$domains) return ['enqueued' => 0];
-        $time = (string)($settings['background_scan_time'] ?? '03:00');
-        $last = self::malwareLast($domains);
-        $due = [];
-        foreach ($last as $d => $t) { $at = self::nextRun($cfg, $t, $time, self::SITE_GAP); if ($now >= $at) $due[$d] = $at; }
-        if (!$due) return ['enqueued' => 0, 'due' => 0];
-        asort($due);
-        $q = $queue();
-        $jobs = array_values((array)($q['jobs'] ?? []));
-        if (!empty($q['paused'])) return ['enqueued' => 0, 'due' => count($due), 'paused' => true];
-        $busy = []; $waiting = 0;
-        foreach ($jobs as $j) {
-            $state = (string)($j['state'] ?? '');
-            if (in_array($state, ['queued', 'running'], true)) $busy[(string)($j['domain'] ?? '')] = true;
-            if ($state === 'queued') $waiting++;
-        }
-        $room = max(0, 2 * max(1, (int)($q['concurrency'] ?? 1)) - $waiting);
-        $done = [];
-        foreach ($due as $d => $at) {
-            if ($room <= 0) break;
-            if (isset($busy[$d])) continue; // already waiting or running: never a second job for the same site
-            $r = $enqueue($d);
-            $done[$d] = $now; // also when the root helper skipped it (started by hand within 24 hours)
-            if (!empty($r['started']) || !empty($r['scan_id'])) $room--;
-        }
-        if ($done) self::updateJson(self::SITES, static function ($s) use ($done, $domains) {
-            $m = array_intersect_key(array_replace((array)($s['malware'] ?? []), $done), array_flip($domains)); // forget deleted sites
-            $s['malware'] = $m; return $s;
-        });
-        return ['enqueued' => count($done), 'due' => count($due)];
-    }
-
     // ── Preview ─────────────────────────────────────────────────
 
     /** Settings for the preview: the saved ones with the unsaved values from the form on top (validated, never saved) */
@@ -470,23 +387,6 @@ class VtScanSchedule
             'key_set' => $key !== '', 'quota_used' => VtRateLimiter::todayCountForKey($key), 'quota_max' => VtRateLimiter::MAX_PER_DAY,
             'manual_queue' => count(VtManualQueue::pending()), 'vt_last' => self::lastRun('vt', $time, $now),
             'vt_running' => self::locked('vt_background_run.lock')];
-        $types = self::types();
-        if (self::available('malware')) {
-            $in['malware_last'] = self::malwareLast($hosted);
-            $in['native'] = self::nativeQueue();
-        }
-        if (self::available('db')) {
-            $summary = self::readJson('vt_dbcontent_summary.json'); // the cached summaries only; never rebuilt here
-            // The websites the database worker last found (live WordPress databases); before its first run: the scanned ones and WordPress sites
-            $known = self::readJson(self::SITES)['db_targets'] ?? null;
-            $targets = is_array($known) ? $known : ($wp === null || !$wpKnown ? array_keys($summary) : array_values(array_diff($wp, $external)));
-            $last = []; foreach ($targets as $d) $last[$d] = (int)($summary[$d]['ts'] ?? 0);
-            $in['db_last'] = $last;
-            $in['db_status'] = array_map(static fn($r) => (string)($r['verdict'] ?? ''), array_intersect_key($summary, $last));
-            $in['db_running'] = self::locked('vt_db_daily_run.lock');
-        }
-        if (self::available('admin')) { require_once __DIR__ . '/VtAdminWatch.php'; $in['admin_last'] = VtAdminWatch::lastScan(); $in['admin_sites'] = $wp === null ? null : count($wp); }
-        if (self::available('logs')) { require_once __DIR__ . '/VtLogSummary.php'; $in['logs_last'] = (int)(VtLogSummary::cached()['at'] ?? 0); $in['logs_sites'] = count($hosted); }
         return $in;
     }
 
@@ -498,14 +398,6 @@ class VtScanSchedule
         if ($free) flock($f, LOCK_UN);
         fclose($f);
         return !$free;
-    }
-
-    /** The file scanner queue as the root helper reports it (read-only), or null */
-    private static function nativeQueue(): ?array
-    {
-        if (!class_exists('pm_ApiCli')) return null;
-        try { $r = pm_ApiCli::callSbin('site-scan', ['native-list'], pm_ApiCli::RESULT_FULL); $a = json_decode((string)($r['stdout'] ?? ''), true); return is_array($a) ? $a : null; }
-        catch (Throwable $e) { return null; }
     }
 
     /**
@@ -545,76 +437,6 @@ class VtScanSchedule
             'total' => count($list), 'offset' => $offset, 'rows' => array_slice($list, max(0, $offset), max(1, min(500, $limit)))];
     }
 
-    /** Per-site local operations (file scanner, database scanner): each site when it becomes due, then again per interval */
-    private static function siteRows(string $type, array $last, array $cfg, string $time, int $now, int $end, string $range, array $status = []): array
-    {
-        $rows = []; $pending = 0; $first = null; $by = [];
-        foreach ($last as $d => $t) {
-            $at = max($now, self::nextRun($cfg, (int)$t, $time, self::SITE_GAP));
-            if ($at <= $now) $pending++;
-            $by[$d] = self::align($type, $at, $time);
-            $first = $first === null ? $by[$d] : min($first, $by[$d]);
-        }
-        if ($first === null) return [[], 0, null];
-        foreach ($by as $d => $at) {
-            $runs = 0;
-            while (($range === 'next' ? $at === $first : $at <= $end) && count($rows) < self::MAX_ROWS) {
-                $rows[] = ['at' => $at, 'domain' => $d, 'status' => $status[$d] ?? '', 'last' => (int)$last[$d], 'repeat' => $runs > 0];
-                if ($range === 'next') break;
-                $at = self::align($type, max(self::nextRun($cfg, $at, $time, self::SITE_GAP), $at + 1), $time);
-                $runs++;
-            }
-        }
-        return [$rows, $pending, $first];
-    }
-
-    private static function previewMalware(array $in, array $settings, array $cfg, string $time, int $now, int $end, string $range): array
-    {
-        [$rows, $pending, $firstAt] = self::siteRows('malware', (array)($in['malware_last'] ?? []), $cfg, $time, $now, $end, $range);
-        $q = $in['native'] ?? null; $queued = 0; $running = 0;
-        foreach ((array)($q['jobs'] ?? []) as $j) { if (($j['state'] ?? '') === 'queued') $queued++; elseif (($j['state'] ?? '') === 'running') $running++; }
-        $conc = max(1, (int)($q['concurrency'] ?? ($settings['native_concurrency'] ?? 1)));
-        $avg = (int)($q['avg_seconds'] ?? 0);
-        // Only with a measured average of recent scans (the queue reports one once scans have finished)
-        $work = $q !== null && $avg > 0 && $rows ? (int)ceil(count($rows) * $avg / $conc) : null;
-        return ['rows' => $rows, 'summary' => ['pending' => $pending, 'queued' => $queued, 'running' => $running, 'concurrency' => $conc,
-            'avg_seconds' => $avg ?: null, 'workload_seconds' => $work, 'paused' => !empty($q['paused']),
-            'completion_at' => $work !== null && $range === 'next' && $rows ? $rows[0]['at'] + $work : null, 'websites' => count((array)($in['malware_last'] ?? [])), 'first_at' => $firstAt]];
-    }
-
-    private static function previewDb(array $in, array $settings, array $cfg, string $time, int $now, int $end, string $range): array
-    {
-        [$rows, $pending, $firstAt] = self::siteRows('db', (array)($in['db_last'] ?? []), $cfg, $time, $now, $end, $range, (array)($in['db_status'] ?? []));
-        return ['rows' => $rows, 'summary' => ['first_at' => $firstAt, 'pending' => $pending, 'running' => !empty($in['db_running']) ? 1 : 0, 'concurrency' => 1,
-            'worker_seconds' => 240, 'websites' => count((array)($in['db_last'] ?? []))]];
-    }
-
-    private static function serverRows(string $type, int $last, array $cfg, string $time, int $now, int $end, string $range, ?int $sites): array
-    {
-        $at = self::align($type, max($now, self::nextRun($cfg, $last, $time)), $time);
-        $firstAt = $at; $rows = [];
-        while (($range === 'next' || $at <= $end) && count($rows) < self::MAX_ROWS) {
-            $rows[] = ['at' => $at, 'domain' => '', 'sites' => $sites, 'last' => $last];
-            if ($range === 'next') break;
-            $last = $at; $at = self::align($type, max(self::nextRun($cfg, $last, $time), $last + 1), $time);
-        }
-        return ['rows' => $rows, 'summary' => ['first_at' => $firstAt, 'pending' => $firstAt <= self::align($type, $now, $time) ? 1 : 0, 'websites' => $sites, 'last_at' => $last ?: null]];
-    }
-
-    private static function previewAdmin(array $in, array $settings, array $cfg, string $time, int $now, int $end, string $range): array
-    {
-        $r = self::serverRows('admin', (int)($in['admin_last'] ?? 0), $cfg, $time, $now, $end, $range, $in['admin_sites'] ?? null);
-        $r['summary']['last_at'] = (int)($in['admin_last'] ?? 0) ?: null;
-        return $r;
-    }
-
-    private static function previewLogs(array $in, array $settings, array $cfg, string $time, int $now, int $end, string $range): array
-    {
-        $r = self::serverRows('logs', (int)($in['logs_last'] ?? 0), $cfg, $time, $now, $end, $range, $in['logs_sites'] ?? null);
-        $r['summary']['last_at'] = (int)($in['logs_last'] ?? 0) ?: null;
-        return $r;
-    }
-
     /**
      * VirusTotal: the hourly background task's runs in the range, each with the sites VtCache would pick (same rules),
      * within the automatic share of the daily budget and the key's own daily limit. Sites keep their current status
@@ -643,6 +465,7 @@ class VtScanSchedule
         $rows = []; $deferred = 0; $pending = 0; $runs = 0;
         $at = self::align('vt', max($now, self::nextRun($cfg, (int)($in['vt_last'] ?? 0), $time)), $time);
         while ($runs < 800 && count($rows) < self::MAX_ROWS) {
+            if ($range !== 'next' && $at > $end) break; // the first run can lie beyond the period
             $day = self::dateOf($at);
             $autoLeft = max(0, $autoMax - ($used[$day] ?? 0));
             $keyLeft = max(0, min($daily, $sumBase['quota_max']) - ($quota[$day] ?? 0));

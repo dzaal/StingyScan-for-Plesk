@@ -12,5 +12,4 @@
 final class VtEdition
 {
     const CATALOG = false;
-    const DATABASE_SCANNER = true; // Optional packages can disable native database statistics.
 }

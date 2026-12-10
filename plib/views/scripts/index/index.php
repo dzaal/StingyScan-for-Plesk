@@ -1726,11 +1726,6 @@ function vtEnsureDashboardInit(){
   return vtDashboardInitPromise;
 }
 function vtStartApp(){
-  const route=vtParseRoute();
-  if(route?.tab==='tools'&&['dbscan','frameworks'].includes(route.tool)){
-    vtRouteReady=true;vtApplyRoute(true);
-    return Promise.resolve();
-  }
   return vtEnsureDashboardInit();
 }
 async function init(){

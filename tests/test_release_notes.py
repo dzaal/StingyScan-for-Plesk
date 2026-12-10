@@ -9,8 +9,8 @@ class ReleaseNotesTest(unittest.TestCase):
   notes=self.notes(version)
   self.assertIn("What's new in "+version,notes)
   self.assertIn('stingyscan-'+version+'.zip',notes)
-  self.assertIn('WordPress',notes)
-  self.assertIn('Flamingo',notes)
+  self.assertIn('Reputation only',notes)
+  self.assertIn('--upgrade-url',notes)
   self.assertLess(len(notes.encode()),125000)
  def test_current_release(self):
   notes=self.notes('2.25.0')

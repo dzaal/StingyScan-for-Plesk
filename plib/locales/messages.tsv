@@ -60,14 +60,11 @@ Time|Tijd|Zeit|Heure|Hora|Ora|Saat
 Logins|Aanmeldingen|Anmeldungen|Connexions|Accesos|Accessi|Girişler
 Activity log|Activiteitenlog|Aktivitätsprotokoll|Journal d’activité|Registro de actividad|Registro attività|Etkinlik günlüğü
 Checked|Gecontroleerd|Geprüft|Vérifié|Comprobado|Controllati|Kontrol edildi
-Access log|Access-log|Zugriffsprotokoll|Journal d’accès|Registro de acceso|Log di accesso|Erişim günlüğü
 High|Hoog|Hoch|Élevé|Alto|Alta|Yüksek
 Low|Laag|Niedrig|Faible|Bajo|Bassa|Düşük
 File|Bestand|Datei|Fichier|Archivo|File|Dosya
-Quarantine|Quarantaine|Quarantäne|Quarantaine|Cuarentena|Quarantena|Karantina
 Restore|Herstellen|Wiederherstellen|Restaurer|Restaurar|Ripristina|Geri yükle
 Undo|Ongedaan maken|Rückgängig|Annuler|Deshacer|Annulla|Geri al
-Fix|Oplossen|Beheben|Corriger|Corregir|Correggi|Düzelt
 Log|Logboek|Protokoll|Journal|Registro|Log|Günlük
 Network error|Netwerkfout|Netzwerkfehler|Erreur réseau|Error de red|Errore di rete|Ağ hatası
 Request failed|Verzoek mislukt|Anfrage fehlgeschlagen|Échec de la demande|Solicitud fallida|Richiesta non riuscita|İstek başarısız
@@ -121,8 +118,6 @@ History of this site|Geschiedenis van deze site|Verlauf dieser Website|Historiqu
 (newest first)|(nieuwste eerst)|(neueste zuerst)|(plus récent d’abord)|(más recientes primero)|(prima i più recenti)|(önce en yeniler)
 Detection history|Detectiegeschiedenis|Erkennungsverlauf|Historique de détection|Historial de detecciones|Cronologia dei rilevamenti|Tespit geçmişi
 First flagged|Eerst gemarkeerd|Erstmals gemeldet|Premier signalement|Primera detección|Prima segnalazione|İlk işaretlenme
-Access log security scan|Beveiligingsscan van access-logs|Sicherheitsprüfung der Zugriffsprotokolle|Analyse de sécurité du journal d’accès|Análisis de seguridad del registro de acceso|Scansione di sicurezza del log di accesso|Erişim günlüğü güvenlik taraması
-File scanners|Bestandsscanners|Dateiscanner|Scanners de fichiers|Escáneres de archivos|Scanner di file|Dosya tarayıcıları
 Installed|Geïnstalleerd|Installiert|Installé|Instalado|Installato|Yüklü
 switched off|uitgeschakeld|deaktiviert|désactivé|desactivado|disattivato|kapalı
 Access for resellers and customers|Toegang voor resellers en klanten|Zugang für Reseller und Kunden|Accès des revendeurs et clients|Acceso para revendedores y clientes|Accesso per rivenditori e clienti|Bayiler ve müşteriler için erişim
@@ -154,7 +149,6 @@ Each request limit must be a whole number from 1 to 5 per minute|Elke verzoeklim
 Unknown scanner or provider in request limits|Onbekende scanner of dienst in de verzoeklimieten|Unbekannter Scanner oder Anbieter in den Anfragelimits|Scanner ou fournisseur inconnu dans les limites|Escáner o proveedor desconocido en los límites|Scanner o fornitore sconosciuto nei limiti di richieste|İstek sınırlarında bilinmeyen tarayıcı veya sağlayıcı
 Settings saved|Instellingen opgeslagen|Einstellungen gespeichert|Paramètres enregistrés|Configuración guardada|Impostazioni salvate|Ayarlar kaydedildi
 Approved|Goedgekeurd|Genehmigt|Approuvé|Aprobado|Approvato|Onaylandı
-Spam|Spam|Spam|Spam|Spam|Spam|Spam
 Total requests|Totaal verzoeken|Anfragen insgesamt|Requêtes au total|Solicitudes totales|Richieste totali|Toplam istekler
 <strong>Already cleaned the site, and it is still red or orange?</strong> That is normal for a while. This status comes from VirusTotal, not from the files on the server. Each vendor below keeps its own blocklist and updates it on its own schedule: some within hours, others only after days or weeks, and some only when you ask.|<strong>De site al opgeschoond, maar nog steeds rood of oranje?</strong> Dat is een tijdje normaal. Deze status komt van VirusTotal, niet van de bestanden op de server. Elke aanbieder hieronder houdt een eigen blokkeerlijst bij en werkt die op eigen tempo bij: sommige binnen enkele uren, andere pas na dagen of weken, en sommige alleen op verzoek.|<strong>Die Website ist bereits bereinigt, aber immer noch rot oder orange?</strong> Das ist eine Zeit lang normal. Dieser Status stammt von VirusTotal, nicht von den Dateien auf dem Server. Jeder der unten aufgeführten Anbieter führt eine eigene Sperrliste und aktualisiert sie nach seinem eigenen Zeitplan: manche innerhalb von Stunden, andere erst nach Tagen oder Wochen und einige nur auf Anfrage.|<strong>Le site est déjà nettoyé, mais il reste rouge ou orange ?</strong> C’est normal pendant un certain temps. Ce statut provient de VirusTotal, pas des fichiers du serveur. Chaque fournisseur ci-dessous tient sa propre liste de blocage et la met à jour à son rythme : certains en quelques heures, d’autres après plusieurs jours ou semaines, et certains uniquement sur demande.|<strong>¿Ya has limpiado el sitio y sigue en rojo o naranja?</strong> Es normal durante un tiempo. Este estado procede de VirusTotal, no de los archivos del servidor. Cada proveedor de abajo mantiene su propia lista de bloqueo y la actualiza a su ritmo: algunos en unas horas, otros después de días o semanas y algunos solo cuando lo solicitas.|<strong>Hai già pulito il sito, ma è ancora rosso o arancione?</strong> Per un po' è normale. Questo stato proviene da VirusTotal, non dai file sul server. Ogni fornitore qui sotto mantiene una propria lista di blocco e la aggiorna secondo i propri tempi: alcuni entro poche ore, altri solo dopo giorni o settimane, e alcuni solo su richiesta.|<strong>Siteyi zaten temizlediniz ama hâlâ kırmızı veya turuncu mu?</strong> Bir süre böyle olması normaldir. Bu durum sunucudaki dosyalardan değil VirusTotal'dan gelir. Aşağıdaki her sağlayıcı kendi engelleme listesini tutar ve kendi zamanlamasına göre günceller: bazıları saatler içinde, diğerleri günler veya haftalar sonra, bazıları ise yalnızca siz istediğinizde.
 <strong>Turned red, or worse, while nothing changed on the site?</strong> The overall verdict is VirusTotal’s, not Stingy Scanner’s: one vendor that calls the site <em>malicious</em> makes it <strong>infected</strong> (red); vendors that only call it <em>suspicious</em> make it orange. VirusTotal regularly <strong>adds new vendors</strong>, and a newly added vendor that already had the site on its blocklist can turn it from suspicious to infected overnight, without a new infection. Compare the vendors below with the site’s history: a vendor that appears there for the first time may simply be new on VirusTotal. Check the site anyway (file scan, admin accounts), and ask that vendor for a review if the site is clean.|<strong>Rood geworden of verslechterd, terwijl er niets op de site is veranderd?</strong> Het totaaloordeel komt van VirusTotal, niet van Stingy Scanner: één aanbieder die de site <em>kwaadaardig</em> noemt, maakt de status <strong>besmet</strong> (rood); als aanbieders de site alleen <em>verdacht</em> noemen, wordt die oranje. VirusTotal <strong>voegt regelmatig nieuwe aanbieders toe</strong>. Een nieuwe aanbieder die de site al op zijn blokkeerlijst had, kan de status van de ene op de andere dag van verdacht naar besmet veranderen, zonder nieuwe besmetting. Vergelijk de aanbieders hieronder met de geschiedenis van de site: een aanbieder die daar voor het eerst verschijnt, kan simpelweg nieuw zijn bij VirusTotal. Controleer de site toch (bestandsscan, beheerdersaccounts) en vraag die aanbieder om een herbeoordeling als de site schoon is.|<strong>Rot geworden oder schlechter bewertet, obwohl sich auf der Website nichts geändert hat?</strong> Das Gesamturteil stammt von VirusTotal, nicht von Stingy Scanner: Wenn ein Anbieter die Website als <em>bösartig</em> einstuft, gilt sie als <strong>infiziert</strong> (rot); stufen Anbieter sie nur als <em>verdächtig</em> ein, wird sie orange. VirusTotal <strong>fügt regelmäßig neue Anbieter hinzu</strong>. Ein neuer Anbieter, der die Website bereits auf seiner Sperrliste hatte, kann den Status über Nacht von verdächtig auf infiziert ändern, ohne dass eine neue Infektion vorliegt. Vergleichen Sie die Anbieter unten mit dem Verlauf der Website: Ein Anbieter, der dort erstmals erscheint, ist möglicherweise einfach neu bei VirusTotal. Prüfen Sie die Website trotzdem (Dateiscan, Administratorkonten) und bitten Sie den Anbieter um eine erneute Prüfung, wenn sie sauber ist.|<strong>Le site est devenu rouge ou son statut s’est aggravé alors que rien n’a changé ?</strong> Le verdict global vient de VirusTotal, pas de Stingy Scanner : un seul fournisseur qui classe le site comme <em>malveillant</em> suffit à le rendre <strong>infecté</strong> (rouge) ; si les fournisseurs le classent seulement comme <em>suspect</em>, il devient orange. VirusTotal <strong>ajoute régulièrement de nouveaux fournisseurs</strong>. Un nouveau fournisseur qui bloquait déjà le site peut le faire passer de suspect à infecté du jour au lendemain, sans nouvelle infection. Comparez les fournisseurs ci-dessous avec l’historique du site : un fournisseur qui y apparaît pour la première fois est peut-être simplement nouveau sur VirusTotal. Vérifiez tout de même le site (analyse des fichiers, comptes administrateurs) et demandez une réévaluation au fournisseur si le site est sain.|<strong>¿El sitio se ha puesto en rojo o ha empeorado sin que haya cambiado nada?</strong> El veredicto global es de VirusTotal, no de Stingy Scanner: basta con que un proveedor clasifique el sitio como <em>malicioso</em> para que figure como <strong>infectado</strong> (rojo); si los proveedores solo lo consideran <em>sospechoso</em>, aparece en naranja. VirusTotal <strong>añade nuevos proveedores con frecuencia</strong>. Un proveedor recién añadido que ya tuviera el sitio en su lista de bloqueo puede cambiar su estado de sospechoso a infectado de un día para otro, sin una nueva infección. Compara los proveedores de abajo con el historial del sitio: uno que aparezca por primera vez podría ser simplemente nuevo en VirusTotal. Comprueba el sitio de todos modos (análisis de archivos y cuentas de administrador) y solicita una revisión a ese proveedor si el sitio está limpio.|<strong>È diventato rosso, o è peggiorato, senza modifiche al sito?</strong> Il verdetto complessivo è di VirusTotal, non di Stingy Scanner: basta che un fornitore definisca il sito <em>dannoso</em> perché risulti <strong>infetto</strong> (rosso); i fornitori che lo definiscono solo <em>sospetto</em> lo rendono arancione. VirusTotal <strong>aggiunge regolarmente nuovi fornitori</strong> e un fornitore appena aggiunto che aveva già il sito nella propria lista di blocco può farlo passare da sospetto a infetto da un giorno all'altro, senza una nuova infezione. Confronta i fornitori qui sotto con la cronologia del sito: un fornitore che vi compare per la prima volta potrebbe semplicemente essere nuovo su VirusTotal. Controlla comunque il sito (scansione dei file, account amministratore) e chiedi una revisione a quel fornitore se il sito è pulito.|<strong>Sitede hiçbir şey değişmediği hâlde kırmızıya mı döndü veya kötüleşti mi?</strong> Genel karar Stingy Scanner'a değil VirusTotal'a aittir: siteyi <em>kötü amaçlı</em> olarak niteleyen tek bir sağlayıcı, siteyi <strong>virüslü</strong> (kırmızı) yapar; yalnızca <em>şüpheli</em> diyen sağlayıcılar ise turuncu yapar. VirusTotal düzenli olarak <strong>yeni sağlayıcılar ekler</strong> ve siteyi zaten engelleme listesinde tutan yeni bir sağlayıcı, yeni bir bulaşma olmadan siteyi bir gecede şüpheliden virüslüye çevirebilir. Aşağıdaki sağlayıcıları sitenin geçmişiyle karşılaştırın: orada ilk kez görünen sağlayıcı VirusTotal'a yeni eklenmiş olabilir. Yine de siteyi kontrol edin (dosya taraması, yönetici hesapları) ve site temizse o sağlayıcıdan inceleme isteyin.
@@ -377,12 +371,8 @@ flagged by {count} vendor:|gemarkeerd door {count} aanbieder:|von {count} Anbiet
 flagged by {count} vendors:|gemarkeerd door {count} aanbieders:|von {count} Anbietern markiert:|signalé par {count} fournisseurs :|marcado por {count} proveedores:|segnalato da {count} fornitori:|{count} sağlayıcı tarafından işaretlendi:
 and {count} more sites|en nog {count} sites|und {count} weitere Websites|et {count} autres sites|y {count} sitios más|e altri {count} siti|ve {count} site daha
 Yesterday|Gisteren|Gestern|Hier|Ayer|Ieri|Dün
-Failed logins|Mislukte aanmeldingen|Fehlgeschlagene Anmeldungen|Connexions échouées|Inicios de sesión fallidos|Accessi non riusciti|Başarısız girişler
-Database scan|Databasescan|Datenbankscan|Analyse de base de données|Análisis de base de datos|Scansione del database|Veritabanı taraması
-High / Medium / Low|Hoog / Gemiddeld / Laag|Hoch / Mittel / Niedrig|Élevé / Moyen / Faible|Alto / Medio / Bajo|Alta / Media / Bassa|Yüksek / Orta / Düşük
 Not scanned|Niet gescand|Nicht gescannt|Non analysé|Sin analizar|Non scansionato|Taranmadı
 Where|Waar|Fundstelle|Emplacement|Ubicación|Posizione|Konum
-Hosts|Hosts|Hosts|Hôtes|Hosts|Host|Ana makineler
 Medium|Gemiddeld|Mittel|Moyen|Medio|Media|Orta
 Review|Beoordelen|Prüfen|À examiner|Revisar|Verifica|İncele
 Open|Openen|Öffnen|Ouvrir|Abrir|Apri|Aç
@@ -395,7 +385,6 @@ Remaining|Resterend|Verbleibend|Restant|Restante|Rimanenti|Kalan
 Errors|Fouten|Fehler|Erreurs|Errores|Errori|Hatalar
 Waiting|Wachten|Warten|En attente|En espera|In attesa|Bekliyor
 Collapsed|Ingeklapt|Eingeklappt|Replié|Contraído|Compresso|Daraltıldı
-Feed|Feed|Datenquelle|Flux|Fuente|Feed|Akış
 Findings|Bevindingen|Funde|Résultats|Hallazgos|Rilevamenti|Bulgular
 Hide added and removed sites|Nieuwe en verdwenen sites verbergen|Hinzugefügte und entfernte Websites ausblenden|Masquer les sites ajoutés et retirés|Ocultar sitios añadidos y retirados|Nascondi siti aggiunti e rimossi|Eklenen ve kaldırılan siteleri gizle
 No status changes remain after hiding added and removed sites.|Geen statuswijzigingen na het verbergen van nieuwe en verdwenen sites.|Keine Statusänderungen nach dem Ausblenden hinzugefügter und entfernter Websites.|Aucun changement après masquage des sites ajoutés et retirés.|No quedan cambios tras ocultar sitios añadidos y retirados.|Nessuna variazione di stato rimasta dopo aver nascosto i siti aggiunti e rimossi.|Eklenen ve kaldırılan siteler gizlendikten sonra durum değişikliği kalmadı.
@@ -414,7 +403,6 @@ Version|Versie|Version|Version|Versión|Versione|Sürüm
 Create a VirusTotal account, copy your API key and save it under Settings → VirusTotal.|Maak een VirusTotal-account aan, kopieer uw API-sleutel en sla deze op onder Instellingen → VirusTotal.|Erstellen Sie ein VirusTotal-Konto, kopieren Sie Ihren API-Schlüssel und speichern Sie ihn unter Einstellungen → VirusTotal.|Créez un compte VirusTotal, copiez votre clé API et enregistrez-la dans Paramètres → VirusTotal.|Cree una cuenta de VirusTotal, copie su clave API y guárdela en Configuración → VirusTotal.|Crea un account VirusTotal, copia la tua chiave API e salvala in Impostazioni → VirusTotal.|Bir VirusTotal hesabı oluşturun, API anahtarınızı kopyalayın ve Ayarlar → VirusTotal bölümüne kaydedin.
 VirusTotal needs a valid API key. Other local scans remain available.|VirusTotal heeft een geldige API-sleutel nodig. Andere lokale scans blijven beschikbaar.|VirusTotal benötigt einen gültigen API-Schlüssel. Andere lokale Prüfungen bleiben verfügbar.|VirusTotal nécessite une clé API valide. Les autres analyses locales restent disponibles.|VirusTotal necesita una clave API válida. Los demás análisis locales siguen disponibles.|VirusTotal richiede una chiave API valida. Le altre scansioni locali restano disponibili.|VirusTotal için geçerli bir API anahtarı gerekir. Diğer yerel taramalar kullanılabilir durumda kalır.
 VirusTotal API key|VirusTotal API-sleutel|VirusTotal-API-Schlüssel|Clé API VirusTotal|Clave API de VirusTotal|Chiave API VirusTotal|VirusTotal API anahtarı
-Failed login|Mislukte aanmelding|Fehlgeschlagene Anmeldung|Connexion échouée|Inicio de sesión fallido|Accesso non riuscito|Başarısız giriş
 Deleted|Verwijderd|Gelöscht|Supprimé|Eliminado|Eliminato|Silindi
 Added|Toegevoegd|Hinzugefügt|Ajouté|Añadido|Aggiunto|Eklendi
 Update|Bijwerken|Aktualisieren|Mettre à jour|Actualizar|Aggiorna|Güncelle
@@ -538,11 +526,9 @@ API key not accepted|API key not accepted|API key not accepted|API key not accep
 API key active|API key active|API key active|API key active|API key active|Chiave API attiva|API anahtarı etkin
 API key problem|API key problem|API key problem|API key problem|API key problem|Problema con la chiave API|API anahtarı sorunu
 Add your VirusTotal API key in Settings first|Add your VirusTotal API key in Settings first|Add your VirusTotal API key in Settings first|Add your VirusTotal API key in Settings first|Add your VirusTotal API key in Settings first|Aggiungi prima la chiave API VirusTotal nelle Impostazioni|Önce Ayarlar bölümüne VirusTotal API anahtarınızı ekleyin
-All already in the scan queue|All already in the scan queue|All already in the scan queue|All already in the scan queue|All already in the scan queue|Tutti già nella coda di scansione|Tümü zaten tarama kuyruğunda
 Building dashboard…|Building dashboard…|Building dashboard…|Building dashboard…|Building dashboard…|Preparazione della dashboard…|Gösterge paneli hazırlanıyor…
 Checking GitHub…|Checking GitHub…|Checking GitHub…|Checking GitHub…|Checking GitHub…|Controllo GitHub…|GitHub kontrol ediliyor…
 Checking the DNS records of the sender domain…|Checking the DNS records of the sender domain…|Checking the DNS records of the sender domain…|Checking the DNS records of the sender domain…|Checking the DNS records of the sender domain…|Controllo record DNS del dominio mittente…|Gönderen alan adının DNS kayıtları kontrol ediliyor…
-Cleanup undone|Cleanup undone|Cleanup undone|Cleanup undone|Cleanup undone|Pulizia annullata|Temizleme geri alındı
 Clear the scan log?|Clear the scan log?|Clear the scan log?|Clear the scan log?|Clear the scan log?|Svuotare il registro delle scansioni?|Tarama günlüğü temizlensin mi?
 Could not remove the site|Could not remove the site|Could not remove the site|Could not remove the site|Could not remove the site|Impossibile rimuovere il sito|Site kaldırılamadı
 Could not start updater|Could not start updater|Could not start updater|Could not start updater|Could not start updater|Impossibile avviare l’aggiornamento|Güncelleyici başlatılamadı
@@ -555,7 +541,6 @@ External site.|External site.|External site.|External site.|External site.|Sito 
 External sites|External sites|External sites|External sites|External sites|Siti esterni|Harici siteler
 Fetching the new report...|Fetching the new report...|Fetching the new report...|Fetching the new report...|Fetching the new report...|Recupero del nuovo rapporto...|Yeni rapor alınıyor...
 Fetching the report from VirusTotal...|Fetching the report from VirusTotal...|Fetching the report from VirusTotal...|Fetching the report from VirusTotal...|Fetching the report from VirusTotal...|Recupero del rapporto da VirusTotal...|VirusTotal raporu alınıyor...
-File scanner|File scanner|File scanner|File scanner|File scanner|Scanner di file|Dosya tarayıcısı
 Finished at|Finished at|Finished at|Finished at|Finished at|Terminato alle|Bitiş zamanı
 Hosted websites|Hosted websites|Hosted websites|Hosted websites|Hosted websites|Siti ospitati|Barındırılan web siteleri
 Installation ID|Installation ID|Installation ID|Installation ID|Installation ID|ID installazione|Kurulum kimliği
@@ -597,18 +582,15 @@ Only the administrator can change scan intervals|Alleen de beheerder kan scanint
 30 days|30 dagen|30 Tage|30 jours|30 días|30 giorni|30 gün
 Kept|Blijft staan|Bleibt bestehen|Conservé|Se mantiene|Mantenuto|Korunur
 Website|Website|Website|Site|Sitio|Sito|Web sitesi
-possible botnet|mogelijk botnet|mögliches Botnet|botnet possible|posible botnet|possibile botnet|olası botnet
 Stingy Activity log|Stingy-activiteitenlog|Stingy-Aktivitätsprotokoll|Journal d’activité Stingy|Registro de actividad de Stingy|Registro attività di Stingy|Stingy etkinlik günlüğü
 Request timed out; the server may still finish this address.|Verzoek verlopen; de server kan dit adres nog afronden.|Zeitüberschreitung; der Server verarbeitet diese Adresse möglicherweise noch.|Délai dépassé ; le serveur peut encore terminer cette adresse.|Tiempo agotado; el servidor podría terminar esta dirección.|Tempo scaduto; il server potrebbe ancora completare questo indirizzo.|İstek zaman aşımına uğradı; sunucu bu adresi hâlâ tamamlayabilir.
 Paused|Gepauzeerd|Pausiert|En pause|En pausa|In pausa|Duraklatıldı
 Show more|Toon meer|Mehr anzeigen|Afficher plus|Mostrar más|Mostra altro|Daha fazla göster
 Application|Applicatie|Anwendung|Application|Aplicación|Applicazione|Uygulama
-WordPress file review|WordPress-bestanden beoordelen|WordPress-Dateien prüfen|Examiner les fichiers WordPress|Revisar archivos WordPress|Verifica file WordPress|WordPress dosyalarını incele
 Preview|Voorbeeld|Vorschau|Aperçu|Vista previa|Anteprima|Önizleme
 Hidden|Verborgen|Ausgeblendet|Masqué|Oculto|Nascosto|Gizli
 Complete|Voltooid|Abgeschlossen|Terminé|Completado|Completato|Tamamlandı
 Reputation Sites|Reputatiediensten|Reputationsdienste|Services de réputation|Servicios de reputación|Servizi di reputazione|İtibar hizmetleri
-File Scanner|Bestandsscanner|Dateiscanner|Analyseur de fichiers|Escáner de archivos|Scanner dei file|Dosya tarayıcısı
 Loading history…|Geschiedenis laden…|Verlauf wird geladen…|Chargement de l’historique…|Cargando historial…|Caricamento cronologia…|Geçmiş yükleniyor…
 Nothing recorded yet for this site.|Er is nog niets vastgelegd voor deze website.|Für diese Website wurde noch nichts aufgezeichnet.|Aucun événement enregistré pour ce site.|Todavía no hay registros para este sitio.|Nessun evento ancora registrato per questo sito.|Bu site için henüz kayıt yok.
 History could not be loaded. Close and reopen this section to retry.|De geschiedenis kon niet worden geladen. Sluit en open deze sectie om opnieuw te proberen.|Der Verlauf konnte nicht geladen werden. Schließen und öffnen Sie diesen Abschnitt erneut.|L’historique n’a pas pu être chargé. Fermez puis rouvrez cette section pour réessayer.|No se pudo cargar el historial. Cierre y vuelva a abrir esta sección para reintentar.|Impossibile caricare la cronologia. Chiudi e riapri questa sezione per riprovare.|Geçmiş yüklenemedi. Yeniden denemek için bu bölümü kapatıp açın.
@@ -635,9 +617,7 @@ Continue|Doorgaan|Fortsetzen|Reprendre|Continuar|Riprendi|Devam et
 Scanning|Bezig met scannen|Wird gescannt|Analyse en cours|Analizando|Scansione in corso|Taranıyor
 default|standaard|Standard|par défaut|predeterminado|predefinito|varsayılan
 Found|Gevonden|Gefunden|Trouvé|Encontrado|Trovato|Bulundu
-Approval undone|Goedkeuring ingetrokken|Genehmigung zurückgenommen|Approbation annulée|Aprobación deshecha|Approvazione annullata|Onay geri alındı
 Cache malware automatically deleted|Cachemalware automatisch verwijderd|Cache-Malware automatisch gelöscht|Logiciel malveillant du cache supprimé automatiquement|Malware en caché eliminado automáticamente|Malware nella cache eliminato automaticamente|Önbellekteki kötü amaçlı yazılım otomatik olarak silindi
-Cache malware automatically quarantined|Cachemalware automatisch in quarantaine|Cache-Malware automatisch in Quarantäne|Logiciel malveillant du cache mis en quarantaine automatiquement|Malware en caché puesto en cuarentena automáticamente|Malware nella cache messo in quarantena automaticamente|Önbellekteki kötü amaçlı yazılım otomatik olarak karantinaya alındı
 Cache remediation failed|Cacheherstel mislukt|Cache-Bereinigung fehlgeschlagen|Échec de la correction du cache|Error en la corrección de la caché|Correzione della cache non riuscita|Önbellek giderme başarısız oldu
 Cache|Cache|Cache|Cache|Caché|Cache|Önbellek
 Process stopped|Proces gestopt|Prozess gestoppt|Processus arrêté|Proceso detenido|Processo arrestato|İşlem durduruldu
@@ -669,8 +649,6 @@ site|site|Website|site|sitio|sito|site
 network|netwerk|Netzwerk|réseau|red|rete|ağ
 &#8592; Tools|&#8592; Tools|&#8592; Werkzeuge|&#8592; Outils|&#8592; Herramientas|&#8592; Strumenti|&#8592; Araçlar
 Vendors|Aanbieders|Anbieter|Fournisseurs|Proveedores|Fornitori|Sağlayıcılar
-Pwned|Pwned|Pwned|Pwned|Pwned|Pwned|Pwned
-Logs|Logs|Protokolle|Journaux|Registros|Log|Günlükler
 Other|Overig|Sonstiges|Autre|Otros|Altro|Diğer
 {done} of {total} done ({pct}%)|{done} van {total} klaar ({pct}%)|{done} von {total} fertig ({pct} %)|{done} sur {total} terminés ({pct} %)|{done} de {total} completados ({pct} %)|{done} di {total} completati ({pct}%)|{total} işten {done} tanesi bitti (%{pct})
 Collapse Scan Monitor|Scan Monitor inklappen|Scan Monitor einklappen|Réduire le Scan Monitor|Contraer el Scan Monitor|Comprimi Scan Monitor|Scan Monitor’ü daralt
@@ -684,9 +662,7 @@ Listed|Op de lijst|Gelistet|Listé|En la lista|In elenco|Listede
 check|controle|Prüfung|vérification|comprobación|controllo|kontrolü
 Show all|Alles tonen|Alle anzeigen|Tout afficher|Mostrar todo|Mostra tutto|Tümünü göster
 Custom|Aangepast|Benutzerdefiniert|Personnalisé|Personalizado|Personalizzato|Özel
-Rule|Regel|Regel|Règle|Regla|Regola|Kural
 Administrator only|Alleen beheerder|Nur Administrator|Administrateur uniquement|Solo administrador|Solo amministratore|Yalnızca yönetici
-Quarantined|In quarantaine|In Quarantäne|En quarantaine|En cuarentena|In quarantena|Karantinada
 Saving…|Opslaan…|Speichern…|Enregistrement…|Guardando…|Salvataggio…|Kaydediliyor…
 Scheduling|Planning|Zeitplanung|Planification|Programación|Pianificazione|Zamanlama
 Automatic scans and the expected queue|Automatische scans en de verwachte wachtrij|Automatische Scans und die erwartete Warteschlange|Analyses automatiques et file d’attente prévue|Análisis automáticos y la cola prevista|Scansioni automatiche e coda prevista|Otomatik taramalar ve beklenen kuyruk
@@ -751,14 +727,6 @@ Rate limit|Aanvraaglimiet|Ratenlimit|Limite de débit|Límite de frecuencia|Limi
 Manual rescans waiting|Wachtende handmatige herscans|Wartende manuelle Neuscans|Nouvelles analyses manuelles en attente|Reanálisis manuales en espera|Nuove scansioni manuali in attesa|Bekleyen elle yeniden taramalar
 {used} of {max} automatic requests used today|{used} van {max} automatische aanvragen vandaag gebruikt|{used} von {max} automatischen Anfragen heute verbraucht|{used} sur {max} requêtes automatiques utilisées aujourd’hui|{used} de {max} solicitudes automáticas usadas hoy|{used} di {max} richieste automatiche usate oggi|Bugün {max} otomatik isteğin {used} tanesi kullanıldı
 No VirusTotal credits|Geen VirusTotal-tegoed|Kein VirusTotal-Guthaben|Aucun crédit VirusTotal|Sin créditos de VirusTotal|Nessun credito VirusTotal|VirusTotal kredisi kullanılmaz
-Parallel scans|Gelijktijdige scans|Parallele Scans|Analyses en parallèle|Análisis en paralelo|Scansioni in parallelo|Paralel taramalar
-Worker limit from the Stingy File scanner settings|Workerlimiet uit de instellingen van de Stingy Bestandsscanner|Worker-Limit aus den Einstellungen des Stingy Dateiscanners|Limite de workers des paramètres de l’analyseur de fichiers Stingy|Límite de workers de los ajustes del escáner de archivos Stingy|Limite dei worker dalle impostazioni dello scanner file Stingy|Stingy Dosya tarayıcısı ayarlarındaki işçi sınırı
-Average scan|Gemiddelde scan|Durchschnittlicher Scan|Analyse moyenne|Análisis medio|Scansione media|Ortalama tarama
-Measured over recent scans|Gemeten over recente scans|Über die letzten Scans gemessen|Mesuré sur les analyses récentes|Medido en los análisis recientes|Misurata sulle scansioni recenti|Son taramalarda ölçüldü
-Workload|Werklast|Arbeitslast|Charge de travail|Carga de trabajo|Carico di lavoro|İş yükü
-The scan queue is paused.|De scanwachtrij is gepauzeerd.|Die Scan-Warteschlange ist pausiert.|La file d’analyse est en pause.|La cola de análisis está en pausa.|La coda di scansione è in pausa.|Tarama kuyruğu duraklatıldı.
-Worker limit|Workerlimiet|Worker-Limit|Limite du worker|Límite del worker|Limite del worker|İşçi sınırı
-1 website at a time, 4 min per run|1 website tegelijk, 4 min per run|1 Website gleichzeitig, 4 Min. pro Lauf|1 site à la fois, 4 min par exécution|1 sitio a la vez, 4 min por ejecución|1 sito alla volta, 4 min per esecuzione|Aynı anda 1 web sitesi, çalışma başına 4 dk
 Last run|Laatste run|Letzter Lauf|Dernière exécution|Última ejecución|Ultima esecuzione|Son çalışma
 Not checked yet|Nog niet gecontroleerd|Noch nicht geprüft|Pas encore vérifié|Aún no comprobado|Non ancora controllato|Henüz kontrol edilmedi
 repeat|herhaling|Wiederholung|répétition|repetición|ripetizione|tekrar

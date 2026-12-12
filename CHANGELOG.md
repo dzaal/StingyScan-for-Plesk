@@ -1,5 +1,10 @@
 # Changes
 
+## 2.27.1 — 2026-12-12
+
+- Cleanup after the reputation-only change: the site history no longer contains code for file, database and ClamAV entries (the server already left them out), the scan planner no longer has malware and database branches, and unused functions, styles and texts that referred to Pwned, the file scanners and the database scanner are gone. 40 translation keys of removed tools were dropped from all seven languages.
+- Upgrade unchanged: post-install removes every old scheduled task (also the database scan) and registers only the reputation tasks; stored data is kept.
+
 ## 2.27.0 — 2026-12-10
 
 - **Reputation only.** Stingy Scanner is again a reputation scanner: VirusTotal, Google Safe Browsing and AVG / Avast checks, scheduling and the queue, the Dashboard, external sites, Statistics, notifications and Tools › Vendors. The file scanners (ClamAV, Maldet, Imunify, Stingy File scanner, Heuristic Malware Detection, cache remediation), the Database scanner and orphan databases, admin-account changes, Pwned Admins, the log file scanner and IP banning, and framework detection were removed, with their settings, helpers, background tasks and documentation. RootPatrol continues these tools.

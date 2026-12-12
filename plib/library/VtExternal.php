@@ -5,8 +5,7 @@ require_once __DIR__ . '/VtDataDir.php';
  * VtExternal: sites that are NOT hosted on this server, added by hand to watch their reputation.
  *
  * They are listed with the hosted sites (Infected, Suspicious, Clean …) and checked by the online
- * services (VirusTotal, Google Safe Browsing, Avast / AVG). There are no files or databases here,
- * so the file scanners (ClamAV, Maldet, Imunify) and the Pwned check never apply to them.
+ * services (VirusTotal, Google Safe Browsing, Avast / AVG). There are no files or databases here.
  *
  * Each Plesk user has their own list; the administrator sees (and may remove) every one.
  * Stored in vt_external.json { domain: {by, role, added} }.

@@ -347,7 +347,7 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-q-item.failed{background:var(--red-bg);border-left-color:var(--red-border)}
 /* Section divider between active queue and completed */
 .vt-q-divider{padding:4px 13px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:var(--gray-bg);border-bottom:1px solid var(--border);border-top:1px solid var(--border)}
-/* File scanner jobs — amber accent */
+/* Secondary jobs — amber accent */
 .vt-q-item.vt-q-fs.running,.vt-q-item.vt-q-fs.queued{border-left-color:#f59e0b;background:#fffbeb}
 /* Server-queue items — purple accent */
 .vt-q-item.vt-q-srv{border-left-color:#7c3aed;background:#faf5ff}
@@ -371,7 +371,7 @@ mark.vt-hit{background:#fde68a;color:inherit;padding:0 1px;border-radius:2px}
 .vt-q-steps span.bad{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
 .vt-q-pbar{height:3px;background:var(--border);border-radius:2px;margin-top:5px;overflow:hidden;max-width:260px}
 .vt-q-pbar div{height:100%;background:var(--blue);transition:width .4s}
-/* Unknown duration (ClamAV scans one file and reports nothing until it is done): a moving stripe, no fake percentage */
+/* Unknown duration: a moving stripe, no fake percentage */
 .vt-q-pbar.indet div{width:30%!important;animation:vtIndet 1.2s ease-in-out infinite}
 @keyframes vtIndet{0%{transform:translateX(-100%)}100%{transform:translateX(340%)}}
 
@@ -835,7 +835,6 @@ a.vt-row-btn{text-decoration:none;display:inline-block;margin-right:4px}
   #vt-thead-main th:nth-child(4),
   #vt-tbody td:nth-child(4){display:none}
   /* Shrink the score bar min-width */
-  .vt-sbar{min-width:30px}
   /* Compact the toolbar */
   .vt-search{width:130px}
   .vt-toolbar{gap:6px}
@@ -870,7 +869,7 @@ tr.vt-fs-row>td,.vt-fs-row .vt-fs{background:#efefef!important;color:#1f2937}
 
 .vt-nat-opt{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:#fff;margin:0}
 
-#vtpanel-settings #vt-set-dbscanner>*:not(h3){margin-left:var(--vt-settings-indent)!important}#vt-set-dbscanner .vt-tbl-wrap{overflow-x:auto}
+
 
 tr.vt-focus-hidden{display:none!important}
 
@@ -889,7 +888,7 @@ tr.vt-focus-hidden{display:none!important}
 @keyframes vtToolIndet{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
 @media (prefers-reduced-motion:reduce){.vt-tool-prog.indet>i{animation:none;width:100%;opacity:.5}}
 
-@container (max-width:420px){.vt-flist-acts{margin-left:0;text-align:left;flex-basis:100%}}
+
 
 @keyframes vtPieLegend{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 
@@ -1480,7 +1479,7 @@ tbody input[type=checkbox]{user-select:none}
 
     <div class="vt-card" id="vt-ms-card" style="display:none" data-toc="<?= VtI18n::htmlText('E-mail sender', $vtLanguage) ?>">
       <h3><?= VtI18n::htmlText('E-mail sender', $vtLanguage) ?></h3>
-      <div class="hint">The address every e-mail of Stingy Scanner is sent from: the Pwned? warnings to site administrators and the status notifications.
+      <div class="hint">The address every e-mail of Stingy Scanner is sent from: the status notifications and the test e-mails.
         It is also used as the envelope sender, so receiving mail servers check SPF, DKIM and DMARC against this address. Empty = your Plesk administrator address<span id="vt-ms-default"></span>.</div>
       <div class="vt-settings-numbers" style="margin-top:10px">
         <div class="vt-field wide"><label for="vt-ms-from"><?= VtI18n::htmlText('Sender address', $vtLanguage) ?></label><input type="email" id="vt-ms-from" placeholder="webmaster@example.com" autocomplete="off" spellcheck="false" style="width:100%"></div>
@@ -1834,13 +1833,6 @@ window.vtInstallUpdate=async function(zip,ver){
   finally{updateInstalling=false;}
 };
 
-function isStale(d){
-  if(!results[d]||!results[d].cached_at) return true;
-  const st=results[d].status;
-  if(st==='error'||st==='ratelimit') return true;
-  const ttl=['infected','suspicious'].includes(st)?86400:30*86400;
-  return (Date.now()/1000-results[d].cached_at)>ttl;
-}
 
 // Shareable client-side routes; hashes retain Plesk's existing controller URLs and permissions.
 let vtRouteReady=false,vtRouteApplying=false,vtRouteSite=null,vtRouteWritePending=false,vtLastRouteHash=null;
@@ -2000,12 +1992,6 @@ window.vtToolSelect=function(name){
   if(name==='vendors')    vtVendorsRender();
   if(name==='log')        vtTrackPageLoad(vtLoadLog(),vtI18n.text('Loading…'));
 };
-function vtToolsBadge(){
-  const badge=document.getElementById('vt-tools-badge'); if(!badge) return;
-  const total=0;
-  if(total>0){ badge.textContent=total>9?'!':total; badge.style.display=''; }
-  else badge.style.display='none';
-}
 
 // ── Vendors tool ──────────────────────────────────────────────
 function vtVendorsBuild(){
@@ -2324,12 +2310,6 @@ function vtQsRender(){
   vtQsRender();
 })();
 
-function vtBar(id,pct){
-  const el=document.getElementById(id);
-  if(!el) return;
-  el.style.width=pct+'%';
-  el.className='vt-b-fill'+(pct>85?' crit':pct>65?' warn':'');
-}
 function vtRing(id,pct){
   const el=document.getElementById(id); if(!el) return;
   const p=Math.max(0,Math.min(100,pct));
@@ -3535,12 +3515,6 @@ window.vtMenuAction=async function(action,f){
   }
 };
 
-window.vtReanalyzeInfected=function(){
-  const targets=domains.filter(d=>results[d]&&['infected','suspicious'].includes(results[d].status));
-  if(!targets.length){vtToast('No infected or suspicious sites','info');return;}
-  const added=targets.filter(enqueueRescan).length;
-  vtToast(added?added+' sites added to the scan queue':vtI18n.literal('All already in the scan queue'),'info');
-};
 
 // Reconcile queue rows in place: a countdown tick must not replace the button under a click.
 function vtPatchQueueNode(current,next){
@@ -3650,7 +3624,7 @@ window.vtQueueControl=async function(kind,key,move){
   if(!result?.ok)vtToast(vtI18n.text('Could not save queue order'),'warn');
 };
 
-// Skip one waiting entry of the Scan Monitor (a VirusTotal rescan or a Pwned? check)
+// Skip one waiting entry of the Scan Monitor (a VirusTotal rescan)
 window.vtQSkip=function(id){
   const j=jobs.find(x=>x.id===id&&x.state==='queued');
   if(j){
@@ -3921,12 +3895,6 @@ window.vtQueueOpen=function(){
   // Opening it from the button always shows the whole monitor, never just its collapsed header
   queueCollapsed=false; localStorage.setItem('vt_q_collapsed','0');
   renderQueue(); applyQueueCollapse();startQTicker();
-};
-// A task started: the monitor opens by itself; with Plesk's task list it stays closed and its button pulses
-window.vtQueueAutoOpen=function(){
-  if(vtProgressUi!=='popover')return vtQueueOpen();
-  const b=document.getElementById('vt-qopen-btn');if(!b)return;
-  b.classList.remove('vt-qopen-pulse');void b.offsetWidth;b.classList.add('vt-qopen-pulse');vtSyncQueueBtn();
 };
 window.vtProgressUiSet=function(mode){
   mode=mode==='popover'?'popover':'monitor';if(mode===vtProgressUi)return;
@@ -4516,7 +4484,7 @@ window.vtMsTest=async function(){
 };
 
 
-// ── File scanners on/off (server-wide, administrator) ─────────
+// ── Settings (administrator: server-wide) ─────────────────────
 const scIsAdmin=<?= json_encode((bool)$this->isAdmin) ?>;
 let checkRates={};
 
@@ -4684,7 +4652,7 @@ window.vtLogFilter=function(){
     let esc=l.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]||c));
     if(re) esc=esc.replace(re,'<mark class="vt-hit">$1</mark>');
     if(/\[!\]|\[ERR\]|INFECTED/.test(l)) return '<span style="color:#dc2626;font-weight:600">'+esc+'</span>';
-    if(/\[\?]|suspicious|possible botnet/.test(l)) return '<span style="color:#d97706;font-weight:600">'+esc+'</span>';
+    if(/\[\?]|suspicious/.test(l)) return '<span style="color:#d97706;font-weight:600">'+esc+'</span>';
     if(/\[ok\]|\[manual\]/.test(l))      return '<span style="color:#16a34a">'+esc+'</span>';
     if(/Done —/.test(l))                 return '<span style="font-weight:600">'+esc+'</span>';
     return esc;
@@ -4700,10 +4668,6 @@ window.vtClearLog=async function(){
 };
 
 // ── Utils ─────────────────────────────────────────────────────
-// ── File scanners (ClamAV, maldet, …) ─────────────────────────
-// Every site gets a bar with one button per scanner found on the server.
-// A click opens a second line under the site: scan progress, then the result
-// and the list of infected files. Scans run on demand, one at a time on the server.
 function vtAgo(ts){
   if(!ts) return '';
   const s=Date.now()/1000-ts;
@@ -4832,7 +4796,6 @@ function vtFpKey(vendor){
   }
   return best;
 }
-function vtFpContact(vendor){const k=vtFpKey(vendor);return k?VENDORS[k].form:'';}
 function vtVendorOf(vendor){const k=vtFpKey(vendor);return k?Object.assign({key:k},VENDORS[k]):null;}
 function vtRevDone(domain,vendor){
   const r=reviews[domain]?.[vendor]; if(!r) return vtI18n.literal('');
@@ -5323,16 +5286,6 @@ function vtSiteHistHTML(domain){
     else if(e.type==='av'){what=e.to?pill('bad',vtEsc(e.product)+': '+vtEsc(e.to.replace(/^URL:/,''))):pill('good',vtEsc(e.product)+': none');
       text=e.to?vtEsc(e.product)+' classifies the site as <strong>'+vtEsc(e.to)+'</strong>'+(e.detection?' (<code>'+vtEsc(e.detection)+'</code>)':'')+(e.from?', was '+vtEsc(e.from):'')
                :vtEsc(e.product)+(e.observed?' check returned no classification':' no longer classifies the site')+(e.from?' (was '+vtEsc(e.from)+')':'');}
-    else if(e.type==='file'){const L={found:['bad',vtI18n.text('Found')],approve:['good',vtI18n.text('Approved')],unapprove:['warn',vtI18n.text('Approval undone')],clean:['good','Cleaned'],unclean:['warn',vtI18n.literal('Cleanup undone')],quarantine:['good','Quarantined'],unquarantine:['warn','Restored'],qdelete:['','Deleted'],cache_deleted:['good',vtI18n.text('Cache malware automatically deleted')],cache_quarantined:['good',vtI18n.text('Cache malware automatically quarantined')],cache_failed:['bad',vtI18n.text('Cache remediation failed')],process_stopped:['warn',vtI18n.text('Process stopped')],process_would_stop:['',vtI18n.text('Process would be stopped')]}[e.action]||['',vtEsc(e.action)];
-      what=pill(L[0],L[1]);text='<code>'+vtEsc(e.file)+'</code>'+(e.detail?' · '+vtEsc(e.detail):'')+(e.by?' · by '+vtEsc(e.by):'');}
-    else if(e.type==='scan_findings'){
-      const label=e.kind==='logs'?'Access log security scan':e.kind==='wordpress'?'WordPress file review':e.kind==='files:native'?'Stingy File scanner':'File Scanner';
-      what=pill('warn',vtI18n.text(label));text=Object.entries(e.counts||{}).filter(([,n])=>Number(n)>0).map(([k,n])=>vtEsc(vtI18n.text({review:'Review',infected:'Findings',failed_logins:'Failed logins',spam:'Spam'}[k]||'Review'))+': '+Number(n).toLocaleString(vtI18n.language)).join(' · ');
-    }
-    else if(e.type==='dbcontent'){what=pill(e.error?'warn':e.high||e.medium?'bad':'good',vtI18n.text('Database scan'));text=e.error?vtEsc(e.error):vtEsc(vtI18n.text('High / Medium / Low'))+': '+[e.high||0,e.medium||0,e.low||0].join(' / ');}
-    else if(e.type==='dbscan'){const tgt='<code>'+vtEsc(e.db)+'</code>'+(e.prefix?' (tables <code>'+vtEsc(e.prefix)+'*</code>)':'');
-      what=e.error?pill('warn','DB scan failed'):e.clean?pill('good','DB scan: clean'):pill('bad','DB scan: found');
-      text='ClamAV scan of '+tgt+(e.error?': '+vtEsc(e.error):e.clean?': nothing found':': '+vtEsc((e.found||[]).join(', ')))+(e.size?' · '+vtBytes(e.size)+' dump, deleted':'')+(e.by?' · by '+vtEsc(e.by):'');}
     else if(e.type==='unreview'){what=pill('','Undone');text='review request for <strong>'+vtEsc(e.vendor)+'</strong> undone'+(e.by?' · by '+vtEsc(e.by):'');}
     else if(e.type==='confirmed'){what=pill('good','Delisting confirmed');text='<strong>'+vtEsc(e.vendor)+'</strong> confirmed the delisting'+(e.by?' · by '+vtEsc(e.by):'');}
     else if(e.type==='unconfirmed'){what=pill('','Undone');text='delisting confirmation for <strong>'+vtEsc(e.vendor)+'</strong> undone'+(e.by?' · by '+vtEsc(e.by):'');}

@@ -237,7 +237,7 @@ class VtNotifier
         return [$subject, implode("\n", $L) . "\n"];
     }
 
-    /** A plain text e-mail from the sender in Settings (used by other parts, e.g. admin changes) */
+    /** A plain text e-mail from the sender in Settings (test e-mails) */
     public static function sendRaw(string $to, string $subject, string $body): bool
     {
         $body .= "\n-- \nStingy Scanner on " . VtServerName::label() . ': ' . self::panelUrl() . "\n";

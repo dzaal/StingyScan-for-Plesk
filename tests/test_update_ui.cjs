@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const s=fs.readFileSync('plib/views/scripts/index/index.php','utf8');
-const fn=s.slice(s.indexOf('window.vtInstallUpdate=async function'),s.indexOf('function isStale'));
+const fn=s.slice(s.indexOf('window.vtInstallUpdate=async function'),s.indexOf('// Shareable client-side routes'));
 async function test(mode){
   const nodes={'forgery_protection_token':{content:'csrf-test'},'vt-update-install-btn':{},'vt-update-msg':{}};
   let requested=0,reloaded=false;

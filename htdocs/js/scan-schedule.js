@@ -147,13 +147,6 @@
           if(s.websites!=null)out.push(stat(t('Websites'),n(s.websites)));
           if(s.queued!=null)out.push(stat(t('Queued'),n(s.queued)));
           if(s.running!=null)out.push(stat(t('Running'),n(s.running)));
-          if(tab==='malware'){
-            out.push(stat(t('Parallel scans'),n(s.concurrency),t('Worker limit from the Stingy File scanner settings')));
-            if(s.avg_seconds)out.push(stat(t('Average scan'),dur(s.avg_seconds),t('Measured over recent scans')));
-            if(s.workload_seconds)out.push(stat(t('Workload'),dur(s.workload_seconds)));
-            if(s.paused)out.push('<span class="hint">'+esc(t('The scan queue is paused.'))+'</span>');
-          }
-          if(tab==='db')out.push(stat(t('Worker limit'),t('1 website at a time, 4 min per run')));
           if(s.last_at)out.push(stat(t('Last run'),when(s.last_at)));
         }
       }
